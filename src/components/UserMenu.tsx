@@ -67,12 +67,18 @@ export function UserMenu() {
   }
 
   return (
-    <div className="hidden md:flex items-center gap-2">
-      <Button variant="ghost" size="sm" asChild className="rounded-full">
-        <Link href="/login">Iniciar Sesión</Link>
+    <div className="flex items-center gap-2">
+      <Button variant="ghost" size="sm" asChild className="rounded-full px-2 sm:px-4">
+        <Link href="/login">
+          <span className="hidden sm:inline">Iniciar Sesión</span>
+          <span className="inline sm:hidden">Ingresar</span>
+        </Link>
       </Button>
-      <Button size="sm" asChild className="rounded-full">
-        <Link href="/register">Registrarse</Link>
+      <Button size="sm" asChild className="rounded-full px-3 sm:px-4">
+        <Link href="/register">
+          <span className="hidden sm:inline">Registrarse</span>
+          <span className="inline sm:hidden">Unirse</span>
+        </Link>
       </Button>
     </div>
   );

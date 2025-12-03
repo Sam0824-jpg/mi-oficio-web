@@ -69,7 +69,7 @@ export function MobileNav() {
           </nav>
 
           <div className="border-t pt-4 space-y-4">
-            {isLoggedIn ? (
+            {isLoggedIn && (
               <>
                 <Link
                   href="/profile"
@@ -85,15 +85,6 @@ export function MobileNav() {
                   <LogOut className="h-4 w-4" /> Cerrar Sesión
                 </button>
               </>
-            ) : (
-              <div className="flex flex-col gap-2 px-4">
-                <Button variant="outline" className="w-full justify-center rounded-full" asChild>
-                  <Link href="/login" onClick={() => setOpen(false)}>Iniciar Sesión</Link>
-                </Button>
-                <Button className="w-full justify-center rounded-full" asChild>
-                  <Link href="/register" onClick={() => setOpen(false)}>Registrarse</Link>
-                </Button>
-              </div>
             )}
             
             <div className="flex items-center justify-between px-4 pt-2 border-t">
