@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl font-semibold mb-3">1. Introducción</h2>
           <p>
-            Bienvenido a FyNe ("nosotros", "nuestro"). Respetamos su privacidad y nos comprometemos a proteger sus datos personales. 
+            Bienvenido a FyNe (&quot;nosotros&quot;, &quot;nuestro&quot;). Respetamos su privacidad y nos comprometemos a proteger sus datos personales. 
             Esta política de privacidad le informará sobre cómo cuidamos sus datos personales cuando visita nuestro sitio web y le informará sobre sus derechos de privacidad.
           </p>
         </section>
