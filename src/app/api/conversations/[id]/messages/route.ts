@@ -1,0 +1,125 @@
+import { NextResponse } from "next/server";
+import { getPrisma } from "@/lib/prisma";
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+
+const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
+
+async function getCurrentUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) return null;
+
+  try {
+    const decoded = jwt.verify(token, SECRET_KEY) as { userId: number };
+    return decoded.userId;
+  } catch (error) {
+    return null;
+  }
+}
+
+// GET: List messages for a conversation
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const conversationId = parseInt(id);
+    const prisma = getPrisma();
+
+    // Verify membership
+    const conversation = await prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        participant1: { select: { id: true, name: true } },
+        participant2: { select: { id: true, name: true } }
+      }
+    });
+
+    if (!conversation) {
+      return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+    }
+
+    if (conversation.participant1Id !== userId && conversation.participant2Id !== userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const messages = await prisma.message.findMany({
+      where: { conversationId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        sender: {
+          select: { id: true, name: true }
+        }
+      }
+    });
+
+    return NextResponse.json({
+        conversation,
+        messages
+    });
+
+  } catch (error) {
+    console.error("Error GET /messages:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+// POST: Send a message
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const conversationId = parseInt(id);
+    const body = await req.json();
+    const { content } = body;
+
+    if (!content) {
+      return NextResponse.json({ error: "Content required" }, { status: 400 });
+    }
+
+    const prisma = getPrisma();
+
+    // Verify membership
+    const conversation = await prisma.conversation.findUnique({
+      where: { id: conversationId }
+    });
+
+    if (!conversation) {
+      return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+    }
+
+    if (conversation.participant1Id !== userId && conversation.participant2Id !== userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Create message
+    const message = await prisma.message.create({
+      data: {
+        conversationId,
+        senderId: userId,
+        content
+      }
+    });
+
+    // Update conversation timestamp
+    await prisma.conversation.update({
+      where: { id: conversationId },
+      data: { lastMessageAt: new Date() }
+    });
+
+    return NextResponse.json(message);
+
+  } catch (error) {
+    console.error("Error POST /messages:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}

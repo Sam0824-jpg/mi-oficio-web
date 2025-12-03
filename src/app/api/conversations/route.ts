@@ -1,0 +1,113 @@
+import { NextResponse } from "next/server";
+import { getPrisma } from "@/lib/prisma";
+
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+
+const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
+
+import { getCurrentUserId } from "@/lib/auth";
+
+// GET: List all conversations for the current user
+export async function GET() {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const prisma = getPrisma();
+
+    const conversations = await prisma.conversation.findMany({
+      where: {
+        OR: [
+          { participant1Id: userId },
+          { participant2Id: userId }
+        ]
+      },
+      include: {
+        participant1: {
+          select: { id: true, name: true, email: true }
+        },
+        participant2: {
+          select: { id: true, name: true, email: true }
+        },
+        messages: {
+          orderBy: { createdAt: 'desc' },
+          take: 1
+        }
+      },
+      orderBy: {
+        lastMessageAt: 'desc'
+      }
+    });
+
+    // Format response to be friendlier
+    const formatted = conversations.map(conv => {
+      const otherUser = conv.participant1Id === userId ? conv.participant2 : conv.participant1;
+      return {
+        id: conv.id,
+        otherUser,
+        lastMessage: conv.messages[0] || null,
+        updatedAt: conv.updatedAt
+      };
+    });
+
+    return NextResponse.json(formatted);
+  } catch (error) {
+    console.error("Error GET /conversations:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+// POST: Create (or get existing) conversation with a user
+export async function POST(req: Request) {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { targetUserId } = body;
+
+    if (!targetUserId) {
+      return NextResponse.json({ error: "Target user ID required" }, { status: 400 });
+    }
+
+    if (userId === targetUserId) {
+        return NextResponse.json({ error: "Cannot chat with yourself" }, { status: 400 });
+    }
+
+    const prisma = getPrisma();
+
+    // Ensure consistent ordering for unique constraint (p1 < p2)
+    const p1 = userId < targetUserId ? userId : targetUserId;
+    const p2 = userId < targetUserId ? targetUserId : userId;
+
+    // Check if exists
+    let conversation = await prisma.conversation.findUnique({
+      where: {
+        participant1Id_participant2Id: {
+          participant1Id: p1,
+          participant2Id: p2
+        }
+      }
+    });
+
+    if (!conversation) {
+      conversation = await prisma.conversation.create({
+        data: {
+          participant1Id: p1,
+          participant2Id: p2
+        }
+      });
+    }
+
+    return NextResponse.json(conversation);
+
+  } catch (error) {
+    console.error("Error POST /conversations:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}

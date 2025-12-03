@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server";
+import { getPrisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs"; 
+import jwt from "jsonwebtoken"; // Importamos la librería JWT
+
+// JWT_SECRET debe estar definido en .env y cargado
+const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+
+export async function POST(req: Request) {
+    try {
+        const body = await req.json();
+        const prisma = getPrisma();
+        
+        const { email, password } = body;
+
+        // 1. Validación básica
+        if (!email || !password) {
+            return NextResponse.json(
+                { error: "Email y contraseña son obligatorios." },
+                { status: 400 }
+            );
+        }
+
+        // 2. Buscar usuario
+        const user = await prisma.user.findUnique({
+            where: { email },
+        });
+
+        if (!user) {
+            // Mensaje genérico para seguridad: no confirmamos si el email existe
+            return NextResponse.json(
+                { error: "Credenciales inválidas (email o contraseña incorrectos)." },
+                { status: 401 } 
+            );
+        }
+
+        // 3. Comparar contraseña hasheada
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+
+        if (!isPasswordValid) {
+            return NextResponse.json(
+                { error: "Credenciales inválidas (email o contraseña incorrectos)." },
+                { status: 401 }
+            );
+        }
+
+        // 4. Creación del Token JWT (Sesión)
+        // El token contendrá el ID y el Rol del usuario para identificarlo
+        const token = jwt.sign(
+            { userId: user.id, role: user.role, email: user.email },
+            JWT_SECRET,
+            { expiresIn: '7d' } // El token expira en 7 días
+        );
+
+        // 5. Autenticación exitosa: Devolver token e información clave
+        return NextResponse.json({ 
+            message: "Inicio de sesión exitoso",
+            token: token,
+            role: user.role, // Necesario para redirigir al panel correcto en el frontend
+            userId: user.id
+        });
+
+
+    } catch (error) {
+        console.error("Error POST /auth/login:", error);
+        return NextResponse.json(
+            { error: "Error interno en el servidor." },
+            { status: 500 }
+        );
+    }
+}

@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FyNe (Find your need)
 
-## Getting Started
+Plataforma para conectar profesionales y oficios con clientes en tu ciudad.
 
-First, run the development server:
+## Requisitos Previos
+
+- Node.js 18+
+- NPM
+
+## Comandos Principales
+
+### 1. Iniciar Servidor de Desarrollo
+
+Para el día a día, solo necesitas ejecutar este comando. Inicia la aplicación en `http://localhost:3000`.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Base de Datos (Prisma)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Si es la primera vez que descargas el proyecto o si quieres reiniciar los datos:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Reiniciar base de datos y cargar datos de prueba (Seed):**
 
-## Learn More
+```bash
+npx prisma migrate reset
+```
 
-To learn more about Next.js, take a look at the following resources:
+_Este comando borra la base de datos, aplica las migraciones y ejecuta el seed automáticamente._
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Solo cargar datos de prueba (si la BD ya existe):**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run seed
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📋 Referencia Rápida de Comandos
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Aquí tienes una lista completa de los comandos disponibles:
+
+### 🚀 Desarrollo
+
+| Comando        | Descripción                                                  |
+| :------------- | :----------------------------------------------------------- |
+| `npm run dev`  | Inicia el servidor de desarrollo en `http://localhost:3000`. |
+| `npm run lint` | Ejecuta el linter para encontrar errores de código y estilo. |
+
+### 🛠️ Base de Datos (Prisma)
+
+| Comando                    | Descripción                                                                                 |
+| :------------------------- | :------------------------------------------------------------------------------------------ |
+| `npx prisma studio`        | Abre una interfaz visual en el navegador para ver y editar los datos de la BD.              |
+| `npx prisma migrate dev`   | Crea una nueva migración basada en cambios en `schema.prisma` y la aplica.                  |
+| `npx prisma migrate reset` | **¡Cuidado!** Borra toda la base de datos, aplica migraciones desde cero y ejecuta el seed. |
+| `npm run seed`             | Ejecuta el script de llenado de datos (seed) sin borrar la base de datos.                   |
+
+### 📦 Producción
+
+| Comando         | Descripción                                                                     |
+| :-------------- | :------------------------------------------------------------------------------ |
+| `npm run build` | Compila la aplicación para producción (genera carpeta `.next`).                 |
+| `npm start`     | Inicia el servidor en modo producción (requiere haber ejecutado `build` antes). |
+
+## Estructura del Proyecto
+
+- `/src/app`: Rutas y páginas de la aplicación (Next.js App Router).
+- `/src/components/ui`: Componentes reutilizables (Botones, Inputs, Cards).
+- `/src/lib`: Utilidades y configuración (Prisma client, utils).
+- `/prisma`: Esquema de base de datos y script de seed.
+- `/public`: Imágenes y archivos estáticos.
+
+## Tecnologías
+
+- **Framework:** Next.js 15
+- **Estilos:** Tailwind CSS v4
+- **Base de Datos:** SQLite (vía Prisma ORM)
+- **Iconos:** Lucide React
+- **Autenticación:** JWT (JSON Web Tokens)

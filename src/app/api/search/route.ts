@@ -1,0 +1,145 @@
+// src/app/api/search/route.ts
+
+import { NextResponse } from 'next/server';
+import { getPrisma } from '@/lib/prisma';
+import { Category, Oficio, CatalogItem } from '@/generated/prisma';
+
+const EARTH_RADIUS_KM = 6371; // Radio de la Tierra en kilómetros
+
+// Función para calcular la distancia Haversine (usada para ordenar por cercanía)
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const deg2rad = (deg: number) => deg * (Math.PI / 180);
+    const dLat = deg2rad(lat2 - lat1);
+    const dLon = deg2rad(lon2 - lon1);
+    
+    const a = 
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return EARTH_RADIUS_KM * c;
+}
+
+type OficioWithRelations = Oficio & { categories: Category[], catalog: CatalogItem[] };
+type OficioWithDistance = OficioWithRelations & { distance?: number };
+
+// Función auxiliar para normalizar texto (quitar acentos y minúsculas)
+function normalizeText(text: string): string {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export async function GET(req: Request) {
+    const prisma = getPrisma();
+    const { searchParams } = new URL(req.url);
+
+    // Parámetros de la URL
+    const categorySlug = searchParams.get('category') as string;
+    const userLat = parseFloat(searchParams.get('userLat') || '0');
+    const userLon = parseFloat(searchParams.get('userLon') || '0');
+    const sort = searchParams.get('sort') as string; // 'rating', 'price', 'distance'
+    const query = searchParams.get('query') as string; // Búsqueda de producto/nombre
+    const isOpen = searchParams.get('open') === 'true';
+
+    try {
+        // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const whereClause: any = {};
+        
+        if (isOpen) {
+            whereClause.isOpen = true;
+        }
+
+        if (categorySlug) {
+            whereClause.categories = {
+                some: { slug: categorySlug },
+            };
+        }
+
+        // 2. Obtener candidatos iniciales de la BD
+        // Nota: Si la BD crece mucho, esto debería moverse a un motor de búsqueda real (Elastic/Algolia)
+        // o usar Full Text Search de Postgres. Para SQLite/Prototipo, filtrar en memoria está bien.
+        const allOficios = await prisma.oficio.findMany({ // eslint-disable-line
+            where: whereClause,
+            include: {
+                categories: true,
+                catalog: true,
+            },
+        }) as OficioWithRelations[];
+
+        // 3. Filtrado Avanzado en Memoria (Insensitive + Acentos)
+        let filteredOficios = allOficios;
+
+        if (query) {
+            const normalizedQuery = normalizeText(query);
+            
+            filteredOficios = allOficios.filter(oficio => {
+                // Buscar en Título
+                if (normalizeText(oficio.titulo).includes(normalizedQuery)) return true;
+                
+                // Buscar en Descripción
+                if (normalizeText(oficio.descripcion).includes(normalizedQuery)) return true;
+                
+                // Buscar en Categorías
+                if (oficio.categories.some(cat => normalizeText(cat.name).includes(normalizedQuery))) return true;
+                
+                // Buscar en Catálogo
+                if (oficio.catalog.some(item => normalizeText(item.name).includes(normalizedQuery))) return true;
+
+                return false;
+            });
+        }
+
+        // 4. Aplicar ordenamiento avanzado (ORDER BY)
+        let sortedOficios: OficioWithDistance[] = filteredOficios;
+
+        switch (sort) {
+            case 'rating':
+                sortedOficios.sort((a, b) => b.avgRating - a.avgRating);
+                break;
+
+            case 'rating_price':
+                sortedOficios.sort((a, b) => (b.avgRatingPrice || 0) - (a.avgRatingPrice || 0));
+                break;
+
+            case 'price':
+                sortedOficios.sort((a, b) => {
+                    const minPriceA = a.catalog.reduce((min, item) => Math.min(min, item.price), Infinity);
+                    const minPriceB = b.catalog.reduce((min, item) => Math.min(min, item.price), Infinity);
+                    return minPriceA - minPriceB;
+                });
+                break;
+                
+            case 'distance':
+                if (userLat && userLon) {
+                    sortedOficios = filteredOficios
+                        .map(oficio => {
+                            if (oficio.latitud && oficio.longitud) {
+                                const distance = calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud);
+                                return { ...oficio, distance };
+                            }
+                            return { ...oficio, distance: Infinity };
+                        })
+                        .sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
+                }
+                break;
+        }
+
+        // 5. Formatear la respuesta
+        const results = sortedOficios.map(oficio => ({
+            id: oficio.id,
+            titulo: oficio.titulo,
+            descripcion: oficio.descripcion,
+            avgRating: oficio.avgRating,
+            distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
+            minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
+            isOpen: oficio.isOpen,
+            schedule: oficio.schedule,
+        }));
+
+        return NextResponse.json(results);
+
+    } catch (error) {
+        console.error("Error en la búsqueda avanzada:", error);
+        return NextResponse.json({ error: "Fallo al procesar la búsqueda." }, { status: 500 });
+    }
+}

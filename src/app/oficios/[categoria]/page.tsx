@@ -1,29 +1,270 @@
-// app/oficios/[categoria]/page.tsx
-import { notFound } from "next/navigation";
+"use client";
 
-interface Props {
-  params: {
-    categoria: string;
-  };
+import { useState, useEffect, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Search, MapPin, Star, Filter, ChevronDown } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { normalizeText } from "@/lib/utils";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { RequestServiceButton } from "@/components/RequestServiceButton";
+
+interface OficioResult {
+    id: number;
+    titulo: string;
+    descripcion: string;
+    avgRating: number;
+    distance: number | null;
+    minPrice: number;
+    isOpen: boolean;
 }
 
-const categoriasValidas = ["carpinteria", "plomeria", "electricidad", "pintura"];
+export default function SearchResultsPage() {
+    const pathname = usePathname();
+    const categorySlug = pathname.split('/').pop() || '';
+    
+    const [results, setResults] = useState<OficioResult[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [sort, setSort] = useState('none');
+    const [query, setQuery] = useState('');
+    const [showDropdown, setShowDropdown] = useState(false);
+    const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
 
-export default function CategoriaPage({ params }: Props) {
-  const { categoria } = params;
+    useEffect(() => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setUserLocation({
+                        lat: position.coords.latitude,
+                        lon: position.coords.longitude,
+                    });
+                },
+                (error) => {
+                    console.error("Fallo al obtener ubicación:", error);
+                }
+            );
+        }
+    }, []);
 
-  if (!categoriasValidas.includes(categoria.toLowerCase())) {
-    return notFound(); // 404 si la categoría no es válida
-  }
+    const fetchResults = useCallback(async () => {
+        setLoading(true);
+        
+        let url = `/api/search?category=${categorySlug}&sort=${sort}`;
+        
+        if (query) url += `&query=${query}`;
+        if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
 
-  return (
-    <main className="max-w-4xl mx-auto p-6">
-      <h1 className="text-3xl font-bold text-gray-800 capitalize">{categoria}</h1>
-      <p className="mt-4 text-gray-600">
-        Aquí se mostrarán los prestadores de servicios de <strong>{categoria}</strong>.
-      </p>
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            if (res.ok) {
+                setResults(data);
+            } else {
+                console.error("Error al buscar:", data.error);
+                setResults([]);
+            }
+        } catch (e) {
+            console.error("Fallo de red:", e);
+        } finally {
+            setLoading(false);
+        }
+    }, [categorySlug, sort, query, userLocation]);
 
-      {/* Aquí puedes agregar una lista con tarjetas de prestadores, etc. */}
-    </main>
-  );
+    useEffect(() => {
+        fetchResults();
+    }, [fetchResults]);
+
+    const [categories, setCategories] = useState<{id: number, name: string, slug: string}[]>([]);
+    const [categorySearch, setCategorySearch] = useState('');
+    const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+    const router = useRouter();
+
+    useEffect(() => {
+        // Fetch Categories
+        fetch('/api/categories')
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) setCategories(data);
+            })
+            .catch(err => console.error("Error loading categories:", err));
+    }, []);
+
+    // Initialize category search with current category name
+    useEffect(() => {
+        if (categorySlug) {
+            setCategorySearch(categorySlug.replace(/-/g, ' '));
+        }
+    }, [categorySlug]);
+
+    return (
+        <div className="container mx-auto p-4 md:p-8 min-h-screen">
+            {/* Header Moderno */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6 border-b border-border/40 pb-6">
+                <div>
+                    <h1 className="text-4xl md:text-5xl font-bold capitalize mb-2 tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
+                    <p className="text-muted-foreground text-lg">
+                        {results.length} profesionales disponibles cerca de ti
+                    </p>
+                </div>
+                
+                <div className="flex gap-3">
+                    <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
+                        Cambiar Oficio
+                    </Button>
+                    <Button variant="outline" className="gap-2 rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
+                        <Filter className="h-4 w-4" /> Filtros Avanzados
+                    </Button>
+                </div>
+            </div>
+
+            {/* Barra de Búsqueda y Ordenamiento Unificada */}
+            <div className="mb-10 max-w-4xl mx-auto">
+                <div className="relative flex flex-col md:flex-row items-center bg-secondary/30 border border-border/40 rounded-[2rem] p-2 shadow-sm focus-within:ring-1 focus-within:ring-primary/50 focus-within:border-primary/50 transition-all">
+                    
+                    {/* Search Input */}
+                    <div className="relative flex-1 w-full md:w-auto">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                            placeholder="¿Qué servicio buscas?" 
+                            value={query}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setShowDropdown(true);
+                            }}
+                            onFocus={() => setShowDropdown(true)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
+                            className="pl-12 h-14 border-0 bg-transparent text-lg shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/70"
+                        />
+                        
+                        {/* Live Search Dropdown */}
+                        {showDropdown && query && (
+                            <div className="absolute z-20 w-full mt-4 bg-card rounded-2xl shadow-xl border border-border/40 max-h-60 overflow-y-auto left-0 top-full">
+                                {results
+                                    .filter(r => normalizeText(r.titulo).includes(normalizeText(query)))
+                                    .map((r) => (
+                                        <button
+                                            key={r.id}
+                                            className="w-full text-left px-5 py-3.5 hover:bg-accent/5 transition-colors flex items-center gap-3 border-b border-border/20 last:border-0"
+                                            onClick={() => {
+                                                setQuery(r.titulo);
+                                                setShowDropdown(false);
+                                            }}
+                                        >
+                                            <Search className="h-4 w-4 text-muted-foreground" />
+                                            {r.titulo}
+                                        </button>
+                                    ))}
+                                {results.filter(r => normalizeText(r.titulo).includes(normalizeText(query))).length === 0 && (
+                                    <div className="p-5 text-center text-muted-foreground text-sm">
+                                        No se encontraron coincidencias
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Divider (Desktop only) */}
+                    <div className="hidden md:block h-8 w-px bg-border/60 mx-2"></div>
+
+                    {/* Sort Dropdown */}
+                    <div className="w-full md:w-auto flex justify-end md:justify-start">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-14 rounded-xl px-4 font-medium text-base hover:bg-accent/5 gap-2 text-muted-foreground hover:text-foreground min-w-[140px] justify-between md:justify-center">
+                                    <span className="flex items-center gap-2">
+                                        {sort === 'none' ? 'Filtrar' : 
+                                         sort === 'rating' ? 'Calificación' : 
+                                         sort === 'rating_price' ? 'Mejor Precio' :
+                                         sort === 'distance' ? 'Distancia' : 'Filtrar'}
+                                    </span>
+                                    <ChevronDown className="h-4 w-4 opacity-50" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-[220px] rounded-xl border-border/40 bg-popover p-2">
+                                <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                                    <DropdownMenuRadioItem value="none" className="rounded-lg cursor-pointer py-2.5">
+                                        Ninguno
+                                    </DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="rating" className="rounded-lg cursor-pointer py-2.5">
+                                        Mejores Calificaciones
+                                    </DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="rating_price" className="rounded-lg cursor-pointer py-2.5">
+                                        Mejor Precio (Calificación)
+                                    </DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem value="distance" disabled={!userLocation} className="rounded-lg cursor-pointer py-2.5">
+                                        Más Cerca
+                                    </DropdownMenuRadioItem>
+                                </DropdownMenuRadioGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+
+                    {/* Search Button */}
+                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full md:w-auto rounded-full px-8 h-12 text-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-md ml-0 md:ml-2 mt-2 md:mt-0">
+                        Buscar
+                    </Button>
+                </div>
+            </div>
+
+            {loading ? (
+                <div className="flex justify-center items-center py-32">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {results.map((oficio) => (
+                        <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
+                            <CardHeader className="p-6 pb-4">
+                                <div className="flex justify-between items-start mb-2">
+                                    <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors">{oficio.titulo}</CardTitle>
+                                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${oficio.isOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                                        {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
+                                    </span>
+                                </div>
+                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{oficio.descripcion}</p>
+                            </CardHeader>
+                            <CardContent className="p-6 pt-0">
+                                <div className="flex items-center gap-4 text-sm mt-2">
+                                    <div className="flex items-center gap-1.5 text-amber-400 font-bold bg-amber-400/10 px-2 py-1 rounded-md">
+                                        <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                    </div>
+                                    {oficio.distance !== null && (
+                                        <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/50 px-2 py-1 rounded-md">
+                                            <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
+                                        </div>
+                                    )}
+                                </div>
+                            </CardContent>
+                            <CardFooter className="flex justify-between items-center p-6 border-t border-border/40 bg-secondary/5 gap-3">
+                                <div className="flex-1">
+                                    <RequestServiceButton oficioId={oficio.id} oficioName={oficio.titulo} />
+                                </div>
+                                <Button variant="secondary" asChild className="rounded-full px-6 hover:bg-secondary/80 transition-colors">
+                                    <Link href={`/profile/${oficio.id}`}>Ver Perfil</Link>
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
+            )}
+            
+            {results.length === 0 && !loading && (
+                <div className="text-center py-24 bg-secondary/10 rounded-3xl border border-border/40 border-dashed">
+                    <p className="text-xl text-muted-foreground mb-4">No se encontraron resultados para tu búsqueda.</p>
+                    <Button variant="outline" onClick={() => { setQuery(''); setSort('none'); }} className="rounded-full">
+                        Limpiar filtros
+                    </Button>
+                </div>
+            )}
+        </div>
+    );
 }

@@ -1,0 +1,601 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon } from "lucide-react";
+import Link from "next/link";
+import { cn, optimizeImage } from "@/lib/utils";
+import { ServiceRequestsList } from "@/components/ServiceRequestsList";
+import ImageUpload from "@/components/ImageUpload";
+import { EmployerApplications } from "@/components/EmployerApplications";
+
+interface UserProfile {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  subscriptions?: {
+    id: number;
+    planType: 'BASIC' | 'PREMIUM';
+    status: 'active' | 'inactive' | 'cancelled';
+    startDate: string;
+    endDate: string;
+  }[];
+}
+
+interface OficioProfile {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  logo: string | null;
+  telefono: string;
+  direccionText: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  categories: { name: string; slug: string }[];
+  fotos: { id: number; url: string }[];
+  reviewsVisible: boolean;
+  reviews: {
+    id: number;
+    rating: number;
+    ratingService: number;
+    ratingPrice: number;
+    ratingQuality: number;
+    comentario: string | null;
+    createdAt: string;
+    author: { name: string };
+  }[];
+}
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [oficio, setOficio] = useState<OficioProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDescription, setEditDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const token = localStorage.getItem('token');
+      console.log("ProfilePage: Token found:", token ? "Yes" : "No");
+      
+      if (!token) {
+        console.log("ProfilePage: No token, redirecting to login");
+        router.push('/login');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/users/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        console.log("ProfilePage: API Response status:", res.status);
+
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user);
+          setOficio(data.oficio);
+          if (data.oficio) {
+            setEditDescription(data.oficio.descripcion);
+          }
+        } else {
+          if (res.status === 401) {
+            console.log("ProfilePage: 401 Unauthorized, clearing token and redirecting");
+            localStorage.removeItem('token');
+            router.push('/login');
+          }
+          setError('No se pudo cargar el perfil.');
+        }
+      } catch (err) {
+        console.error(err);
+        setError('Error de conexión.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [router]);
+
+  const handleSaveDescription = async () => {
+    setSaving(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/users/me', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ descripcion: editDescription })
+      });
+
+      if (res.ok) {
+        const updatedOficio = await res.json();
+        setOficio(prev => prev ? { ...prev, descripcion: updatedOficio.descripcion } : null);
+        setIsEditing(false);
+      } else {
+        alert('Error al guardar la descripción');
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Error de conexión');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("El archivo es demasiado grande (Max 5MB)");
+        return;
+    }
+
+    setUploading(true);
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        // 1. Upload file
+        const uploadRes = await fetch("/api/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!uploadRes.ok) throw new Error("Error subiendo imagen");
+        const { url } = await uploadRes.json();
+
+        // 2. Save to DB
+        const token = localStorage.getItem("token");
+        const dbRes = await fetch("/api/oficios/gallery", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ url })
+        });
+
+        if (!dbRes.ok) throw new Error("Error guardando en base de datos");
+        const newPhoto = await dbRes.json();
+
+        setOficio(prev => prev ? { ...prev, fotos: [...(prev.fotos || []), newPhoto] } : null);
+
+    } catch (error) {
+        console.error(error);
+        alert("Error al subir la imagen");
+    } finally {
+        setUploading(false);
+    }
+  };
+
+  const handleDeletePhoto = async (photoId: number) => {
+    if (!confirm("¿Estás seguro de eliminar esta foto?")) return;
+
+    try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`/api/oficios/gallery?id=${photoId}`, {
+            method: "DELETE",
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+            setOficio(prev => prev ? { ...prev, fotos: prev.fotos.filter(p => p.id !== photoId) } : null);
+        } else {
+            alert("Error al eliminar la foto");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error de conexión");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto p-8 max-w-4xl flex justify-center items-center min-h-[50vh]">
+        <div className="animate-pulse text-muted-foreground">Cargando perfil...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto p-8 max-w-4xl text-center">
+        <p className="text-destructive mb-4">{error}</p>
+        <Button onClick={() => window.location.reload()}>Reintentar</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
+          <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
+        </div>
+        <Button variant="outline" className="rounded-full" onClick={() => {
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
+          localStorage.removeItem('userId');
+          router.push('/');
+        }}>
+          Cerrar Sesión
+        </Button>
+      </div>
+
+      {/* INFORMACIÓN PERSONAL */}
+      <Card className="rounded-3xl border-muted/60 shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <User className="h-5 w-5" /> Información Personal
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-muted-foreground">Nombre Completo</label>
+            <div className="font-medium text-lg">{user?.name}</div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-muted-foreground">Correo Electrónico</label>
+            <div className="flex items-center gap-2 font-medium text-lg">
+              <Mail className="h-4 w-4 text-muted-foreground" /> {user?.email}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-sm font-medium">
+              {user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium text-muted-foreground">Miembro desde</label>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-4 py-2 rounded-full">
+                <Calendar className="h-4 w-4" />
+                Miembro desde {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
+            </div>
+        </div>
+        </CardContent>
+      </Card>
+
+      {/* INFORMACIÓN DEL OFICIO (SOLO OWNERS) */}
+      {user?.role === 'OWNER' && oficio && (
+        <Card className="rounded-3xl border-muted/60 shadow-sm">
+          <CardHeader>
+            <div className="flex justify-between items-center w-full">
+                <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-5 w-5" /> Información del Negocio
+                </CardTitle>
+                <Button size="sm" className="rounded-full gap-2" asChild>
+                    <Link href="/profile/publicar-empleo">
+                        <Briefcase className="h-4 w-4" /> Publicar Empleo
+                    </Link>
+                </Button>
+            </div>
+            <CardDescription>
+              Así es como te ven los clientes en la plataforma
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Oficio</label>
+                <div className="flex items-center gap-4">
+                    {oficio.logo && (
+                        <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
+                            <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                        </div>
+                    )}
+                    <div className="font-bold text-xl">{oficio.titulo}</div>
+                </div>
+              </div>
+              
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Categoría</label>
+                <div className="flex flex-wrap gap-2">
+                  {oficio.categories.map((cat) => (
+                    <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm">
+                      {cat.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Teléfono de Contacto</label>
+                <div className="flex items-center gap-2 font-medium">
+                  <Phone className="h-4 w-4 text-muted-foreground" /> {oficio.telefono}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
+                <div className="flex items-center gap-2 font-medium">
+                  <MapPin className="h-4 w-4 text-muted-foreground" /> 
+                  {oficio.direccionText || 'No especificada'}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-muted-foreground">Descripción</label>
+                {!isEditing ? (
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setIsEditing(true)}>
+                    <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-green-600" onClick={handleSaveDescription} disabled={saving}>
+                      <Check className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => {
+                      setIsEditing(false);
+                      setEditDescription(oficio.descripcion);
+                    }}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+              
+              {isEditing ? (
+                <textarea 
+                  className="w-full min-h-[100px] p-4 rounded-2xl bg-background border border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  disabled={saving}
+                />
+              ) : (
+                <p className="text-sm leading-relaxed bg-muted/30 p-4 rounded-2xl">
+                  {oficio.descripcion}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-muted-foreground">Redes Sociales</label>
+              <div className="flex gap-4">
+                {oficio.facebook ? (
+                  <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
+                    <Facebook className="h-4 w-4 text-blue-600" />
+                    <span className="text-sm font-medium">Facebook</span>
+                  </Link>
+                ) : (
+                  <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
+                    <Facebook className="h-4 w-4" /> <span className="text-sm">No conectado</span>
+                  </span>
+                )}
+                
+                {oficio.instagram ? (
+                  <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300">
+                    <Instagram className="h-4 w-4 text-pink-600" />
+                    <span className="text-sm font-medium">Instagram</span>
+                  </Link>
+                ) : (
+                  <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
+                    <Instagram className="h-4 w-4" /> <span className="text-sm">No conectado</span>
+                  </span>
+                )}
+              </div>
+            </div>
+
+
+
+            <div className="pt-4 border-t space-y-4">
+                <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos
+                    </h3>
+                </div>
+                
+                <div className="mb-4">
+                    <ImageUpload 
+                        value={oficio.fotos.map(f => f.url)}
+                        onChange={async (url) => {
+                            // ImageUpload returns the new URL(s). 
+                            // Since we handle one by one in this specific UI flow or need to sync with DB:
+                            // We'll assume the component returns the *new* URL when a single file is added.
+                            // But our component returns the full array if maxFiles > 1.
+                            // Let's adjust usage:
+                            
+                            // Actually, for the gallery, we want to add the new image to DB immediately.
+                            // The ImageUpload component as written handles the upload to Cloudinary.
+                            // We need to intercept the change to save to DB.
+                            
+                            // Wait, the ImageUpload component I wrote is generic. 
+                            // It calls onChange with the new list of URLs.
+                            // But here we need to save the *new* photo to the DB to get an ID.
+                            
+                            // Let's modify the logic slightly. 
+                            // We will use the ImageUpload component in "single file" mode multiple times 
+                            // OR we need to adapt the component to just return the uploaded URL so we can save it.
+                            
+                            // For now, let's keep the manual upload logic but style it better, 
+                            // OR I will update the ImageUpload component to allow a custom "onUploadComplete" callback.
+                            
+                            // Let's stick to the plan: Use ImageUpload.
+                            // But I need to handle the DB saving.
+                            
+                            // Hack: I'll use the ImageUpload component but I'll need to handle the "onChange" 
+                            // by finding the new URL and saving it.
+                            
+                            const currentUrls = oficio.fotos.map(f => f.url);
+                            const newUrls = Array.isArray(url) ? url : [url];
+                            const addedUrl = newUrls.find(u => !currentUrls.includes(u));
+                            
+                            if (addedUrl) {
+                                try {
+                                    const token = localStorage.getItem("token");
+                                    const dbRes = await fetch("/api/oficios/gallery", {
+                                        method: "POST",
+                                        headers: {
+                                            "Content-Type": "application/json",
+                                            "Authorization": `Bearer ${token}`
+                                        },
+                                        body: JSON.stringify({ url: addedUrl })
+                                    });
+                            
+                                    if (!dbRes.ok) throw new Error("Error guardando en base de datos");
+                                    const newPhoto = await dbRes.json();
+                                    setOficio(prev => prev ? { ...prev, fotos: [...(prev.fotos || []), newPhoto] } : null);
+                                } catch (error) {
+                                    console.error(error);
+                                    alert("Error guardando la foto");
+                                }
+                            }
+                        }}
+                        onRemove={(url) => {
+                            const photo = oficio.fotos.find(f => f.url === url);
+                            if (photo) handleDeletePhoto(photo.id);
+                        }}
+                        maxFiles={10}
+                    />
+                </div>
+            </div>
+
+            <div className="pt-4 border-t">
+                <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                        <label className="text-base font-medium">Mostrar Reseñas Públicamente</label>
+                        <p className="text-sm text-muted-foreground">
+                            Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.
+                        </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                        <input 
+                            type="checkbox" 
+                            className="sr-only peer" 
+                            checked={oficio.reviewsVisible}
+                            onChange={async (e) => {
+                                const newValue = e.target.checked;
+                                setOficio(prev => prev ? { ...prev, reviewsVisible: newValue } : null);
+                                try {
+                                    const token = localStorage.getItem('token');
+                                    await fetch('/api/users/me', {
+                                        method: 'PUT',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Authorization': `Bearer ${token}`
+                                        },
+                                        body: JSON.stringify({ reviewsVisible: newValue })
+                                    });
+                                } catch (error) {
+                                    console.error("Error updating visibility", error);
+                                    // Revert on error
+                                    setOficio(prev => prev ? { ...prev, reviewsVisible: !newValue } : null);
+                                }
+                            }}
+                        />
+                        <div className={cn(
+                            "w-14 h-8 rounded-full peer peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 transition-all duration-300 border-2",
+                            oficio.reviewsVisible 
+                                ? "bg-green-500 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.4)]" 
+                                : "bg-zinc-600 border-zinc-500 hover:bg-zinc-500"
+                        )}></div>
+                        <div className={cn(
+                            "absolute top-1 left-1 bg-white border-gray-300 border rounded-full h-6 w-6 transition-all duration-300 shadow-md",
+                            oficio.reviewsVisible ? "translate-x-6 border-transparent" : "translate-x-0"
+                        )}></div>
+                    </label>
+                </div>
+            </div>
+
+            {/* SECCIÓN DE RESEÑAS (PRIVADA) */}
+            <div className="pt-8 border-t">
+                <h3 className="font-semibold text-xl mb-6">Mis Calificaciones y Reseñas</h3>
+                <div className="space-y-6">
+                    {oficio.reviews && oficio.reviews.length > 0 ? (
+                        oficio.reviews.map((review) => (
+                            <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                    {oficio.fotos.slice(0, 2).map((foto) => (
+                                        <div key={foto.id} className="relative aspect-video rounded-lg overflow-hidden group">
+                                            <img src={optimizeImage(foto.url, 500)} alt="Trabajo" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="flex justify-between items-start mb-2">
+                                    <div>
+                                        <p className="font-semibold">{review.author.name}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {new Date(review.createdAt).toLocaleDateString()}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-1 bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-sm font-bold">
+                                        <span>★</span> {review.rating}
+                                    </div>
+                                </div>
+                                
+                                <div className="flex gap-4 text-xs text-muted-foreground mb-3">
+                                    <span className="flex items-center gap-1">Servicio: <b className="text-foreground">{review.ratingService}</b></span>
+                                    <span className="flex items-center gap-1">Precio: <b className="text-foreground">{review.ratingPrice}</b></span>
+                                    <span className="flex items-center gap-1">Calidad: <b className="text-foreground">{review.ratingQuality}</b></span>
+                                </div>
+
+                                {review.comentario && (
+                                    <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
+                                            &quot;{review.comentario}&quot;
+                                    </p>
+                                )}
+                            </div>
+                        ))
+                    ) : (
+                        <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
+                            <p>Aún no has recibido reseñas.</p>
+                        </div>
+                    )}
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {user?.role === 'OWNER' && !oficio && (
+        <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
+          <CardContent className="p-6 flex flex-col items-center text-center gap-4">
+            <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
+              <Briefcase className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="font-bold text-lg">Perfil Incompleto</h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
+                Eres un usuario profesional pero aún no has registrado los datos de tu oficio.
+              </p>
+            </div>
+            <Button className="rounded-full">Completar Perfil de Negocio</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* SOLICITUDES DE SERVICIO */}
+      {user && (
+        <ServiceRequestsList role={user.role as 'USER' | 'OWNER'} />
+      )}
+
+      {/* SOLICITUDES DE EMPLEO (SOLO OWNERS) */}
+      {user?.role === 'OWNER' && (
+        <div className="mt-8">
+            <h2 className="text-2xl font-bold mb-4">Gestión de Empleos</h2>
+            <EmployerApplications />
+        </div>
+      )}
+
+    </div>
+  );
+}

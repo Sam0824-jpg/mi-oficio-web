@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +15,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+import { UserMenu } from "@/components/UserMenu";
+import { Navbar } from "@/components/Navbar";
+
 export const metadata: Metadata = {
-  title: "Oficios de Mi Ciudad",
+  title: "FyNe - Find your need",
   description: "Encuentra y publica servicios en tu ciudad",
 };
 
@@ -25,25 +30,70 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-background text-foreground`}>
         {/* HEADER */}
-        <header className="bg-white shadow p-4">
-          <nav className="max-w-5xl mx-auto flex justify-between items-center">
-            <Link href="/" className="font-bold text-lg">Oficios de Mi Ciudad</Link>
-            <div className="space-x-4">
-              <Link href="/">Inicio</Link>
-              <Link href="/oficios/carpintería">Categorías</Link>
-              <Link href="/login">Iniciar Sesión</Link>
+        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <div className="container mx-auto flex h-16 items-center justify-between px-4">
+            <div className="flex items-center gap-6">
+              <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
+                FyNe
+              </Link>
+              <Navbar />
             </div>
-          </nav>
+
+            <div className="flex items-center gap-4">
+              <UserMenu />
+              <Button variant="ghost" size="icon" className="md:hidden">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Menú</span>
+              </Button>
+            </div>
+          </div>
         </header>
 
         {/* CONTENIDO PRINCIPAL */}
-        <main className="max-w-5xl mx-auto p-6">{children}</main>
+        <main className="flex-1 w-full">
+          {children}
+        </main>
 
         {/* FOOTER */}
-        <footer className="bg-gray-100 text-center p-4 mt-12 text-sm text-gray-500">
-          &copy; 2025 Mi Ciudad - Plataforma de Oficios
+        <footer className="border-t bg-muted/40">
+          <div className="container mx-auto py-10 px-4 md:px-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+              <div className="space-y-3">
+                <h3 className="text-lg font-bold">FyNe</h3>
+                <p className="text-sm text-muted-foreground">
+                  Conectando profesionales con clientes en tu ciudad. Rápido, seguro y confiable.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-3">Plataforma</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li><Link href="/about" className="hover:text-foreground">Sobre Nosotros</Link></li>
+                  <li><Link href="/pricing" className="hover:text-foreground">Precios</Link></li>
+                  <li><Link href="/blog" className="hover:text-foreground">Blog</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-3">Soporte</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li><Link href="/help" className="hover:text-foreground">Centro de Ayuda</Link></li>
+                  <li><Link href="/terms" className="hover:text-foreground">Términos y Condiciones</Link></li>
+                  <li><Link href="/privacy" className="hover:text-foreground">Privacidad</Link></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-3">Contacto</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li>contacto@fyne.com</li>
+                  <li>+52 55 1234 5678</li>
+                </ul>
+              </div>
+            </div>
+            <div className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
+              &copy; {new Date().getFullYear()} FyNe. Todos los derechos reservados.
+            </div>
+          </div>
         </footer>
       </body>
     </html>

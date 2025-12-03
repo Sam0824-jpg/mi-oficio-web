@@ -1,0 +1,327 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  // Esta línea dirige la salida del cliente de Prisma, lo cual es correcto.
+  output   = "../src/generated/prisma" 
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ----------------------------------------------------
+// ENUMS
+// ----------------------------------------------------
+
+// Definición de roles de usuario
+enum UserRole {
+  USER    // Cliente que busca y contrata
+  OWNER   // Dueño del Oficio / prestador de servicio
+}
+
+// ----------------------------------------------------
+// MODELOS PRINCIPALES (AUTH Y PERFIL)
+// ----------------------------------------------------
+
+model User {
+  id            Int         @id @default(autoincrement())
+  email         String      @unique
+  password      String      // Almacenar el hash (bcrypt)
+  role          UserRole    @default(USER) 
+  name          String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
+  
+  // Auth fields
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  
+  // Password Reset
+  resetToken       String?
+  resetTokenExpiry DateTime?
+
+// Relaciones
+  oficios       Oficio[]    
+  // ✅ CORREGIDO: Define la relación opuesta aquí.
+  reviewsGiven  Review[] @relation("ReviewAuthor") 
+  subscriptions Subscription[] 
+  posts         Post[]
+  jobAlerts     JobAlert[]
+  requestsSent  ServiceRequest[] @relation("ClientRequests")
+  
+  // Chat Relations
+  conversationsAsUser1 Conversation[] @relation("User1")
+  conversationsAsUser2 Conversation[] @relation("User2")
+  messagesSent         Message[]      @relation("MessageSender")
+  
+  applications         JobApplication[] // Solicitudes de empleo enviadas
+}
+
+model Account {
+  id                 Int     @id @default(autoincrement())
+  userId             Int
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Oficio {
+  id            Int           @id @default(autoincrement())
+  titulo        String        // Nombre del negocio/oficio (ej: "Carpintería Veloz")
+  descripcion   String
+  logo          String?       // URL o Base64 del logo
+  
+  // Información de contacto
+  telefono      String?
+  direccionText String?       // Dirección legible para el usuario
+  facebook      String?
+  instagram     String?
+  
+  // Geolocalización (para filtro "Más cerca")
+  latitud       Float?        // Coordenada latitudinal
+  longitud      Float?        // Coordenada longitudinal
+  
+  // Estado del negocio (para filtro "Abierto hoy")
+  isOpen        Boolean       @default(true) // Estado actual manual
+  schedule      String?       // Horarios de apertura/cierre (JSON string: { "mon": { "open": "09:00", "close": "18:00" }, ... })
+  
+  // Calificación calculada (para filtro "Mejores calificaciones")
+  // Calificación calculada (para filtro "Mejores calificaciones")
+  avgRating     Float         @default(0) // Promedio de 'rating' de las reseñas
+  avgRatingPrice Float        @default(0) // Promedio de 'ratingPrice' (Mejor Precio)
+  reviewsVisible Boolean      @default(true) // Si las reseñas son públicas o privadas
+  
+  // Relaciones
+  owner         User          @relation(fields: [ownerId], references: [id])
+  ownerId       Int           // Removed @unique to allow multiple trades per user
+  
+  categories    Category[]    // Relación Muchos a Muchos: un oficio tiene muchas categorías
+  catalog       CatalogItem[] // Productos y servicios con precios
+  fotos         Foto[]        // Galería de trabajos
+  reviews       Review[]      // Reseñas que ha recibido
+  vacantes      Vacante[]     // Ofertas de empleo publicadas
+  requestsReceived ServiceRequest[]
+}
+
+// ----------------------------------------------------
+// MODELOS DE CONTENIDO Y FILTROS
+// ----------------------------------------------------
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique // Ej. Carpintería, Electricistas
+  slug      String   @unique // Ej. carpinteria (útil para URLs)
+  group     String   @default("Otros") // Grupo/Sección (ej. Construcción, Salud)
+  
+  // Relación Muchos a Muchos con Oficio
+  oficios   Oficio[]
+  jobAlerts JobAlert[]
+}
+
+model CatalogItem {
+  id          Int       @id @default(autoincrement())
+  oficioId    Int
+  oficio      Oficio    @relation(fields: [oficioId], references: [id])
+  
+  name        String
+  description String?
+  price       Float     // Para el filtro "Menor precio"
+  imageUrl    String?   // URL de la imagen del producto/servicio (Almacenada en S3/Cloudinary)
+  isProduct   Boolean   @default(false) // true para producto (ropa), false para servicio (plomería)
+}
+
+model Foto {
+  id        Int    @id @default(autoincrement())
+  url       String // URL de la imagen de trabajo (Almacenada en S3/Cloudinary)
+  oficio    Oficio @relation(fields: [oficioId], references: [id])
+  oficioId  Int
+  
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id          Int       @id @default(autoincrement())
+  rating      Int       // 1 a 5 estrellas (Promedio general)
+  ratingService Int     @default(0) // Calificación de Servicio y Atención
+  ratingPrice   Int     @default(0) // Calificación de Precio
+  ratingQuality Int     @default(0) // Calificación de Calidad
+  comentario  String?
+  
+// Autor de la reseña
+  // ✅ CORREGIDO: Usa el mismo nombre de relación aquí y establece las claves.
+  author      User      @relation("ReviewAuthor", fields: [authorId], references: [id]) 
+  authorId    Int
+  
+  // Oficio calificado
+  oficio      Oficio    @relation(fields: [oficioId], references: [id])
+  oficioId    Int
+  
+  createdAt   DateTime  @default(now())
+}
+
+// ----------------------------------------------------
+// MODELOS DE MONETIZACIÓN Y EMPLEO
+// ----------------------------------------------------
+
+model Subscription {
+  id                 Int       @id @default(autoincrement())
+  userId             Int       @unique
+  user               User      @relation(fields: [userId], references: [id])
+  
+  stripeCustomerId   String?   // ID de Stripe del usuario para pagos recurrentes
+  planType           String    // Ej. 'AD_BASIC', 'JOB_PREMIUM'
+  status             String    // Ej. 'active', 'canceled' (Estado del pago)
+  currentPeriodEnd   DateTime? // Cuándo termina el periodo de pago actual
+  
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Vacante {
+  id            Int      @id @default(autoincrement())
+  titulo        String
+  descripcion   String
+  contactEmail  String? // Email o teléfono específico para la vacante
+  
+  // Detalles del empleo
+  tipoHorario   String   @default("A tratar") // Tiempo completo, Medio tiempo, Rango, A tratar
+  rangoHoras    String?  // Ej. "09:00 - 15:00"
+  diasLaborales String   @default("[]") // JSON string con los días seleccionados
+  sueldo        String?  // Ej. "$1,200 - $1,500 / sem"
+  
+  isPremium     Boolean  @default(false) // Si es un anuncio de pago/suscripción
+  isActive      Boolean  @default(true)
+  creadoEn      DateTime @default(now())
+  
+  oficio        Oficio   @relation(fields: [oficioId], references: [id])
+  oficioId      Int
+  
+  applications  JobApplication[]
+}
+
+model Post {
+  id          Int      @id @default(autoincrement())
+  content     String
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  
+  author      User     @relation(fields: [authorId], references: [id])
+  authorId    Int
+}
+
+model JobAlert {
+  id          Int      @id @default(autoincrement())
+  email       String?  // Email to send notification to (optional if user is logged in)
+  
+  user        User?    @relation(fields: [userId], references: [id])
+  userId      Int?
+  
+  category    Category @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  
+  createdAt   DateTime @default(now())
+}
+
+model ServiceRequest {
+  id          Int      @id @default(autoincrement())
+  clientId    Int
+  client      User     @relation("ClientRequests", fields: [clientId], references: [id])
+  oficioId    Int
+  oficio      Oficio   @relation(fields: [oficioId], references: [id])
+  
+  description String
+  status      String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ----------------------------------------------------
+// MODELOS DE CHAT
+// ----------------------------------------------------
+
+model Conversation {
+  id             Int       @id @default(autoincrement())
+  
+  participant1   User      @relation("User1", fields: [participant1Id], references: [id])
+  participant1Id Int
+  
+  participant2   User      @relation("User2", fields: [participant2Id], references: [id])
+  participant2Id Int
+  
+  messages       Message[]
+  
+  lastMessageAt  DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([participant1Id, participant2Id])
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversationId Int
+  
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id])
+  senderId       Int
+  
+  content        String
+  read           Boolean      @default(false)
+  
+  createdAt      DateTime     @default(now())
+}
+
+// ----------------------------------------------------
+// MODELOS DE SOLICITUDES DE EMPLEO
+// ----------------------------------------------------
+
+enum ApplicationType {
+  DIGITAL
+  UPLOAD
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model JobApplication {
+  id            Int               @id @default(autoincrement())
+  
+  vacante       Vacante           @relation(fields: [vacanteId], references: [id])
+  vacanteId     Int
+  
+  applicant     User              @relation(fields: [applicantId], references: [id])
+  applicantId   Int
+  
+  type          ApplicationType
+  status        ApplicationStatus @default(PENDING)
+  
+  // Datos del formulario digital (JSON)
+  digitalData   String?           // JSON string: { name, address, phone, experience, education, etc. }
+  
+  // URL del archivo subido (PDF/Imagen)
+  fileUrl       String?
+  
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}

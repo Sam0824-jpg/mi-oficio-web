@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2, Send, X } from "lucide-react";
+
+interface RequestServiceButtonProps {
+    oficioId: number;
+    oficioName: string;
+}
+
+export function RequestServiceButton({ oficioId, oficioName }: RequestServiceButtonProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [description, setDescription] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [success, setSuccess] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleSubmit = async () => {
+        if (!description.trim()) {
+            setError("Por favor describe lo que necesitas.");
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                setError("Debes iniciar sesión para solicitar un servicio.");
+                setLoading(false);
+                // Optionally redirect to login
+                window.location.href = '/login';
+                return;
+            }
+
+            const res = await fetch("/api/requests", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    oficioId,
+                    description
+                })
+            });
+
+            if (res.ok) {
+                setSuccess(true);
+                setTimeout(() => {
+                    setIsOpen(false);
+                    setSuccess(false);
+                    setDescription("");
+                }, 2000);
+            } else {
+                const data = await res.json();
+                setError(data.error || "Error al enviar la solicitud.");
+            }
+        } catch (err) {
+            console.error(err);
+            setError("Error de conexión.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <>
+            <Button 
+                onClick={() => setIsOpen(true)} 
+                className="w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg transition-all hover:scale-105 active:scale-95"
+            >
+                Solicitar Servicio
+            </Button>
+
+            {isOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                    <div className="bg-background rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 border border-border/50">
+                        <div className="p-6 space-y-4">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <h3 className="text-xl font-bold">Solicitar a {oficioName}</h3>
+                                    <p className="text-sm text-muted-foreground">Describe brevemente qué necesitas.</p>
+                                </div>
+                                <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="rounded-full -mt-2 -mr-2">
+                                    <X className="h-5 w-5" />
+                                </Button>
+                            </div>
+
+                            {success ? (
+                                <div className="py-8 text-center space-y-3">
+                                    <div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
+                                        <Send className="h-8 w-8" />
+                                    </div>
+                                    <h4 className="text-lg font-semibold text-green-600">¡Solicitud Enviada!</h4>
+                                    <p className="text-sm text-muted-foreground">El profesional ha sido notificado.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Textarea 
+                                            placeholder="Ej. Necesito reparar una fuga en el baño principal..." 
+                                            value={description}
+                                            onChange={(e) => setDescription(e.target.value)}
+                                            className="min-h-[120px] resize-none text-base"
+                                        />
+                                        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
+                                    </div>
+
+                                    <div className="flex gap-3 pt-2">
+                                        <Button variant="outline" onClick={() => setIsOpen(false)} className="flex-1 rounded-full">
+                                            Cancelar
+                                        </Button>
+                                        <Button onClick={handleSubmit} disabled={loading} className="flex-1 rounded-full">
+                                            {loading ? (
+                                                <>
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    Enviando...
+                                                </>
+                                            ) : (
+                                                "Enviar Solicitud"
+                                            )}
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+}

@@ -1,58 +1,162 @@
-import Link from "next/link";
-export default function Home() {
-  const categorias = [
-    { nombre: "Carpintería", cantidad: 12 },
-    { nombre: "Plomería", cantidad: 8 },
-    { nombre: "Electricidad", cantidad: 15 },
-    { nombre: "Pintura", cantidad: 5 },
-  ];
+"use client";
 
-  const empleos = [
-    { titulo: "Ayudante de Carpintería", empresa: "Muebles Rápidos" },
-    { titulo: "Técnico Electricista", empresa: "Electro Servicios" },
-  ];
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Search, MapPin, Briefcase, User, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
+interface Post {
+  id: number;
+  content: string;
+  imageUrl?: string;
+  createdAt: string;
+  author: {
+    name: string;
+    oficios: { titulo: string }[];
+  };
+}
+
+export default function Home() {
+  const router = useRouter();
+  const [isOwner, setIsOwner] = useState(false);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    // Check if user is an owner
+    const role = localStorage.getItem('role');
+    if (role === 'OWNER') {
+      setIsOwner(true);
+    }
+
+    // Fetch posts
+    fetch('/api/posts')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) setPosts(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Error fetching posts:", err);
+        setLoading(false);
+      });
+  }, []);
 
   return (
-    <main className="max-w-5xl mx-auto p-6">
-      <header className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-800">Oficios de Mi Ciudad</h1>
-        <p className="text-gray-600 mt-2">Encuentra el servicio que necesitas o publica tu oficio</p>
-      </header>
+    <div className="flex flex-col min-h-screen bg-background">
+      {/* HERO SECTION */}
+      <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
+        
+        {/* Botón Publicar para Profesionales */}
+        {isOwner && (
+            <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
+                <Button className="rounded-full shadow-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold px-6 animate-in fade-in zoom-in duration-300">
+                    <Link href="/publicar" className="flex items-center gap-2">
+                        <Briefcase className="h-4 w-4" /> Publicar
+                    </Link>
+                </Button>
+            </div>
+        )}
 
-      <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Categorías de Oficios</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {categorias.map((cat) => (
-            <Link
-                key={cat.nombre}
-                href={`/oficios/${cat.nombre.toLowerCase()}`}
-                className="bg-blue-100 p-4 rounded shadow cursor-pointer hover:bg-blue-200 transition block"
-              >
-                <h3 className="font-semibold">{cat.nombre}</h3>
-                <p className="text-sm text-gray-700">{cat.cantidad} prestadores</p>
-              </Link>
-          ))}
+        <div className="container px-4 md:px-6 mx-auto text-center">
+          <div className="max-w-3xl mx-auto space-y-6">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-500">
+              Encuentra el <span className="text-primary">experto</span> que necesitas en tu ciudad
+            </h1>
+            <p className="text-xl text-muted-foreground md:px-10 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
+              Conectamos a profesionales calificados con personas que buscan soluciones rápidas y confiables.
+            </p>
+            
+
+          </div>
         </div>
       </section>
 
-      <section>
-        <h2 className="text-2xl font-semibold mb-4">Ofertas de Empleo</h2>
-        <ul className="space-y-4">
-          {empleos.map((empleo, idx) => (
-            <li
-              key={idx}
-              className="border p-4 rounded hover:shadow cursor-pointer transition"
-            >
-              <h3 className="font-semibold">{empleo.titulo}</h3>
-              <p className="text-gray-600">{empleo.empresa}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* FEED DE PUBLICACIONES */}
+      <section className="py-8 flex-1">
+        <div className="container px-4 md:px-6 mx-auto max-w-3xl">
+          {loading ? (
+            <div className="space-y-6">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="animate-pulse">
+                  <CardHeader className="h-20 bg-muted/50 rounded-t-xl" />
+                  <CardContent className="h-32 bg-muted/30" />
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Anuncios Fijos (Ejemplo) */}
+              <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
+                  <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                          <div className="p-3 bg-white/10 rounded-full">
+                              <Briefcase className="h-6 w-6 text-blue-300" />
+                          </div>
+                          <div>
+                              <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
+                              <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
+                              {!isOwner && (
+                                <Button size="sm" variant="secondary" className="rounded-full font-bold text-blue-900" asChild>
+                                    <Link href="/register">Registrarme como Profesional</Link>
+                                </Button>
+                              )}
+                          </div>
+                      </div>
+                  </CardContent>
+              </Card>
 
-      <footer className="mt-16 text-center text-gray-500">
-        &copy; 2025 Mi Ciudad - Plataforma de Oficios
-      </footer>
-    </main>
+              {posts.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <p>No hay publicaciones recientes.</p>
+                </div>
+              ) : (
+                posts.map((post) => (
+                  <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+                    <CardHeader className="flex flex-row items-start gap-4 pb-3">
+                      <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border">
+                        <User className="h-6 w-6" />
+                      </div>
+                      <div className="flex flex-col">
+                        {/* 1. Nombre de la empresa (Titulo del Oficio) */}
+                        <h3 className="font-bold text-lg leading-tight text-primary">
+                            {post.author.oficios[0]?.titulo || "Empresa / Profesional"}
+                        </h3>
+                        {/* 2. Nombre del profesional */}
+                        <span className="text-sm text-muted-foreground font-medium">
+                            {post.author.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground/70 flex items-center gap-1 mt-1">
+                           <Clock className="h-3 w-3" /> {new Date(post.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pb-4 space-y-4">
+                      {/* 3. Texto de descripcion */}
+                      <p className="text-base whitespace-pre-wrap leading-relaxed">{post.content}</p>
+                      
+                      {/* 4. Imagen de publicidad */}
+                      {post.imageUrl && (
+                        <div className="rounded-xl overflow-hidden border border-border/50">
+                          <img src={post.imageUrl} alt="Publicidad" className="w-full h-auto object-cover max-h-[500px]" />
+                        </div>
+                      )}
+                    </CardContent>
+                    <CardFooter className="pt-0 flex justify-end pb-4 px-6">
+                       <Button variant="outline" size="sm" className="rounded-full" asChild>
+                          <Link href={`/profile`}>Ver Perfil</Link>
+                       </Button>
+                    </CardFooter>
+                  </Card>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

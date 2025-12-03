@@ -1,0 +1,131 @@
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Send, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface Message {
+  id: number;
+  content: string;
+  senderId: number;
+  createdAt: string;
+}
+
+interface ChatWindowProps {
+  conversationId: number;
+  otherUser: { name: string; image: string | null };
+  currentUserId: number;
+}
+
+export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWindowProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const fetchMessages = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMessages(data);
+      }
+    } catch (error) {
+      console.error("Error fetching messages", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMessages();
+    // Poll for new messages every 5 seconds
+    const interval = setInterval(fetchMessages, 5000);
+    return () => clearInterval(interval);
+  }, [conversationId]);
+
+  useEffect(() => {
+    // Scroll to bottom on new messages
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim()) return;
+
+    setSending(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/conversations/${conversationId}/messages`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ content: newMessage })
+      });
+
+      if (res.ok) {
+        const message = await res.json();
+        setMessages([...messages, message]);
+        setNewMessage("");
+      }
+    } catch (error) {
+      console.error("Error sending message", error);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="p-4 border-b flex items-center gap-3 bg-background/50 backdrop-blur-sm">
+        <h3 className="font-bold text-lg">{otherUser.name}</h3>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={scrollRef}>
+        {loading ? (
+          <div className="flex justify-center py-10">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="text-center py-10 text-muted-foreground text-sm">
+            No hay mensajes aún. ¡Saluda! 👋
+          </div>
+        ) : (
+          messages.map((msg) => {
+            const isMe = msg.senderId === currentUserId;
+            return (
+              <div key={msg.id} className={cn("flex", isMe ? "justify-end" : "justify-start")}>
+                <div className={cn(
+                  "max-w-[75%] px-4 py-2 rounded-2xl text-sm",
+                  isMe ? "bg-primary text-primary-foreground rounded-br-none" : "bg-muted rounded-bl-none"
+                )}>
+                  {msg.content}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      <form onSubmit={handleSend} className="p-4 border-t bg-background flex gap-2">
+        <Input 
+          value={newMessage}
+          onChange={(e) => setNewMessage(e.target.value)}
+          placeholder="Escribe un mensaje..."
+          className="rounded-full"
+        />
+        <Button type="submit" size="icon" className="rounded-full" disabled={sending || !newMessage.trim()}>
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        </Button>
+      </form>
+    </div>
+  );
+}

@@ -1,0 +1,581 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { User, Briefcase, ArrowLeft, Loader2, MapPin, Upload, X } from "lucide-react";
+
+const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
+  ssr: false,
+  loading: () => <div className="h-[400px] w-full bg-muted animate-pulse flex items-center justify-center">Cargando mapa...</div>
+});
+
+import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
+
+interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  group?: string;
+}
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [showMapModal, setShowMapModal] = useState(false);
+  
+  // New Category State
+  const [isAddingNewCategory, setIsAddingNewCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryGroup, setNewCategoryGroup] = useState("");
+  const [availableGroups, setAvailableGroups] = useState<string[]>([]);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: ""
+  });
+
+  const [oficioData, setOficioData] = useState({
+    categorySlug: "",
+    titulo: "",
+    direccionText: "",
+    facebook: "",
+    instagram: "",
+    telefono: "",
+    descripcion: "",
+    logo: "",
+    lat: "",
+    lng: "",
+    schedule: {
+        mon: { open: "09:00", close: "18:00", active: true },
+        tue: { open: "09:00", close: "18:00", active: true },
+        wed: { open: "09:00", close: "18:00", active: true },
+        thu: { open: "09:00", close: "18:00", active: true },
+        fri: { open: "09:00", close: "18:00", active: true },
+        sat: { open: "10:00", close: "14:00", active: true },
+        sun: { open: "00:00", close: "00:00", active: false }
+    }
+  });
+
+  useEffect(() => {
+    // Fetch categories for the dropdown
+    fetch("/api/categories")
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          setCategories(data);
+          // Extract unique groups
+          const groups = Array.from(new Set(data.map((c: Category) => c.group).filter(Boolean))) as string[];
+          setAvailableGroups(groups.sort());
+        }
+      })
+      .catch(err => console.error("Error loading categories:", err));
+  }, []);
+
+  const handleRoleSelect = (selectedRole: "USER" | "OWNER") => {
+    setRole(selectedRole);
+    setStep(2);
+    setError(null);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.id]: e.target.value
+    });
+  };
+
+  const handleOficioChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    if (e.target.id === "categorySlug") {
+        if (e.target.value === "new-category") {
+            setIsAddingNewCategory(true);
+            setOficioData({ ...oficioData, categorySlug: "" });
+            return;
+        } else {
+            setIsAddingNewCategory(false);
+        }
+    }
+
+    setOficioData({
+      ...oficioData,
+      [e.target.id]: e.target.value
+    });
+
+  };
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+        if (file.size > 2 * 1024 * 1024) { // 2MB limit
+            alert("La imagen es demasiado grande. Máximo 2MB.");
+            return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setOficioData(prev => ({ ...prev, logo: reader.result as string }));
+        };
+        reader.readAsDataURL(file);
+    }
+  };
+
+  const handleNextStep = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (role === "OWNER") {
+      setStep(3);
+    } else {
+      handleSubmit(e);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const payload: Record<string, unknown> = {
+        ...formData,
+        role
+      };
+
+      let finalCategorySlug = oficioData.categorySlug;
+
+      if (role === "OWNER") {
+        if (isAddingNewCategory) {
+            if (!newCategoryName || !newCategoryGroup) {
+                throw new Error("Por favor completa los datos del nuevo oficio");
+            }
+            // Create new category
+            const catRes = await fetch("/api/categories", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
+            });
+            
+            if (!catRes.ok) throw new Error("Error al crear la categoría");
+            
+            const newCat = await catRes.json();
+            finalCategorySlug = newCat.slug;
+        }
+
+        payload.oficioData = {
+            ...oficioData,
+            categorySlug: finalCategorySlug
+        };
+      }
+
+      const res = await fetch("/api/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Error al registrarse");
+      }
+
+      // Auto-login after registration
+      const loginRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formData.email, password: formData.password }),
+      });
+
+      if (loginRes.ok) {
+        const loginData = await loginRes.json();
+        localStorage.setItem('token', loginData.token);
+        localStorage.setItem('role', loginData.role);
+        localStorage.setItem('userId', String(loginData.userId));
+        
+        // Redirect to profile
+        window.location.href = '/profile';
+      } else {
+        // Fallback if auto-login fails
+        router.push("/login?registered=true");
+      }
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error desconocido");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1">
+          {step > 1 && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="absolute left-4 top-4" 
+              onClick={() => setStep(prev => (prev - 1) as 1 | 2)}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver
+            </Button>
+          )}
+          <CardTitle className="text-2xl font-bold text-center pt-2">Crear una cuenta</CardTitle>
+          <CardDescription className="text-center">
+            {step === 1 && "Selecciona cómo quieres usar FyNe"}
+            {step === 2 && "Ingresa tus datos personales"}
+            {step === 3 && "Cuéntanos sobre tu negocio"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {error && (
+            <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md text-center">
+              {error}
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="grid grid-cols-1 gap-4 pt-2">
+              <button
+                onClick={() => handleRoleSelect("USER")}
+                className="flex flex-col items-center justify-center p-6 border-2 rounded-3xl hover:border-primary hover:bg-secondary/50 transition-all duration-200 group"
+              >
+                <div className="p-4 rounded-full bg-secondary text-primary mb-4 group-hover:scale-110 transition-transform">
+                  <User className="h-8 w-8" />
+                </div>
+                <h3 className="font-bold text-lg">Cliente</h3>
+                <p className="text-sm text-muted-foreground text-center mt-1">
+                  Busco servicios y profesionales
+                </p>
+              </button>
+
+              <button
+                onClick={() => handleRoleSelect("OWNER")}
+                className="flex flex-col items-center justify-center p-6 border-2 rounded-3xl hover:border-primary hover:bg-secondary/50 transition-all duration-200 group"
+              >
+                <div className="p-4 rounded-full bg-secondary text-primary mb-4 group-hover:scale-110 transition-transform">
+                  <Briefcase className="h-8 w-8" />
+                </div>
+                <h3 className="font-bold text-lg">Profesional</h3>
+                <p className="text-sm text-muted-foreground text-center mt-1">
+                  Ofrezco mis servicios
+                </p>
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <form onSubmit={handleNextStep} className="space-y-4">
+              <div className="space-y-2">
+                <label htmlFor="name" className="text-sm font-medium leading-none">Nombre completo</label>
+                <Input 
+                  id="name" 
+                  placeholder="Juan Pérez" 
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-sm font-medium leading-none">Correo electrónico</label>
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="juan@ejemplo.com" 
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="password" className="text-sm font-medium leading-none">Contraseña</label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <Button className="w-full" disabled={isLoading}>
+                {role === "OWNER" ? "Siguiente" : (isLoading ? "Registrando..." : "Registrarse")}
+              </Button>
+            </form>
+          )}
+
+          {step === 3 && role === "OWNER" && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <label htmlFor="categorySlug" className="text-sm font-medium leading-none">Seleccione el oficio que representa</label>
+                <select
+                  id="categorySlug"
+                  className="flex h-10 w-full rounded-full border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={oficioData.categorySlug}
+                  onChange={handleOficioChange}
+                  required
+                >
+                  <option value="">Selecciona una categoría</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.slug}>
+                      {cat.name}
+                    </option>
+                  ))}
+                  <option value="new-category" className="font-bold text-primary">+ Agregar nuevo oficio...</option>
+                </select>
+              </div>
+
+              {isAddingNewCategory && (
+                <div className="p-4 border rounded-xl bg-secondary/10 space-y-3 animate-in fade-in slide-in-from-top-2">
+                    <h4 className="font-medium text-sm">Nuevo Oficio</h4>
+                    <div className="space-y-2">
+                        <label className="text-xs font-medium">Sección / Grupo</label>
+                        <select
+                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            value={newCategoryGroup}
+                            onChange={(e) => setNewCategoryGroup(e.target.value)}
+                            required
+                        >
+                            <option value="">Selecciona una sección</option>
+                            {availableGroups.map(g => (
+                                <option key={g} value={g}>{g}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-xs font-medium">Nombre del Oficio</label>
+                        <Input 
+                            placeholder="Ej. Técnico en Drones"
+                            value={newCategoryName}
+                            onChange={(e) => setNewCategoryName(e.target.value)}
+                            required
+                        />
+                    </div>
+                </div>
+              )}
+
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Logo o Foto de Perfil (Opcional)</label>
+                <div className="flex items-center gap-4">
+                    {oficioData.logo ? (
+                        <div className="relative h-20 w-20 rounded-full overflow-hidden border-2 border-primary/20">
+                            <img src={oficioData.logo} alt="Logo preview" className="h-full w-full object-cover" />
+                            <button 
+                                type="button"
+                                onClick={() => setOficioData(prev => ({ ...prev, logo: "" }))}
+                                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
+                            >
+                                <X className="h-6 w-6 text-white" />
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="h-20 w-20 rounded-full bg-secondary flex items-center justify-center border-2 border-dashed border-muted-foreground/30">
+                            <Upload className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                    )}
+                    <div className="flex-1">
+                        <Input 
+                            id="logo" 
+                            type="file" 
+                            accept="image/*"
+                            onChange={handleLogoChange}
+                            className="cursor-pointer"
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">Recomendado: Imagen cuadrada, max 2MB.</p>
+                    </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="titulo" className="text-sm font-medium leading-none">Nombre de la empresa</label>
+                <Input 
+                  id="titulo" 
+                  placeholder="Ej. Carpintería Juan" 
+                  value={oficioData.titulo}
+                  onChange={handleOficioChange}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="telefono" className="text-sm font-medium leading-none">Número telefónico</label>
+                <Input 
+                  id="telefono" 
+                  placeholder="555-123-4567" 
+                  value={oficioData.telefono}
+                  onChange={handleOficioChange}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="facebook" className="text-sm font-medium leading-none">Facebook (Opcional)</label>
+                  <Input 
+                    id="facebook" 
+                    placeholder="Link o usuario" 
+                    value={oficioData.facebook}
+                    onChange={handleOficioChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="instagram" className="text-sm font-medium leading-none">Instagram (Opcional)</label>
+                  <Input 
+                    id="instagram" 
+                    placeholder="Link o usuario" 
+                    value={oficioData.instagram}
+                    onChange={handleOficioChange}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="descripcion" className="text-sm font-medium leading-none">Descripción del Negocio (Opcional)</label>
+                <textarea 
+                  id="descripcion" 
+                  className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  placeholder="Describe tus servicios, experiencia, horarios, etc."
+                  value={oficioData.descripcion}
+                  onChange={handleOficioChange}
+                />
+              </div>
+
+              {/* Horario de Atención */}
+              <div className="pt-2">
+                <SchedulePicker 
+                  value={oficioData.schedule as unknown as Schedule}
+                  onChange={(newSchedule) => setOficioData(prev => ({ ...prev, schedule: newSchedule }))}
+                />
+              </div>
+
+              {/* Ubicación GPS */}
+              <div className="space-y-3 border-t pt-4">
+                <h4 className="font-medium">Ubicación Exacta</h4>
+                <p className="text-xs text-muted-foreground">Permite que los clientes te encuentren por cercanía.</p>
+                
+                <div className="space-y-2">
+                    {/* Opción 1: No poner ubicación */}
+                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => {
+                        setOficioData(prev => ({ ...prev, lat: "", lng: "" }));
+                    }}>
+                        <input 
+                            type="radio" 
+                            name="locationOption" 
+                            checked={!oficioData.lat} 
+                            onChange={() => {}}
+                            className="h-4 w-4 text-primary"
+                        />
+                        <span className="text-sm">No poner ubicación</span>
+                    </div>
+
+                    {/* Opción 2: Usar mi ubicación actual */}
+                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => {
+                        if (navigator.geolocation) {
+                            navigator.geolocation.getCurrentPosition(
+                                (position) => {
+                                    setOficioData(prev => ({
+                                        ...prev,
+                                        lat: position.coords.latitude.toString(),
+                                        lng: position.coords.longitude.toString()
+                                    }));
+                                },
+                                (error) => alert("No se pudo obtener la ubicación.")
+                            );
+                        }
+                    }}>
+                        <input 
+                            type="radio" 
+                            name="locationOption" 
+                            checked={!!oficioData.lat && !showMapModal} // Simple check, logic can be refined
+                            onChange={() => {}}
+                            className="h-4 w-4 text-primary"
+                        />
+                        <span className="text-sm">Usar mi ubicación actual</span>
+                    </div>
+
+                    {/* Opción 3: Seleccionar ubicación */}
+                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => setShowMapModal(true)}>
+                        <input 
+                            type="radio" 
+                            name="locationOption" 
+                            checked={false} // Always false here, map selection sets coords
+                            onChange={() => {}}
+                            className="h-4 w-4 text-primary"
+                        />
+                        <span className="text-sm">Seleccionar ubicación en el mapa</span>
+                    </div>
+                </div>
+
+                {oficioData.lat && (
+                    <p className="text-xs text-green-600 font-medium text-center mt-2">
+                        <MapPin className="inline h-3 w-3 mr-1" />
+                        Ubicación seleccionada: {parseFloat(oficioData.lat).toFixed(4)}, {parseFloat(oficioData.lng).toFixed(4)}
+                    </p>
+                )}
+              </div>
+
+              {/* Modal del Mapa */}
+              {showMapModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div className="bg-background rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+                        <div className="p-4 border-b flex justify-between items-center">
+                            <h3 className="font-bold text-lg">Seleccionar Ubicación</h3>
+                            <Button variant="ghost" size="sm" onClick={() => setShowMapModal(false)}>X</Button>
+                        </div>
+                        <div className="p-4">
+                            <LocationPickerMap 
+                                initialLat={oficioData.lat ? parseFloat(oficioData.lat) : undefined}
+                                initialLng={oficioData.lng ? parseFloat(oficioData.lng) : undefined}
+                                onLocationSelect={(lat, lng) => {
+                                    setOficioData(prev => ({
+                                        ...prev,
+                                        lat: lat.toString(),
+                                        lng: lng.toString()
+                                    }));
+                                    // Don't close immediately, let user confirm visually or click X/Confirm
+                                }}
+                            />
+                            <p className="text-xs text-muted-foreground mt-2 text-center">
+                                Haz clic en el mapa para marcar tu ubicación.
+                            </p>
+                        </div>
+                        <div className="p-4 border-t flex justify-end">
+                            <Button onClick={() => setShowMapModal(false)}>Confirmar Ubicación</Button>
+                        </div>
+                    </div>
+                </div>
+              )}
+              
+              <Button className="w-full" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Registrando...
+                  </>
+                ) : (
+                  "Finalizar Registro"
+                )}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-2">
+          <div className="text-sm text-center text-muted-foreground">
+            ¿Ya tienes una cuenta?{" "}
+            <Link href="/login" className="text-primary hover:underline">
+              Inicia sesión
+            </Link>
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}

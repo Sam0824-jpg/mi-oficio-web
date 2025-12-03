@@ -1,0 +1,63 @@
+import { Resend } from 'resend';
+
+const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789'); // Default mock key to prevent crash on init
+
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const HAS_KEY = !!process.env.RESEND_API_KEY;
+
+/**
+ * Send an email using Resend.
+ * If no API key is present (dev mode), it logs the email to console instead.
+ */
+async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
+  if (!HAS_KEY) {
+    console.log(`
+    [MOCK EMAIL] 
+    To: ${to}
+    Subject: ${subject}
+    HTML: ${html.substring(0, 100)}...
+    (Add RESEND_API_KEY to .env to send real emails)
+    `);
+    return { success: true, id: 'mock-id' };
+  }
+
+  try {
+    const data = await resend.emails.send({
+      from: 'Mi Oficio <onboarding@resend.dev>', // Default testing domain
+      to,
+      subject,
+      html,
+    });
+    return { success: true, data };
+  } catch (error) {
+    console.error('Error sending email:', error);
+    return { success: false, error };
+  }
+}
+
+export async function sendNewApplicationEmail(to: string, applicantName: string, jobTitle: string) {
+  const subject = `Nueva postulación para ${jobTitle}`;
+  const html = `
+    <h1>¡Tienes un nuevo candidato!</h1>
+    <p><strong>${applicantName}</strong> se ha postulado para tu vacante de <strong>${jobTitle}</strong>.</p>
+    <p>Ingresa a tu panel para revisar su perfil y solicitud.</p>
+    <br/>
+    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+  `;
+  return sendEmail({ to, subject, html });
+}
+
+export async function sendApplicationStatusEmail(to: string, applicantName: string, jobTitle: string, status: string) {
+  const isAccepted = status === 'ACCEPTED';
+  const subject = `Actualización de tu postulación: ${jobTitle}`;
+  
+  const html = `
+    <h1>Hola ${applicantName},</h1>
+    <p>El estado de tu postulación para <strong>${jobTitle}</strong> ha cambiado.</p>
+    <p>Nuevo estado: <strong style="color: ${isAccepted ? 'green' : 'red'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
+    ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
+    <br/>
+    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+  `;
+  return sendEmail({ to, subject, html });
+}
