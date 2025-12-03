@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { signIn } from "next-auth/react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,10 +103,10 @@ export default function LoginPage() {
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <Button variant="outline" onClick={() => window.location.href = '/api/auth/signin/google'}>
+                        <Button variant="outline" onClick={() => signIn("google", { callbackUrl: "/profile" })}>
                             Google
                         </Button>
-                        <Button variant="outline" onClick={() => window.location.href = '/api/auth/signin/facebook'}>
+                        <Button variant="outline" onClick={() => signIn("facebook", { callbackUrl: "/profile" })}>
                             Facebook
                         </Button>
                     </div>
