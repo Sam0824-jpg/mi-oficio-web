@@ -1,7 +1,7 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
 import Facebook from "next-auth/providers/facebook"
-// import { PrismaAdapter } from "@auth/prisma-adapter" // We'll implement a custom adapter or use manual linking to avoid dependency issues for now, or install @auth/prisma-adapter
+import { PrismaAdapter } from "@auth/prisma-adapter"
 import { getPrisma } from "@/lib/prisma"
 
 // Simple custom adapter to avoid installing @auth/prisma-adapter (which sometimes has version conflicts)
@@ -10,7 +10,7 @@ import { getPrisma } from "@/lib/prisma"
 // Let's assume we will install @auth/prisma-adapter.
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  // adapter: PrismaAdapter(getPrisma()), // Commented out until we install the adapter
+  adapter: PrismaAdapter(getPrisma()),
   providers: [
     Google({
         clientId: process.env.GOOGLE_CLIENT_ID,

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { User, LogOut } from "lucide-react";
+import { useSession, signOut } from "next-auth/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,19 +17,26 @@ import {
 
 export function UserMenu() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Check both localStorage (manual login) and Session (social login)
     const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
+    setIsLoggedIn(!!token || status === "authenticated");
     setIsLoading(false);
-  }, []);
+  }, [status]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Clear local storage
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("userId");
+    
+    // Sign out from NextAuth
+    await signOut({ redirect: false });
+    
     setIsLoggedIn(false);
     router.push("/");
     router.refresh();
