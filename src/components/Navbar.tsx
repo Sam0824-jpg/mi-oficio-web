@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -30,6 +31,9 @@ export function Navbar() {
           </Link>
         );
       })}
+      <div className="ml-2">
+        <ModeToggle />
+      </div>
     </nav>
   );
 }
