@@ -1,20 +1,25 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import jwt from 'jsonwebtoken';
+import { auth } from "@/auth"
 
-// Se debe usar la misma llave secreta que en el login
-const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+export default auth((req) => {
+  const isLoggedIn = !!req.auth
+  const isOnProtectedPath = ["/profile", "/publicar", "/messages"].some(path => 
+    req.nextUrl.pathname.startsWith(path)
+  );
 
-export function middleware(request: NextRequest) {
-  // Deshabilitamos la protección por middleware ya que usamos localStorage
-  // y la protección se maneja en el cliente (src/app/profile/page.tsx)
-  return NextResponse.next();
-}
+  if (isOnProtectedPath && !isLoggedIn) {
+    return Response.redirect(new URL("/login", req.nextUrl))
+  }
+})
 
-// 4. Configuración para el middleware
 export const config = {
   matcher: [
-    '/profile/:path*', // Protege /profile y todas sus subrutas
-    // '/admin/:path*', // Si tienes rutas de administración
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
-};
+}
