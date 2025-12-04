@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock } from "lucide-react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ interface OficioProfile {
   descripcion: string;
   telefono: string;
   direccionText: string | null;
+  schedule: string | null;
   facebook: string | null;
   instagram: string | null;
   categories: { name: string; slug: string }[];
@@ -182,6 +183,42 @@ export default function PublicProfilePage() {
               </p>
             </div>
 
+            </div>
+
+            {oficio.schedule && (
+                <div className="space-y-3">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <Clock className="h-5 w-5 text-primary" /> Horarios de Atención
+                    </h3>
+                    <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
+                        {(() => {
+                            try {
+                                const schedule = JSON.parse(oficio.schedule);
+                                const daysMap: Record<string, string> = {
+                                    mon: "Lunes", tue: "Martes", wed: "Miércoles", thu: "Jueves", fri: "Viernes", sat: "Sábado", sun: "Domingo"
+                                };
+                                const daysOrder = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+                                
+                                return daysOrder.map(dayKey => {
+                                    const day = schedule[dayKey];
+                                    if (!day) return null;
+                                    return (
+                                        <div key={dayKey} className="flex justify-between text-sm">
+                                            <span className="font-medium">{daysMap[dayKey]}</span>
+                                            <span className="text-muted-foreground">
+                                                {day.active ? `${day.open} - ${day.close}` : "Cerrado"}
+                                            </span>
+                                        </div>
+                                    );
+                                });
+                            } catch (e) {
+                                return <p className="text-sm text-muted-foreground">Horario no disponible</p>;
+                            }
+                        })()}
+                    </div>
+                </div>
+            )}
+            
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-3">
                 <h3 className="font-semibold text-lg flex items-center gap-2">
