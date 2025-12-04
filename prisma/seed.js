@@ -55,12 +55,6 @@ async function main() {
     { name: "Entrenador de mascotas", slug: "entrenador-mascotas", group: "Mascotas" },
     { name: "Cuidado de mascotas", slug: "cuidado-mascotas", group: "Mascotas" },
 
-    // Servicios profesionales
-    { name: "Contador", slug: "contador", group: "Servicios profesionales" },
-    { name: "Abogado", slug: "abogado", group: "Servicios profesionales" },
-    { name: "Diseñador de interiores", slug: "disenador-interiores", group: "Servicios profesionales" },
-    { name: "Asesor financiero", slug: "asesor-financiero", group: "Servicios profesionales" },
-
     // Tecnologia, digital y reparaciones
     { name: "Reparacion de linea blanca/Electrodomesticos", slug: "reparacion-electrodomesticos", group: "Tecnologia, digital y reparaciones" },
     { name: "Técnico en informática", slug: "tecnico-informatica", group: "Tecnologia, digital y reparaciones" },
