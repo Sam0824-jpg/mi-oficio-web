@@ -183,7 +183,7 @@ export default function PublicProfilePage() {
               </p>
             </div>
 
-            </div>
+
 
             {oficio.schedule && (
                 <div className="space-y-3">
