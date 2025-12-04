@@ -49,23 +49,17 @@ async function main() {
     { name: "Cuidado de adultos mayores", slug: "cuidado-adultos", group: "Servicios al hogar" },
     { name: "Niñera", slug: "ninera", group: "Servicios al hogar" },
     { name: "Cocinero / Chef a domicilio", slug: "chef-domicilio", group: "Servicios al hogar" },
-    { name: "Lavandería", slug: "lavanderia", group: "Servicios al hogar" },
-    { name: "Casa de servicio", slug: "casa-servicio", group: "Servicios al hogar" },
-    { name: "Asilo", slug: "asilo", group: "Servicios al hogar" },
 
     // Mascotas
     { name: "Veterinaria", slug: "veterinaria", group: "Mascotas" },
     { name: "Entrenador de mascotas", slug: "entrenador-mascotas", group: "Mascotas" },
     { name: "Cuidado de mascotas", slug: "cuidado-mascotas", group: "Mascotas" },
-    { name: "Paseador de mascotas", slug: "paseador-mascotas", group: "Mascotas" },
 
     // Servicios profesionales
     { name: "Contador", slug: "contador", group: "Servicios profesionales" },
     { name: "Abogado", slug: "abogado", group: "Servicios profesionales" },
     { name: "Diseñador de interiores", slug: "disenador-interiores", group: "Servicios profesionales" },
     { name: "Asesor financiero", slug: "asesor-financiero", group: "Servicios profesionales" },
-    { name: "Cable", slug: "cable", group: "Servicios profesionales" },
-    { name: "Internet", slug: "internet", group: "Servicios profesionales" },
 
     // Tecnologia, digital y reparaciones
     { name: "Reparacion de linea blanca/Electrodomesticos", slug: "reparacion-electrodomesticos", group: "Tecnologia, digital y reparaciones" },
@@ -79,15 +73,7 @@ async function main() {
 
     // Artesanales y manuales
     { name: "Sastre / Costurera", slug: "sastre", group: "Artesanales y manuales" },
-    { name: "Zapateria", slug: "zapateria", group: "Artesanales y manuales" },
     { name: "Joyería", slug: "joyeria", group: "Artesanales y manuales" },
-    { name: "Ceramista", slug: "ceramista", group: "Artesanales y manuales" },
-    { name: "Bordador", slug: "bordador", group: "Artesanales y manuales" },
-    { name: "Tejedor", slug: "tejedor", group: "Artesanales y manuales" },
-
-    // Deportes
-    { name: "Tienda deportiva", slug: "tienda-deportiva", group: "Deportes" },
-    { name: "Tienda de bicicletas", slug: "tienda-bicicletas", group: "Deportes" },
 
     // Compra/Venta
     { name: "Compra/Venta de dólar", slug: "compra-venta-dolar", group: "Compra/Venta" },
@@ -134,14 +120,11 @@ async function main() {
     { name: "Super", slug: "super", group: "Comercio general" },
     { name: "Desechables y plasticos", slug: "desechables", group: "Comercio general" },
     { name: "Lenceria", slug: "lenceria", group: "Comercio general" },
+    { name: "Zapateria", slug: "zapateria", group: "Comercio general" },
 
     // Plantas y flores
     { name: "Floreria", slug: "floreria", group: "Plantas y flores" },
     { name: "Vivero", slug: "vivero", group: "Plantas y flores" },
-
-    // Ambulante
-    { name: "Trolelotes", slug: "trolelotes", group: "Ambulante" },
-    { name: "Raspas", slug: "raspas", group: "Ambulante" },
 
     // Logística y transporte
     { name: "Chofer privado", slug: "chofer", group: "Logística y transporte" },
@@ -151,7 +134,6 @@ async function main() {
     { name: "Transportista", slug: "transportista", group: "Logística y transporte" },
     { name: "Taxi", slug: "taxi", group: "Logística y transporte" },
     { name: "Autobuses", slug: "autobuses", group: "Logística y transporte" },
-    { name: "Carga liviana", slug: "carga-liviana", group: "Logística y transporte" },
 
     // Rurales o tradicionales
     { name: "Agricultor", slug: "agricultor", group: "Rurales o tradicionales" },
@@ -162,11 +144,9 @@ async function main() {
     { name: "Medico General", slug: "medico-general", group: "Salud" },
     { name: "Enfermeria", slug: "enfermeria", group: "Salud" },
     { name: "Otorrinolaringologia", slug: "otorrino", group: "Salud" },
-    { name: "Podologia", slug: "podologia", group: "Salud" },
     { name: "Pediatria", slug: "pediatra", group: "Salud" },
     { name: "Nutricion", slug: "nutricion", group: "Salud" },
     { name: "Oftalmologia", slug: "oftalmologia", group: "Salud" },
-    { name: "Radiologia", slug: "radiologia", group: "Salud" },
     { name: "Farmaceutica", slug: "farmaceutica", group: "Salud" },
     { name: "Traumatologia", slug: "traumatologia", group: "Salud" },
     { name: "Cardiologia", slug: "cardiologia", group: "Salud" },
@@ -218,6 +198,8 @@ async function main() {
     { name: "Hotel", slug: "hotel", group: "Hospedajes" },
     { name: "Motel", slug: "motel", group: "Hospedajes" },
     { name: "Airbnb", slug: "airbnb", group: "Hospedajes" },
+    { name: "Casa de servicio", slug: "casa-servicio", group: "Hospedajes" },
+    { name: "Asilo", slug: "asilo", group: "Hospedajes" },
 
     // Tramites
     { name: "Visas", slug: "visas", group: "Tramites" },

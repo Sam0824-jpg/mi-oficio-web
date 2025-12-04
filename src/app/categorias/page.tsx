@@ -37,11 +37,11 @@ async function getCategories() {
 export default async function CategoriesPage() {
     const groupedCategories = await getCategories();
     
-    // Sort groups by total number of oficios (descending)
+    // Sort groups by total number of categories (descending)
     const sortedGroupNames = Object.keys(groupedCategories).sort((a, b) => {
-        const totalA = groupedCategories[a].reduce((sum: number, cat: any) => sum + cat.cantidad, 0);
-        const totalB = groupedCategories[b].reduce((sum: number, cat: any) => sum + cat.cantidad, 0);
-        return totalB - totalA;
+        const countA = groupedCategories[a].length;
+        const countB = groupedCategories[b].length;
+        return countB - countA;
     });
 
     return (
