@@ -38,6 +38,7 @@ interface OficioProfile {
   instagram: string | null;
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
+  servicioDomicilio: boolean;
   reviewsVisible: boolean;
   reviews: {
     id: number;
@@ -328,6 +329,21 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-2 font-medium">
                   <MapPin className="h-4 w-4 text-muted-foreground" /> 
                   {oficio.direccionText || 'No especificada'}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Servicio a Domicilio</label>
+                <div className="flex items-center gap-2 font-medium">
+                  {oficio.servicioDomicilio ? (
+                    <span className="flex items-center gap-2 text-green-600 bg-green-50 px-3 py-1 rounded-full text-sm">
+                      <Check className="h-4 w-4" /> Sí, ofrece servicio a domicilio
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2 text-muted-foreground bg-muted/30 px-3 py-1 rounded-full text-sm">
+                      <X className="h-4 w-4" /> No ofrece servicio a domicilio
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

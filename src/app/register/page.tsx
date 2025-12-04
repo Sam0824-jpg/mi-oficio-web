@@ -63,7 +63,8 @@ export default function RegisterPage() {
         fri: { open: "09:00", close: "18:00", active: true },
         sat: { open: "10:00", close: "14:00", active: true },
         sun: { open: "00:00", close: "00:00", active: false }
-    }
+    },
+    servicioDomicilio: false
   });
 
   useEffect(() => {
@@ -504,6 +505,34 @@ export default function RegisterPage() {
                   value={oficioData.descripcion}
                   onChange={handleOficioChange}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">¿Ofreces servicio a domicilio?</label>
+                <div className="flex gap-4">
+                    <button
+                        type="button"
+                        onClick={() => setOficioData(prev => ({ ...prev, servicioDomicilio: true }))}
+                        className={`flex-1 py-2 px-4 rounded-lg border-2 transition-all ${
+                            oficioData.servicioDomicilio 
+                                ? "border-primary bg-primary/10 text-primary font-bold" 
+                                : "border-muted hover:border-primary/50"
+                        }`}
+                    >
+                        Sí
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setOficioData(prev => ({ ...prev, servicioDomicilio: false }))}
+                        className={`flex-1 py-2 px-4 rounded-lg border-2 transition-all ${
+                            !oficioData.servicioDomicilio 
+                                ? "border-primary bg-primary/10 text-primary font-bold" 
+                                : "border-muted hover:border-primary/50"
+                        }`}
+                    >
+                        No
+                    </button>
+                </div>
               </div>
 
               {/* Horario de Atención */}

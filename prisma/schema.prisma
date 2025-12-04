@@ -100,6 +100,7 @@ model Oficio {
   // Estado del negocio (para filtro "Abierto hoy")
   isOpen        Boolean       @default(true) // Estado actual manual
   schedule      String?       // Horarios de apertura/cierre (JSON string: { "mon": { "open": "09:00", "close": "18:00" }, ... })
+  servicioDomicilio Boolean   @default(false) // Si ofrece servicio a domicilio
   
   // Calificación calculada (para filtro "Mejores calificaciones")
   // Calificación calculada (para filtro "Mejores calificaciones")

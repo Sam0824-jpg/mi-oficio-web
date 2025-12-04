@@ -135,7 +135,8 @@ export async function POST(req: Request) {
             categories: {
               connect: { slug: oficioData.categorySlug }
             },
-            schedule: oficioData.schedule ? JSON.stringify(oficioData.schedule) : null
+            schedule: oficioData.schedule ? JSON.stringify(oficioData.schedule) : null,
+            servicioDomicilio: oficioData.servicioDomicilio || false
           }
         });
       }
