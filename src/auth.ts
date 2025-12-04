@@ -29,9 +29,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // If user does not exist, check auth_mode cookie.
       
       if (account?.provider === "google" || account?.provider === "facebook") {
+        if (!user.email) {
+            return "/login?error=EmailRequired"; // Handle missing email
+        }
+
         const prisma = getPrisma();
         const existingUser = await prisma.user.findUnique({
-          where: { email: user.email! }
+          where: { email: user.email }
         });
 
         if (existingUser) {
