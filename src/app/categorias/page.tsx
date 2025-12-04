@@ -37,21 +37,12 @@ async function getCategories() {
 export default async function CategoriesPage() {
     const groupedCategories = await getCategories();
     
-    const groupOrder = [
-      "Construcción y mantenimiento",
-      "Automovilístico",
-      "Servicios al hogar",
-      "Servicios profesionales y técnicos",
-      "Artesanales y manuales",
-      "Comida",
-      "Comercio general",
-      "Belleza",
-      "Logística y transporte",
-      "Rurales o tradicionales",
-      "Salud",
-      "Educacion",
-      "Otros"
-    ];
+    // Sort groups by total number of oficios (descending)
+    const sortedGroupNames = Object.keys(groupedCategories).sort((a, b) => {
+        const totalA = groupedCategories[a].reduce((sum: number, cat: any) => sum + cat.cantidad, 0);
+        const totalB = groupedCategories[b].reduce((sum: number, cat: any) => sum + cat.cantidad, 0);
+        return totalB - totalA;
+    });
 
     return (
         <div className="container mx-auto py-16 px-4 md:px-6 min-h-screen">
@@ -62,7 +53,7 @@ export default async function CategoriesPage() {
                 </p>
             </div>
             
-            <CategoryList groupedCategories={groupedCategories} groupOrder={groupOrder} />
+            <CategoryList groupedCategories={groupedCategories} groupOrder={sortedGroupNames} />
         </div>
     );
 }
