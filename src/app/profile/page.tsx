@@ -64,6 +64,21 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
+  // Category Editing State
+  const [isEditingCategories, setIsEditingCategories] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
+  const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>([]);
+
+  useEffect(() => {
+    // Fetch categories
+    fetch("/api/categories")
+        .then(res => res.json())
+        .then(data => {
+            if (Array.isArray(data)) setAvailableCategories(data);
+        })
+        .catch(err => console.error("Error loading categories", err));
+  }, []);
+
   useEffect(() => {
     const fetchProfile = async () => {
       const token = localStorage.getItem('token');
@@ -135,6 +150,40 @@ export default function ProfilePage() {
       alert('Error de conexión');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveCategories = async () => {
+    setSaving(true);
+    try {
+        const token = localStorage.getItem('token');
+        const slugs = editCategories.map(c => c.slug);
+        
+        const res = await fetch('/api/users/me', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ categorySlugs: slugs })
+        });
+
+        if (res.ok) {
+            const updatedOficio = await res.json();
+            // The API returns the updated oficio, but we need to make sure 'categories' are included and populated.
+            // Our API update might just return the Oficio object. 
+            // Ideally we should reload the profile or trust the local state if the API confirms success.
+            // Let's update local state with what we have.
+            setOficio(prev => prev ? { ...prev, categories: editCategories } : null);
+            setIsEditingCategories(false);
+        } else {
+            alert('Error al guardar las categorías');
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Error de conexión');
+    } finally {
+        setSaving(false);
     }
   };
 
@@ -306,15 +355,70 @@ export default function ProfilePage() {
                 </div>
               </div>
               
-              <div className="space-y-1">
-                <label className="text-sm font-medium text-muted-foreground">Categoría</label>
-                <div className="flex flex-wrap gap-2">
-                  {oficio.categories.map((cat) => (
-                    <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm">
-                      {cat.name}
-                    </span>
-                  ))}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                    <label className="text-sm font-medium text-muted-foreground">Categorías</label>
+                    {!isEditingCategories ? (
+                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => {
+                            setEditCategories(oficio.categories);
+                            setIsEditingCategories(true);
+                        }}>
+                            <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                        </Button>
+                    ) : (
+                        <div className="flex items-center gap-1">
+                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
+                                <Check className="h-3 w-3" />
+                            </Button>
+                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600" onClick={() => setIsEditingCategories(false)}>
+                                <X className="h-3 w-3" />
+                            </Button>
+                        </div>
+                    )}
                 </div>
+                
+                {!isEditingCategories ? (
+                    <div className="flex flex-wrap gap-2">
+                    {oficio.categories.map((cat) => (
+                        <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-secondary/20">
+                        {cat.name}
+                        </span>
+                    ))}
+                    </div>
+                ) : (
+                    <div className="space-y-3 p-3 bg-muted/30 rounded-xl">
+                        <div className="flex flex-wrap gap-2">
+                            {editCategories.map((cat) => (
+                                <div key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-background flex items-center gap-2">
+                                    {cat.name}
+                                    <button onClick={() => setEditCategories(prev => prev.filter(c => c.slug !== cat.slug))} className="text-red-500 hover:text-red-700">
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="flex gap-2">
+                            <select 
+                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                onChange={(e) => {
+                                    const slug = e.target.value;
+                                    if (slug && !editCategories.find(c => c.slug === slug)) {
+                                        const cat = availableCategories.find(c => c.slug === slug);
+                                        if (cat) {
+                                            setEditCategories(prev => [...prev, cat]);
+                                        }
+                                    }
+                                    e.target.value = "";
+                                }}
+                            >
+                                <option value="">Agregar categoría...</option>
+                                {availableCategories.map(cat => (
+                                    <option key={cat.slug} value={cat.slug}>{cat.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                )}
               </div>
 
               <div className="space-y-1">

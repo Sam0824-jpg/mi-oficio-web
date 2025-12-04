@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 
     // Validación de datos de oficio si es OWNER
     if (role === UserRole.OWNER) {
-      if (!oficioData || !oficioData.categorySlug || !oficioData.titulo || !oficioData.telefono) {
+      if (!oficioData || (!oficioData.categorySlug && (!oficioData.categorySlugs || oficioData.categorySlugs.length === 0)) || !oficioData.titulo || !oficioData.telefono) {
         return NextResponse.json(
           { error: "Faltan datos del oficio (categoría, título o teléfono)." },
           { status: 400 }
@@ -133,7 +133,11 @@ export async function POST(req: Request) {
               connect: { id: newUser.id }
             },
             categories: {
-              connect: { slug: oficioData.categorySlug }
+              connect: oficioData.categorySlugs 
+                ? oficioData.categorySlugs.map((slug: string) => ({ slug }))
+                : oficioData.categorySlug 
+                    ? [{ slug: oficioData.categorySlug }] 
+                    : []
             },
             schedule: oficioData.schedule ? JSON.stringify(oficioData.schedule) : null,
             servicioDomicilio: oficioData.servicioDomicilio || false

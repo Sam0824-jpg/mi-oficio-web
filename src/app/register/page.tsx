@@ -45,7 +45,8 @@ export default function RegisterPage() {
   });
 
   const [oficioData, setOficioData] = useState({
-    categorySlug: "",
+    categorySlug: "", // Deprecated but kept for type safety if needed temporarily
+    categorySlugs: [] as string[],
     titulo: "",
     direccionText: "",
     facebook: "",
@@ -96,21 +97,34 @@ export default function RegisterPage() {
   };
 
   const handleOficioChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    if (e.target.id === "categorySlug") {
-        if (e.target.value === "new-category") {
+    if (e.target.id === "categorySelect") {
+        const value = e.target.value;
+        if (value === "new-category") {
             setIsAddingNewCategory(true);
-            setOficioData({ ...oficioData, categorySlug: "" });
             return;
-        } else {
+        } else if (value) {
             setIsAddingNewCategory(false);
+            if (!oficioData.categorySlugs.includes(value)) {
+                setOficioData(prev => ({
+                    ...prev,
+                    categorySlugs: [...prev.categorySlugs, value]
+                }));
+            }
         }
+        return;
     }
 
     setOficioData({
       ...oficioData,
       [e.target.id]: e.target.value
     });
+  };
 
+  const removeCategory = (slug: string) => {
+    setOficioData(prev => ({
+        ...prev,
+        categorySlugs: prev.categorySlugs.filter(s => s !== slug)
+    }));
   };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -151,6 +165,8 @@ export default function RegisterPage() {
       let finalCategorySlug = oficioData.categorySlug;
 
       if (role === "OWNER") {
+        let currentSlugs = [...oficioData.categorySlugs];
+
         if (isAddingNewCategory) {
             if (!newCategoryName || !newCategoryGroup) {
                 throw new Error("Por favor completa los datos del nuevo oficio");
@@ -165,12 +181,16 @@ export default function RegisterPage() {
             if (!catRes.ok) throw new Error("Error al crear la categoría");
             
             const newCat = await catRes.json();
-            finalCategorySlug = newCat.slug;
+            currentSlugs.push(newCat.slug);
+        }
+
+        if (currentSlugs.length === 0) {
+            throw new Error("Debes seleccionar al menos un oficio.");
         }
 
         payload.oficioData = {
             ...oficioData,
-            categorySlug: finalCategorySlug
+            categorySlugs: currentSlugs
         };
       }
 
@@ -374,15 +394,14 @@ export default function RegisterPage() {
           {step === 3 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="categorySlug" className="text-sm font-medium leading-none">Seleccione el oficio que representa</label>
+                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Seleccione sus oficios</label>
                 <select
-                  id="categorySlug"
+                  id="categorySelect"
                   className="flex h-10 w-full rounded-full border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  value={oficioData.categorySlug}
                   onChange={handleOficioChange}
-                  required
+                  value="" 
                 >
-                  <option value="">Selecciona una categoría</option>
+                  <option value="">Agregar oficio...</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
                       {cat.name}
@@ -390,6 +409,25 @@ export default function RegisterPage() {
                   ))}
                   <option value="new-category" className="font-bold text-primary">+ Agregar nuevo oficio...</option>
                 </select>
+
+                {/* Selected Categories List */}
+                <div className="flex flex-wrap gap-2 mt-2">
+                    {oficioData.categorySlugs.map(slug => {
+                        const cat = categories.find(c => c.slug === slug);
+                        return (
+                            <div key={slug} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-2">
+                                <span>{cat ? cat.name : slug}</span>
+                                <button 
+                                    type="button" 
+                                    onClick={() => removeCategory(slug)}
+                                    className="hover:text-red-500"
+                                >
+                                    <X className="h-3 w-3" />
+                                </button>
+                            </div>
+                        );
+                    })}
+                </div>
               </div>
 
               {isAddingNewCategory && (

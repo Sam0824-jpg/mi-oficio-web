@@ -113,9 +113,9 @@ export async function PUT(req: Request) {
 
     const userId = decoded.userId;
     const body = await req.json();
-    const { descripcion, reviewsVisible } = body;
+    const { descripcion, reviewsVisible, categorySlugs } = body;
 
-    if (descripcion === undefined && reviewsVisible === undefined) {
+    if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined) {
       return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
     }
 
@@ -135,6 +135,11 @@ export async function PUT(req: Request) {
     const dataToUpdate: any = {};
     if (descripcion !== undefined) dataToUpdate.descripcion = descripcion;
     if (reviewsVisible !== undefined) dataToUpdate.reviewsVisible = reviewsVisible;
+    if (categorySlugs !== undefined) {
+        dataToUpdate.categories = {
+            set: categorySlugs.map((slug: string) => ({ slug }))
+        };
+    }
 
     const updatedOficio = await prisma.oficio.update({
       where: { id: userOficio.id },
