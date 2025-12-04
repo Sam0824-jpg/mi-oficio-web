@@ -108,6 +108,13 @@ model Oficio {
   avgRatingPrice Float        @default(0) // Promedio de 'ratingPrice' (Mejor Precio)
   reviewsVisible Boolean      @default(true) // Si las reseñas son públicas o privadas
   
+  // Visibilidad de secciones
+  showContact   Boolean       @default(true)
+  showLocation  Boolean       @default(true)
+  showSchedule  Boolean       @default(true)
+  showSocial    Boolean       @default(true)
+  showGallery   Boolean       @default(true)
+  
   // Relaciones
   owner         User          @relation(fields: [ownerId], references: [id])
   ownerId       Int           // Removed @unique to allow multiple trades per user

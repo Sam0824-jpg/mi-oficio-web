@@ -56,11 +56,44 @@ export async function GET(
     // Estructurar la respuesta
     const oficio = user.oficios.length > 0 ? user.oficios[0] : null;
 
+    // 3. Filtrar datos según visibilidad
+    let userEmail = user.email;
+
+    if (oficio) {
+        // @ts-ignore - Prisma types might not be updated yet
+        if (!oficio.showContact) {
+            oficio.telefono = "Oculto por el profesional";
+            userEmail = "Oculto por el profesional"; 
+        }
+        // @ts-ignore
+        if (!oficio.showLocation) {
+            oficio.direccionText = "Ubicación oculta";
+            oficio.latitud = null;
+            oficio.longitud = null;
+        }
+        // @ts-ignore
+        if (!oficio.showSchedule) {
+            oficio.schedule = null;
+        }
+        // @ts-ignore
+        if (!oficio.showSocial) {
+            oficio.facebook = null;
+            oficio.instagram = null;
+        }
+        // @ts-ignore
+        if (!oficio.showGallery) {
+            oficio.fotos = [];
+        }
+        if (!oficio.reviewsVisible) {
+            oficio.reviews = [];
+        }
+    }
+
     return NextResponse.json({
       user: {
         id: user.id,
         name: user.name,
-        // email: user.email, // Omitimos email por privacidad en perfil público por ahora
+        email: userEmail, // Email might be public or not, usually public for contact if not hidden
         role: user.role,
         createdAt: user.createdAt,
       },

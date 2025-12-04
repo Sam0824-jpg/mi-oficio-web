@@ -40,6 +40,11 @@ interface OficioProfile {
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
   reviewsVisible: boolean;
+  showContact: boolean;
+  showLocation: boolean;
+  showSchedule: boolean;
+  showSocial: boolean;
+  showGallery: boolean;
   reviews: {
     id: number;
     rating: number;
@@ -170,10 +175,6 @@ export default function ProfilePage() {
 
         if (res.ok) {
             const updatedOficio = await res.json();
-            // The API returns the updated oficio, but we need to make sure 'categories' are included and populated.
-            // Our API update might just return the Oficio object. 
-            // Ideally we should reload the profile or trust the local state if the API confirms success.
-            // Let's update local state with what we have.
             setOficio(prev => prev ? { ...prev, categories: editCategories } : null);
             setIsEditingCategories(false);
         } else {
@@ -184,6 +185,33 @@ export default function ProfilePage() {
         alert('Error de conexión');
     } finally {
         setSaving(false);
+    }
+  };
+
+  const handleVisibilityChange = async (field: string, value: boolean) => {
+    // Optimistic update
+    setOficio(prev => prev ? { ...prev, [field]: value } : null);
+    
+    try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('/api/users/me', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ [field]: value })
+        });
+
+        if (!res.ok) {
+            // Revert on error
+            setOficio(prev => prev ? { ...prev, [field]: !value } : null);
+            alert("Error al actualizar la visibilidad");
+        }
+    } catch (error) {
+        console.error(error);
+        setOficio(prev => prev ? { ...prev, [field]: !value } : null);
+        alert("Error de conexión");
     }
   };
 
@@ -590,49 +618,35 @@ export default function ProfilePage() {
             </div>
 
             <div className="pt-4 border-t">
-                <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                        <label className="text-base font-medium">Mostrar Reseñas Públicamente</label>
-                        <p className="text-sm text-muted-foreground">
-                            Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.
-                        </p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                        <input 
-                            type="checkbox" 
-                            className="sr-only peer" 
-                            checked={oficio.reviewsVisible}
-                            onChange={async (e) => {
-                                const newValue = e.target.checked;
-                                setOficio(prev => prev ? { ...prev, reviewsVisible: newValue } : null);
-                                try {
-                                    const token = localStorage.getItem('token');
-                                    await fetch('/api/users/me', {
-                                        method: 'PUT',
-                                        headers: {
-                                            'Content-Type': 'application/json',
-                                            'Authorization': `Bearer ${token}`
-                                        },
-                                        body: JSON.stringify({ reviewsVisible: newValue })
-                                    });
-                                } catch (error) {
-                                    console.error("Error updating visibility", error);
-                                    // Revert on error
-                                    setOficio(prev => prev ? { ...prev, reviewsVisible: !newValue } : null);
-                                }
-                            }}
-                        />
-                        <div className={cn(
-                            "w-14 h-8 rounded-full peer peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 transition-all duration-300 border-2",
-                            oficio.reviewsVisible 
-                                ? "bg-green-500 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.4)]" 
-                                : "bg-zinc-600 border-zinc-500 hover:bg-zinc-500"
-                        )}></div>
-                        <div className={cn(
-                            "absolute top-1 left-1 bg-white border-gray-300 border rounded-full h-6 w-6 transition-all duration-300 shadow-md",
-                            oficio.reviewsVisible ? "translate-x-6 border-transparent" : "translate-x-0"
-                        )}></div>
-                    </label>
+                <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
+                <div className="space-y-4">
+                    {[
+                        { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
+                        { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
+                        { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
+                        { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
+                        { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
+                        { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
+                    ].map((item) => (
+                        <div key={item.id} className="flex items-center justify-between">
+                            <div className="space-y-0.5">
+                                <label className="text-base font-medium">{item.label}</label>
+                                <p className="text-sm text-muted-foreground">{item.desc}</p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input 
+                                    type="checkbox" 
+                                    className="sr-only peer" 
+                                    // @ts-ignore
+                                    checked={oficio[item.id]}
+                                    onChange={(e) => handleVisibilityChange(item.id, e.target.checked)}
+                                />
+                                <div className={cn(
+                                    "w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
+                                )}></div>
+                            </label>
+                        </div>
+                    ))}
                 </div>
             </div>
 

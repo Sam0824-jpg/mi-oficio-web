@@ -113,9 +113,9 @@ export async function PUT(req: Request) {
 
     const userId = decoded.userId;
     const body = await req.json();
-    const { descripcion, reviewsVisible, categorySlugs } = body;
+    const { descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery } = body;
 
-    if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined) {
+    if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined && showContact === undefined && showLocation === undefined && showSchedule === undefined && showSocial === undefined && showGallery === undefined) {
       return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
     }
 
@@ -135,6 +135,12 @@ export async function PUT(req: Request) {
     const dataToUpdate: any = {};
     if (descripcion !== undefined) dataToUpdate.descripcion = descripcion;
     if (reviewsVisible !== undefined) dataToUpdate.reviewsVisible = reviewsVisible;
+    if (showContact !== undefined) dataToUpdate.showContact = showContact;
+    if (showLocation !== undefined) dataToUpdate.showLocation = showLocation;
+    if (showSchedule !== undefined) dataToUpdate.showSchedule = showSchedule;
+    if (showSocial !== undefined) dataToUpdate.showSocial = showSocial;
+    if (showGallery !== undefined) dataToUpdate.showGallery = showGallery;
+
     if (categorySlugs !== undefined) {
         dataToUpdate.categories = {
             set: categorySlugs.map((slug: string) => ({ slug }))
