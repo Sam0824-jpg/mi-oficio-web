@@ -1,17 +1,33 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { signIn } from "next-auth/react";
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function LoginPage() {
+function LoginContent() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [status, setStatus] = useState('');
+    
+    const searchParams = useSearchParams();
+
+    useEffect(() => {
+        // Set auth_mode to login when visiting the login page
+        document.cookie = "auth_mode=login; path=/; max-age=3600";
+        
+        // Check for error param
+        const errorParam = searchParams.get('error');
+        if (errorParam === 'UnregisteredAccount') {
+            setError('Esta cuenta no está registrada. Por favor regístrate primero.');
+        } else if (errorParam === 'OAuthAccountNotLinked') {
+            setError('Este email ya está registrado con otro método. Por favor inicia sesión con ese método.');
+        }
+    }, [searchParams]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -134,5 +150,13 @@ export default function LoginPage() {
                 </CardFooter>
             </Card>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Cargando...</div>}>
+            <LoginContent />
+        </Suspense>
     );
 }
