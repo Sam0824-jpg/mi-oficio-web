@@ -35,7 +35,17 @@ export async function POST(req: Request) {
         }
 
         // 3. Comparar contraseña hasheada
-        const isPasswordValid = await bcrypt.compare(password, user.password);
+        // Si el usuario es OAuth (no tiene password), rechazar login manual
+        if (!user.password) {
+            return NextResponse.json(
+                { error: "Esta cuenta usa login social (Google/Facebook). Por favor inicia sesión con ese método." },
+                { status: 401 }
+            );
+        }
+
+        // TypeScript necesita ayuda para entender que password ya no es null
+        const userPassword: string = user.password;
+        const isPasswordValid = await bcrypt.compare(password, userPassword);
 
         if (!isPasswordValid) {
             return NextResponse.json(
