@@ -30,7 +30,7 @@ enum UserRole {
 model User {
   id            Int         @id @default(autoincrement())
   email         String      @unique
-  password      String      // Almacenar el hash (bcrypt)
+  password      String?     // Almacenar el hash (bcrypt) - Opcional para OAuth users
   role          UserRole    @default(USER) 
   name          String
   createdAt     DateTime    @default(now())

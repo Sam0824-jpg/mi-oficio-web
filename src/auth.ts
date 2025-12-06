@@ -7,16 +7,6 @@ import Google from "next-auth/providers/google"
 import Facebook from "next-auth/providers/facebook"
 import bcrypt from "bcryptjs"
 
-console.log("--- AUTH DEBUG ---");
-console.log("AUTH_SECRET loaded:", !!process.env.AUTH_SECRET);
-console.log("GOOGLE_CLIENT_ID loaded:", !!process.env.GOOGLE_CLIENT_ID);
-console.log("GOOGLE_CLIENT_SECRET loaded:", !!process.env.GOOGLE_CLIENT_SECRET);
-console.log("FACEBOOK_CLIENT_ID loaded:", !!process.env.FACEBOOK_CLIENT_ID);
-console.log("FACEBOOK_CLIENT_SECRET loaded:", !!process.env.FACEBOOK_CLIENT_SECRET);
-console.log("NODE_ENV:", process.env.NODE_ENV);
-console.log("NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
-console.log("------------------");
-
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   secret: process.env.AUTH_SECRET, // Explicitly set secret
@@ -38,9 +28,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
     Credentials({
         async authorize(credentials) {
-            console.log("Authorize callback reached");
-            console.log("AUTH_SECRET present:", !!process.env.AUTH_SECRET);
-            
             if (!credentials?.email || !credentials?.password) return null;
             
             const email = credentials.email as string;
