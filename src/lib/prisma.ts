@@ -1,24 +1,11 @@
-import { PrismaClient } from "@/generated/prisma"; // ✅ CORREGIDO: Importa desde la ruta generada
+import { PrismaClient } from "@/generated/prisma";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var prisma: PrismaClient | undefined;
-}
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
-/**
- * Devuelve la instancia de PrismaClient.
- * Reutiliza la misma instancia en desarrollo para evitar múltiples conexiones.
- */
-export const getPrisma = (): PrismaClient => {
-  if (process.env.NODE_ENV === "production") {
-    // En producción siempre creamos una nueva instancia
-    return new PrismaClient({ log: ["query"] });
-  }
+export const prisma = globalForPrisma.prisma || new PrismaClient({
+  log: ["query"],
+});
 
-  // En desarrollo, reutilizamos la instancia global
-  if (!globalThis.prisma) {
-    globalThis.prisma = new PrismaClient({ log: ["query"] });
-  }
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
-  return globalThis.prisma;
-};
+export const getPrisma = () => prisma;

@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     } catch (error) {
         console.error("Error POST /auth/login:", error);
         return NextResponse.json(
-            { error: "Error interno en el servidor." },
+            { error: `Error interno: ${(error as Error).message}` },
             { status: 500 }
         );
     }

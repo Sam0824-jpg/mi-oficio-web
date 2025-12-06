@@ -152,7 +152,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Error POST /users (registro):", error);
     return NextResponse.json(
-      { error: "Error interno al crear usuario." },
+      { error: `Error interno al crear usuario: ${(error as Error).message}` },
       { status: 500 }
     );
   }
