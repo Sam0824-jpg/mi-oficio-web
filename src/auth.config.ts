@@ -1,6 +1,4 @@
 import type { NextAuthConfig } from "next-auth"
-import Google from "next-auth/providers/google"
-import Facebook from "next-auth/providers/facebook"
 
 export const authConfig = {
   pages: {
@@ -8,21 +6,9 @@ export const authConfig = {
     error: '/login',
   },
   session: { strategy: "jwt" },
-  providers: [
-    Google({
-        clientId: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
-    Facebook({
-        clientId: process.env.FACEBOOK_CLIENT_ID,
-        clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-        authorization: {
-            params: {
-                scope: "email public_profile",
-            },
-        },
-    }),
-  ],
+  secret: process.env.AUTH_SECRET,
+  trustHost: true,
+  providers: [],
   callbacks: {
     // Basic callbacks that don't need Prisma can go here if needed for middleware
     async jwt({ token, user }) {

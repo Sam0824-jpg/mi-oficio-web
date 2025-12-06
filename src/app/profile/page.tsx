@@ -86,21 +86,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('token');
-      console.log("ProfilePage: Token found:", token ? "Yes" : "No");
-      
-      if (!token) {
-        console.log("ProfilePage: No token, redirecting to login");
-        router.push('/login');
-        return;
-      }
-
       try {
-        const res = await fetch('/api/users/me', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
+        const res = await fetch('/api/users/me');
         
         console.log("ProfilePage: API Response status:", res.status);
 
@@ -114,7 +101,7 @@ export default function ProfilePage() {
         } else {
           if (res.status === 401) {
             console.log("ProfilePage: 401 Unauthorized, clearing token and redirecting");
-            localStorage.removeItem('token');
+            // localStorage.removeItem('token'); // No longer needed
             router.push('/login');
           }
           setError('No se pudo cargar el perfil.');
@@ -133,12 +120,10 @@ export default function ProfilePage() {
   const handleSaveDescription = async () => {
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
       const res = await fetch('/api/users/me', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ descripcion: editDescription })
       });
@@ -161,14 +146,12 @@ export default function ProfilePage() {
   const handleSaveCategories = async () => {
     setSaving(true);
     try {
-        const token = localStorage.getItem('token');
         const slugs = editCategories.map(c => c.slug);
         
         const res = await fetch('/api/users/me', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify({ categorySlugs: slugs })
         });
@@ -193,12 +176,10 @@ export default function ProfilePage() {
     setOficio(prev => prev ? { ...prev, [field]: value } : null);
     
     try {
-        const token = localStorage.getItem('token');
         const res = await fetch('/api/users/me', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify({ [field]: value })
         });
@@ -239,12 +220,10 @@ export default function ProfilePage() {
         const { url } = await uploadRes.json();
 
         // 2. Save to DB
-        const token = localStorage.getItem("token");
         const dbRes = await fetch("/api/oficios/gallery", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
             },
             body: JSON.stringify({ url })
         });
@@ -266,10 +245,9 @@ export default function ProfilePage() {
     if (!confirm("¿Estás seguro de eliminar esta foto?")) return;
 
     try {
-        const token = localStorage.getItem("token");
         const res = await fetch(`/api/oficios/gallery?id=${photoId}`, {
             method: "DELETE",
-            headers: { "Authorization": `Bearer ${token}` }
+            headers: { }
         });
 
         if (res.ok) {

@@ -2,10 +2,70 @@ import NextAuth from "next-auth"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { getPrisma } from "@/lib/prisma"
 import { authConfig } from "./auth.config"
+import Credentials from "next-auth/providers/credentials"
+import Google from "next-auth/providers/google"
+import Facebook from "next-auth/providers/facebook"
+import bcrypt from "bcryptjs"
+
+console.log("--- AUTH DEBUG ---");
+console.log("AUTH_SECRET loaded:", !!process.env.AUTH_SECRET);
+console.log("GOOGLE_CLIENT_ID loaded:", !!process.env.GOOGLE_CLIENT_ID);
+console.log("GOOGLE_CLIENT_SECRET loaded:", !!process.env.GOOGLE_CLIENT_SECRET);
+console.log("FACEBOOK_CLIENT_ID loaded:", !!process.env.FACEBOOK_CLIENT_ID);
+console.log("FACEBOOK_CLIENT_SECRET loaded:", !!process.env.FACEBOOK_CLIENT_SECRET);
+console.log("NODE_ENV:", process.env.NODE_ENV);
+console.log("NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
+console.log("------------------");
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
+  secret: process.env.AUTH_SECRET, // Explicitly set secret
+  trustHost: true, // Trust host for localhost/Vercel
   adapter: PrismaAdapter(getPrisma()),
+  providers: [
+    Google({
+        clientId: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    }),
+    Facebook({
+        clientId: process.env.FACEBOOK_CLIENT_ID,
+        clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+        authorization: {
+            params: {
+                scope: "email public_profile",
+            },
+        },
+    }),
+    Credentials({
+        async authorize(credentials) {
+            console.log("Authorize callback reached");
+            console.log("AUTH_SECRET present:", !!process.env.AUTH_SECRET);
+            
+            if (!credentials?.email || !credentials?.password) return null;
+            
+            const email = credentials.email as string;
+            const password = credentials.password as string;
+
+            const prisma = getPrisma();
+            const user = await prisma.user.findUnique({ 
+                where: { email } 
+            });
+
+            if (!user || !user.password) {
+                return null;
+            }
+
+            const passwordsMatch = await bcrypt.compare(password, user.password);
+
+            if (passwordsMatch) {
+                return { ...user, id: String(user.id) };
+            }
+
+            console.log("Invalid credentials");
+            return null;
+        },
+    })
+  ],
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account, profile }) {
@@ -48,6 +108,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     // We need to re-declare these to ensure they are used with the adapter context if needed,
     // although merging ...authConfig.callbacks should work for jwt/session.
     // However, the signIn callback above overrides the one in authConfig (if it existed).
+    async jwt({ token, user }) {
+        if (user) {
+            token.id = user.id;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            token.role = (user as any).role;
+        }
+        return token;
+    },
+    async session({ session, token }) {
+      if (session.user && token.sub) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (session.user as any).id = token.sub;
+        if (token.role) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (session.user as any).role = token.role;
+        }
+      }
+      return session;
+    }
   },
   events: {
     async createUser({ user }) {

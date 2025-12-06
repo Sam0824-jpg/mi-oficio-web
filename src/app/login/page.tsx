@@ -38,27 +38,23 @@ function LoginContent() {
         setStatus('Iniciando sesión...');
 
         try {
-            const res = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
+            const res = await signIn("credentials", {
+                redirect: false,
+                email,
+                password,
             });
 
-            const data = await res.json();
-            
-            if (res.ok) {
-                localStorage.setItem('token', data.token);
-                // Guardamos el rol también por si acaso
-                localStorage.setItem('role', data.role);
-                localStorage.setItem('userId', String(data.userId));
-                
-                setStatus(`Login exitoso. Redirigiendo...`);
-                
-                // Forzamos la recarga para actualizar el UserMenu
-                window.location.href = '/profile';
-            } else {
-                setError(data.error || 'Fallo al iniciar sesión.');
+            if (res?.error) {
+                if (res.error === "CredentialsSignin") {
+                    setError("Credenciales incorrectas.");
+                } else {
+                    setError("Error al iniciar sesión.");
+                }
                 setStatus('');
+            } else {
+                setStatus(`Login exitoso. Redirigiendo...`);
+                // Force reload to ensure session is picked up
+                window.location.href = '/profile';
             }
         } catch {
             setError('Ocurrió un error inesperado.');

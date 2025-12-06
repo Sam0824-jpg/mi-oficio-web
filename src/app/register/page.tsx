@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -209,18 +210,13 @@ export default function RegisterPage() {
       }
 
       // Auto-login after registration
-      const loginRes = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email, password: formData.password }),
+      const loginRes = await signIn("credentials", {
+        redirect: false,
+        email: formData.email,
+        password: formData.password
       });
 
-      if (loginRes.ok) {
-        const loginData = await loginRes.json();
-        localStorage.setItem('token', loginData.token);
-        localStorage.setItem('role', loginData.role);
-        localStorage.setItem('userId', String(loginData.userId));
-        
+      if (loginRes?.ok && !loginRes.error) {
         // Redirect to profile
         window.location.href = '/profile';
       } else {

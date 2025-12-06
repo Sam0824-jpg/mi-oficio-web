@@ -1,39 +1,21 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+import { auth } from "@/auth";
 
 export async function GET(req: Request) {
   try {
-    // 1. Obtener el token del header Authorization
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    const session = await auth();
+    if (!session?.user?.email) {
       return NextResponse.json(
-        { error: "No autorizado. Token faltante o inválido." },
+        { error: "No autorizado." },
         { status: 401 }
       );
     }
-
-    const token = authHeader.split(" ")[1];
-
-    // 2. Verificar el token
-    let decoded: { userId: number } | null = null;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET) as { userId: number };
-    } catch {
-      return NextResponse.json(
-        { error: "Token inválido o expirado." },
-        { status: 401 }
-      );
-    }
-
-    const userId = decoded.userId;
 
     // 3. Buscar usuario y datos relacionados
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { email: session.user.email },
       select: {
         id: true,
         name: true,
@@ -97,21 +79,11 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    // 1. Verificar autenticación
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    const session = await auth();
+    if (!session?.user?.email) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
-    const token = authHeader.split(" ")[1];
-    let decoded: { userId: number } | null = null;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET) as { userId: number };
-    } catch {
-      return NextResponse.json({ error: "Token inválido" }, { status: 401 });
-    }
-
-    const userId = decoded.userId;
     const body = await req.json();
     const { descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery } = body;
 
@@ -120,6 +92,13 @@ export async function PUT(req: Request) {
     }
 
     const prisma = getPrisma();
+    
+    // Get user ID from DB to be safe
+    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    
+    const userId = user.id;
+
 
     // 2. Buscar el oficio del usuario
     const userOficio = await prisma.oficio.findFirst({
