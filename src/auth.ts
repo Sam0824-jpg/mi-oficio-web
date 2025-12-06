@@ -1,35 +1,19 @@
 import NextAuth from "next-auth"
-import Google from "next-auth/providers/google"
-import Facebook from "next-auth/providers/facebook"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { getPrisma } from "@/lib/prisma"
-
-// Simple custom adapter to avoid installing @auth/prisma-adapter (which sometimes has version conflicts)
-// or we can install it. Let's try to install it in the next step if needed, but for now let's define the config.
-// Actually, for NextAuth v5, it's better to use the official adapter.
-// Let's assume we will install @auth/prisma-adapter.
+import { authConfig } from "./auth.config"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(getPrisma()),
-  providers: [
-    Google({
-        clientId: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
-    Facebook({
-        clientId: process.env.FACEBOOK_CLIENT_ID,
-        clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-    }),
-  ],
   callbacks: {
+    ...authConfig.callbacks,
     async signIn({ user, account, profile }) {
-      // Allow OAuth without checks if it's not a new user creation flow?
-      // Actually, we need to check if the user exists in the DB.
-      // If user exists, allow login.
-      // If user does not exist, check auth_mode cookie.
+      console.log("SignIn Callback:", { email: user.email, provider: account?.provider });
       
       if (account?.provider === "google" || account?.provider === "facebook") {
         if (!user.email) {
+            console.log("SignIn Error: Email missing");
             return "/login?error=EmailRequired"; // Handle missing email
         }
 
@@ -39,6 +23,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         if (existingUser) {
+          console.log("SignIn: User exists, allowing login");
           return true; // User exists, allow login
         }
 
@@ -46,39 +31,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const { cookies } = await import("next/headers");
         const cookieStore = await cookies();
         const authMode = cookieStore.get("auth_mode")?.value;
+        
+        console.log("SignIn: User does not exist. AuthMode cookie:", authMode);
 
         if (authMode === "register") {
           return true; // Allow registration
         } else {
           // Block login for unregistered users
+          console.log("SignIn: Blocking unregistered user");
           return "/login?error=UnregisteredAccount";
         }
       }
       
       return true;
     },
-    async session({ session, token, user }) {
-      // Add userId to session
-      if (session.user && token.sub) {
-        // session.user.id = token.sub; // TypeScript might complain, we'll fix types later
-        // We can also attach the role here if we want it in the session
-        if (token.role) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (session.user as any).role = token.role;
-        }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (session.user as any).id = token.sub;
-      }
-      return session;
-    },
-    async jwt({ token, user, account }) {
-        if (user) {
-            token.id = user.id;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            token.role = (user as any).role;
-        }
-        return token;
-    }
+    // We need to re-declare these to ensure they are used with the adapter context if needed,
+    // although merging ...authConfig.callbacks should work for jwt/session.
+    // However, the signIn callback above overrides the one in authConfig (if it existed).
   },
   events: {
     async createUser({ user }) {
@@ -96,10 +65,5 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             });
         }
     }
-  },
-  pages: {
-    signIn: '/login',
-    error: '/login', // Error code passed in query string as ?error=
-  },
-  session: { strategy: "jwt" } // Use JWT for simplicity with existing flow
+  }
 })

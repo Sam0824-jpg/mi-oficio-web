@@ -1,6 +1,7 @@
-import { auth } from "@/auth"
+import NextAuth from "next-auth"
+import { authConfig } from "./auth.config"
 
-export default auth((req) => {
+export default NextAuth(authConfig).auth((req) => {
   const isLoggedIn = !!req.auth
   const isOnProtectedPath = ["/profile", "/publicar", "/messages"].some(path => 
     req.nextUrl.pathname.startsWith(path)
