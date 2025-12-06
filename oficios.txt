@@ -1,0 +1,252 @@
+Ropa, calzado y accesorios
+•	Bazar
+•	Tienda de ropa
+•	Outlet
+•	Boutique
+•	Joyería
+•	Zapatería
+•	Lencería
+•	Uniformes
+Entretenimiento
+•	Cine
+•	Parque de diversiones
+•	Centro de diversiones
+Fotografia, video y edición
+•	Fotografia
+•	Videografo
+•	Edición de videos
+•	Edición de imágenes
+•	Revelado de fotos digitales
+•	Estudio fotográfico
+•	Venta de marcos
+Bordado, serigrafía y grabado
+•	Fotografia
+•	Bordado en madera
+•	Serigrafía en madera
+•	Grabado en madera
+•	Bordado textil
+•	Serigrafia textil
+
+Materiales y acabados
+•	Cementos 
+•	Venta de pisos
+•	Venta de porcelana
+•	Vidriería
+•	Ferretería
+•	Maderería
+Construcción
+•	Albañil
+•	Yesero
+•	Tablaroca
+•	Maestro de obra
+•	Arquitecto
+•	Operador de maquinaria pesada
+Instalaciones y mantenimientos
+•	Electricista
+•	Plomero
+•	Pintor
+•	Carpintero
+•	Instalador de pisos
+•	Herrero
+•	Soldador
+•	Instalador de aire acondicionado
+•	Instalador de ventanas y puertas
+•	Instalador de canceleria/aluminio
+•	Instalador de paneles solares
+•	Techador
+•	Jardinero / Podador
+•	Instalador de cámaras de seguridad
+•	Cerrajero
+•	Fumigador
+Automovilístico
+•	Mecánico automotriz
+•	Técnico en aire acondicionado automotriz
+•	Eléctrico automotriz
+•	Vulcanizador / Llantera
+•	Tapicero automotriz
+•	Lavado de autos 
+•	Soldador automotriz
+•	Hojalatero
+•	Yonke
+•	Grua
+Servicios al hogar
+•	Limpieza de casas
+•	Cuidado de adultos mayores
+•	Niñera
+•	Cocinero / Chef a domicilio
+•	Lavandería
+Mascotas
+•	Veterinaria
+•	Entrenador de mascotas
+•	Cuidado de mascotas
+•	Paseador de mascotas
+Servicios profesionales
+•	Contador
+•	Abogado
+•	Diseñador de interiores
+•	Asesor financiero
+•	Cable
+•	Internet
+Tecnología, digital y reparaciones
+•	Reparación de linea blanca/Electrodomésticos
+•	Técnico en informática
+•	Reparación de computadoras
+•	Diseñador gráfico
+•	Programador / Desarrollador web
+•	Reparación de celulares
+•	Accesorios para celulares
+Artesanales y manuales
+•	Sastre / Costurera
+•	Ceramista
+•	Tejedor
+
+Deportes
+•	Tienda deportiva
+•	Tienda de bicicletas
+•	Uniformes deportivos
+•	Accesorios deportivos
+Compra / Venta
+•	Casa de cambio
+•	Compra / Venta en general (Mercado)
+•	Compra de plásticos
+•	Compra de papel
+•	Compra de fierro
+•	Compra de carton
+•	Casa de empeño
+Comida y bebida
+•	Taqueria
+•	Restaurante
+•	Cocina economica
+•	Repostería
+•	Bar
+•	Cantina
+•	Pizzeria
+•	Neveria
+•	Tortilleria
+•	Carniceria
+•	Panadería
+•	Dulcería
+•	Cenaduria
+•	Polleria
+•	Depósito
+•	Cafeteria
+•	Aguas frescas
+•	Comida china
+•	Lonchería
+•	Quesería
+•	Tortas
+•	Tamales
+•	Purificadora
+Comercio general
+•	Tienda de abarrotes
+•	Tienda de regalos
+•	Mueblería
+•	Papelería
+•	Merceria
+•	Ciber
+•	Tienda de musica
+•	Super
+•	Supermercado
+•	Desechables y plásticos
+•	Estacionamientos
+•	Tiendas de conveniencia
+•	Tienda china
+Plantas y flores
+•	Floreria
+•	Vivero
+Ambulante
+•	Trolelotes
+•	Raspas
+Logística y transporte
+•	Chofer privado
+•	Repartidor
+•	Mudanzas
+•	Mensajería
+•	Transportista
+•	Taxi
+•	Autobuses
+•	Carga liviana
+Rurales o tradicionales
+•	Agricultor
+•	Ganadero
+•	Apicultor
+•	Forrajearía
+Salud
+•	Medico General
+•	Enfermería
+•	Otorrinolaringologia
+•	Podologia
+•	Pediatria
+•	Nutrición
+•	Oftalmologia
+•	Radiologia
+•	Farmaceutica
+•	Traumatologia
+•	Cardiologia
+•	Neurologo
+•	Geriatra
+•	Dermatologia
+•	Dentista
+•	Psicologo
+•	Psiquiatra
+•	Oculista
+•	Optica
+•	Quiropráctico
+•	Medico estetico
+•	Centro de Rehabilitación
+Educación
+•	Kinder
+•	Escuela
+•	Preparatoria
+•	Universidad
+•	Maestro particular / Tutor
+•	Idiomas
+•	Clases de musica
+Eventos
+•	DJ para eventos
+•	Sonidista
+•	Montador de escenarios
+•	Meseros
+•	Animador
+•	Mariachi
+•	Banda musical
+•	Teatro
+•	Jardin
+•	Salon
+•	Quinta 
+•	Finca
+•	Renta de mobiliario
+Belleza y cuidado personal
+•	Cosméticos
+•	Cuidado de la piel
+•	Gimnasio 
+•	Entrenador personal
+•	Entrenador
+•	Instructor de zumba/fitness
+•	Estilista
+•	Barberia
+•	Maquillista
+•	Manicurista
+•	Pedicurista
+•	Masajista
+•	Tatuajes
+•	Lashista
+•	Spa
+Hospedajes, viajes y turismo
+•	Hotel
+•	Motel
+•	Airbnb
+•	Casa de servicio
+•	Asilo
+•	Cabañas 
+•	Departamentos
+•	Agencia de viajes
+Tramites
+•	Visas
+•	Pasaportes
+•	Seguros
+Funerarios
+•	Funeraria
+•	Venta de féretros
+•	Venta de lapidas
+•	Cementerio / Panteón 
