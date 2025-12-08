@@ -101,6 +101,14 @@ export async function GET(req: Request) {
                 sortedOficios.sort((a, b) => (b.avgRatingPrice || 0) - (a.avgRatingPrice || 0));
                 break;
 
+            case 'quality_price':
+                sortedOficios.sort((a, b) => {
+                    const scoreA = ((a.avgRatingQuality || 0) + (a.avgRatingPrice || 0)) / 2;
+                    const scoreB = ((b.avgRatingQuality || 0) + (b.avgRatingPrice || 0)) / 2;
+                    return scoreB - scoreA;
+                });
+                break;
+
             case 'price':
                 sortedOficios.sort((a, b) => {
                     const minPriceA = a.catalog.reduce((min, item) => Math.min(min, item.price), Infinity);

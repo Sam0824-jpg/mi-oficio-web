@@ -5,12 +5,14 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon } from "lucide-react";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import ImageUpload from "@/components/ImageUpload";
 import { EmployerApplications } from "@/components/EmployerApplications";
+import { UserApplicationsList } from "@/components/UserApplicationsList";
+import { MessageCircle } from "lucide-react";
 
 interface UserProfile {
   id: number;
@@ -39,6 +41,7 @@ interface OficioProfile {
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
+  paymentMethods: string[];
   reviewsVisible: boolean;
   showContact: boolean;
   showLocation: boolean;
@@ -456,6 +459,36 @@ export default function ProfilePage() {
                   )}
                 </div>
               </div>
+
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Métodos de Pago</label>
+                <div className="flex flex-wrap gap-2">
+                    {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? (
+                        oficio.paymentMethods.map(method => (
+                            <span key={method} className="flex items-center gap-1 bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200">
+                                <CreditCard className="h-3 w-3" /> {method}
+                            </span>
+                        ))
+                    ) : (
+                        <span className="text-muted-foreground text-sm italic">No especificados</span>
+                    )}
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => {
+                        const newMethods = prompt("Ingresa los métodos de pago separados por coma (Ej: Efectivo, Tarjeta):", oficio.paymentMethods ? oficio.paymentMethods.join(", ") : "");
+                        if (newMethods !== null) {
+                            const methodsArray = newMethods.split(",").map(s => s.trim()).filter(Boolean);
+                            fetch('/api/users/me', {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ paymentMethods: methodsArray })
+                            }).then(res => {
+                                if(res.ok) setOficio(prev => prev ? { ...prev, paymentMethods: methodsArray } : null);
+                            });
+                        }
+                    }}>
+                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                    </Button>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -695,9 +728,42 @@ export default function ProfilePage() {
         </Card>
       )}
 
-      {/* SOLICITUDES DE SERVICIO */}
-      {user && (
-        <ServiceRequestsList role={user.role as 'USER' | 'OWNER'} />
+      {/* SOLICITUDES DE SERVICIO (SOLO OWNERS) */}
+      {user?.role === 'OWNER' && (
+        <ServiceRequestsList role="OWNER" />
+      )}
+
+      {/* SECCIÓN DE USUARIO (CLIENTE) */}
+      {user?.role === 'USER' && (
+        <div className="grid gap-8 md:grid-cols-2">
+            {/* Mis Postulaciones */}
+            <div className="space-y-4">
+                <UserApplicationsList />
+            </div>
+
+            {/* Mensajes */}
+            <div className="space-y-4">
+                <Card className="rounded-3xl border-muted/60 shadow-sm h-full">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <MessageCircle className="h-5 w-5" /> Mensajes
+                        </CardTitle>
+                        <CardDescription>Tus conversaciones con profesionales</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-center justify-center py-8 text-center space-y-4">
+                        <div className="p-4 bg-primary/10 rounded-full text-primary">
+                            <MessageCircle className="h-8 w-8" />
+                        </div>
+                        <p className="text-muted-foreground max-w-xs">
+                            Revisa tus mensajes para coordinar con los profesionales o dar seguimiento a tus empleos.
+                        </p>
+                        <Button asChild className="rounded-full w-full max-w-xs">
+                            <Link href="/messages">Ir a Mensajes</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
       )}
 
       {/* SOLICITUDES DE EMPLEO (SOLO OWNERS) */}

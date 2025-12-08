@@ -140,7 +140,8 @@ export async function POST(req: Request) {
                     : []
             },
             schedule: oficioData.schedule ? JSON.stringify(oficioData.schedule) : null,
-            servicioDomicilio: oficioData.servicioDomicilio || false
+            servicioDomicilio: oficioData.servicioDomicilio || false,
+            paymentMethods: oficioData.paymentMethods || []
           }
         });
       }

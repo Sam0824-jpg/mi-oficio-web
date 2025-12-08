@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
 
@@ -27,6 +27,7 @@ interface OficioProfile {
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   avgRating: number;
+  paymentMethods: string[];
   reviewsVisible: boolean;
   reviews: {
     id: number;
@@ -238,6 +239,21 @@ export default function PublicProfilePage() {
                     <p className="font-medium">{oficio.direccionText || 'Servicio a domicilio / Sin ubicación física'}</p>
                 </div>
               </div>
+              
+              {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
+                <div className="space-y-3 col-span-2 md:col-span-1">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                        {oficio.paymentMethods.map(method => (
+                            <span key={method} className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200 font-medium">
+                                {method}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+              )}
             </div>
 
             {(oficio.facebook || oficio.instagram) && (

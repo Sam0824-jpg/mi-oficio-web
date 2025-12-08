@@ -66,7 +66,8 @@ export default function RegisterPage() {
         sat: { open: "10:00", close: "14:00", active: true },
         sun: { open: "00:00", close: "00:00", active: false }
     },
-    servicioDomicilio: false
+    servicioDomicilio: false,
+    paymentMethods: [] as string[]
   });
 
   useEffect(() => {
@@ -566,6 +567,33 @@ export default function RegisterPage() {
                     >
                         No
                     </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Métodos de Pago Aceptados</label>
+                <div className="grid grid-cols-2 gap-2">
+                    {["Efectivo", "Tarjeta de Crédito/Débito", "Transferencia Bancaria"].map((method) => (
+                        <div key={method} className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => {
+                            setOficioData(prev => {
+                                const exists = prev.paymentMethods.includes(method);
+                                return {
+                                    ...prev,
+                                    paymentMethods: exists 
+                                        ? prev.paymentMethods.filter(m => m !== method)
+                                        : [...prev.paymentMethods, method]
+                                };
+                            });
+                        }}>
+                            <input 
+                                type="checkbox" 
+                                checked={oficioData.paymentMethods.includes(method)}
+                                onChange={() => {}} // Handled by parent div click
+                                className="h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary"
+                            />
+                            <span className="text-sm">{method}</span>
+                        </div>
+                    ))}
                 </div>
               </div>
 

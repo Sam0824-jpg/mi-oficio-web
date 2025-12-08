@@ -101,11 +101,13 @@ model Oficio {
   isOpen        Boolean       @default(true) // Estado actual manual
   schedule      String?       // Horarios de apertura/cierre (JSON string: { "mon": { "open": "09:00", "close": "18:00" }, ... })
   servicioDomicilio Boolean   @default(false) // Si ofrece servicio a domicilio
+  paymentMethods String[]      @default([])    // Métodos de pago aceptados (Efectivo, Tarjeta, Transferencia, etc.)
   
   // Calificación calculada (para filtro "Mejores calificaciones")
   // Calificación calculada (para filtro "Mejores calificaciones")
   avgRating     Float         @default(0) // Promedio de 'rating' de las reseñas
   avgRatingPrice Float        @default(0) // Promedio de 'ratingPrice' (Mejor Precio)
+  avgRatingQuality Float      @default(0) // Promedio de 'ratingQuality' (Calidad)
   reviewsVisible Boolean      @default(true) // Si las reseñas son públicas o privadas
   
   // Visibilidad de secciones

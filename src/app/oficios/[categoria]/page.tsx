@@ -37,6 +37,7 @@ export default function SearchResultsPage() {
     const [query, setQuery] = useState('');
     const [showDropdown, setShowDropdown] = useState(false);
     const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
+    const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
         if (navigator.geolocation) {
@@ -61,6 +62,7 @@ export default function SearchResultsPage() {
         
         if (query) url += `&query=${query}`;
         if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
+        if (isOpen) url += `&open=true`;
 
         try {
             const res = await fetch(url);
@@ -77,7 +79,7 @@ export default function SearchResultsPage() {
         } finally {
             setLoading(false);
         }
-    }, [categorySlug, sort, query, userLocation]);
+    }, [categorySlug, sort, query, userLocation, isOpen]);
 
     useEffect(() => {
         fetchResults();
@@ -119,9 +121,6 @@ export default function SearchResultsPage() {
                 <div className="flex gap-3">
                     <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
                         Cambiar Oficio
-                    </Button>
-                    <Button variant="outline" className="gap-2 rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
-                        <Filter className="h-4 w-4" /> Filtros Avanzados
                     </Button>
                 </div>
             </div>
@@ -172,46 +171,52 @@ export default function SearchResultsPage() {
                         )}
                     </div>
 
-                    {/* Divider (Desktop only) */}
-                    <div className="hidden md:block h-8 w-px bg-border/60 mx-2"></div>
-
-                    {/* Sort Dropdown */}
-                    <div className="w-full md:w-auto flex justify-end md:justify-start">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-14 rounded-xl px-4 font-medium text-base hover:bg-accent/5 gap-2 text-muted-foreground hover:text-foreground min-w-[140px] justify-between md:justify-center">
-                                    <span className="flex items-center gap-2">
-                                        {sort === 'none' ? 'Filtrar' : 
-                                         sort === 'rating' ? 'Calificación' : 
-                                         sort === 'rating_price' ? 'Mejor Precio' :
-                                         sort === 'distance' ? 'Distancia' : 'Filtrar'}
-                                    </span>
-                                    <ChevronDown className="h-4 w-4 opacity-50" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-[220px] rounded-xl border-border/40 bg-popover p-2">
-                                <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
-                                    <DropdownMenuRadioItem value="none" className="rounded-lg cursor-pointer py-2.5">
-                                        Ninguno
-                                    </DropdownMenuRadioItem>
-                                    <DropdownMenuRadioItem value="rating" className="rounded-lg cursor-pointer py-2.5">
-                                        Mejores Calificaciones
-                                    </DropdownMenuRadioItem>
-                                    <DropdownMenuRadioItem value="rating_price" className="rounded-lg cursor-pointer py-2.5">
-                                        Mejor Precio (Calificación)
-                                    </DropdownMenuRadioItem>
-                                    <DropdownMenuRadioItem value="distance" disabled={!userLocation} className="rounded-lg cursor-pointer py-2.5">
-                                        Más Cerca
-                                    </DropdownMenuRadioItem>
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-
                     {/* Search Button */}
                     <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full md:w-auto rounded-full px-8 h-12 text-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-md ml-0 md:ml-2 mt-2 md:mt-0">
                         Buscar
                     </Button>
+                </div>
+
+                {/* New Filters Section */}
+                <div className="flex flex-wrap gap-2 mt-4 justify-center">
+                    {[
+                        { id: 'distance', label: 'Más Cerca', icon: MapPin },
+                        { id: 'rating_price', label: 'Más Barato', icon: null },
+                        { id: 'quality_price', label: 'Calidad-Precio', icon: null },
+                        { id: 'rating', label: 'Mejor Calificación', icon: Star },
+                    ].map((filter) => (
+                        <button
+                            key={filter.id}
+                            onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
+                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                                sort === filter.id 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                    : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                            } flex items-center gap-2`}
+                        >
+                            {filter.icon && <filter.icon className="h-3.5 w-3.5" />}
+                            {filter.label}
+                        </button>
+                    ))}
+                    
+                    {/* Open Now Filter (Independent) */}
+                    <button
+                        onClick={() => {
+                            // Toggle open filter logic (needs state)
+                            // We need to add isOpen state to the component
+                            const url = new URL(window.location.href);
+                            const currentOpen = url.searchParams.get('open') === 'true';
+                            // Since we use fetchResults, we should add isOpen state
+                            setIsOpen(!isOpen);
+                        }}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                            isOpen 
+                                ? 'bg-green-600 text-white border-green-600 shadow-md' 
+                                : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                        }`}
+                    >
+                        Abierto Ahora
+                    </button>
                 </div>
             </div>
 

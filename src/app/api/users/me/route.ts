@@ -119,6 +119,7 @@ export async function PUT(req: Request) {
     if (showSchedule !== undefined) dataToUpdate.showSchedule = showSchedule;
     if (showSocial !== undefined) dataToUpdate.showSocial = showSocial;
     if (showGallery !== undefined) dataToUpdate.showGallery = showGallery;
+    if (body.paymentMethods !== undefined) dataToUpdate.paymentMethods = body.paymentMethods;
 
     if (categorySlugs !== undefined) {
         dataToUpdate.categories = {
