@@ -38,6 +38,7 @@ export default function SearchResultsPage() {
     const [showDropdown, setShowDropdown] = useState(false);
     const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
     const [isOpen, setIsOpen] = useState(false);
+    const [isNear, setIsNear] = useState(false);
 
     useEffect(() => {
         if (navigator.geolocation) {
@@ -63,6 +64,7 @@ export default function SearchResultsPage() {
         if (query) url += `&query=${query}`;
         if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
         if (isOpen) url += `&open=true`;
+        if (isNear) url += `&maxDistance=10`; // 10km radius for "Near me"
 
         try {
             const res = await fetch(url);
@@ -79,7 +81,7 @@ export default function SearchResultsPage() {
         } finally {
             setLoading(false);
         }
-    }, [categorySlug, sort, query, userLocation, isOpen]);
+    }, [categorySlug, sort, query, userLocation, isOpen, isNear]);
 
     useEffect(() => {
         fetchResults();
@@ -179,8 +181,27 @@ export default function SearchResultsPage() {
 
                 {/* New Filters Section */}
                 <div className="flex flex-wrap gap-2 mt-4 justify-center">
+                    {/* Distance Filter (Toggle) */}
+                    <button
+                        onClick={() => {
+                            const newIsNear = !isNear;
+                            setIsNear(newIsNear);
+                            // If enabling "Near me" and no sort is selected, default to distance sort?
+                            // Or just let it filter. Let's just filter for now as requested "combine with others".
+                            // If they want to sort by distance, they can select "Más Cerca" as a sort?
+                            // Wait, if "Más Cerca" is now a filter, we should probably remove it from the sort list or handle it differently.
+                            // Let's make "Más Cerca" button toggle the filter.
+                        }}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                            isNear 
+                                ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                        } flex items-center gap-2`}
+                    >
+                        <MapPin className="h-3.5 w-3.5" /> Más Cerca
+                    </button>
+
                     {[
-                        { id: 'distance', label: 'Más Cerca', icon: MapPin },
                         { id: 'rating_price', label: 'Más Barato', icon: null },
                         { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                         { id: 'rating', label: 'Mejor Calificación', icon: Star },
@@ -201,14 +222,7 @@ export default function SearchResultsPage() {
                     
                     {/* Open Now Filter (Independent) */}
                     <button
-                        onClick={() => {
-                            // Toggle open filter logic (needs state)
-                            // We need to add isOpen state to the component
-                            const url = new URL(window.location.href);
-                            const currentOpen = url.searchParams.get('open') === 'true';
-                            // Since we use fetchResults, we should add isOpen state
-                            setIsOpen(!isOpen);
-                        }}
+                        onClick={() => setIsOpen(!isOpen)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
                             isOpen 
                                 ? 'bg-green-600 text-white border-green-600 shadow-md' 

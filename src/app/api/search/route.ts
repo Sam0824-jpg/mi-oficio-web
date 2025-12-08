@@ -39,6 +39,7 @@ export async function GET(req: Request) {
     const sort = searchParams.get('sort') as string; // 'rating', 'price', 'distance'
     const query = searchParams.get('query') as string; // Búsqueda de producto/nombre
     const isOpen = searchParams.get('open') === 'true';
+    const maxDistance = parseFloat(searchParams.get('maxDistance') || '0');
 
     try {
         // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
@@ -56,8 +57,6 @@ export async function GET(req: Request) {
         }
 
         // 2. Obtener candidatos iniciales de la BD
-        // Nota: Si la BD crece mucho, esto debería moverse a un motor de búsqueda real (Elastic/Algolia)
-        // o usar Full Text Search de Postgres. Para SQLite/Prototipo, filtrar en memoria está bien.
         const allOficios = await prisma.oficio.findMany({ // eslint-disable-line
             where: whereClause,
             include: {
@@ -66,13 +65,31 @@ export async function GET(req: Request) {
             },
         }) as OficioWithRelations[];
 
-        // 3. Filtrado Avanzado en Memoria (Insensitive + Acentos)
+        // 3. Filtrado Avanzado en Memoria (Insensitive + Acentos + Distancia)
         let filteredOficios = allOficios;
+
+        // Calcular distancias primero si tenemos ubicación
+        let oficiosWithDistance: OficioWithDistance[] = allOficios.map(oficio => {
+            if (userLat && userLon && oficio.latitud && oficio.longitud) {
+                return { 
+                    ...oficio, 
+                    distance: calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud) 
+                };
+            }
+            return { ...oficio, distance: undefined };
+        });
+
+        // Filtrar por distancia si se requiere
+        if (maxDistance > 0 && userLat && userLon) {
+            oficiosWithDistance = oficiosWithDistance.filter(o => (o.distance || Infinity) <= maxDistance);
+        }
+
+        filteredOficios = oficiosWithDistance;
 
         if (query) {
             const normalizedQuery = normalizeText(query);
             
-            filteredOficios = allOficios.filter(oficio => {
+            filteredOficios = filteredOficios.filter(oficio => {
                 // Buscar en Título
                 if (normalizeText(oficio.titulo).includes(normalizedQuery)) return true;
                 
@@ -118,17 +135,8 @@ export async function GET(req: Request) {
                 break;
                 
             case 'distance':
-                if (userLat && userLon) {
-                    sortedOficios = filteredOficios
-                        .map(oficio => {
-                            if (oficio.latitud && oficio.longitud) {
-                                const distance = calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud);
-                                return { ...oficio, distance };
-                            }
-                            return { ...oficio, distance: Infinity };
-                        })
-                        .sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
-                }
+                // Ya tenemos la distancia calculada, solo ordenar
+                sortedOficios.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
                 break;
         }
 

@@ -1,0 +1,253 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign } from "lucide-react";
+import ImageUpload from "@/components/ImageUpload";
+import { optimizeImage } from "@/lib/utils";
+
+interface MarketItem {
+    id: number;
+    name: string;
+    description: string | null;
+    price: number;
+    imageUrl: string | null;
+    oficio: {
+        titulo: string;
+        telefono: string | null;
+        direccionText: string | null;
+        owner: {
+            name: string;
+            email: string;
+        }
+    }
+}
+
+export default function MercadoPage() {
+    const { data: session, status } = useSession();
+    const router = useRouter();
+    const [items, setItems] = useState<MarketItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [canPublish, setCanPublish] = useState(false);
+    
+    // Publish Form State
+    const [isPublishing, setIsPublishing] = useState(false);
+    const [newItem, setNewItem] = useState({
+        name: "",
+        description: "",
+        price: "",
+        imageUrl: ""
+    });
+    const [publishOpen, setPublishOpen] = useState(false);
+
+    useEffect(() => {
+        if (status === "unauthenticated") {
+            router.push("/login");
+            return;
+        }
+
+        if (status === "authenticated") {
+            fetchItems();
+            checkPermission();
+        }
+    }, [status, router]);
+
+    const fetchItems = async () => {
+        try {
+            const res = await fetch("/api/mercado/items");
+            if (res.ok) {
+                const data = await res.json();
+                setItems(data);
+            }
+        } catch (error) {
+            console.error("Error fetching items:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const checkPermission = async () => {
+        // We can check this by trying to hit the POST endpoint with a dummy check or just fetching user profile
+        // For now, let's fetch user profile to see if they have the category
+        try {
+            const res = await fetch("/api/users/me");
+            if (res.ok) {
+                const data = await res.json();
+                if (data.oficio && data.oficio.categories) {
+                    const hasTrade = data.oficio.categories.some((c: any) => c.name === "Compra / Venta en general");
+                    setCanPublish(hasTrade);
+                }
+            }
+        } catch (error) {
+            console.error("Error checking permission:", error);
+        }
+    };
+
+    const handlePublish = async () => {
+        if (!newItem.name || !newItem.price) return;
+        
+        setIsPublishing(true);
+        try {
+            const res = await fetch("/api/mercado/items", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newItem)
+            });
+
+            if (res.ok) {
+                setPublishOpen(false);
+                setNewItem({ name: "", description: "", price: "", imageUrl: "" });
+                fetchItems(); // Refresh list
+            } else {
+                alert("Error al publicar. Verifica que tengas el permiso necesario.");
+            }
+        } catch (error) {
+            console.error("Error publishing:", error);
+        } finally {
+            setIsPublishing(false);
+        }
+    };
+
+    if (status === "loading" || loading) {
+        return <div className="flex justify-center items-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    }
+
+    return (
+        <div className="container mx-auto p-4 md:p-8 min-h-screen">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
+                        <ShoppingBag className="h-8 w-8 text-primary" /> Mercado
+                    </h1>
+                    <p className="text-muted-foreground mt-1">
+                        Compra y venta de artículos por profesionales verificados.
+                    </p>
+                </div>
+
+                {canPublish && (
+                    <Dialog open={publishOpen} onOpenChange={setPublishOpen}>
+                        <DialogTrigger asChild>
+                            <Button className="rounded-full gap-2 shadow-lg">
+                                <Plus className="h-4 w-4" /> Publicar Artículo
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[500px]">
+                            <DialogHeader>
+                                <DialogTitle>Publicar en el Mercado</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Nombre del Artículo</label>
+                                    <Input 
+                                        placeholder="Ej. Taladro Industrial" 
+                                        value={newItem.name}
+                                        onChange={e => setNewItem({...newItem, name: e.target.value})}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Precio</label>
+                                    <div className="relative">
+                                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input 
+                                            type="number" 
+                                            placeholder="0.00" 
+                                            className="pl-9"
+                                            value={newItem.price}
+                                            onChange={e => setNewItem({...newItem, price: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Descripción</label>
+                                    <Textarea 
+                                        placeholder="Detalles del estado, características, etc." 
+                                        value={newItem.description}
+                                        onChange={e => setNewItem({...newItem, description: e.target.value})}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Foto del Artículo</label>
+                                    <ImageUpload 
+                                        value={newItem.imageUrl ? [newItem.imageUrl] : []}
+                                        onChange={(urls) => setNewItem({...newItem, imageUrl: urls[0] || ""})}
+                                        onRemove={() => setNewItem({...newItem, imageUrl: ""})}
+                                        maxFiles={1}
+                                    />
+                                </div>
+                                <Button onClick={handlePublish} disabled={isPublishing} className="w-full">
+                                    {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                    Publicar Ahora
+                                </Button>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+                )}
+            </div>
+
+            {items.length === 0 ? (
+                <div className="text-center py-20 bg-secondary/10 rounded-3xl border border-dashed border-border/40">
+                    <ShoppingBag className="h-12 w-12 mx-auto text-muted-foreground opacity-20 mb-4" />
+                    <p className="text-lg text-muted-foreground">No hay artículos publicados en este momento.</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {items.map((item) => (
+                        <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-all border-border/40 rounded-2xl flex flex-col h-full">
+                            <div className="aspect-square bg-secondary/20 relative overflow-hidden">
+                                {item.imageUrl ? (
+                                    <img 
+                                        src={optimizeImage(item.imageUrl)} 
+                                        alt={item.name}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                ) : (
+                                    <div className="flex items-center justify-center h-full text-muted-foreground/30">
+                                        <ShoppingBag className="h-12 w-12" />
+                                    </div>
+                                )}
+                                <div className="absolute top-2 right-2 bg-background/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold shadow-sm">
+                                    ${item.price.toLocaleString()}
+                                </div>
+                            </div>
+                            <CardHeader className="p-4 pb-2">
+                                <CardTitle className="text-lg line-clamp-1">{item.name}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-4 pt-0 flex-1">
+                                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                                    {item.description || "Sin descripción"}
+                                </p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
+                                    <User className="h-3 w-3" />
+                                    <span className="truncate font-medium">{item.oficio.titulo}</span>
+                                </div>
+                            </CardContent>
+                            <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5">
+                                <div className="w-full pt-3 space-y-2">
+                                    {item.oficio.telefono && (
+                                        <Button variant="outline" size="sm" className="w-full h-8 text-xs gap-2" asChild>
+                                            <a href={`tel:${item.oficio.telefono}`}>
+                                                <Phone className="h-3 w-3" /> Contactar
+                                            </a>
+                                        </Button>
+                                    )}
+                                    {item.oficio.direccionText && (
+                                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground justify-center">
+                                            <MapPin className="h-3 w-3" />
+                                            <span className="truncate max-w-[200px]">{item.oficio.direccionText}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}

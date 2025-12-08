@@ -55,6 +55,13 @@ export function UserMenu() {
             <span className="hidden sm:inline">Mi Cuenta</span>
           </Button>
         </DropdownMenuTrigger>
+        
+        <Button variant="ghost" size="sm" asChild className="rounded-full px-4 mr-2">
+            <Link href="/mercado" className="font-medium text-primary">
+                Mercado
+            </Link>
+        </Button>
+
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
           <DropdownMenuSeparator />
