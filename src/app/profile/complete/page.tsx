@@ -11,7 +11,7 @@ import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
 import ImageUpload from "@/components/ImageUpload";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "../../../components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
