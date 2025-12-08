@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
 // ✅ CORREGIDO: Importa UserRole desde la ruta generada
-import { UserRole } from "@/generated/prisma"; 
+import { UserRole } from "@prisma/client"; 
 import { geocodeAddress } from "@/lib/geocoding"; 
 
 const SALT_ROUNDS = 10; 

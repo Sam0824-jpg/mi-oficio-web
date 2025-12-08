@@ -3,8 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
-  // Esta línea dirige la salida del cliente de Prisma, lo cual es correcto.
-  output   = "../src/generated/prisma" 
+  // output   = "../src/generated/prisma" 
 }
 
 datasource db {

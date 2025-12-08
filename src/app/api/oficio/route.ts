@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { UserRole } from "@/generated/prisma"; 
+import { UserRole } from "@prisma/client"; 
 // Asume que la función de verificación de token (middleware) ya ha autenticado y proporcionado el userId
 // En una app real, obtendrías el userId del token JWT.
 

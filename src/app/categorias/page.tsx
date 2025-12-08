@@ -1,8 +1,19 @@
 import { getPrisma } from '@/lib/prisma';
 import { CategoryList } from '@/components/CategoryList';
 
+
 // Force dynamic rendering since we are querying DB directly
 export const dynamic = 'force-dynamic';
+
+type CategoryWithCount = {
+    id: number;
+    name: string;
+    slug: string;
+    group: string;
+    _count: {
+        oficios: number;
+    }
+};
 
 async function getCategories() {
     const prisma = getPrisma();
@@ -18,7 +29,7 @@ async function getCategories() {
     });
 
     // Group by 'group' field
-    const grouped = categories.reduce((acc, cat) => {
+    const grouped = categories.reduce((acc: Record<string, { slug: string; nombre: string; cantidad: number }[]>, cat: CategoryWithCount) => {
         const groupName = cat.group || "Otros";
         if (!acc[groupName]) {
             acc[groupName] = [];
@@ -29,10 +40,11 @@ async function getCategories() {
             cantidad: cat._count.oficios
         });
         return acc;
-    }, {} as Record<string, { slug: string; nombre: string; cantidad: number }[]>);
+    }, {});
 
     return grouped;
 }
+
 
 export default async function CategoriesPage() {
     const groupedCategories = await getCategories();

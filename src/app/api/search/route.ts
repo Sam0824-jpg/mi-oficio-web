@@ -2,7 +2,7 @@
 
 import { NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/prisma';
-import { Category, Oficio, CatalogItem } from '@/generated/prisma';
+import { Category, Oficio, CatalogItem } from '@prisma/client';
 
 const EARTH_RADIUS_KM = 6371; // Radio de la Tierra en kilómetros
 
