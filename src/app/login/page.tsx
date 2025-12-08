@@ -119,7 +119,7 @@ function LoginContent() {
                             </span>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4">
                         <Button 
                             variant="outline" 
                             className="w-full bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 font-medium flex items-center justify-center gap-2"
