@@ -6,10 +6,13 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
+import ImageUpload from "@/components/ImageUpload";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
   ssr: false,
@@ -144,6 +147,19 @@ export default function CompleteProfilePage() {
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Logo Upload */}
+                        <div className="flex flex-col items-center space-y-4 mb-6">
+                            <Label className="text-base font-medium">Logo del Negocio</Label>
+                            <div className="w-32 h-32">
+                                <ImageUpload 
+                                    value={oficioData.logo}
+                                    onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
+                                    onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
+                                />
+                            </div>
+                            <p className="text-xs text-muted-foreground">Sube una imagen cuadrada (PNG, JPG)</p>
+                        </div>
+
                         {/* Categorías */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Categorías (Máx 3)</label>
@@ -198,6 +214,42 @@ export default function CompleteProfilePage() {
                                 value={oficioData.descripcion}
                                 onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
                             />
+                        </div>
+
+                        {/* Redes Sociales */}
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium flex items-center gap-2">
+                                    <Facebook className="h-4 w-4 text-blue-600" /> Facebook (Opcional)
+                                </label>
+                                <Input 
+                                    placeholder="https://facebook.com/tu-pagina"
+                                    value={oficioData.facebook}
+                                    onChange={e => setOficioData({...oficioData, facebook: e.target.value})}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium flex items-center gap-2">
+                                    <Instagram className="h-4 w-4 text-pink-600" /> Instagram (Opcional)
+                                </label>
+                                <Input 
+                                    placeholder="https://instagram.com/tu-usuario"
+                                    value={oficioData.instagram}
+                                    onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Servicio a Domicilio */}
+                        <div className="flex items-center space-x-2 border p-4 rounded-lg bg-secondary/10">
+                            <Switch 
+                                id="servicio-domicilio"
+                                checked={oficioData.servicioDomicilio}
+                                onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, servicioDomicilio: checked }))}
+                            />
+                            <Label htmlFor="servicio-domicilio" className="flex items-center gap-2 cursor-pointer">
+                                <Home className="h-4 w-4" /> Ofrezco Servicio a Domicilio
+                            </Label>
                         </div>
 
                         {/* Métodos de Pago */}
