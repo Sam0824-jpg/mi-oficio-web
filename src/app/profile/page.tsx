@@ -723,7 +723,9 @@ export default function ProfilePage() {
                 Eres un usuario profesional pero aún no has registrado los datos de tu oficio.
               </p>
             </div>
-            <Button className="rounded-full">Completar Perfil de Negocio</Button>
+            <Button className="rounded-full" asChild>
+                <Link href="/profile/complete">Completar Perfil de Negocio</Link>
+            </Button>
           </CardContent>
         </Card>
       )}
