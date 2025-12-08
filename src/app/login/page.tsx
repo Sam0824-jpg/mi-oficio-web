@@ -26,6 +26,8 @@ function LoginContent() {
             setError('Esta cuenta no está registrada. Por favor regístrate primero.');
         } else if (errorParam === 'OAuthAccountNotLinked') {
             setError('Este email ya está registrado con otro método. Por favor inicia sesión con ese método.');
+        } else if (errorParam === 'Configuration') {
+            setError('Error temporal de conexión. Por favor intenta de nuevo en unos segundos.');
         } else if (errorParam) {
             // Show generic error for debugging and fallback
             setError(`Error al iniciar sesión: ${errorParam}`);
