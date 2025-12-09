@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard } from "lucide-react";
@@ -44,6 +45,7 @@ interface OficioProfile {
 export default function PublicProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [oficio, setOficio] = useState<OficioProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,12 +97,42 @@ export default function PublicProfilePage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8">
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex justify-between items-center mb-6">
         <Button variant="ghost" size="sm" asChild>
             <Link href="/" className="flex items-center gap-2">
                 <ArrowLeft className="h-4 w-4" /> Volver
             </Link>
         </Button>
+
+        {/* BOTÓN DE MENSAJE (Movido a la esquina superior derecha) */}
+        {user && user.role === 'OWNER' && (
+            <Button 
+                onClick={async () => {
+                    if (status !== "authenticated") {
+                        router.push("/login");
+                        return;
+                    }
+                    try {
+                        const res = await fetch("/api/conversations", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({ targetUserId: user.id })
+                        });
+                        if (res.ok) {
+                            router.push("/messages");
+                        }
+                    } catch (error) {
+                        console.error("Error starting chat", error);
+                    }
+                }}
+                className="rounded-full gap-2 shadow-md"
+                size="sm"
+            >
+                <MessageCircle className="h-4 w-4" /> Enviar Mensaje
+            </Button>
+        )}
       </div>
 
       {/* ENCABEZADO PRINCIPAL: INFORMACIÓN DEL NEGOCIO */}
@@ -124,34 +156,7 @@ export default function PublicProfilePage() {
                 )}
             </div>
             
-            {/* BOTÓN DE MENSAJE (Movido aquí para estar cerca del título) */}
-            <Button 
-                onClick={async () => {
-                    const token = localStorage.getItem("token");
-                    if (!token) {
-                        router.push("/login");
-                        return;
-                    }
-                    try {
-                        const res = await fetch("/api/conversations", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${token}`
-                            },
-                            body: JSON.stringify({ targetUserId: user.id })
-                        });
-                        if (res.ok) {
-                            router.push("/messages");
-                        }
-                    } catch (error) {
-                        console.error("Error starting chat", error);
-                    }
-                }}
-                className="rounded-full gap-2 shadow-md"
-            >
-                <MessageCircle className="h-4 w-4" /> Enviar Mensaje
-            </Button>
+            {/* BOTÓN DE MENSAJE (Eliminado de aquí) */}
         </div>
       ) : (
         // Fallback for non-owners or missing oficio (shouldn't happen often based on logic)

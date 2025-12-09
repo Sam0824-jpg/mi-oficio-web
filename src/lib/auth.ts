@@ -1,16 +1,15 @@
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+import { auth } from "@/auth";
+import { getPrisma } from "@/lib/prisma";
 
 export async function getCurrentUserId() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const session = await auth();
+  if (!session?.user?.email) return null;
 
-  if (!token) return null;
+  const prisma = getPrisma();
+  const user = await prisma.user.findUnique({
+    where: { email: session.user.email },
+    select: { id: true }
+  });
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "secreto_super_seguro") as { userId: number };
-    return decoded.userId;
-  } catch (error) {
-    return null;
-  }
+  return user?.id || null;
 }
