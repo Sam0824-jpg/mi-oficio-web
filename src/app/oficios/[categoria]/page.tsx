@@ -19,6 +19,7 @@ import { RequestServiceButton } from "@/components/RequestServiceButton";
 
 interface OficioResult {
     id: number;
+    ownerId: number;
     titulo: string;
     descripcion: string;
     avgRating: number;
@@ -268,7 +269,7 @@ export default function SearchResultsPage() {
                                     <RequestServiceButton oficioId={oficio.id} oficioName={oficio.titulo} />
                                 </div>
                                 <Button variant="secondary" asChild className="rounded-full px-6 hover:bg-secondary/80 transition-colors">
-                                    <Link href={`/profile/${oficio.id}`}>Ver Perfil</Link>
+                                    <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                 </Button>
                             </CardFooter>
                         </Card>

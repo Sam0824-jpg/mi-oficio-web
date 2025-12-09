@@ -12,6 +12,7 @@ interface Post {
   content: string;
   imageUrl?: string;
   createdAt: string;
+  authorId: number;
   author: {
     name: string;
     oficios: { titulo: string }[];
@@ -147,7 +148,7 @@ export default function Home() {
                     </CardContent>
                     <CardFooter className="pt-0 flex justify-end pb-4 px-6">
                        <Button variant="outline" size="sm" className="rounded-full" asChild>
-                          <Link href={`/profile`}>Ver Perfil</Link>
+                          <Link href={`/profile/${post.authorId}`}>Ver Perfil</Link>
                        </Button>
                     </CardFooter>
                   </Card>

@@ -143,6 +143,7 @@ export async function GET(req: Request) {
         // 5. Formatear la respuesta
         const results = sortedOficios.map(oficio => ({
             id: oficio.id,
+            ownerId: oficio.ownerId,
             titulo: oficio.titulo,
             descripcion: oficio.descripcion,
             avgRating: oficio.avgRating,

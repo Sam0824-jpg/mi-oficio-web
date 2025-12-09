@@ -16,6 +16,7 @@ interface Category {
 
 interface OficioResult {
   id: number;
+  ownerId: number;
   titulo: string;
   descripcion: string;
   avgRating: number;
@@ -207,7 +208,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     {matchingOficios.map((oficio) => (
                         <Card key={oficio.id} className="h-full hover:shadow-lg transition-all duration-300 border-border/40 hover:border-primary/50 group overflow-hidden flex flex-col">
                             <div className="p-5 space-y-3 flex-1">
-                                <Link href={`/profile/${oficio.id}`} className="block">
+                                <Link href={`/profile/${oficio.ownerId}`} className="block">
                                     <div className="flex justify-between items-start">
                                         <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">{oficio.titulo}</h3>
                                         <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">
@@ -221,7 +222,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                 <div className="flex-1">
                                     <RequestServiceButton oficioId={oficio.id} oficioName={oficio.titulo} />
                                 </div>
-                                <Link href={`/profile/${oficio.id}`} className="text-xs font-medium text-muted-foreground hover:text-primary whitespace-nowrap px-2">
+                                <Link href={`/profile/${oficio.ownerId}`} className="text-xs font-medium text-muted-foreground hover:text-primary whitespace-nowrap px-2">
                                     Ver Perfil →
                                 </Link>
                             </div>
