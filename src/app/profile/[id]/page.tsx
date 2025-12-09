@@ -110,18 +110,6 @@ export default function PublicProfilePage() {
         {user && user.role === 'OWNER' && (
             <Button 
                 onClick={async () => {
-                    // Check client session first (fastest and synced with UserMenu)
-                    if (session) {
-                        // User is logged in
-                    } else {
-                        // Fallback to server check
-                        const currentSession = await getSession();
-                        if (!currentSession) {
-                            router.push("/login");
-                            return;
-                        }
-                    }
-
                     try {
                         const res = await fetch("/api/conversations", {
                             method: "POST",
@@ -130,8 +118,14 @@ export default function PublicProfilePage() {
                             },
                             body: JSON.stringify({ targetUserId: user.id })
                         });
+                        
                         if (res.ok) {
                             router.push("/messages");
+                        } else if (res.status === 401) {
+                            // Only redirect if the server explicitly says Unauthorized
+                            router.push("/login");
+                        } else {
+                            console.error("Error creating conversation");
                         }
                     } catch (error) {
                         console.error("Error starting chat", error);
