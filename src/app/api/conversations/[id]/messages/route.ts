@@ -75,7 +75,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Verify membership
     const conversation = await prisma.conversation.findUnique({
-      where: { id: conversationId }
+      where: { id: conversationId },
+      include: {
+        participant1: { select: { id: true, name: true, email: true } },
+        participant2: { select: { id: true, name: true, email: true } }
+      }
     });
 
     if (!conversation) {
@@ -100,6 +104,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       where: { id: conversationId },
       data: { lastMessageAt: new Date() }
     });
+
+    // Send email notification
+    const recipient = conversation.participant1Id === userId ? conversation.participant2 : conversation.participant1;
+    const sender = conversation.participant1Id === userId ? conversation.participant1 : conversation.participant2;
+
+    if (recipient.email) {
+        try {
+            const { sendNewMessageEmail } = await import("@/lib/email");
+            await sendNewMessageEmail(recipient.email, sender.name || "Usuario", content);
+        } catch (emailError) {
+            console.error("Error sending email notification:", emailError);
+            // Don't fail the request if email fails
+        }
+    }
 
     return NextResponse.json(message);
 

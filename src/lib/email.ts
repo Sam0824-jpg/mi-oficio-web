@@ -77,3 +77,18 @@ export async function sendServiceRequestEmail(to: string, clientName: string, se
   `;
   return sendEmail({ to, subject, html });
 }
+
+export async function sendNewMessageEmail(to: string, senderName: string, messagePreview: string) {
+  const subject = `Nuevo mensaje de ${senderName}`;
+  const html = `
+    <h1>¡Tienes un nuevo mensaje!</h1>
+    <p><strong>${senderName}</strong> te ha enviado un mensaje:</p>
+    <blockquote style="background: #f9f9f9; border-left: 10px solid #ccc; margin: 1.5em 10px; padding: 0.5em 10px;">
+      ${messagePreview}
+    </blockquote>
+    <p>Ingresa a tu panel de mensajes para responder.</p>
+    <br/>
+    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+  `;
+  return sendEmail({ to, subject, html });
+}
