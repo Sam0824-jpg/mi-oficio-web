@@ -106,14 +106,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     };
   }).filter(group => group.hasMatch && group.cats.length > 0);
 
-  // Hardcoded popular categories
-  const popularCategories = [
-    { slug: "plomero", nombre: "Plomero", cantidad: 0 },
-    { slug: "electricista", nombre: "Electricista", cantidad: 0 },
-    { slug: "mecanico", nombre: "Mecánico", cantidad: 0 },
-    { slug: "limpieza", nombre: "Limpieza", cantidad: 0 },
-    { slug: "carpintero", nombre: "Carpintero", cantidad: 0 },
-  ];
+
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
@@ -140,58 +133,36 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         </div>
       </div>
 
-      {/* Favorites & Recents Section (Only show when not searching) */}
-      {!searchTerm && (
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-            {/* Most Searched */}
+      {/* Recents Section (Only show when not searching) */}
+      {!searchTerm && recentCategories.length > 0 && (
+        <div className="mb-12">
             <div className="space-y-4">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <span className="text-yellow-500">★</span> Más Buscados
-                </h3>
+                <div className="flex justify-between items-center">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <span className="text-blue-500">↺</span> Recientes
+                    </h3>
+                    {recentCategories.length > 5 && (
+                        <button 
+                            onClick={() => setShowAllRecents(!showAllRecents)}
+                            className="text-xs text-primary hover:underline font-medium"
+                        >
+                            {showAllRecents ? "Ver menos" : "Ver todos"}
+                        </button>
+                    )}
+                </div>
                 <div className="flex flex-wrap gap-2">
-                    {popularCategories.slice(0, 3).map(cat => (
+                    {(showAllRecents ? recentCategories : recentCategories.slice(0, 5)).map(cat => (
                         <Link 
                             key={cat.slug} 
                             href={`/oficios/${cat.slug}`}
-                            onClick={() => saveRecent(cat)}
-                            className="px-4 py-2 rounded-full bg-secondary/50 hover:bg-primary/10 hover:text-primary transition-colors text-sm font-medium border border-transparent hover:border-primary/20"
+                            onClick={() => saveRecent(cat)} // Update order on click
+                            className="px-4 py-2 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-sm border border-border/50"
                         >
                             {cat.nombre}
                         </Link>
                     ))}
                 </div>
             </div>
-
-            {/* Recents */}
-            {recentCategories.length > 0 && (
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h3 className="font-semibold text-lg flex items-center gap-2">
-                            <span className="text-blue-500">↺</span> Recientes
-                        </h3>
-                        {recentCategories.length > 5 && (
-                            <button 
-                                onClick={() => setShowAllRecents(!showAllRecents)}
-                                className="text-xs text-primary hover:underline font-medium"
-                            >
-                                {showAllRecents ? "Ver menos" : "Ver todos"}
-                            </button>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {(showAllRecents ? recentCategories : recentCategories.slice(0, 5)).map(cat => (
-                            <Link 
-                                key={cat.slug} 
-                                href={`/oficios/${cat.slug}`}
-                                onClick={() => saveRecent(cat)} // Update order on click
-                                className="px-4 py-2 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-sm border border-border/50"
-                            >
-                                {cat.nombre}
-                            </Link>
-                        ))}
-                    </div>
-                </div>
-            )}
         </div>
       )}
 
