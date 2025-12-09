@@ -151,6 +151,10 @@ export async function GET(req: Request) {
             minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
             isOpen: oficio.isOpen,
             schedule: oficio.schedule,
+            category: oficio.categories[0] ? {
+                slug: oficio.categories[0].slug,
+                name: oficio.categories[0].name
+            } : null
         }));
 
         return NextResponse.json(results);

@@ -21,6 +21,10 @@ interface OficioResult {
   descripcion: string;
   avgRating: number;
   minPrice: number;
+  category?: {
+    slug: string;
+    name: string;
+  };
 }
 
 interface CategoryListProps {
@@ -179,15 +183,27 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     {matchingOficios.map((oficio) => (
                         <Card key={oficio.id} className="h-full hover:shadow-lg transition-all duration-300 border-border/40 hover:border-primary/50 group overflow-hidden flex flex-col">
                             <div className="p-5 space-y-3 flex-1">
-                                <Link href={`/profile/${oficio.ownerId}`} className="block">
-                                    <div className="flex justify-between items-start">
-                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">{oficio.titulo}</h3>
-                                        <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">
-                                            <Star className="h-3 w-3 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                    <Link 
+                                        href={`/profile/${oficio.ownerId}`} 
+                                        className="block"
+                                        onClick={() => {
+                                            if (oficio.category) {
+                                                saveRecent({
+                                                    slug: oficio.category.slug,
+                                                    nombre: oficio.category.name,
+                                                    cantidad: 0 // We don't have the count here, but it's fine
+                                                });
+                                            }
+                                        }}
+                                    >
+                                        <div className="flex justify-between items-start">
+                                            <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">{oficio.titulo}</h3>
+                                            <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">
+                                                <Star className="h-3 w-3 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                            </div>
                                         </div>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{oficio.descripcion}</p>
-                                </Link>
+                                        <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{oficio.descripcion}</p>
+                                    </Link>
                             </div>
                             <div className="p-4 pt-0 mt-auto flex gap-2 items-center border-t border-border/40 bg-secondary/5">
                                 <div className="flex-1">
