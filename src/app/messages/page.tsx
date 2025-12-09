@@ -6,35 +6,29 @@ import { ChatList, Conversation } from "@/components/ChatList";
 import { ChatWindow } from "@/components/ChatWindow";
 import { Loader2 } from "lucide-react";
 
+import { useSession } from "next-auth/react";
+
 export default function MessagesPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userId = localStorage.getItem("userId");
+    if (status === "loading") return;
     
-    if (!token || !userId) {
+    if (status === "unauthenticated") {
       router.push("/login");
       return;
     }
-    setCurrentUserId(parseInt(userId));
 
     const fetchConversations = async () => {
       try {
-        const res = await fetch("/api/conversations", {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
+        const res = await fetch("/api/conversations");
         if (res.ok) {
           const data = await res.json();
           setConversations(data);
-          if (data.length > 0 && !selectedId) {
-            // Optional: Auto-select first conversation
-            // setSelectedId(data[0].id);
-          }
         }
       } catch (error) {
         console.error("Error loading conversations", error);
@@ -44,7 +38,7 @@ export default function MessagesPage() {
     };
 
     fetchConversations();
-  }, [router]);
+  }, [status, router]);
 
   if (loading) {
     return (
@@ -55,6 +49,8 @@ export default function MessagesPage() {
   }
 
   const selectedConversation = conversations.find(c => c.id === selectedId);
+  // @ts-ignore
+  const currentUserId = session?.user?.id ? parseInt(session.user.id) : null;
 
   return (
     <div className="container mx-auto h-[calc(100vh-4rem)] max-w-6xl p-4">
