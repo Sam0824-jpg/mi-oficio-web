@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ const DAYS_OF_WEEK = [
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -26,18 +28,18 @@ export default function PublicarEmpleoPage() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
-    
-    if (!token) {
-      router.push("/login");
-      return;
+    if (status === "loading") return;
+
+    if (status === "unauthenticated") {
+        router.push("/login");
+        return;
     }
 
-    if (role !== "OWNER") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (session?.user && (session.user as any).role !== "OWNER") {
         router.push("/");
     }
-  }, [router]);
+  }, [status, session, router]);
 
   const handleDayToggle = (day: string) => {
     setFormData(prev => {
@@ -54,12 +56,10 @@ export default function PublicarEmpleoPage() {
     setError(null);
 
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch("/api/vacantes", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(formData),
       });

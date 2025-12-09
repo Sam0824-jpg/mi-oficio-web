@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { headers } from "next/headers";
-import jwt from "jsonwebtoken";
+import { auth } from "@/auth";
 
 const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
 
@@ -32,20 +31,20 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const headersList = await headers();
-    const token = headersList.get("authorization")?.split(" ")[1];
-
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await auth();
+    
+    if (!session?.user?.email) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    let userId: number;
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET) as { userId: number };
-      userId = decoded.userId;
-    } catch {
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    const prisma = getPrisma();
+    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    
+    if (!user) {
+         return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
     }
+    
+    const userId = user.id;
 
     const body = await req.json();
     const { 
@@ -61,7 +60,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 });
     }
 
-    const prisma = getPrisma();
+    // prisma is already defined above
     
     // Verificar que el usuario sea OWNER y tenga un oficio
     const userOficio = await prisma.oficio.findFirst({
