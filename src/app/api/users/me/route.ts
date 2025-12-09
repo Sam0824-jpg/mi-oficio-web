@@ -144,3 +144,31 @@ export async function PUT(req: Request) {
     );
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    const prisma = getPrisma();
+    
+    // Get user ID
+    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+
+    await prisma.user.delete({
+      where: { id: user.id }
+    });
+
+    return NextResponse.json({ message: "Cuenta eliminada exitosamente" });
+
+  } catch (error) {
+    console.error("Error DELETE /api/users/me:", error);
+    return NextResponse.json(
+      { error: "Error al eliminar cuenta" },
+      { status: 500 }
+    );
+  }
+}
