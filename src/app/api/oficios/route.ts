@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
     if (user.role !== "OWNER") return NextResponse.json({ error: "Rol incorrecto" }, { status: 403 });
-    if (user.oficios.length > 0) return NextResponse.json({ error: "Ya tienes un oficio registrado" }, { status: 409 });
+    // if (user.oficios.length > 0) return NextResponse.json({ error: "Ya tienes un oficio registrado" }, { status: 409 });
 
     let finalLat = lat ? parseFloat(lat) : null;
     let finalLng = lng ? parseFloat(lng) : null;

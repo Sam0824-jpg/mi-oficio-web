@@ -54,8 +54,9 @@ export async function GET(req: Request) {
     }
 
     // Estructurar la respuesta
-    // Si es OWNER, tomamos el primer oficio (asumiendo uno por ahora)
-    const oficio = user.oficios.length > 0 ? user.oficios[0] : null;
+    // Devolvemos todos los oficios
+    const oficios = user.oficios;
+    const oficio = oficios.length > 0 ? oficios[0] : null; // Keep for backward compat if needed temporarily
 
     return NextResponse.json({
       user: {
@@ -65,7 +66,8 @@ export async function GET(req: Request) {
         role: user.role,
         createdAt: user.createdAt,
       },
-      oficio: oficio
+      oficio: oficio, // Deprecated, use oficios
+      oficios: oficios
     });
 
   } catch (error) {

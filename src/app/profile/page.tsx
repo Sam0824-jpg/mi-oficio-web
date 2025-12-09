@@ -63,7 +63,11 @@ interface OficioProfile {
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [oficio, setOficio] = useState<OficioProfile | null>(null);
+  const [oficios, setOficios] = useState<OficioProfile[]>([]);
+  const [selectedOficioId, setSelectedOficioId] = useState<number | null>(null);
+  
+  const oficio = oficios.find(o => o.id === selectedOficioId) || null;
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -97,9 +101,11 @@ export default function ProfilePage() {
         if (res.ok) {
           const data = await res.json();
           setUser(data.user);
-          setOficio(data.oficio);
-          if (data.oficio) {
-            setEditDescription(data.oficio.descripcion);
+          if (data.oficios && data.oficios.length > 0) {
+            setOficios(data.oficios);
+            // Select first one by default or restore from local state if needed
+            setSelectedOficioId(data.oficios[0].id);
+            setEditDescription(data.oficios[0].descripcion);
           }
         } else {
           if (res.status === 401) {
@@ -133,7 +139,7 @@ export default function ProfilePage() {
 
       if (res.ok) {
         const updatedOficio = await res.json();
-        setOficio(prev => prev ? { ...prev, descripcion: updatedOficio.descripcion } : null);
+        setOficios(prev => prev.map(o => o.id === updatedOficio.id ? { ...o, descripcion: updatedOficio.descripcion } : o));
         setIsEditing(false);
       } else {
         alert('Error al guardar la descripción');
@@ -161,7 +167,7 @@ export default function ProfilePage() {
 
         if (res.ok) {
             const updatedOficio = await res.json();
-            setOficio(prev => prev ? { ...prev, categories: editCategories } : null);
+            setOficios(prev => prev.map(o => o.id === updatedOficio.id ? { ...o, categories: editCategories } : o));
             setIsEditingCategories(false);
         } else {
             alert('Error al guardar las categorías');
@@ -176,7 +182,7 @@ export default function ProfilePage() {
 
   const handleVisibilityChange = async (field: string, value: boolean) => {
     // Optimistic update
-    setOficio(prev => prev ? { ...prev, [field]: value } : null);
+    setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, [field]: value } : o));
     
     try {
         const res = await fetch('/api/users/me', {
@@ -189,12 +195,12 @@ export default function ProfilePage() {
 
         if (!res.ok) {
             // Revert on error
-            setOficio(prev => prev ? { ...prev, [field]: !value } : null);
+            setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, [field]: !value } : o));
             alert("Error al actualizar la visibilidad");
         }
     } catch (error) {
         console.error(error);
-        setOficio(prev => prev ? { ...prev, [field]: !value } : null);
+        setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, [field]: !value } : o));
         alert("Error de conexión");
     }
   };
@@ -234,7 +240,7 @@ export default function ProfilePage() {
         if (!dbRes.ok) throw new Error("Error guardando en base de datos");
         const newPhoto = await dbRes.json();
 
-        setOficio(prev => prev ? { ...prev, fotos: [...(prev.fotos || []), newPhoto] } : null);
+        setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, fotos: [...(o.fotos || []), newPhoto] } : o));
 
     } catch (error) {
         console.error(error);
@@ -254,7 +260,7 @@ export default function ProfilePage() {
         });
 
         if (res.ok) {
-            setOficio(prev => prev ? { ...prev, fotos: prev.fotos.filter(p => p.id !== photoId) } : null);
+            setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, fotos: o.fotos.filter(p => p.id !== photoId) } : o));
         } else {
             alert("Error al eliminar la foto");
         }
@@ -331,6 +337,41 @@ export default function ProfilePage() {
         </div>
         </CardContent>
       </Card>
+
+      {/* Profile Switcher & Add Button */}
+      {user?.role === 'OWNER' && (
+        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-muted/20 p-4 rounded-2xl">
+            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-2 sm:pb-0">
+                {oficios.map(o => (
+                    <button
+                        key={o.id}
+                        onClick={() => {
+                            setSelectedOficioId(o.id);
+                            setEditDescription(o.descripcion);
+                        }}
+                        className={cn(
+                            "flex items-center gap-2 px-4 py-2 rounded-full border transition-all whitespace-nowrap",
+                            selectedOficioId === o.id 
+                                ? "bg-primary text-primary-foreground border-primary" 
+                                : "bg-background hover:bg-muted"
+                        )}
+                    >
+                        {o.logo ? (
+                            <img src={o.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
+                        ) : (
+                            <Briefcase className="w-4 h-4" />
+                        )}
+                        <span className="font-medium text-sm">{o.titulo}</span>
+                    </button>
+                ))}
+            </div>
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+                <Link href="/profile/complete">
+                    <Plus className="h-4 w-4" /> Agregar Perfil
+                </Link>
+            </Button>
+        </div>
+      )}
 
       {/* INFORMACIÓN DEL OFICIO (SOLO OWNERS) */}
       {user?.role === 'OWNER' && oficio && (
@@ -481,7 +522,7 @@ export default function ProfilePage() {
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ paymentMethods: methodsArray })
                             }).then(res => {
-                                if(res.ok) setOficio(prev => prev ? { ...prev, paymentMethods: methodsArray } : null);
+                                if(res.ok) setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, paymentMethods: methodsArray } : o));
                             });
                         }
                     }}>
@@ -612,7 +653,7 @@ export default function ProfilePage() {
                             
                                     if (!dbRes.ok) throw new Error("Error guardando en base de datos");
                                     const newPhoto = await dbRes.json();
-                                    setOficio(prev => prev ? { ...prev, fotos: [...(prev.fotos || []), newPhoto] } : null);
+                                    setOficios(prev => prev.map(o => o.id === selectedOficioId ? { ...o, fotos: [...(o.fotos || []), newPhoto] } : o));
                                 } catch (error) {
                                     console.error(error);
                                     alert("Error guardando la foto");
