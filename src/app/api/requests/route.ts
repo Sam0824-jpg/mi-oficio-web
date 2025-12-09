@@ -40,6 +40,22 @@ export async function POST(request: Request) {
             }
         });
 
+        // Fetch professional's email to send notification
+        const oficio = await prisma.oficio.findUnique({
+            where: { id: parseInt(oficioId) },
+            include: { owner: { select: { email: true } } }
+        });
+
+        if (oficio?.owner?.email) {
+            const { sendServiceRequestEmail } = await import("@/lib/email");
+            await sendServiceRequestEmail(
+                oficio.owner.email,
+                user.name || "Un cliente",
+                oficio.titulo,
+                description
+            );
+        }
+
         return NextResponse.json(newRequest);
 
     } catch (error) {

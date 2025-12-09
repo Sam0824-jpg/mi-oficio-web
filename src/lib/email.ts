@@ -61,3 +61,19 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
   `;
   return sendEmail({ to, subject, html });
 }
+
+export async function sendServiceRequestEmail(to: string, clientName: string, serviceTitle: string, description: string) {
+  const subject = `Nueva solicitud de servicio: ${serviceTitle}`;
+  const html = `
+    <h1>¡Tienes una nueva solicitud de servicio!</h1>
+    <p><strong>${clientName}</strong> está interesado en tus servicios de <strong>${serviceTitle}</strong>.</p>
+    <p><strong>Descripción de la solicitud:</strong></p>
+    <blockquote style="background: #f9f9f9; border-left: 10px solid #ccc; margin: 1.5em 10px; padding: 0.5em 10px;">
+      ${description}
+    </blockquote>
+    <p>Ingresa a tu panel para responder o contactar al cliente.</p>
+    <br/>
+    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+  `;
+  return sendEmail({ to, subject, html });
+}
