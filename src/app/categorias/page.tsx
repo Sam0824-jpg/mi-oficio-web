@@ -3,6 +3,7 @@ import { CategoryList } from '@/components/CategoryList';
 
 
 // Force dynamic rendering since we are querying DB directly
+// This ensures categories are always up-to-date
 export const dynamic = 'force-dynamic';
 
 type CategoryWithCount = {
