@@ -157,7 +157,6 @@ export default function CompleteProfilePage() {
                                     onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
                                 />
                             </div>
-                            <p className="text-xs text-muted-foreground">Sube una imagen cuadrada (PNG, JPG)</p>
                         </div>
 
                         {/* Categorías */}

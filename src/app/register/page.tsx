@@ -496,7 +496,6 @@ export default function RegisterPage() {
                             onChange={handleLogoChange}
                             className="cursor-pointer"
                         />
-                        <p className="text-xs text-muted-foreground mt-1">Recomendado: Imagen cuadrada, max 2MB.</p>
                     </div>
                 </div>
               </div>
