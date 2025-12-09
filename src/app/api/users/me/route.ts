@@ -155,9 +155,69 @@ export async function DELETE(req: Request) {
     const prisma = getPrisma();
     
     // Get user ID
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    const user = await prisma.user.findUnique({ 
+        where: { email: session.user.email },
+        include: { oficios: true }
+    });
+    
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
+    // Manual Cascade Delete
+    // 1. Delete Messages sent by user
+    await prisma.message.deleteMany({ where: { senderId: user.id } });
+
+    // 2. Delete Conversations (messages in them will be deleted if we didn't do step 1, but step 1 only deleted sent messages)
+    // We need to delete messages in conversations where user is a participant but NOT the sender (received messages)
+    // Actually, if we delete the conversation, we must delete ALL messages in it first.
+    
+    // Find conversations
+    const conversations = await prisma.conversation.findMany({
+        where: { OR: [{ participant1Id: user.id }, { participant2Id: user.id }] },
+        select: { id: true }
+    });
+    const conversationIds = conversations.map((c: { id: number }) => c.id);
+
+    // Delete ALL messages in these conversations
+    await prisma.message.deleteMany({ where: { conversationId: { in: conversationIds } } });
+    
+    // Delete conversations
+    await prisma.conversation.deleteMany({ where: { id: { in: conversationIds } } });
+
+    // 3. Delete Service Requests
+    await prisma.serviceRequest.deleteMany({ where: { clientId: user.id } });
+
+    // 4. Delete Reviews given
+    await prisma.review.deleteMany({ where: { authorId: user.id } });
+
+    // 5. Delete Job Applications
+    await prisma.jobApplication.deleteMany({ where: { applicantId: user.id } });
+
+    // 6. Delete Job Alerts
+    await prisma.jobAlert.deleteMany({ where: { userId: user.id } });
+
+    // 7. Delete Posts
+    await prisma.post.deleteMany({ where: { authorId: user.id } });
+
+    // 8. Delete Subscriptions
+    await prisma.subscription.deleteMany({ where: { userId: user.id } });
+
+    // 9. Delete Oficios and related data
+    for (const oficio of user.oficios) {
+        // Delete related data for each oficio
+        await prisma.vacante.deleteMany({ where: { oficioId: oficio.id } });
+        await prisma.foto.deleteMany({ where: { oficioId: oficio.id } });
+        await prisma.catalogItem.deleteMany({ where: { oficioId: oficio.id } });
+        await prisma.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); // Requests received
+        await prisma.review.deleteMany({ where: { oficioId: oficio.id } }); // Reviews received
+        
+        // Delete Oficio
+        await prisma.oficio.delete({ where: { id: oficio.id } });
+    }
+
+    // 10. Delete Account (OAuth)
+    await prisma.account.deleteMany({ where: { userId: user.id } });
+
+    // 11. Finally, Delete User
     await prisma.user.delete({
       where: { id: user.id }
     });

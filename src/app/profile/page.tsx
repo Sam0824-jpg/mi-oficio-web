@@ -13,6 +13,16 @@ import ImageUpload from "@/components/ImageUpload";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { MessageCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 
 interface UserProfile {
   id: number;
@@ -812,31 +822,61 @@ export default function ProfilePage() {
 
       {/* DELETE ACCOUNT BUTTON */}
       <div className="mt-12 pt-8 border-t border-border/40 flex justify-center pb-8">
-        <Button 
-            variant="ghost" 
-            className="text-red-500 hover:text-red-600 hover:bg-red-50 text-sm"
-            onClick={async () => {
-                if (confirm("¿Estás seguro de que quieres eliminar tu cuenta permanentemente? Esta acción no se puede deshacer.")) {
-                    try {
-                        const res = await fetch('/api/users/me', { method: 'DELETE' });
-                        if (res.ok) {
-                            localStorage.removeItem('token');
-                            localStorage.removeItem('role');
-                            localStorage.removeItem('userId');
-                            router.push('/');
-                        } else {
-                            alert("Error al eliminar la cuenta.");
-                        }
-                    } catch (e) {
-                        console.error(e);
-                        alert("Error de conexión.");
-                    }
-                }
-            }}
-        >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Eliminar mi cuenta
-        </Button>
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button 
+                    variant="outline" 
+                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all duration-300"
+                >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Eliminar mi cuenta
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle className="text-red-600 flex items-center gap-2">
+                        <Trash2 className="h-5 w-5" /> Eliminar Cuenta
+                    </DialogTitle>
+                    <DialogDescription>
+                        ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? 
+                        <br/><br/>
+                        <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
+                        <ul className="list-disc list-inside mt-2 text-xs space-y-1">
+                            <li>Tu perfil y datos personales</li>
+                            <li>Tus oficios y publicaciones</li>
+                            <li>Tus mensajes y conversaciones</li>
+                            <li>Tus reseñas y calificaciones</li>
+                        </ul>
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="gap-2 sm:gap-0">
+                    <DialogClose asChild>
+                        <Button variant="outline">Cancelar</Button>
+                    </DialogClose>
+                    <Button 
+                        variant="destructive" 
+                        onClick={async () => {
+                            try {
+                                const res = await fetch('/api/users/me', { method: 'DELETE' });
+                                if (res.ok) {
+                                    localStorage.removeItem('token');
+                                    localStorage.removeItem('role');
+                                    localStorage.removeItem('userId');
+                                    router.push('/');
+                                } else {
+                                    alert("Error al eliminar la cuenta.");
+                                }
+                            } catch (e) {
+                                console.error(e);
+                                alert("Error de conexión.");
+                            }
+                        }}
+                    >
+                        Sí, eliminar mi cuenta
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
