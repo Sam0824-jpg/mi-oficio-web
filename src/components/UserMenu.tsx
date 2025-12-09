@@ -22,10 +22,9 @@ export function UserMenu() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check both localStorage (manual login) and Session (social login)
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token || status === "authenticated");
-    setIsLoading(false);
+    // Only rely on Session to ensure consistency with backend
+    setIsLoggedIn(status === "authenticated");
+    setIsLoading(status === "loading");
   }, [status]);
 
   const handleLogout = async () => {

@@ -186,21 +186,7 @@ export default function PublicProfilePage() {
             </div>
             
             {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ ABAJO) */}
-            <div className="mt-6 pt-6 border-t border-border/40">
-                <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground">
-                        <User className="h-5 w-5" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">Gestionado por:</p>
-                        <p className="font-semibold">{user.name}</p>
-                    </div>
-                    <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-3 py-1 rounded-full">
-                        <Calendar className="h-3 w-3" />
-                        Desde {new Date(user.createdAt).toLocaleDateString()}
-                    </div>
-                </div>
-            </div>
+
 
           </CardHeader>
           <CardContent className="space-y-8">
@@ -389,6 +375,23 @@ export default function PublicProfilePage() {
                     </p>
                 </div>
             )}
+
+            {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ AL FINAL) */}
+            <div className="mt-8 pt-8 border-t border-border/40">
+                <div className="flex items-center gap-3 bg-secondary/5 p-4 rounded-2xl">
+                    <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0">
+                        <User className="h-6 w-6" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-muted-foreground">Perfil gestionado por:</p>
+                        <p className="font-bold text-lg">{user.name}</p>
+                    </div>
+                    <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground bg-background border border-border/50 px-3 py-1.5 rounded-full shadow-sm">
+                        <Calendar className="h-3.5 w-3.5" />
+                        <span>Miembro desde {new Date(user.createdAt).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            </div>
 
           </CardContent>
         </Card>
