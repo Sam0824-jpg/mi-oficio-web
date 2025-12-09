@@ -103,31 +103,28 @@ export default function PublicProfilePage() {
         </Button>
       </div>
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
-          <p className="text-muted-foreground">
-            {user.role === 'OWNER' ? 'Profesional Verificado' : 'Usuario de la Comunidad'}
-          </p>
-          {user.role === 'OWNER' && oficio && (oficio.reviewsVisible || (typeof window !== 'undefined' && localStorage.getItem('userId') === String(user.id))) && (
-            <div className="flex items-center gap-1 mt-1 text-yellow-500 font-medium">
-                <span>★</span>
-                <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
-                <span className="text-muted-foreground text-sm ml-1">
-                    ({oficio.avgRating ? "Promedio" : "Sin calificaciones"})
-                </span>
+      {/* ENCABEZADO PRINCIPAL: INFORMACIÓN DEL NEGOCIO */}
+      {user.role === 'OWNER' && oficio ? (
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 className="text-4xl font-bold tracking-tight text-primary">{oficio.titulo}</h1>
+                <p className="text-lg text-muted-foreground mt-1">
+                    {oficio.categories.map(c => c.name).join(', ')}
+                </p>
+                {(oficio.reviewsVisible || (typeof window !== 'undefined' && localStorage.getItem('userId') === String(user.id))) && (
+                    <div className="flex items-center gap-2 mt-2">
+                        <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md">
+                            <span>★</span>
+                            <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
+                        </div>
+                        <span className="text-muted-foreground text-sm">
+                            ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
+                        </span>
+                    </div>
+                )}
             </div>
-          )}
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-4 py-2 rounded-full">
-            <Calendar className="h-4 w-4" />
-            Miembro desde {new Date(user.createdAt).toLocaleDateString()}
-        </div>
-      </div>
-
-      {/* BOTÓN DE MENSAJE */}
-      {user.role === 'OWNER' && (
-        <div className="flex justify-end">
+            
+            {/* BOTÓN DE MENSAJE (Movido aquí para estar cerca del título) */}
             <Button 
                 onClick={async () => {
                     const token = localStorage.getItem("token");
@@ -151,18 +148,29 @@ export default function PublicProfilePage() {
                         console.error("Error starting chat", error);
                     }
                 }}
-                className="rounded-full gap-2"
+                className="rounded-full gap-2 shadow-md"
             >
                 <MessageCircle className="h-4 w-4" /> Enviar Mensaje
             </Button>
         </div>
+      ) : (
+        // Fallback for non-owners or missing oficio (shouldn't happen often based on logic)
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
+                <p className="text-muted-foreground">
+                    {user.role === 'OWNER' ? 'Profesional Verificado' : 'Usuario de la Comunidad'}
+                </p>
+            </div>
+        </div>
       )}
 
-      {/* INFORMACIÓN DEL OFICIO (SOLO OWNERS) */}
+      {/* INFORMACIÓN DEL OFICIO (CONTENIDO) */}
       {user.role === 'OWNER' && oficio && (
         <Card className="rounded-3xl border-muted/60 shadow-lg overflow-hidden">
           <div className="h-32 bg-gradient-to-r from-primary/10 to-primary/5"></div>
-          <CardHeader className="-mt-12 relative z-10">
+          <CardHeader className="-mt-12 relative z-10 pb-0">
+             {/* Icono del oficio */}
             <div className="flex justify-between items-end">
                 <div className="bg-background p-2 rounded-2xl shadow-sm inline-block">
                     <div className="h-20 w-20 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
@@ -170,10 +178,24 @@ export default function PublicProfilePage() {
                     </div>
                 </div>
             </div>
-            <CardTitle className="text-2xl mt-4">{oficio.titulo}</CardTitle>
-            <CardDescription className="text-base">
-              {oficio.categories.map(c => c.name).join(', ')}
-            </CardDescription>
+            
+            {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ ABAJO) */}
+            <div className="mt-6 pt-6 border-t border-border/40">
+                <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground">
+                        <User className="h-5 w-5" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-muted-foreground">Gestionado por:</p>
+                        <p className="font-semibold">{user.name}</p>
+                    </div>
+                    <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-3 py-1 rounded-full">
+                        <Calendar className="h-3 w-3" />
+                        Desde {new Date(user.createdAt).toLocaleDateString()}
+                    </div>
+                </div>
+            </div>
+
           </CardHeader>
           <CardContent className="space-y-8">
             
