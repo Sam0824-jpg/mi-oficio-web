@@ -108,11 +108,18 @@ export default function PublicProfilePage() {
         {user && user.role === 'OWNER' && (
             <Button 
                 onClick={async () => {
-                    const currentSession = await getSession();
-                    if (!currentSession) {
-                        router.push("/login");
-                        return;
+                    // Check client session first (fastest and synced with UserMenu)
+                    if (session) {
+                        // User is logged in
+                    } else {
+                        // Fallback to server check
+                        const currentSession = await getSession();
+                        if (!currentSession) {
+                            router.push("/login");
+                            return;
+                        }
                     }
+
                     try {
                         const res = await fetch("/api/conversations", {
                             method: "POST",
