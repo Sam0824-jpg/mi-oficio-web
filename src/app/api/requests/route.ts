@@ -1,26 +1,26 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { headers } from "next/headers";
-import jwt from "jsonwebtoken";
+import { auth } from "@/auth";
 
 const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
 
 export async function POST(request: Request) {
     try {
-        const headersList = await headers();
-        const authHeader = headersList.get("authorization");
+        const session = await auth();
         
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!session?.user?.email) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 });
         }
 
-        const token = authHeader.split(" ")[1];
-        let decoded: { userId: number };
-        try {
-            decoded = jwt.verify(token, SECRET_KEY) as { userId: number };
-        } catch {
-            return NextResponse.json({ error: "Token inválido" }, { status: 401 });
+        // Get user ID from DB to be safe (or use session.user.id if available and trusted)
+        const prisma = getPrisma();
+        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        
+        if (!user) {
+             return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
         }
+        
+        const userId = user.id;
 
         const body = await request.json();
         const { oficioId, description } = body;
@@ -29,11 +29,11 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Faltan datos" }, { status: 400 });
         }
 
-        const prisma = getPrisma();
+        // prisma is already defined above
         
         const newRequest = await prisma.serviceRequest.create({
             data: {
-                clientId: decoded.userId,
+                clientId: userId,
                 oficioId: parseInt(oficioId),
                 description,
                 status: "PENDING"
@@ -50,37 +50,36 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
     try {
-        const headersList = await headers();
-        const authHeader = headersList.get("authorization");
+        const session = await auth();
         
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!session?.user?.email) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 });
         }
 
-        const token = authHeader.split(" ")[1];
-        let decoded: { userId: number };
-        try {
-            decoded = jwt.verify(token, SECRET_KEY) as { userId: number };
-        } catch {
-            return NextResponse.json({ error: "Token inválido" }, { status: 401 });
-        }
-
         const prisma = getPrisma();
+        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        
+        if (!user) {
+             return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
+        }
+        const userId = user.id;
+
         const { searchParams } = new URL(request.url);
         const role = searchParams.get("role"); // 'client' or 'owner'
 
-        let whereClause = {};
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let whereClause: any = {};
         if (role === 'owner') {
             // Find requests for oficios owned by this user
             const userOficios = await prisma.oficio.findMany({
-                where: { ownerId: decoded.userId },
+                where: { ownerId: userId },
                 select: { id: true }
             });
-            const oficioIds = userOficios.map(o => o.id);
+            const oficioIds = userOficios.map((o: { id: number }) => o.id);
             whereClause = { oficioId: { in: oficioIds } };
         } else {
             // Default to client requests
-            whereClause = { clientId: decoded.userId };
+            whereClause = { clientId: userId };
         }
 
         const requests = await prisma.serviceRequest.findMany({

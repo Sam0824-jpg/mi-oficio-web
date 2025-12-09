@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Send, X } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 interface RequestServiceButtonProps {
     oficioId: number;
@@ -11,6 +13,8 @@ interface RequestServiceButtonProps {
 }
 
 export function RequestServiceButton({ oficioId, oficioName }: RequestServiceButtonProps) {
+    const { data: session, status } = useSession();
+    const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [description, setDescription] = useState("");
     const [loading, setLoading] = useState(false);
@@ -27,12 +31,10 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
         setError("");
 
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
+            if (status !== "authenticated") {
                 setError("Debes iniciar sesión para solicitar un servicio.");
                 setLoading(false);
-                // Optionally redirect to login
-                window.location.href = '/login';
+                router.push('/login');
                 return;
             }
 
@@ -40,7 +42,6 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     oficioId,
