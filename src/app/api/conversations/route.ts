@@ -64,7 +64,13 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const userId = await getCurrentUserId();
+    console.log("DEBUG POST /conversations - userId:", userId);
+    
     if (!userId) {
+      // Debugging why auth fails
+      const headers = Object.fromEntries(req.headers);
+      console.log("DEBUG POST /conversations - Headers:", JSON.stringify(headers, null, 2));
+      // We can't easily log the session here without importing auth(), but getCurrentUserId uses it.
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

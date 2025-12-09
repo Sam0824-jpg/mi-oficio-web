@@ -12,6 +12,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   secret: process.env.AUTH_SECRET, // Explicitly set secret
   trustHost: true, // Trust host for localhost/Vercel
   adapter: PrismaAdapter(getPrisma()),
+  session: { strategy: "jwt" }, // Force JWT strategy to avoid DB session lookup
   providers: [
     Google({
         clientId: process.env.GOOGLE_CLIENT_ID,
