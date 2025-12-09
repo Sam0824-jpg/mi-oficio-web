@@ -16,6 +16,7 @@ const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap')
 });
 
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
+import { processImage } from "@/lib/imageUtils";
 
 interface Category {
   id: number;
@@ -129,18 +130,29 @@ export default function RegisterPage() {
     }));
   };
 
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-        if (file.size > 2 * 1024 * 1024) { // 2MB limit
-            alert("La imagen es demasiado grande. Máximo 2MB.");
-            return;
+        try {
+            // Optional: Check if it's an image
+            if (!file.type.startsWith('image/')) {
+                alert("Por favor sube un archivo de imagen válido.");
+                return;
+            }
+            
+            // Limit initial file size if needed (e.g. 10MB) to avoid crashing browser
+            if (file.size > 10 * 1024 * 1024) {
+                alert("La imagen es demasiado pesada (Max 10MB).");
+                return;
+            }
+
+            // Process image (resize & crop)
+            const processedDataUrl = await processImage(file);
+            setOficioData(prev => ({ ...prev, logo: processedDataUrl }));
+        } catch (error) {
+            console.error("Error processing image:", error);
+            alert("Error al procesar la imagen.");
         }
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setOficioData(prev => ({ ...prev, logo: reader.result as string }));
-        };
-        reader.readAsDataURL(file);
     }
   };
 
