@@ -31,7 +31,12 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
         setError("");
 
         try {
-            if (status !== "authenticated") {
+            if (status === "loading") {
+                setLoading(false);
+                return;
+            }
+            
+            if (status === "unauthenticated") {
                 setError("Debes iniciar sesión para solicitar un servicio.");
                 setLoading(false);
                 router.push('/login');

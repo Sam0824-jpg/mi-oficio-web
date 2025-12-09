@@ -108,7 +108,8 @@ export default function PublicProfilePage() {
         {user && user.role === 'OWNER' && (
             <Button 
                 onClick={async () => {
-                    if (status !== "authenticated") {
+                    if (status === "loading") return; // Wait for session
+                    if (status === "unauthenticated") {
                         router.push("/login");
                         return;
                     }
