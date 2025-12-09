@@ -294,14 +294,7 @@ export default function ProfilePage() {
           <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
           <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
         </div>
-        <Button variant="outline" className="rounded-full" onClick={() => {
-          localStorage.removeItem('token');
-          localStorage.removeItem('role');
-          localStorage.removeItem('userId');
-          router.push('/');
-        }}>
-          Cerrar Sesión
-        </Button>
+
       </div>
 
       {/* INFORMACIÓN PERSONAL */}
@@ -817,6 +810,34 @@ export default function ProfilePage() {
         </div>
       )}
 
+      {/* DELETE ACCOUNT BUTTON */}
+      <div className="mt-12 pt-8 border-t border-border/40 flex justify-center pb-8">
+        <Button 
+            variant="ghost" 
+            className="text-red-500 hover:text-red-600 hover:bg-red-50 text-sm"
+            onClick={async () => {
+                if (confirm("¿Estás seguro de que quieres eliminar tu cuenta permanentemente? Esta acción no se puede deshacer.")) {
+                    try {
+                        const res = await fetch('/api/users/me', { method: 'DELETE' });
+                        if (res.ok) {
+                            localStorage.removeItem('token');
+                            localStorage.removeItem('role');
+                            localStorage.removeItem('userId');
+                            router.push('/');
+                        } else {
+                            alert("Error al eliminar la cuenta.");
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert("Error de conexión.");
+                    }
+                }
+            }}
+        >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Eliminar mi cuenta
+        </Button>
+      </div>
     </div>
   );
 }

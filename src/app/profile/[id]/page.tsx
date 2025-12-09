@@ -396,33 +396,7 @@ export default function PublicProfilePage() {
                 </div>
             </div>
 
-            {/* DELETE ACCOUNT BUTTON */}
-            {(session?.user?.id === String(user.id) || session?.user?.email === user.email) && (
-                <div className="mt-4 flex justify-center opacity-80 hover:opacity-100 transition-opacity">
-                    <Button 
-                        variant="ghost" 
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50 text-xs"
-                        onClick={async () => {
-                            if (confirm("¿Estás seguro de que quieres eliminar tu cuenta permanentemente? Esta acción no se puede deshacer.")) {
-                                try {
-                                    const res = await fetch('/api/users/me', { method: 'DELETE' });
-                                    if (res.ok) {
-                                        await signOut({ callbackUrl: '/' });
-                                    } else {
-                                        alert("Error al eliminar la cuenta.");
-                                    }
-                                } catch (e) {
-                                    console.error(e);
-                                    alert("Error de conexión.");
-                                }
-                            }
-                        }}
-                    >
-                        <Trash2 className="h-3 w-3 mr-2" />
-                        Eliminar mi cuenta
-                    </Button>
-                </div>
-            )}
+
 
           </CardContent>
         </Card>
