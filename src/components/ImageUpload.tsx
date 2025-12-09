@@ -22,6 +22,7 @@ export default function ImageUpload({
   maxFiles = 1
 }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const urls = Array.isArray(value) ? value : (value ? [value] : []);
@@ -29,8 +30,13 @@ export default function ImageUpload({
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
 
-    setIsUploading(true);
     const file = e.target.files[0];
+    
+    // Create local preview
+    const objectUrl = URL.createObjectURL(file);
+    setLocalPreview(objectUrl);
+    setIsUploading(true);
+
     const formData = new FormData();
     formData.append("file", file);
 
@@ -56,6 +62,7 @@ export default function ImageUpload({
       alert("Error al subir la imagen. Inténtalo de nuevo.");
     } finally {
       setIsUploading(false);
+      setLocalPreview(null); // Clear local preview
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -65,26 +72,48 @@ export default function ImageUpload({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-4">
-        {urls.map((url) => (
-          <div key={url} className="relative w-[200px] h-[200px] rounded-md overflow-hidden border">
-            <div className="z-10 absolute top-2 right-2">
-              <Button
-                type="button"
-                onClick={() => onRemove(url)}
-                variant="destructive"
-                size="icon"
-                className="h-6 w-6 rounded-full"
-              >
-                <X className="h-4 w-4" />
-              </Button>
+        {/* Show Local Preview if uploading */}
+        {localPreview && (
+            <div className="relative w-[200px] h-[200px] rounded-md overflow-hidden border opacity-70">
+                <div className="absolute inset-0 flex items-center justify-center z-20 bg-black/10">
+                    <Loader2 className="h-8 w-8 animate-spin text-white" />
+                </div>
+                <Image
+                    fill
+                    className="object-cover"
+                    alt="Preview"
+                    src={localPreview}
+                />
             </div>
-            <Image
-              fill
-              className="object-cover"
-              alt="Image"
-              src={optimizeImage(url, 200)}
-            />
-          </div>
+        )}
+
+        {/* Show Existing URLs (hide the one being replaced if maxFiles=1 and we have a preview? No, keep it simple) */}
+        {urls.map((url) => (
+          // If we are uploading and maxFiles=1, we might want to hide the old image or show it until replaced.
+          // But showing the spinner on the new preview is better.
+          // If maxFiles=1, we should probably NOT show the old image if we are showing a preview?
+          // Let's filter it out if maxFiles=1 and localPreview exists.
+          (maxFiles === 1 && localPreview) ? null : (
+            <div key={url} className="relative w-[200px] h-[200px] rounded-md overflow-hidden border">
+              <div className="z-10 absolute top-2 right-2">
+                <Button
+                  type="button"
+                  onClick={() => onRemove(url)}
+                  variant="destructive"
+                  size="icon"
+                  className="h-6 w-6 rounded-full"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <Image
+                fill
+                className="object-cover"
+                alt="Image"
+                src={optimizeImage(url, 200)}
+              />
+            </div>
+          )
         ))}
       </div>
       
