@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Send, X } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { useSession, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 interface RequestServiceButtonProps {
@@ -21,7 +21,7 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         if (!description.trim()) {
             setError("Por favor describe lo que necesitas.");
             return;
@@ -30,18 +30,27 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
         setLoading(true);
         setError("");
 
+        e.preventDefault();
+        
+        const currentSession = await getSession();
+        if (!currentSession) {
+            router.push('/login');
+            return;
+        }
+
         try {
             if (status === "loading") {
                 setLoading(false);
                 return;
             }
             
-            if (status === "unauthenticated") {
-                setError("Debes iniciar sesión para solicitar un servicio.");
-                setLoading(false);
-                router.push('/login');
-                return;
-            }
+            // The unauthenticated check is now handled by getSession()
+            // if (status === "unauthenticated") {
+            //     setError("Debes iniciar sesión para solicitar un servicio.");
+            //     setLoading(false);
+            //     router.push('/login');
+            //     return;
+            // }
 
             const res = await fetch("/api/requests", {
                 method: "POST",

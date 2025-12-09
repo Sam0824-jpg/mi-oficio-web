@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useSession } from "next-auth/react";
+import { useSession, getSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard } from "lucide-react";
@@ -108,8 +108,8 @@ export default function PublicProfilePage() {
         {user && user.role === 'OWNER' && (
             <Button 
                 onClick={async () => {
-                    if (status === "loading") return; // Wait for session
-                    if (status === "unauthenticated") {
+                    const currentSession = await getSession();
+                    if (!currentSession) {
                         router.push("/login");
                         return;
                     }
