@@ -854,10 +854,11 @@ export default function ProfilePage() {
                 </DialogHeader>
                 <DialogFooter className="gap-2 sm:gap-0">
                     <DialogClose asChild>
-                        <Button variant="outline">Cancelar</Button>
+                        <Button variant="outline" className="rounded-full border-gray-200 hover:bg-gray-100 hover:text-gray-900">Cancelar</Button>
                     </DialogClose>
                     <Button 
                         variant="destructive" 
+                        className="rounded-full font-bold bg-red-500 hover:bg-red-600 text-white shadow-sm transition-all"
                         onClick={async () => {
                             try {
                                 const res = await fetch('/api/users/me', { method: 'DELETE' });
