@@ -27,10 +27,10 @@ export async function GET() {
       },
       include: {
         participant1: {
-          select: { id: true, name: true, email: true }
+          select: { id: true, name: true, email: true, image: true, role: true }
         },
         participant2: {
-          select: { id: true, name: true, email: true }
+          select: { id: true, name: true, email: true, image: true, role: true }
         },
         messages: {
           orderBy: { createdAt: 'desc' },
@@ -43,15 +43,21 @@ export async function GET() {
     });
 
     // Format response to be friendlier
-    const formatted = conversations.map(conv => {
-      const otherUser = conv.participant1Id === userId ? conv.participant2 : conv.participant1;
-      return {
-        id: conv.id,
-        otherUser,
-        lastMessage: conv.messages[0] || null,
-        updatedAt: conv.updatedAt
-      };
-    });
+    const formatted = conversations
+      .map(conv => {
+        const otherUser = conv.participant1Id === userId ? conv.participant2 : conv.participant1;
+        
+        // Filter out if otherUser is null (e.g. deleted user)
+        if (!otherUser) return null;
+
+        return {
+          id: conv.id,
+          otherUser,
+          lastMessage: conv.messages[0] || null,
+          updatedAt: conv.updatedAt
+        };
+      })
+      .filter(Boolean); // Remove nulls
 
     return NextResponse.json(formatted);
   } catch (error) {
