@@ -418,13 +418,8 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
     const [loading, setLoading] = useState(false);
     const [ratings, setRatings] = useState({ service: 0, price: 0, quality: 0 });
     const [comment, setComment] = useState("");
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const router = useRouter(); // Import useRouter at top level if not already there, or pass it down
-
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        setIsAuthenticated(!!token);
-    }, []);
+    const { data: session } = useSession();
+    const router = useRouter();
 
     const handleSubmit = async () => {
         if (ratings.service === 0 || ratings.price === 0 || ratings.quality === 0) {
@@ -434,8 +429,7 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
 
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
+            if (!session) {
                 alert("Debes iniciar sesión para calificar.");
                 return;
             }
@@ -444,7 +438,6 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     oficioId,
@@ -485,7 +478,7 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
         </div>
     );
 
-    if (!isAuthenticated) {
+    if (!session) {
         return (
             <div className="text-center py-6 space-y-3 bg-background/50 rounded-xl border border-dashed">
                 <p className="text-sm text-muted-foreground">Inicia sesión para compartir tu opinión</p>

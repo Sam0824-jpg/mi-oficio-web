@@ -7,19 +7,11 @@ const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
 
 export async function POST(req: Request) {
   try {
-    const headersList = await headers();
-    const token = headersList.get("authorization")?.split(" ")[1];
+    const { getCurrentUserId } = await import("@/lib/auth");
+    const userId = await getCurrentUserId();
 
-    if (!token) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    let userId: number;
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET) as { userId: number };
-      userId = decoded.userId;
-    } catch {
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
     const body = await req.json();
@@ -58,10 +50,10 @@ export async function POST(req: Request) {
         where: { oficioId }
     });
 
-    const totalRating = allReviews.reduce((sum, r) => sum + r.rating, 0);
+    const totalRating = allReviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0);
     const newAvgRating = totalRating / allReviews.length;
 
-    const totalRatingPrice = allReviews.reduce((sum, r) => sum + r.ratingPrice, 0);
+    const totalRatingPrice = allReviews.reduce((sum: number, r: { ratingPrice: number }) => sum + r.ratingPrice, 0);
     const newAvgRatingPrice = totalRatingPrice / allReviews.length;
 
     // Actualizar el oficio con el nuevo promedio
