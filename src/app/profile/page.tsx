@@ -388,11 +388,18 @@ export default function ProfilePage() {
                 <CardTitle className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5" /> Información del Negocio
                 </CardTitle>
-                <Button size="sm" className="rounded-full gap-2" asChild>
-                    <Link href="/profile/publicar-empleo">
-                        <Briefcase className="h-4 w-4" /> Publicar Empleo
-                    </Link>
-                </Button>
+                <div className="flex gap-2">
+                    <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
+                        <Link href={`/profile/edit/${oficio.id}`}>
+                            <Pencil className="h-4 w-4" /> Editar
+                        </Link>
+                    </Button>
+                    <Button size="sm" className="rounded-full gap-2" asChild>
+                        <Link href="/profile/publicar-empleo">
+                            <Briefcase className="h-4 w-4" /> Publicar Empleo
+                        </Link>
+                    </Button>
+                </div>
             </div>
             <CardDescription>
               Así es como te ven los clientes en la plataforma
