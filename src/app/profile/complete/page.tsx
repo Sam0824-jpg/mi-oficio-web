@@ -155,6 +155,7 @@ export default function CompleteProfilePage() {
                                     value={oficioData.logo}
                                     onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
                                     onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
+                                    className="h-32 w-32 rounded-full"
                                 />
                             </div>
                         </div>
