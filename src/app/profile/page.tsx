@@ -24,6 +24,13 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface UserProfile {
   id: number;
@@ -350,33 +357,55 @@ export default function ProfilePage() {
       </Card>
 
       {/* Profile Switcher & Add Button */}
-      {user?.role === 'OWNER' && (
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-muted/20 p-4 rounded-2xl">
-            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-2 sm:pb-0">
-                {oficios.map(o => (
-                    <button
-                        key={o.id}
-                        onClick={() => {
-                            setSelectedOficioId(o.id);
-                            setEditDescription(o.descripcion);
-                        }}
-                        className={cn(
-                            "flex items-center gap-2 px-4 py-2 rounded-full border transition-all whitespace-nowrap",
-                            selectedOficioId === o.id 
-                                ? "bg-primary text-primary-foreground border-primary" 
-                                : "bg-background hover:bg-muted"
+      {/* Profile Switcher & Add Button */}
+      {user?.role === 'OWNER' && oficios.length > 0 && (
+        <div className="w-full">
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <div className="flex items-center justify-between bg-muted/20 p-4 rounded-2xl cursor-pointer hover:bg-muted/30 transition-colors">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <ChevronRight className="h-5 w-5" />
+                            <span className="text-sm font-medium">Cambiar Perfil</span>
+                        </div>
+                        
+                        {/* Current Profile Pill */}
+                        {oficio && (
+                            <div className="bg-black text-white px-4 py-2 rounded-full flex items-center gap-2 shadow-sm">
+                                {oficio.logo ? (
+                                    <img src={oficio.logo} className="w-5 h-5 rounded-full object-cover border border-white/20" alt="" />
+                                ) : (
+                                    <Briefcase className="w-4 h-4" />
+                                )}
+                                <span className="font-medium text-sm">{oficio.titulo}</span>
+                            </div>
                         )}
-                    >
-                        {o.logo ? (
-                            <img src={o.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
-                        ) : (
-                            <Briefcase className="w-4 h-4" />
-                        )}
-                        <span className="font-medium text-sm">{o.titulo}</span>
-                    </button>
-                ))}
-            </div>
-
+                    </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[300px] p-2 rounded-xl">
+                    {oficios.map(o => (
+                        <DropdownMenuItem 
+                            key={o.id}
+                            onClick={() => {
+                                setSelectedOficioId(o.id);
+                                setEditDescription(o.descripcion);
+                            }}
+                            className={cn(
+                                "flex items-center justify-between p-3 rounded-lg cursor-pointer mb-1 last:mb-0",
+                                selectedOficioId === o.id ? "bg-primary/10" : "hover:bg-muted"
+                            )}
+                        >
+                            <span className={cn("text-sm font-medium", selectedOficioId === o.id && "text-primary")}>
+                                {o.titulo}
+                            </span>
+                            {o.logo ? (
+                                <img src={o.logo} className="w-6 h-6 rounded-full object-cover" alt="" />
+                            ) : (
+                                <Briefcase className="w-4 h-4 text-muted-foreground" />
+                            )}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
       )}
 
