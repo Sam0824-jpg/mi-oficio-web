@@ -413,23 +413,21 @@ export default function ProfilePage() {
       {user?.role === 'OWNER' && oficio && (
         <Card className="rounded-3xl border-muted/60 shadow-sm">
           <CardHeader>
-            <div className="flex justify-between items-center w-full">
-                <CardTitle className="flex items-center gap-2">
-                <Briefcase className="h-5 w-5" /> Información del Negocio
-                </CardTitle>
-                <div className="flex gap-2">
-                    <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
-                        <Link href={`/profile/edit/${oficio.id}`}>
-                            <Pencil className="h-4 w-4" /> Editar
-                        </Link>
-                    </Button>
-                    <Button size="sm" className="rounded-full gap-2" asChild>
-                        <Link href="/profile/publicar-empleo">
-                            <Briefcase className="h-4 w-4" /> Publicar Empleo
-                        </Link>
-                    </Button>
-                </div>
+            <div className="flex justify-between items-center w-full mb-4">
+                <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
+                    <Link href={`/profile/edit/${oficio.id}`}>
+                        <Pencil className="h-4 w-4" /> Editar
+                    </Link>
+                </Button>
+                <Button size="sm" className="rounded-full gap-2" asChild>
+                    <Link href="/profile/publicar-empleo">
+                        <Briefcase className="h-4 w-4" /> Publicar Empleo
+                    </Link>
+                </Button>
             </div>
+            <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-5 w-5" /> Información del Negocio
+            </CardTitle>
             <CardDescription>
               Así es como te ven los clientes en la plataforma
             </CardDescription>
