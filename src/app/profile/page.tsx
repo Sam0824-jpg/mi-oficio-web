@@ -304,6 +304,13 @@ export default function ProfilePage() {
           <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
           <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
         </div>
+        {user?.role === 'OWNER' && (
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+                <Link href="/profile/complete">
+                    <Plus className="h-4 w-4" /> Agregar Perfil
+                </Link>
+            </Button>
+        )}
 
       </div>
 
@@ -368,11 +375,7 @@ export default function ProfilePage() {
                     </button>
                 ))}
             </div>
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
-                <Link href="/profile/complete">
-                    <Plus className="h-4 w-4" /> Agregar Perfil
-                </Link>
-            </Button>
+
         </div>
       )}
 
