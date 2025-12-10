@@ -210,11 +210,12 @@ export default function EditProfilePage() {
                         {/* Logo Upload */}
                         <div className="flex flex-col items-center space-y-4 mb-6">
                             <Label className="text-base font-medium">Logo del Negocio</Label>
-                            <div className="w-32 h-32">
+                            <div className="flex justify-center">
                                 <ImageUpload 
                                     value={oficioData.logo}
                                     onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
                                     onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
+                                    className="w-32 h-32"
                                 />
                             </div>
                         </div>

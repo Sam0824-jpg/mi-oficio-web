@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Image as ImageIcon, X, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
-import { optimizeImage } from "@/lib/utils";
+import { cn, optimizeImage } from "@/lib/utils";
 
 interface ImageUploadProps {
   value: string | string[];
@@ -12,6 +12,7 @@ interface ImageUploadProps {
   onRemove: (url: string) => void;
   disabled?: boolean;
   maxFiles?: number;
+  className?: string;
 }
 
 export default function ImageUpload({
@@ -19,7 +20,8 @@ export default function ImageUpload({
   onChange,
   onRemove,
   disabled,
-  maxFiles = 1
+  maxFiles = 1,
+  className
 }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -74,7 +76,7 @@ export default function ImageUpload({
       <div className="flex flex-wrap gap-4">
         {/* Show Local Preview if uploading */}
         {localPreview && (
-            <div className="relative w-[200px] h-[200px] rounded-md overflow-hidden border opacity-70">
+            <div className={cn("relative rounded-md overflow-hidden border opacity-70", className || "w-[200px] h-[200px]")}>
                 <div className="absolute inset-0 flex items-center justify-center z-20 bg-black/10">
                     <Loader2 className="h-8 w-8 animate-spin text-white" />
                 </div>
@@ -94,7 +96,7 @@ export default function ImageUpload({
           // If maxFiles=1, we should probably NOT show the old image if we are showing a preview?
           // Let's filter it out if maxFiles=1 and localPreview exists.
           (maxFiles === 1 && localPreview) ? null : (
-            <div key={url} className="relative w-[200px] h-[200px] rounded-md overflow-hidden border">
+            <div key={url} className={cn("relative rounded-md overflow-hidden border", className || "w-[200px] h-[200px]")}>
               <div className="z-10 absolute top-2 right-2">
                 <Button
                   type="button"
