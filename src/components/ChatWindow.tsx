@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,10 +28,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
   const fetchMessages = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`/api/conversations/${conversationId}/messages`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
+      const res = await fetch(`/api/conversations/${conversationId}/messages`);
       if (res.ok) {
         const data = await res.json();
         setMessages(data);
@@ -61,12 +60,10 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
     setSending(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({ content: newMessage })
       });
