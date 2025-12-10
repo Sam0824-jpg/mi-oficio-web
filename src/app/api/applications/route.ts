@@ -84,19 +84,23 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
 
     if (role === 'employer') {
-        // Get applications for jobs posted by this user
-        // First find all vacantes by this user
-        // Wait, Vacante is related to Oficio, Oficio to User.
-        // We need to find Oficios owned by User, then Vacantes, then Applications.
+        const oficioIdParam = searchParams.get("oficioId");
         
-        const applications = await prisma.jobApplication.findMany({
-            where: {
-                vacante: {
-                    oficio: {
-                        ownerId: userId
-                    }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const whereClause: any = {
+            vacante: {
+                oficio: {
+                    ownerId: userId
                 }
-            },
+            }
+        };
+
+        if (oficioIdParam) {
+            whereClause.vacante.oficio.id = parseInt(oficioIdParam);
+        }
+
+        const applications = await prisma.jobApplication.findMany({
+            where: whereClause,
             include: {
                 vacante: {
                     select: { titulo: true, oficio: { select: { titulo: true } } }

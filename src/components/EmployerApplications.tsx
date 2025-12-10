@@ -26,7 +26,7 @@ interface Application {
   };
 }
 
-export function EmployerApplications() {
+export function EmployerApplications({ oficioId }: { oficioId?: number }) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<number | null>(null);
@@ -37,7 +37,10 @@ export function EmployerApplications() {
       if (!token) return;
 
       try {
-        const res = await fetch("/api/applications?role=employer", {
+        const query = new URLSearchParams({ role: "employer" });
+        if (oficioId) query.append("oficioId", oficioId.toString());
+
+        const res = await fetch(`/api/applications?${query.toString()}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {
@@ -52,7 +55,7 @@ export function EmployerApplications() {
     };
 
     fetchApplications();
-  }, []);
+  }, [oficioId]);
 
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);

@@ -83,16 +83,26 @@ export async function GET(request: Request) {
         const { searchParams } = new URL(request.url);
         const role = searchParams.get("role"); // 'client' or 'owner'
 
+        const oficioIdParam = searchParams.get("oficioId");
+
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let whereClause: any = {};
         if (role === 'owner') {
-            // Find requests for oficios owned by this user
-            const userOficios = await prisma.oficio.findMany({
-                where: { ownerId: userId },
-                select: { id: true }
-            });
-            const oficioIds = userOficios.map((o: { id: number }) => o.id);
-            whereClause = { oficioId: { in: oficioIds } };
+            if (oficioIdParam) {
+                // Filter by specific oficio (and ensure ownership)
+                whereClause = {
+                    oficioId: parseInt(oficioIdParam),
+                    oficio: { ownerId: userId }
+                };
+            } else {
+                // Find requests for ALL oficios owned by this user
+                const userOficios = await prisma.oficio.findMany({
+                    where: { ownerId: userId },
+                    select: { id: true }
+                });
+                const oficioIds = userOficios.map((o: { id: number }) => o.id);
+                whereClause = { oficioId: { in: oficioIds } };
+            }
         } else {
             // Default to client requests
             whereClause = { clientId: userId };

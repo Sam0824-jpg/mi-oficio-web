@@ -14,7 +14,7 @@ interface ServiceRequest {
     client: { name: string; email: string };
 }
 
-export function ServiceRequestsList({ role }: { role: 'USER' | 'OWNER' }) {
+export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'; oficioId?: number }) {
     const [requests, setRequests] = useState<ServiceRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState<number | null>(null);
@@ -24,7 +24,10 @@ export function ServiceRequestsList({ role }: { role: 'USER' | 'OWNER' }) {
             const token = localStorage.getItem('token');
             if (!token) return;
 
-            const res = await fetch(`/api/requests?role=${role.toLowerCase()}`, {
+            const query = new URLSearchParams({ role: role.toLowerCase() });
+            if (oficioId) query.append("oficioId", oficioId.toString());
+
+            const res = await fetch(`/api/requests?${query.toString()}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             
@@ -41,7 +44,7 @@ export function ServiceRequestsList({ role }: { role: 'USER' | 'OWNER' }) {
 
     useEffect(() => {
         fetchRequests();
-    }, [role]);
+    }, [role, oficioId]);
 
     const handleStatusUpdate = async (id: number, status: 'ACCEPTED' | 'REJECTED') => {
         setUpdating(id);

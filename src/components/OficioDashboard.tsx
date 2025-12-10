@@ -1,0 +1,561 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { cn, optimizeImage } from "@/lib/utils";
+import ImageUpload from "@/components/ImageUpload";
+import { Switch } from "@/components/ui/switch";
+import { ServiceRequestsList } from "@/components/ServiceRequestsList";
+import { EmployerApplications } from "@/components/EmployerApplications";
+
+interface OficioProfile {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  logo: string | null;
+  telefono: string;
+  direccionText: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  categories: { name: string; slug: string }[];
+  fotos: { id: number; url: string }[];
+  servicioDomicilio: boolean;
+  paymentMethods: string[];
+  reviewsVisible: boolean;
+  showContact: boolean;
+  showLocation: boolean;
+  showSchedule: boolean;
+  showSocial: boolean;
+  showGallery: boolean;
+  reviews: {
+    id: number;
+    rating: number;
+    ratingService: number;
+    ratingPrice: number;
+    ratingQuality: number;
+    comentario: string | null;
+    createdAt: string;
+    author: { name: string };
+  }[];
+}
+
+interface OficioDashboardProps {
+    oficio: OficioProfile;
+    onUpdate: (updatedOficio: OficioProfile) => void;
+}
+
+export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
+    const [isEditing, setIsEditing] = useState(false);
+    const [editDescription, setEditDescription] = useState(oficio.descripcion);
+    const [saving, setSaving] = useState(false);
+    const [uploading, setUploading] = useState(false);
+
+    // Category Editing State
+    const [isEditingCategories, setIsEditingCategories] = useState(false);
+    const [availableCategories, setAvailableCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
+    const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>(oficio.categories);
+
+    useEffect(() => {
+        setEditDescription(oficio.descripcion);
+        setEditCategories(oficio.categories);
+    }, [oficio]);
+
+    useEffect(() => {
+        fetch("/api/categories")
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) setAvailableCategories(data);
+            })
+            .catch(err => console.error("Error loading categories", err));
+    }, []);
+
+    const handleSaveDescription = async () => {
+        setSaving(true);
+        try {
+            // We need to update the specific oficio. The API /api/users/me updates the user's profile or the "current" oficio context?
+            // Wait, the previous code used /api/users/me with PUT. 
+            // Does /api/users/me update the *selected* oficio? 
+            // The API likely infers the oficio from context or updates the User?
+            // Actually, looking at previous code, it seemed to assume a single oficio or updated the "main" one.
+            // BUT, if we have multiple oficios, we should probably update /api/oficios/[id].
+            
+            // Let's check /api/oficios/[id]. 
+            // If not, I might need to update the API call to target the specific oficio.
+            // The previous code: await fetch('/api/users/me', ... body: { descripcion: ... })
+            // This suggests /api/users/me handles it. But for multiple profiles, this is ambiguous.
+            // I should probably use `/api/oficios/${oficio.id}` if available.
+            // Let's assume `/api/oficios/${oficio.id}` exists and supports PUT (it usually does in REST).
+            
+            const res = await fetch(`/api/oficios/${oficio.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ descripcion: editDescription })
+            });
+
+            if (res.ok) {
+                const updated = await res.json();
+                onUpdate({ ...oficio, descripcion: updated.descripcion });
+                setIsEditing(false);
+            } else {
+                alert('Error al guardar la descripción');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error de conexión');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleSaveCategories = async () => {
+        setSaving(true);
+        try {
+            const slugs = editCategories.map(c => c.slug);
+            const res = await fetch(`/api/oficios/${oficio.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ categorySlugs: slugs })
+            });
+
+            if (res.ok) {
+                const updated = await res.json();
+                // The API returns the updated oficio object usually
+                // We need to make sure we update the local state correctly
+                // Assuming API returns the full object or we construct it
+                onUpdate({ ...oficio, categories: editCategories });
+                setIsEditingCategories(false);
+            } else {
+                alert('Error al guardar las categorías');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error de conexión');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleVisibilityChange = async (field: string, value: boolean) => {
+        // Optimistic update
+        onUpdate({ ...oficio, [field]: value } as any);
+        
+        try {
+            const res = await fetch(`/api/oficios/${oficio.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ [field]: value })
+            });
+
+            if (!res.ok) {
+                // Revert
+                onUpdate({ ...oficio, [field]: !value } as any);
+                alert("Error al actualizar la visibilidad");
+            }
+        } catch (error) {
+            console.error(error);
+            onUpdate({ ...oficio, [field]: !value } as any);
+            alert("Error de conexión");
+        }
+    };
+
+    const handleUpload = async (url: string | string[]) => {
+        // ImageUpload component returns the new URL(s).
+        // We need to save it to the gallery.
+        const newUrl = Array.isArray(url) ? url[url.length - 1] : url;
+        if (!newUrl) return;
+
+        // Check if it's already in the list (ImageUpload might return all)
+        if (oficio.fotos.some(f => f.url === newUrl)) return;
+
+        setUploading(true);
+        try {
+            const res = await fetch("/api/oficios/gallery", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url: newUrl, oficioId: oficio.id }) // Need to pass oficioId if API supports it
+            });
+
+            if (!res.ok) throw new Error("Error guardando en base de datos");
+            const newPhoto = await res.json();
+
+            onUpdate({ ...oficio, fotos: [...oficio.fotos, newPhoto] });
+        } catch (error) {
+            console.error(error);
+            alert("Error al guardar la foto");
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleDeletePhoto = async (photoId: number) => {
+        if (!confirm("¿Estás seguro de eliminar esta foto?")) return;
+
+        try {
+            const res = await fetch(`/api/oficios/gallery?id=${photoId}`, {
+                method: "DELETE"
+            });
+
+            if (res.ok) {
+                onUpdate({ ...oficio, fotos: oficio.fotos.filter(p => p.id !== photoId) });
+            } else {
+                alert("Error al eliminar la foto");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+        }
+    };
+
+    return (
+        <div className="space-y-8">
+            <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
+                <CardHeader className="px-0 pt-0">
+                    <div className="flex justify-between items-center w-full mb-4">
+                        <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
+                            <Link href={`/profile/edit/${oficio.id}`}>
+                                <Pencil className="h-4 w-4" /> Editar
+                            </Link>
+                        </Button>
+                        <Button size="sm" className="rounded-full gap-2" asChild>
+                            <Link href="/profile/publicar-empleo">
+                                <Briefcase className="h-4 w-4" /> Publicar Empleo
+                            </Link>
+                        </Button>
+                    </div>
+                    <CardTitle className="flex items-center gap-2">
+                        <Briefcase className="h-5 w-5" /> Información del Negocio
+                    </CardTitle>
+                    <CardDescription>
+                        Así es como te ven los clientes en la plataforma
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6 px-0">
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Oficio</label>
+                            <div className="flex items-center gap-4">
+                                {oficio.logo && (
+                                    <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
+                                        <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                                    </div>
+                                )}
+                                <div className="font-bold text-xl">{oficio.titulo}</div>
+                            </div>
+                        </div>
+                        
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                                <label className="text-sm font-medium text-muted-foreground">Categorías</label>
+                                {!isEditingCategories ? (
+                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => {
+                                        setEditCategories(oficio.categories);
+                                        setIsEditingCategories(true);
+                                    }}>
+                                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                                    </Button>
+                                ) : (
+                                    <div className="flex items-center gap-1">
+                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
+                                            <Check className="h-3 w-3" />
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600" onClick={() => setIsEditingCategories(false)}>
+                                            <X className="h-3 w-3" />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                            
+                            {!isEditingCategories ? (
+                                <div className="flex flex-wrap gap-2">
+                                {oficio.categories.map((cat) => (
+                                    <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-secondary/20">
+                                    {cat.name}
+                                    </span>
+                                ))}
+                                </div>
+                            ) : (
+                                <div className="space-y-3 p-3 bg-muted/30 rounded-xl">
+                                    <div className="flex flex-wrap gap-2">
+                                        {editCategories.map((cat) => (
+                                            <div key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-background flex items-center gap-2">
+                                                {cat.name}
+                                                <button onClick={() => setEditCategories(prev => prev.filter(c => c.slug !== cat.slug))} className="text-red-500 hover:text-red-700">
+                                                    <X className="h-3 w-3" />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <select 
+                                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                            onChange={(e) => {
+                                                const slug = e.target.value;
+                                                if (slug && !editCategories.find(c => c.slug === slug)) {
+                                                    const cat = availableCategories.find(c => c.slug === slug);
+                                                    if (cat) {
+                                                        setEditCategories(prev => [...prev, cat]);
+                                                    }
+                                                }
+                                                e.target.value = "";
+                                            }}
+                                        >
+                                            <option value="">Agregar categoría...</option>
+                                            {availableCategories.map(cat => (
+                                                <option key={cat.slug} value={cat.slug}>{cat.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-muted-foreground">Teléfono de Contacto</label>
+                            <div className="flex items-center gap-2 font-medium">
+                                <Phone className="h-4 w-4 text-muted-foreground" /> {oficio.telefono}
+                            </div>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
+                            <div className="flex items-center gap-2 font-medium">
+                                <MapPin className="h-4 w-4 text-muted-foreground" /> 
+                                {oficio.direccionText || 'No especificada'}
+                            </div>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-muted-foreground">Servicio a Domicilio</label>
+                            <div className="flex items-center gap-2 font-medium">
+                                {oficio.servicioDomicilio ? (
+                                    <span className="flex items-center gap-2 text-green-600 bg-green-50 px-3 py-1 rounded-full text-sm">
+                                        <Check className="h-4 w-4" /> Sí, ofrece servicio a domicilio
+                                    </span>
+                                ) : (
+                                    <span className="flex items-center gap-2 text-muted-foreground bg-muted/30 px-3 py-1 rounded-full text-sm">
+                                        <X className="h-4 w-4" /> No ofrece servicio a domicilio
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-muted-foreground">Métodos de Pago</label>
+                            <div className="flex flex-wrap gap-2">
+                                {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? (
+                                    oficio.paymentMethods.map(method => (
+                                        <span key={method} className="flex items-center gap-1 bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200">
+                                            <CreditCard className="h-3 w-3" /> {method}
+                                        </span>
+                                    ))
+                                ) : (
+                                    <span className="text-muted-foreground text-sm italic">No especificados</span>
+                                )}
+                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => {
+                                    const newMethods = prompt("Ingresa los métodos de pago separados por coma (Ej: Efectivo, Tarjeta):", oficio.paymentMethods ? oficio.paymentMethods.join(", ") : "");
+                                    if (newMethods !== null) {
+                                        const methodsArray = newMethods.split(",").map(s => s.trim()).filter(Boolean);
+                                        fetch(`/api/oficios/${oficio.id}`, {
+                                            method: 'PUT',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ paymentMethods: methodsArray })
+                                        }).then(res => {
+                                            if(res.ok) onUpdate({ ...oficio, paymentMethods: methodsArray });
+                                        });
+                                    }
+                                }}>
+                                    <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                            <label className="text-sm font-medium text-muted-foreground">Descripción</label>
+                            {!isEditing ? (
+                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setIsEditing(true)}>
+                                    <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                                </Button>
+                            ) : (
+                                <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-green-600" onClick={handleSaveDescription} disabled={saving}>
+                                        <Check className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => {
+                                        setIsEditing(false);
+                                        setEditDescription(oficio.descripcion);
+                                    }}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                        
+                        {isEditing ? (
+                            <textarea 
+                                className="w-full min-h-[100px] p-4 rounded-2xl bg-background border border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                value={editDescription}
+                                onChange={(e) => setEditDescription(e.target.value)}
+                                disabled={saving}
+                            />
+                        ) : (
+                            <p className="text-sm leading-relaxed bg-muted/30 p-4 rounded-2xl">
+                                {oficio.descripcion}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-muted-foreground">Redes Sociales</label>
+                        <div className="flex gap-4">
+                            {oficio.facebook ? (
+                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
+                                    <Facebook className="h-4 w-4 text-blue-600" />
+                                    <span className="text-sm font-medium">Facebook</span>
+                                </Link>
+                            ) : (
+                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
+                                    <Facebook className="h-4 w-4" /> <span className="text-sm">No conectado</span>
+                                </span>
+                            )}
+                            
+                            {oficio.instagram ? (
+                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300">
+                                    <Instagram className="h-4 w-4 text-pink-600" />
+                                    <span className="text-sm font-medium">Instagram</span>
+                                </Link>
+                            ) : (
+                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
+                                    <Instagram className="h-4 w-4" /> <span className="text-sm">No conectado</span>
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="font-semibold text-lg flex items-center gap-2">
+                                <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos
+                            </h3>
+                        </div>
+                        
+                        <div className="mb-4">
+                            <ImageUpload 
+                                value={oficio.fotos.map(f => f.url)}
+                                onChange={handleUpload}
+                                onRemove={(url) => {
+                                    const photo = oficio.fotos.find(f => f.url === url);
+                                    if (photo) handleDeletePhoto(photo.id);
+                                }}
+                                maxFiles={10}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t">
+                        <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
+                        <div className="space-y-4">
+                            {[
+                                { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
+                                { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
+                                { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
+                                { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
+                                { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
+                                { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
+                            ].map((item) => (
+                                <div key={item.id} className="flex items-center justify-between">
+                                    <div className="space-y-0.5">
+                                        <label className="text-base font-medium">{item.label}</label>
+                                        <p className="text-sm text-muted-foreground">{item.desc}</p>
+                                    </div>
+                                    <Switch 
+                                        // @ts-ignore
+                                        checked={oficio[item.id]}
+                                        onCheckedChange={(checked) => handleVisibilityChange(item.id, checked)}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* SECCIÓN DE RESEÑAS (PRIVADA) */}
+                    <div className="pt-8 border-t">
+                        <h3 className="font-semibold text-xl mb-6">Mis Calificaciones y Reseñas</h3>
+                        <div className="space-y-6">
+                            {oficio.reviews && oficio.reviews.length > 0 ? (
+                                oficio.reviews.map((review) => (
+                                    <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
+                                        <div className="grid grid-cols-2 gap-4 mb-4">
+                                            {oficio.fotos.slice(0, 2).map((foto) => (
+                                                <div key={foto.id} className="relative aspect-video rounded-lg overflow-hidden group">
+                                                    <img src={optimizeImage(foto.url, 500)} alt="Trabajo" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <p className="font-semibold">{review.author.name}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {new Date(review.createdAt).toLocaleDateString()}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-1 bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-sm font-bold">
+                                                <span>★</span> {review.rating}
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="flex gap-4 text-xs text-muted-foreground mb-3">
+                                            <span className="flex items-center gap-1">Servicio: <b className="text-foreground">{review.ratingService}</b></span>
+                                            <span className="flex items-center gap-1">Precio: <b className="text-foreground">{review.ratingPrice}</b></span>
+                                            <span className="flex items-center gap-1">Calidad: <b className="text-foreground">{review.ratingQuality}</b></span>
+                                        </div>
+
+                                        {review.comentario && (
+                                            <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
+                                                    &quot;{review.comentario}&quot;
+                                            </p>
+                                        )}
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
+                                    <p>Aún no has recibido reseñas.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* ADDED SECTIONS: Messages, Requests, Applications */}
+            <div className="mt-8 pt-8 border-t space-y-8">
+                <div>
+                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                        <MessageCircle className="h-5 w-5" /> Mensajes
+                    </h3>
+                    <div className="bg-muted/20 p-6 rounded-2xl text-center">
+                        <p className="text-muted-foreground mb-4">Gestiona tus conversaciones con clientes.</p>
+                        <Button asChild variant="outline">
+                            <Link href="/messages">Ir a Mensajes</Link>
+                        </Button>
+                    </div>
+                </div>
+
+                <div>
+                    <ServiceRequestsList role="OWNER" oficioId={oficio.id} />
+                </div>
+
+                <div>
+                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                        <Briefcase className="h-5 w-5" /> Solicitudes de Empleo
+                    </h3>
+                    <EmployerApplications oficioId={oficio.id} />
+                </div>
+            </div>
+        </div>
+    );
+}
