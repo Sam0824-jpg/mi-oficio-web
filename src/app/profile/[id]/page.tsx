@@ -147,7 +147,7 @@ export default function PublicProfilePage() {
                 <p className="text-lg text-muted-foreground mt-1">
                     {oficio.categories.map(c => c.name).join(', ')}
                 </p>
-                {(oficio.reviewsVisible || (typeof window !== 'undefined' && localStorage.getItem('userId') === String(user.id))) && (
+                {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
                     <div className="flex items-center gap-2 mt-2">
                         <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md">
                             <span>★</span>
@@ -311,7 +311,7 @@ export default function PublicProfilePage() {
             )}
 
             {/* SECCIÓN DE CALIFICACIONES */}
-            {(oficio.reviewsVisible || (typeof window !== 'undefined' && localStorage.getItem('userId') === String(user.id))) ? (
+            {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
                 <div className="border-t pt-8 mt-8">
                     <h3 className="font-semibold text-xl mb-6">
                         Calificaciones y Reseñas

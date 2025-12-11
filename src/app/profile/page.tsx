@@ -210,12 +210,12 @@ export default function ProfilePage() {
                 {oficios.map(oficio => (
                     <AccordionItem key={oficio.id} value={oficio.id.toString()} className="border rounded-2xl overflow-hidden bg-card">
                         <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
-                            <span className="bg-black text-white px-4 py-2 rounded-full flex items-center gap-3 shadow-sm w-fit">
+                            <span className="bg-black text-white px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm w-fit">
                                 {oficio.logo ? (
-                                    <img src={oficio.logo} className="w-8 h-8 rounded-full object-cover border border-white/20" alt="" />
+                                    <img src={oficio.logo} className="w-6 h-6 rounded-full object-cover border border-white/20" alt="" />
                                 ) : (
-                                    <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-                                        <Briefcase className="w-4 h-4 text-white" />
+                                    <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                                        <Briefcase className="w-3 h-3 text-white" />
                                     </span>
                                 )}
                                 <span className="font-medium text-sm">{oficio.titulo}</span>

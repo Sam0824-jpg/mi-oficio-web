@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { ArrowRight, Search, MapPin, Briefcase, User, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,17 +22,14 @@ interface Post {
 
 export default function Home() {
   const router = useRouter();
-  const [isOwner, setIsOwner] = useState(false);
+  const { data: session } = useSession();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   
-  useEffect(() => {
-    // Check if user is an owner
-    const role = localStorage.getItem('role');
-    if (role === 'OWNER') {
-      setIsOwner(true);
-    }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const isOwner = (session?.user as any)?.role === 'OWNER';
 
+  useEffect(() => {
     // Fetch posts
     fetch('/api/posts')
       .then(res => res.json())
