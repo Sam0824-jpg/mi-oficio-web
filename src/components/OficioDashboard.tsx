@@ -56,11 +56,11 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
     // Category Editing State
     const [isEditingCategories, setIsEditingCategories] = useState(false);
     const [availableCategories, setAvailableCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
-    const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>(oficio.categories);
+    const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>(oficio.categories || []);
 
     useEffect(() => {
         setEditDescription(oficio.descripcion);
-        setEditCategories(oficio.categories);
+        setEditCategories(oficio.categories || []);
     }, [oficio]);
 
     useEffect(() => {
@@ -270,7 +270,7 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
                             
                             {!isEditingCategories ? (
                                 <div className="flex flex-wrap gap-2">
-                                {oficio.categories.map((cat) => (
+                                {(oficio.categories || []).map((cat) => (
                                     <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-secondary/20">
                                     {cat.name}
                                     </span>
@@ -445,7 +445,7 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
                         
                         <div className="mb-4">
                             <ImageUpload 
-                                value={oficio.fotos.map(f => f.url)}
+                                value={(oficio.fotos || []).map(f => f.url)}
                                 onChange={handleUpload}
                                 onRemove={(url) => {
                                     const photo = oficio.fotos.find(f => f.url === url);
@@ -490,7 +490,7 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
                                 oficio.reviews.map((review) => (
                                     <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
                                         <div className="grid grid-cols-2 gap-4 mb-4">
-                                            {oficio.fotos.slice(0, 2).map((foto) => (
+                                            {(oficio.fotos || []).slice(0, 2).map((foto) => (
                                                 <div key={foto.id} className="relative aspect-video rounded-lg overflow-hidden group">
                                                     <img src={optimizeImage(foto.url, 500)} alt="Trabajo" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                                 </div>

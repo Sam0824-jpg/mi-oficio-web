@@ -91,24 +91,25 @@ export default function Home() {
           ) : (
             <div className="space-y-6">
               {/* Anuncios Fijos (Ejemplo) */}
-              <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
-                  <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                          <div className="p-3 bg-white/10 rounded-full">
-                              <Briefcase className="h-6 w-6 text-blue-300" />
+              {/* Anuncios Fijos (Ejemplo) */}
+              {!isOwner && (
+                  <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
+                      <CardContent className="p-6">
+                          <div className="flex items-start gap-4">
+                              <div className="p-3 bg-white/10 rounded-full">
+                                  <Briefcase className="h-6 w-6 text-blue-300" />
+                              </div>
+                              <div>
+                                  <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
+                                  <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
+                                  <Button size="sm" variant="secondary" className="rounded-full font-bold text-blue-900" asChild>
+                                      <Link href="/register">Registrarme como Profesional</Link>
+                                  </Button>
+                              </div>
                           </div>
-                          <div>
-                              <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
-                              <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
-                              {!isOwner && (
-                                <Button size="sm" variant="secondary" className="rounded-full font-bold text-blue-900" asChild>
-                                    <Link href="/register">Registrarme como Profesional</Link>
-                                </Button>
-                              )}
-                          </div>
-                      </div>
-                  </CardContent>
-              </Card>
+                      </CardContent>
+                  </Card>
+              )}
 
               {posts.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
