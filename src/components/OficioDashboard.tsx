@@ -235,7 +235,7 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
                 <CardContent className="space-y-6 px-0">
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Oficio</label>
+                            <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Servicio</label>
                             <div className="flex items-center gap-4">
                                 {oficio.logo && (
                                     <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">

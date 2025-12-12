@@ -62,7 +62,7 @@ export default async function CategoriesPage() {
             <div className="text-center mb-12">
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">Explora Todas las Categorías</h1>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                    Encuentra el oficio perfecto organizado por sectores. Selecciona una categoría para ver los oficios disponibles.
+                    Encuentra el servicio perfecto organizado por sectores. Selecciona una categoría para ver los servicios disponibles.
                 </p>
             </div>
             

@@ -240,7 +240,7 @@ export default function ProfilePage() {
             <div>
               <h3 className="font-bold text-lg">Perfil Incompleto</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                Eres un usuario profesional pero aún no has registrado los datos de tu oficio.
+                Eres un usuario profesional pero aún no has registrado los datos de tu servicio.
               </p>
             </div>
             <Button className="rounded-full" asChild>
@@ -307,7 +307,7 @@ export default function ProfilePage() {
                         <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
                         <ul className="list-disc list-inside mt-2 text-xs space-y-1">
                             <li>Tu perfil y datos personales</li>
-                            <li>Tus oficios y publicaciones</li>
+                            <li>Tus servicios y publicaciones</li>
                             <li>Tus mensajes y conversaciones</li>
                             <li>Tus reseñas y calificaciones</li>
                         </ul>

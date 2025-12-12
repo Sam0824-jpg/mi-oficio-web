@@ -84,7 +84,7 @@ export default function EditProfilePage() {
                 // Fetch oficio data
                 const oficioRes = await fetch(`/api/oficios/${id}`);
                 if (!oficioRes.ok) {
-                    throw new Error("Error al cargar el oficio");
+                    throw new Error("Error al cargar el servicio");
                 }
                 const oficio = await oficioRes.json();
 

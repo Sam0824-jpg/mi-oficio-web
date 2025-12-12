@@ -248,7 +248,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                   <h2 className="text-lg md:text-xl font-bold tracking-tight">{groupName}</h2>
                 </div>
                 <span className="text-xs font-medium bg-secondary/80 text-secondary-foreground px-3 py-1.5 rounded-full ml-2 shrink-0">
-                  {cats.length} oficios
+                  {cats.length} servicios
                 </span>
               </button>
 

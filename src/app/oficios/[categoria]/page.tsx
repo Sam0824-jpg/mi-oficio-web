@@ -123,7 +123,7 @@ export default function SearchResultsPage() {
                 
                 <div className="flex gap-3">
                     <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
-                        Cambiar Oficio
+                        Cambiar Servicio
                     </Button>
                 </div>
             </div>

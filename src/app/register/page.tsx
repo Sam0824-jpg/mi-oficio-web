@@ -199,7 +199,7 @@ export default function RegisterPage() {
         }
 
         if (currentSlugs.length === 0) {
-            throw new Error("Debes seleccionar al menos un oficio.");
+            throw new Error("Debes seleccionar al menos un servicio.");
         }
 
         payload.oficioData = {
@@ -403,20 +403,20 @@ export default function RegisterPage() {
           {step === 3 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Seleccione sus oficios</label>
+                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona sus servicios</label>
                 <select
                   id="categorySelect"
                   className="flex h-10 w-full rounded-full border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   onChange={handleOficioChange}
                   value="" 
                 >
-                  <option value="">Agregar oficio...</option>
+                  <option value="">Agregar servicio...</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
                       {cat.name}
                     </option>
                   ))}
-                  <option value="new-category" className="font-bold text-primary">+ Agregar nuevo oficio...</option>
+                  <option value="new-category" className="font-bold text-primary">+ Agregar nuevo servicio...</option>
                 </select>
 
                 {/* Selected Categories List */}
@@ -441,7 +441,7 @@ export default function RegisterPage() {
 
               {isAddingNewCategory && (
                 <div className="p-4 border rounded-xl bg-secondary/10 space-y-3 animate-in fade-in slide-in-from-top-2">
-                    <h4 className="font-medium text-sm">Nuevo Oficio</h4>
+                    <h4 className="font-medium text-sm">Nuevo Servicio</h4>
                     <div className="space-y-2">
                         <label className="text-xs font-medium">Sección / Grupo</label>
                         <select
@@ -457,7 +457,7 @@ export default function RegisterPage() {
                         </select>
                     </div>
                     <div className="space-y-2">
-                        <label className="text-xs font-medium">Nombre del Oficio</label>
+                        <label className="text-xs font-medium">Nombre del Servicio</label>
                         <Input 
                             placeholder="Ej. Técnico en Drones"
                             value={newCategoryName}
