@@ -108,9 +108,11 @@ export default function EmpleosPage() {
                 </div>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4 shrink-0" /> {empleo.oficio.direccionText || "Ubicación no especificada"}
-                </div>
+                {empleo.oficio.direccionText && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <MapPin className="h-4 w-4 shrink-0" /> {empleo.oficio.direccionText}
+                    </div>
+                )}
                 <div className="flex items-center gap-2 text-sm font-medium text-primary">
                     <DollarSign className="h-4 w-4 shrink-0" /> {empleo.sueldo || "A tratar"}
                 </div>
