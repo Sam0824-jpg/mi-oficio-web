@@ -112,15 +112,20 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         )}
       </div>
 
-      <form onSubmit={handleSend} className="p-4 border-t bg-background flex gap-2">
+      <form onSubmit={handleSend} className="p-4 border-t bg-background flex gap-2 items-center">
         <Input 
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           placeholder="Escribe un mensaje..."
-          className="rounded-full"
+          className="rounded-full h-12 px-6 text-base shadow-sm border-muted-foreground/20 focus-visible:ring-primary/20"
         />
-        <Button type="submit" size="icon" className="rounded-full" disabled={sending || !newMessage.trim()}>
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        <Button 
+          type="submit" 
+          size="icon" 
+          className="rounded-full h-12 w-12 shrink-0 shadow-sm transition-all hover:scale-105 active:scale-95" 
+          disabled={sending || !newMessage.trim()}
+        >
+          {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5 ml-0.5" />}
         </Button>
       </form>
     </div>
