@@ -27,10 +27,30 @@ export async function GET() {
       },
       include: {
         participant1: {
-          select: { id: true, name: true, email: true, image: true, role: true }
+          select: { 
+            id: true, 
+            name: true, 
+            email: true, 
+            image: true, 
+            role: true,
+            oficios: {
+                select: { titulo: true, logo: true },
+                take: 1
+            }
+          }
         },
         participant2: {
-          select: { id: true, name: true, email: true, image: true, role: true }
+          select: { 
+            id: true, 
+            name: true, 
+            email: true, 
+            image: true, 
+            role: true,
+            oficios: {
+                select: { titulo: true, logo: true },
+                take: 1
+            }
+          }
         },
         messages: {
           orderBy: { createdAt: 'desc' },
@@ -50,9 +70,25 @@ export async function GET() {
         // Filter out if otherUser is null (e.g. deleted user)
         if (!otherUser) return null;
 
+        // Use business profile if they are an OWNER and have an oficio
+        let displayName = otherUser.name;
+        let displayImage = otherUser.image;
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (otherUser.role === 'OWNER' && (otherUser as any).oficios && (otherUser as any).oficios.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const oficio = (otherUser as any).oficios[0];
+            displayName = oficio.titulo;
+            displayImage = oficio.logo || otherUser.image;
+        }
+
         return {
           id: conv.id,
-          otherUser,
+          otherUser: {
+            ...otherUser,
+            name: displayName,
+            image: displayImage
+          },
           lastMessage: conv.messages[0] || null,
           updatedAt: conv.updatedAt
         };
