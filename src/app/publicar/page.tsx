@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { ArrowLeft, Image as ImageIcon, Loader2 } from "lucide-react";
 
 export default function PublicarPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -17,21 +19,20 @@ export default function PublicarPage() {
   });
 
   useEffect(() => {
-    // Basic protection: Check if logged in
-    const token = localStorage.getItem("token");
-    const role = localStorage.getItem("role");
-    
-    if (!token) {
+    if (status === "loading") return;
+
+    if (status === "unauthenticated") {
       router.push("/login");
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const role = (session?.user as any)?.role;
+
     if (role !== "OWNER") {
-        // Optionally redirect if not an owner, or just let the API fail
-        // For better UX, redirect to home
         router.push("/");
     }
-  }, [router]);
+  }, [status, session, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,12 +40,10 @@ export default function PublicarPage() {
     setError(null);
 
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch("/api/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(formData),
       });

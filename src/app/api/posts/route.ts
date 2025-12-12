@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { headers } from "next/headers";
-import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+import { getCurrentUserId } from "@/lib/auth";
 
 // GET: Fetch all posts
 export async function GET() {
@@ -38,19 +35,10 @@ export async function GET() {
 // POST: Create a new post
 export async function POST(req: Request) {
   try {
-    const headersList = await headers();
-    const token = headersList.get("authorization")?.split(" ")[1];
+    const userId = await getCurrentUserId();
 
-    if (!token) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    let userId: number;
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET) as { userId: number };
-      userId = decoded.userId;
-    } catch {
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
 
     const body = await req.json();
