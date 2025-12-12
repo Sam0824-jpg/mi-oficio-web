@@ -114,7 +114,7 @@ export default function EmpleosPage() {
                     </div>
                 )}
                 <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                    <DollarSign className="h-4 w-4 shrink-0" /> {empleo.sueldo || "A tratar"}
+                    <DollarSign className="h-4 w-4 shrink-0" /> {empleo.sueldo || "Pendiente"}
                 </div>
                 
                 <div className="text-sm text-muted-foreground line-clamp-2 mt-2">

@@ -192,7 +192,7 @@ export default function PublicarEmpleoPage() {
                 value={formData.sueldo}
                 onChange={(e) => setFormData({ ...formData, sueldo: e.target.value })}
               />
-              <p className="text-xs text-muted-foreground">Si lo dejas vacío, aparecerá como &quot;A tratar&quot;.</p>
+              <p className="text-xs text-muted-foreground">Si lo dejas vacío, aparecerá como &quot;Pendiente&quot;.</p>
             </div>
 
             <Button className="w-full mt-4" disabled={isLoading || formData.diasLaborales.length === 0}>
