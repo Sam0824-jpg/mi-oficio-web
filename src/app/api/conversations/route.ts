@@ -64,7 +64,8 @@ export async function GET() {
 
     // Format response to be friendlier
     const formatted = conversations
-      .map(conv => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((conv: any) => {
         const otherUser = conv.participant1Id === userId ? conv.participant2 : conv.participant1;
         
         // Filter out if otherUser is null (e.g. deleted user)
