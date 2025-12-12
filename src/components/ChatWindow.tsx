@@ -31,7 +31,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
       const res = await fetch(`/api/conversations/${conversationId}/messages`);
       if (res.ok) {
         const data = await res.json();
-        setMessages(data);
+        setMessages(data.messages || []);
       }
     } catch (error) {
       console.error("Error fetching messages", error);
