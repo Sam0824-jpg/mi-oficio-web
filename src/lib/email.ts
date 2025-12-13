@@ -33,7 +33,7 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
     <body>
       <div class="container">
         <div class="header">
-          <h1>FyNe</h1>
+          <img src="${APP_URL}/logo.png" alt="FyNe" style="max-width: 150px; height: auto;" />
         </div>
         <div class="content">
           <h2>${title}</h2>
