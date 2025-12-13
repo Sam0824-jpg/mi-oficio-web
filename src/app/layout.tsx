@@ -110,26 +110,15 @@ export default async function RootLayout({
                     </p>
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-3">Plataforma</h4>
+                    <h4 className="font-semibold mb-3">Legal</h4>
                     <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li><Link href="/about" className="hover:text-foreground">Sobre Nosotros</Link></li>
-                      <li><Link href="/pricing" className="hover:text-foreground">Precios</Link></li>
-                      <li><Link href="/blog" className="hover:text-foreground">Blog</Link></li>
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-3">Soporte</h4>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li><Link href="/help" className="hover:text-foreground">Centro de Ayuda</Link></li>
-                      <li><Link href="/terms" className="hover:text-foreground">Términos y Condiciones</Link></li>
-                      <li><Link href="/privacy" className="hover:text-foreground">Privacidad</Link></li>
+                      <li><Link href="/privacy" className="hover:text-foreground">Política de Privacidad</Link></li>
                     </ul>
                   </div>
                   <div>
                     <h4 className="font-semibold mb-3">Contacto</h4>
                     <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li>contacto@fyne.com</li>
-                      <li>+52 55 1234 5678</li>
+                      <li><a href="mailto:contacto@fyne.mx" className="hover:text-foreground">contacto@fyne.mx</a></li>
                     </ul>
                   </div>
                 </div>
