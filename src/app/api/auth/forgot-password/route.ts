@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         console.log(`[MOCK EMAIL] To: ${email}, Link: ${resetLink}`);
     } else {
         await resend.emails.send({
-            from: process.env.EMAIL_FROM || 'Mi Oficio <security@fyne.mx>',
+            from: process.env.EMAIL_FROM || 'FyNe <notificaciones@fyne.mx>',
             to: email,
             subject: 'Restablecer Contraseña',
             html

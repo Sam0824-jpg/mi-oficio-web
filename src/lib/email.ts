@@ -68,7 +68,7 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
 
   try {
     const data = await resend.emails.send({
-      from: process.env.EMAIL_FROM || 'FyNe <noreply@fyne.mx>',
+      from: process.env.EMAIL_FROM || 'FyNe <notificaciones@fyne.mx>',
       to,
       subject,
       html,
