@@ -57,6 +57,8 @@ export async function PUT(
 
     const { id } = await params;
     const body = await req.json();
+    
+    // Extract all potential fields
     const { 
         titulo, 
         descripcion, 
@@ -70,7 +72,14 @@ export async function PUT(
         paymentMethods,
         categorySlugs,
         lat,
-        lng
+        lng,
+        // Visibility flags
+        reviewsVisible,
+        showContact,
+        showLocation,
+        showSchedule,
+        showSocial,
+        showGallery
     } = body;
 
     const prisma = getPrisma();
@@ -93,41 +102,78 @@ export async function PUT(
       return NextResponse.json({ error: "No tienes permiso para editar este oficio" }, { status: 403 });
     }
 
-    let finalLat = lat ? parseFloat(lat) : existingOficio.latitud;
-    let finalLng = lng ? parseFloat(lng) : existingOficio.longitud;
+    // Prepare update data dynamic object
+    const updateData: any = {};
 
-    // Only geocode if address changed and no coords provided, or if user explicitly cleared coords?
-    // For now, if address changed and coords are not provided in body, try to geocode.
-    // But usually the frontend sends the current state.
+    if (titulo !== undefined) updateData.titulo = titulo;
+    if (descripcion !== undefined) updateData.descripcion = descripcion;
+    if (telefono !== undefined) updateData.telefono = telefono;
+    if (direccionText !== undefined) updateData.direccionText = direccionText;
+    if (facebook !== undefined) updateData.facebook = facebook;
+    if (instagram !== undefined) updateData.instagram = instagram;
+    if (logo !== undefined) updateData.logo = logo;
+    if (schedule !== undefined) updateData.schedule = typeof schedule === 'string' ? schedule : JSON.stringify(schedule);
+    if (servicioDomicilio !== undefined) updateData.servicioDomicilio = servicioDomicilio;
+    if (paymentMethods !== undefined) updateData.paymentMethods = paymentMethods;
     
-    if (direccionText !== existingOficio.direccionText && (!lat || !lng)) {
-         const coords = await geocodeAddress(direccionText);
-         if (coords) {
-             finalLat = coords.lat;
-             finalLng = coords.lng;
+    // Visibility flags
+    if (reviewsVisible !== undefined) updateData.reviewsVisible = reviewsVisible;
+    if (showContact !== undefined) updateData.showContact = showContact;
+    if (showLocation !== undefined) updateData.showLocation = showLocation;
+    if (showSchedule !== undefined) updateData.showSchedule = showSchedule;
+    if (showSocial !== undefined) updateData.showSocial = showSocial;
+    if (showGallery !== undefined) updateData.showGallery = showGallery;
+
+    // Lat/Lng Logic
+    let finalLat = existingOficio.latitud;
+    let finalLng = existingOficio.longitud;
+    let locationChanged = false;
+
+    if (lat !== undefined) {
+        finalLat = parseFloat(lat);
+        locationChanged = true;
+    }
+    if (lng !== undefined) {
+        finalLng = parseFloat(lng);
+        locationChanged = true;
+    }
+
+    // Geocoding fallback if address changed but coords not provided (or provided as 0/null?)
+    // If frontend sends specific coords, use them. If not, and address changed, try geocode.
+    if (direccionText !== undefined && direccionText !== existingOficio.direccionText && !locationChanged) {
+         try {
+             // Only geocode if we didn't receive explicit coords in this same request
+             if (lat === undefined && lng === undefined) {
+                 const coords = await geocodeAddress(direccionText);
+                 if (coords) {
+                     finalLat = coords.lat;
+                     finalLng = coords.lng;
+                     locationChanged = true;
+                 }
+             }
+         } catch (e) {
+             console.error("Geocoding failed", e);
+             // Continue without updating coords
          }
+    }
+
+    if (locationChanged) {
+        updateData.latitud = finalLat;
+        updateData.longitud = finalLng;
+    }
+
+    // Category Logic (Only update if array provided)
+    if (Array.isArray(categorySlugs)) {
+        updateData.categories = {
+            set: [], // Disconnect old
+            connect: categorySlugs.map((slug: string) => ({ slug })) // Connect new
+        };
     }
 
     const updatedOficio = await prisma.oficio.update({
         where: { id: oficioId },
-        data: {
-            titulo,
-            descripcion,
-            telefono,
-            direccionText,
-            facebook,
-            instagram,
-            logo,
-            latitud: finalLat,
-            longitud: finalLng,
-            categories: {
-                set: [], // Clear existing
-                connect: categorySlugs.map((slug: string) => ({ slug })) // Connect new
-            },
-            schedule: schedule ? JSON.stringify(schedule) : null,
-            servicioDomicilio: servicioDomicilio,
-            paymentMethods: paymentMethods || []
-        }
+        data: updateData,
+        include: { categories: true } // Return categories to keep frontend sync
     });
 
     return NextResponse.json(updatedOficio);

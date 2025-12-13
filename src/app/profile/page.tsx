@@ -222,7 +222,9 @@ export default function ProfilePage() {
                             </span>
                         </AccordionTrigger>
                         <AccordionContent className="px-6 pb-6 pt-2">
-                            <OficioDashboard oficio={oficio} onUpdate={handleOficioUpdate} />
+                            <div className="max-h-[70vh] overflow-y-auto overscroll-contain pr-2" style={{ scrollbarWidth: 'thin' }}>
+                                <OficioDashboard oficio={oficio} onUpdate={handleOficioUpdate} />
+                            </div>
                         </AccordionContent>
                     </AccordionItem>
                 ))}
