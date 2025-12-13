@@ -23,7 +23,7 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
 
   try {
     const data = await resend.emails.send({
-      from: 'Mi Oficio <onboarding@resend.dev>', // Default testing domain
+      from: process.env.EMAIL_FROM || 'Mi Oficio <noreply@fyne.mx>', // Use custom domain or fallback
       to,
       subject,
       html,
