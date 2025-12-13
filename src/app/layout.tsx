@@ -51,7 +51,7 @@ export default async function RootLayout({
               <div className="container mx-auto flex h-16 items-center justify-between px-4">
                 <div className="flex items-center gap-6">
                   <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-                    <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain" />
+                    <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
                     FyNe
                   </Link>
                   <Navbar />
