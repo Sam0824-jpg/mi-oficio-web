@@ -4,6 +4,51 @@ const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789'); // Defa
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const HAS_KEY = !!process.env.RESEND_API_KEY;
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://fyne.mx';
+
+/**
+ * Generates a professional HTML email template.
+ */
+export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: string, ctaText?: string) {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${title}</title>
+      <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f6f9fc; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+        .container { width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 40px; margin-bottom: 40px; }
+        .header { background-color: #000000; padding: 24px; text-align: center; }
+        .header h1 { color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+        .content { padding: 40px 32px; color: #333333; line-height: 1.6; font-size: 16px; }
+        .content h2 { margin-top: 0; color: #1a1a1a; font-size: 20px; font-weight: 600; }
+        .cta-button { display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 6px; font-weight: 600; margin-top: 24px; text-align: center; }
+        .footer { background-color: #f6f9fc; padding: 24px; text-align: center; color: #8898aa; font-size: 12px; }
+        .footer a { color: #8898aa; text-decoration: underline; }
+        .quote { background: #f9f9f9; border-left: 4px solid #000; margin: 20px 0; padding: 16px; font-style: italic; color: #555; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>FyNe</h1>
+        </div>
+        <div class="content">
+          <h2>${title}</h2>
+          ${bodyContent}
+          ${ctaLink ? `<div style="text-align: center;"><a href="${ctaLink}" class="cta-button">${ctaText || 'Ver Detalles'}</a></div>` : ''}
+        </div>
+        <div class="footer">
+          <p>&copy; ${new Date().getFullYear()} FyNe. Todos los derechos reservados.</p>
+          <p><a href="${APP_URL}">Visitar Sitio Web</a></p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
 
 /**
  * Send an email using Resend.
@@ -15,7 +60,7 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
     [MOCK EMAIL] 
     To: ${to}
     Subject: ${subject}
-    HTML: ${html.substring(0, 100)}...
+    HTML Preview: ${html.substring(0, 200)}...
     (Add RESEND_API_KEY to .env to send real emails)
     `);
     return { success: true, id: 'mock-id' };
@@ -23,7 +68,7 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
 
   try {
     const data = await resend.emails.send({
-      from: process.env.EMAIL_FROM || 'Mi Oficio <noreply@fyne.mx>', // Use custom domain or fallback
+      from: process.env.EMAIL_FROM || 'FyNe <noreply@fyne.mx>',
       to,
       subject,
       html,
@@ -37,13 +82,11 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
 
 export async function sendNewApplicationEmail(to: string, applicantName: string, jobTitle: string) {
   const subject = `Nueva postulación para ${jobTitle}`;
-  const html = `
-    <h1>¡Tienes un nuevo candidato!</h1>
+  const body = `
     <p><strong>${applicantName}</strong> se ha postulado para tu vacante de <strong>${jobTitle}</strong>.</p>
-    <p>Ingresa a tu panel para revisar su perfil y solicitud.</p>
-    <br/>
-    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+    <p>Ingresa a tu panel para revisar su perfil completo y gestionar la solicitud.</p>
   `;
+  const html = getHtmlTemplate('¡Tienes un nuevo candidato!', body, `${APP_URL}/empleos`, 'Ver Postulaciones');
   return sendEmail({ to, subject, html });
 }
 
@@ -51,44 +94,39 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
   const isAccepted = status === 'ACCEPTED';
   const subject = `Actualización de tu postulación: ${jobTitle}`;
   
-  const html = `
-    <h1>Hola ${applicantName},</h1>
+  const body = `
+    <p>Hola <strong>${applicantName}</strong>,</p>
     <p>El estado de tu postulación para <strong>${jobTitle}</strong> ha cambiado.</p>
-    <p>Nuevo estado: <strong style="color: ${isAccepted ? 'green' : 'red'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
+    <p>Nuevo estado: <strong style="color: ${isAccepted ? '#10b981' : '#ef4444'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
     ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
-    <br/>
-    <p>Saludos,<br/>El equipo de Mi Oficio</p>
   `;
+  const html = getHtmlTemplate('Estado de Postulación Actualizado', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
   return sendEmail({ to, subject, html });
 }
 
 export async function sendServiceRequestEmail(to: string, clientName: string, serviceTitle: string, description: string) {
   const subject = `Nueva solicitud de servicio: ${serviceTitle}`;
-  const html = `
-    <h1>¡Tienes una nueva solicitud de servicio!</h1>
+  const body = `
     <p><strong>${clientName}</strong> está interesado en tus servicios de <strong>${serviceTitle}</strong>.</p>
-    <p><strong>Descripción de la solicitud:</strong></p>
-    <blockquote style="background: #f9f9f9; border-left: 10px solid #ccc; margin: 1.5em 10px; padding: 0.5em 10px;">
+    <p><strong>Detalles de la solicitud:</strong></p>
+    <div class="quote">
       ${description}
-    </blockquote>
+    </div>
     <p>Ingresa a tu panel para responder o contactar al cliente.</p>
-    <br/>
-    <p>Saludos,<br/>El equipo de Mi Oficio</p>
   `;
+  const html = getHtmlTemplate('¡Nueva Solicitud de Servicio!', body, `${APP_URL}/profile`, 'Gestionar Solicitudes');
   return sendEmail({ to, subject, html });
 }
 
 export async function sendNewMessageEmail(to: string, senderName: string, messagePreview: string) {
   const subject = `Nuevo mensaje de ${senderName}`;
-  const html = `
-    <h1>¡Tienes un nuevo mensaje!</h1>
+  const body = `
     <p><strong>${senderName}</strong> te ha enviado un mensaje:</p>
-    <blockquote style="background: #f9f9f9; border-left: 10px solid #ccc; margin: 1.5em 10px; padding: 0.5em 10px;">
+    <div class="quote">
       ${messagePreview}
-    </blockquote>
-    <p>Ingresa a tu panel de mensajes para responder.</p>
-    <br/>
-    <p>Saludos,<br/>El equipo de Mi Oficio</p>
+    </div>
+    <p>No dejes esperando a tu cliente/profesional. Responde ahora mismo.</p>
   `;
+  const html = getHtmlTemplate('¡Tienes un mensaje nuevo!', body, `${APP_URL}/messages`, 'Ir al Chat');
   return sendEmail({ to, subject, html });
 }

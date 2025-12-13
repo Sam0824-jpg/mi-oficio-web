@@ -42,13 +42,12 @@ export async function POST(req: Request) {
     // Let's use the mock-safe logic from lib/email.ts by importing it if possible, but lib/email.ts has specific functions.
     // We'll just implement the mock check here for now or update lib/email.ts later.
     
-    const html = `
-      <h1>Recuperación de Contraseña</h1>
+    const { getHtmlTemplate } = await import("@/lib/email");
+    const body = `
       <p>Has solicitado restablecer tu contraseña.</p>
-      <p>Haz clic en el siguiente enlace para continuar:</p>
-      <a href="${resetLink}">${resetLink}</a>
-      <p>Este enlace expira en 1 hora.</p>
+      <p>Haz clic en el botón de abajo para continuar. Este enlace expira en 1 hora.</p>
     `;
+    const html = getHtmlTemplate('Recuperación de Contraseña', body, resetLink, 'Restablecer Contraseña');
 
     if (!process.env.RESEND_API_KEY) {
         console.log(`[MOCK EMAIL] To: ${email}, Link: ${resetLink}`);
