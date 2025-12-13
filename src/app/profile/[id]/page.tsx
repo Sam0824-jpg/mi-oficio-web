@@ -98,7 +98,7 @@ export default function PublicProfilePage() {
   }
 
   return (
-    <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8">
+    <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-24">
       <div className="flex justify-between items-center mb-6">
         <Button variant="ghost" size="sm" asChild>
             <Link href="/" className="flex items-center gap-2">
