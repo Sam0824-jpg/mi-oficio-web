@@ -25,6 +25,28 @@ import { AuthProvider } from "@/components/AuthProvider";
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
   description: "Encuentra y publica servicios en tu ciudad",
+  icons: {
+    icon: '/3.png', // Favicon
+    shortcut: '/3.png',
+    apple: '/3.png', // Apple Touch Icon
+  },
+  manifest: '/manifest.json',
+  openGraph: {
+    title: "FyNe - Find your need",
+    description: "Encuentra y publica servicios en tu ciudad",
+    url: "https://fyne.mx",
+    siteName: "FyNe",
+    images: [
+      {
+        url: '/3.png',
+        width: 800,
+        height: 800,
+        alt: 'FyNe Logo',
+      },
+    ],
+    locale: 'es_MX',
+    type: 'website',
+  },
 };
 
 import { auth } from "@/auth";
@@ -74,7 +96,10 @@ export default async function RootLayout({
               <div className="container mx-auto py-10 px-4 md:px-6">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                   <div className="space-y-3">
-                    <h3 className="text-lg font-bold">FyNe</h3>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Image src="/3.png" alt="FyNe Logo" width={32} height={32} className="object-contain dark:invert" />
+                      <h3 className="text-lg font-bold">FyNe</h3>
+                    </div>
                     <p className="text-sm text-muted-foreground">
                       Conectando profesionales con clientes en tu ciudad. Rápido, seguro y confiable.
                     </p>

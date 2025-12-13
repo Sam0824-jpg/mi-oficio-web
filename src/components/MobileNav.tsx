@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,10 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="left" className="w-[300px] sm:w-[400px]">
         <SheetHeader>
-          <SheetTitle className="text-left font-bold text-xl">FyNe</SheetTitle>
+          <SheetTitle className="text-left font-bold text-xl flex items-center gap-2">
+            <Image src="/3.png" alt="FyNe Logo" width={32} height={32} className="object-contain dark:invert" />
+            FyNe
+          </SheetTitle>
         </SheetHeader>
         <div className="flex flex-col gap-4 py-4">
           <nav className="flex flex-col gap-2">

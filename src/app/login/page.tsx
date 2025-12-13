@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { signIn } from "next-auth/react";
 import Link from 'next/link';
+import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +69,9 @@ function LoginContent() {
         <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12">
             <Card className="w-full max-w-md mx-4">
                 <CardHeader className="space-y-1">
+                    <div className="flex justify-center mb-4">
+                        <Image src="/3.png" alt="FyNe Logo" width={80} height={80} className="object-contain dark:invert" />
+                    </div>
                     <CardTitle className="text-2xl font-bold text-center">Iniciar Sesión</CardTitle>
                     <CardDescription className="text-center">
                         Ingresa tus credenciales para acceder

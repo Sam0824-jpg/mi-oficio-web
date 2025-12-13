@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { signIn } from "next-auth/react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
@@ -248,6 +249,9 @@ export default function RegisterPage() {
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
+          <div className="flex justify-center mb-4">
+              <Image src="/3.png" alt="FyNe Logo" width={80} height={80} className="object-contain dark:invert" />
+          </div>
           {step > 1 && (
             <Button 
               variant="ghost" 
