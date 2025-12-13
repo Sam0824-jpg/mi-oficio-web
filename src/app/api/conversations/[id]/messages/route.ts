@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { sendNewMessageEmail } from "@/lib/email";
 
 const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
 
@@ -98,6 +99,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         content
       }
     });
+
+    // Send email notification
+    try {
+        const recipientId = conversation.participant1Id === userId ? conversation.participant2Id : conversation.participant1Id;
+        const recipient = conversation.participant1Id === userId ? conversation.participant2 : conversation.participant1;
+        const sender = conversation.participant1Id === userId ? conversation.participant1 : conversation.participant2;
+
+        if (recipient && recipient.email && sender) {
+            await sendNewMessageEmail(
+                recipient.email,
+                sender.name || "Un usuario",
+                content
+            );
+        }
+    } catch (emailError) {
+        console.error("Error sending message notification:", emailError);
+        // Don't fail the request if email fails
+    }
 
     // Update conversation timestamp
     await prisma.conversation.update({
