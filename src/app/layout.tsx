@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
@@ -50,7 +51,15 @@ export default async function RootLayout({
               <div className="container mx-auto flex h-16 items-center justify-between px-4">
                 <div className="flex items-center gap-6">
                   <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-                    FyNe
+                    <div className="relative h-10 w-32">
+                      <Image 
+                        src="/logo.jpg" 
+                        alt="FyNe Logo" 
+                        fill
+                        className="object-contain object-left"
+                        priority
+                      />
+                    </div>
                   </Link>
                   <Navbar />
                 </div>
