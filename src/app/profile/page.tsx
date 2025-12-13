@@ -223,7 +223,13 @@ export default function ProfilePage() {
                         </AccordionTrigger>
                         <AccordionContent className="px-6 pb-6 pt-2">
                             <div className="max-h-[70vh] overflow-y-auto overscroll-contain pr-2" style={{ scrollbarWidth: 'thin' }}>
-                                <OficioDashboard oficio={oficio} onUpdate={handleOficioUpdate} />
+                                <OficioDashboard 
+                                    oficio={oficio} 
+                                    onUpdate={handleOficioUpdate} 
+                                    onDelete={(id) => {
+                                        setOficios(prev => prev.filter(o => o.id !== id));
+                                    }}
+                                />
                             </div>
                         </AccordionContent>
                     </AccordionItem>

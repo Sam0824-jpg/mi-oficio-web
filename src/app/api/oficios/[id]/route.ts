@@ -183,3 +183,63 @@ export async function PUT(
     return NextResponse.json({ error: "Error interno" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const oficioId = parseInt(id);
+    const prisma = getPrisma();
+
+    // Verify ownership
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+    });
+
+    const existingOficio = await prisma.oficio.findUnique({
+      where: { id: oficioId }
+    });
+
+    if (!existingOficio) {
+      return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
+    }
+
+    if (!user || existingOficio.ownerId !== user.id) {
+        return NextResponse.json({ error: "No tienes permiso para eliminar este oficio" }, { status: 403 });
+    }
+
+    // Delete related records manually to ensure no FK constraint errors
+    await prisma.$transaction(async (tx) => {
+        await tx.foto.deleteMany({ where: { oficioId } });
+        await tx.review.deleteMany({ where: { oficioId } });
+        await tx.catalogItem.deleteMany({ where: { oficioId } });
+        await tx.serviceRequest.deleteMany({ where: { oficioId } });
+        
+        // Handle Vacantes and their Applications
+        const vacantes = await tx.vacante.findMany({ where: { oficioId }, select: { id: true } });
+        if (vacantes.length > 0) {
+            const vacanteIds = vacantes.map(v => v.id);
+            await tx.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
+            await tx.vacante.deleteMany({ where: { oficioId } });
+        }
+
+        // Finally delete the oficio
+        await tx.oficio.delete({
+            where: { id: oficioId }
+        });
+    });
+
+    return NextResponse.json({ success: true });
+
+  } catch (error) {
+    console.error("Error deleting oficio:", error);
+    return NextResponse.json({ error: "Error interno" }, { status: 500 });
+  }
+}

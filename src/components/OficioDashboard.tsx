@@ -45,9 +45,10 @@ interface OficioProfile {
 interface OficioDashboardProps {
     oficio: OficioProfile;
     onUpdate: (updatedOficio: OficioProfile) => void;
+    onDelete?: (id: number) => void;
 }
 
-export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
@@ -209,10 +210,35 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
         }
     };
 
+// ... existing methods
+
+    const handleDeleteOficio = async () => {
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/oficios/${oficio.id}`, {
+                method: "DELETE"
+            });
+
+            if (res.ok) {
+                 if (onDelete) onDelete(oficio.id);
+            } else {
+                const data = await res.json();
+                alert(data.error || "Error al eliminar el oficio");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+        } finally {
+            setSaving(false);
+        }
+    };
+
     return (
         <div className="space-y-8">
             <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
-                <CardHeader className="px-0 pt-0">
+                 {/* ... existing card content ... */}
+                 {/* ... Keep all existing Card content as is ... */}
+                 <CardHeader className="px-0 pt-0">
                     <div className="flex justify-between items-center w-full mb-4">
                         <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
                             <Link href={`/profile/edit/${oficio.id}`}>
@@ -554,6 +580,22 @@ export function OficioDashboard({ oficio, onUpdate }: OficioDashboardProps) {
                         <Briefcase className="h-5 w-5" /> Solicitudes de Empleo
                     </h3>
                     <EmployerApplications oficioId={oficio.id} />
+                </div>
+
+                <div className="pt-8 border-t border-border/40 flex justify-center pb-8">
+                     <Button 
+                        variant="outline" 
+                        onClick={() => {
+                            if(confirm("¿Estás seguro de que deseas eliminar este perfil profesional? Esta acción no se puede deshacer.")) {
+                                handleDeleteOficio();
+                            }
+                        }}
+                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all duration-300"
+                        disabled={saving}
+                    >
+                        <X className="h-4 w-4 mr-2" />
+                        Eliminar Perfil
+                    </Button>
                 </div>
             </div>
         </div>
