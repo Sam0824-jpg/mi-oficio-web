@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowRight, Search, MapPin, Briefcase, User, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Post {
@@ -155,8 +156,16 @@ export default function Home() {
                       
                       {/* 4. Imagen de publicidad */}
                       {post.imageUrl && (
-                        <div className="rounded-xl overflow-hidden border border-border/50">
-                          <img src={post.imageUrl} alt="Publicidad" className="w-full h-auto object-cover max-h-[500px]" />
+                        <div className="rounded-xl overflow-hidden border border-border/50 bg-secondary/10">
+                          <img 
+                            src={optimizeImage(post.imageUrl, 800)} 
+                            alt="Publicidad" 
+                            className="w-full h-auto object-cover max-h-[500px]" 
+                            onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                                (e.target as HTMLImageElement).parentElement!.style.display = 'none';
+                            }}
+                          />
                         </div>
                       )}
                     </CardContent>
