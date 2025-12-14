@@ -29,11 +29,10 @@ export async function GET(req: Request) {
           include: {
             categories: true,
             fotos: true,
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             _count: {
                 select: { followers: true }
-            },
+            } as any,
             reviews: {
               include: {
                 author: {
