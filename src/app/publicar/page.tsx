@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Image as ImageIcon, Loader2 } from "lucide-react";
+import ImageUpload from "@/components/ImageUpload";
 
 export default function PublicarPage() {
   const router = useRouter();
@@ -100,37 +101,24 @@ export default function PublicarPage() {
               />
             </div>
 
+
+
             <div className="space-y-2">
-              <label htmlFor="imageUrl" className="text-sm font-medium">
-                URL de la Imagen (Opcional)
+              <label className="text-sm font-medium">
+                Imagen de la Publicación (Opcional)
               </label>
-              <div className="relative">
-                <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="imageUrl"
-                  className="pl-10"
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+              <div className="w-full">
+                <ImageUpload 
+                    value={formData.imageUrl ? [formData.imageUrl] : []}
+                    onChange={(urls) => setFormData({ ...formData, imageUrl: urls[0] || "" })}
+                    onRemove={() => setFormData({ ...formData, imageUrl: "" })}
+                    maxFiles={1}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Pega el enlace directo a una imagen para mostrar tu trabajo.
+              <p className="text-xs text-muted-foreground mt-2">
+                Sube una imagen para mostrar tu trabajo o servicio.
               </p>
             </div>
-
-            {formData.imageUrl && (
-                <div className="mt-4 rounded-lg overflow-hidden border border-border/50 bg-secondary/20 aspect-video flex items-center justify-center">
-                    <img 
-                        src={formData.imageUrl} 
-                        alt="Vista previa" 
-                        className="max-h-full w-auto object-contain"
-                        onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                    />
-                </div>
-            )}
 
             <Button className="w-full" disabled={isLoading}>
               {isLoading ? (
