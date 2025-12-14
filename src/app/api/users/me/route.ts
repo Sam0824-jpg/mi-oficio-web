@@ -29,8 +29,6 @@ export async function GET(req: Request) {
           include: {
             categories: true,
             fotos: true,
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
             _count: {
                 select: { followers: true }
             },
@@ -207,8 +205,6 @@ export async function DELETE(req: Request) {
     await prisma.subscription.deleteMany({ where: { userId: user.id } });
     
     // 8.5 Delete Follows (as follower)
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
     await prisma.follow.deleteMany({ where: { userId: user.id } });
 
     // 9. Delete Oficios and related data
@@ -219,8 +215,6 @@ export async function DELETE(req: Request) {
         await prisma.catalogItem.deleteMany({ where: { oficioId: oficio.id } });
         await prisma.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); // Requests received
         await prisma.review.deleteMany({ where: { oficioId: oficio.id } }); // Reviews received
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         await prisma.follow.deleteMany({ where: { oficioId: oficio.id } }); // Follows received
         
         // Delete Oficio
