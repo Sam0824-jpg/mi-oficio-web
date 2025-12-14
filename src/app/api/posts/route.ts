@@ -8,6 +8,12 @@ export async function GET() {
     const prisma = getPrisma();
     const posts = await prisma.post.findMany({
       include: {
+        oficio: {
+            select: {
+                titulo: true,
+                logo: true // Add logo if needed for display
+            }
+        },
         author: {
           select: {
             name: true,
@@ -42,18 +48,28 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { content, imageUrl } = body;
+    const { content, imageUrl, oficioId } = body;
 
     if (!content) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
     }
 
     const prisma = getPrisma();
+
+    // Verify ownership of oficio if provided
+    if (oficioId) {
+        const oficio = await prisma.oficio.findUnique({ where: { id: oficioId } });
+        if (!oficio || oficio.ownerId !== userId) {
+            return NextResponse.json({ error: "Invalid profile selected" }, { status: 403 });
+        }
+    }
+
     const post = await prisma.post.create({
       data: {
         content,
         imageUrl,
-        authorId: userId
+        authorId: userId,
+        oficioId // Save the selected profile ID
       }
     });
 

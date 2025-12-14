@@ -14,9 +14,11 @@ export default function PublicarPage() {
   const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [oficios, setOficios] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     content: "",
-    imageUrl: ""
+    imageUrl: "",
+    oficioId: "" 
   });
 
   useEffect(() => {
@@ -33,6 +35,21 @@ export default function PublicarPage() {
     if (role !== "OWNER") {
         router.push("/");
     }
+
+    // Fetch user profiles
+    if (status === "authenticated") {
+        fetch("/api/users/me")
+            .then(res => res.json())
+            .then(data => {
+                if (data.oficios && data.oficios.length > 0) {
+                    setOficios(data.oficios);
+                    // Default to first profile if not set
+                    setFormData(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
+                }
+            })
+            .catch(err => console.error("Error fetching profiles:", err));
+    }
+
   }, [status, session, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -46,7 +63,10 @@ export default function PublicarPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+            ...formData,
+            oficioId: formData.oficioId ? parseInt(formData.oficioId) : undefined
+        }),
       });
 
       if (!res.ok) {
@@ -85,6 +105,31 @@ export default function PublicarPage() {
               <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
                 {error}
               </div>
+            )}
+
+            {/* Profile Selection */}
+            {oficios.length > 0 && (
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">Publicar como:</label>
+                    <div className="flex flex-wrap gap-2">
+                        {oficios.map((oficio) => (
+                            <div 
+                                key={oficio.id}
+                                onClick={() => setFormData({ ...formData, oficioId: oficio.id.toString() })}
+                                className={`cursor-pointer border rounded-lg p-2 px-3 flex items-center gap-2 transition-all ${formData.oficioId === oficio.id.toString() ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-secondary/50'}`}
+                            >
+                                {oficio.logo ? (
+                                    <img src={oficio.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
+                                ) : (
+                                    <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px]">
+                                        {oficio.titulo.charAt(0)}
+                                    </div>
+                                )}
+                                <span className="text-sm font-medium">{oficio.titulo}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             )}
 
             <div className="space-y-2">

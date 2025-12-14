@@ -126,6 +126,7 @@ model Oficio {
   reviews       Review[]      // Reseñas que ha recibido
   vacantes      Vacante[]     // Ofertas de empleo publicadas
   requestsReceived ServiceRequest[]
+  posts            Post[]
 }
 
 // ----------------------------------------------------
@@ -232,6 +233,9 @@ model Post {
   
   author      User     @relation(fields: [authorId], references: [id])
   authorId    Int
+
+  oficio      Oficio?   @relation(fields: [oficioId], references: [id])
+  oficioId    Int?
 }
 
 model JobAlert {

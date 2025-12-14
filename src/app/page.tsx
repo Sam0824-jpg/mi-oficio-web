@@ -15,6 +15,10 @@ interface Post {
   imageUrl?: string;
   createdAt: string;
   authorId: number;
+  oficio?: {
+      titulo: string;
+      logo?: string;
+  };
   author: {
     name: string;
     oficios: { titulo: string }[];
@@ -133,13 +137,17 @@ export default function Home() {
                 posts.map((post) => (
                   <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
                     <CardHeader className="flex flex-row items-start gap-4 pb-3">
-                      <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border">
-                        <User className="h-6 w-6" />
+                      <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
+                        {post.oficio?.logo ? (
+                            <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                            <User className="h-6 w-6" />
+                        )}
                       </div>
                       <div className="flex flex-col">
                         {/* 1. Nombre de la empresa (Titulo del Oficio) */}
                         <h3 className="font-bold text-lg leading-tight text-primary">
-                            {post.author.oficios[0]?.titulo || "Empresa / Profesional"}
+                            {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
                         </h3>
                         {/* 2. Nombre del profesional */}
                         <span className="text-sm text-muted-foreground font-medium">
