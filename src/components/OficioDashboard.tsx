@@ -10,6 +10,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import { EmployerApplications } from "@/components/EmployerApplications";
+import { FollowersList } from "@/components/FollowersList";
 
 interface OficioProfile {
   id: number;
@@ -30,6 +31,7 @@ interface OficioProfile {
   showSchedule: boolean;
   showSocial: boolean;
   showGallery: boolean;
+  _count?: { followers: number };
   reviews: {
     id: number;
     rating: number;
@@ -47,6 +49,7 @@ interface OficioDashboardProps {
     onUpdate: (updatedOficio: OficioProfile) => void;
     onDelete?: (id: number) => void;
 }
+
 
 export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardProps) {
     const [isEditing, setIsEditing] = useState(false);
@@ -238,13 +241,17 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
             <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
                  {/* ... existing card content ... */}
                  {/* ... Keep all existing Card content as is ... */}
-                 <CardHeader className="px-0 pt-0">
-                    <div className="flex justify-between items-center w-full mb-4">
-                        <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
-                            <Link href={`/profile/edit/${oficio.id}`}>
-                                <Pencil className="h-4 w-4" /> Editar
-                            </Link>
-                        </Button>
+                <CardHeader className="px-0 pt-0">
+                    <div className="flex justify-between items-start w-full mb-4 gap-4">
+                        <div className="flex gap-2">
+                             <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
+                                <Link href={`/profile/edit/${oficio.id}`}>
+                                    <Pencil className="h-4 w-4" /> Editar
+                                </Link>
+                            </Button>
+                            <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                        </div>
+
                         <Button size="sm" className="rounded-full gap-2" asChild>
                             <Link href="/profile/publicar-empleo">
                                 <Briefcase className="h-4 w-4" /> Publicar Empleo
