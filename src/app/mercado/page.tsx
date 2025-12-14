@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
+import { SubscribeButton } from "@/components/SubscribeButton";
 
 interface MarketItem {
     id: number;
@@ -19,6 +20,7 @@ interface MarketItem {
     price: number;
     imageUrl: string | null;
     oficio: {
+        id: number;
         titulo: string;
         telefono: string | null;
         direccionText: string | null;
@@ -301,11 +303,16 @@ export default function MercadoPage() {
                             <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5">
                                 <div className="w-full pt-3 space-y-2">
                                     {item.oficio.telefono && (
-                                        <Button variant="outline" size="sm" className="w-full h-8 text-xs gap-2" asChild>
-                                            <a href={`tel:${item.oficio.telefono}`}>
-                                                <Phone className="h-3 w-3" /> Contactar
-                                            </a>
-                                        </Button>
+                                        <div className="flex gap-2 w-full">
+                                            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-2" asChild>
+                                                <a href={`tel:${item.oficio.telefono}`}>
+                                                    <Phone className="h-3 w-3" /> Contactar
+                                                </a>
+                                            </Button>
+                                            <div onClick={(e) => e.stopPropagation()}>
+                                               <SubscribeButton oficioId={item.oficio.id} />
+                                            </div>
+                                        </div>
                                     )}
                                     {item.oficio.direccionText && (
                                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground justify-center">

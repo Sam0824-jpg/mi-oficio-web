@@ -9,6 +9,7 @@ import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLef
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
+import { SubscribeButton } from "@/components/SubscribeButton";
 
 interface UserProfile {
   id: number;
@@ -27,6 +28,7 @@ interface OficioProfile {
   schedule: string | null;
   facebook: string | null;
   instagram: string | null;
+  _count: { followers: number };
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   avgRating: number;
@@ -106,36 +108,39 @@ export default function PublicProfilePage() {
             </Link>
         </Button>
 
-        {/* BOTÓN DE MENSAJE (Movido a la esquina superior derecha) */}
+        {/* BOTÓN DE MENSAJE Y SUSCRIPCIÓN */}
         {user && user.role === 'OWNER' && (
-            <Button 
-                onClick={async () => {
-                    try {
-                        const res = await fetch("/api/conversations", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({ targetUserId: user.id })
-                        });
-                        
-                        if (res.ok) {
-                            router.push("/messages");
-                        } else if (res.status === 401) {
-                            // Only redirect if the server explicitly says Unauthorized
-                            router.push("/login");
-                        } else {
-                            console.error("Error creating conversation");
+            <div className="flex items-center gap-2">
+                {oficio && <SubscribeButton oficioId={oficio.id} />}
+                <Button 
+                    onClick={async () => {
+                        try {
+                            const res = await fetch("/api/conversations", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({ targetUserId: user.id })
+                            });
+                            
+                            if (res.ok) {
+                                router.push("/messages");
+                            } else if (res.status === 401) {
+                                // Only redirect if the server explicitly says Unauthorized
+                                router.push("/login");
+                            } else {
+                                console.error("Error creating conversation");
+                            }
+                        } catch (error) {
+                            console.error("Error starting chat", error);
                         }
-                    } catch (error) {
-                        console.error("Error starting chat", error);
-                    }
-                }}
-                className="rounded-full gap-2 shadow-md"
-                size="sm"
-            >
-                <MessageCircle className="h-4 w-4" /> Enviar Mensaje
-            </Button>
+                    }}
+                    className="rounded-full gap-2 shadow-md"
+                    size="sm"
+                >
+                    <MessageCircle className="h-4 w-4" /> Enviar Mensaje
+                </Button>
+            </div>
         )}
       </div>
 
@@ -148,13 +153,19 @@ export default function PublicProfilePage() {
                     {oficio.categories.map(c => c.name).join(', ')}
                 </p>
                 {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
                         <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md">
                             <span>★</span>
                             <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
                         </div>
                         <span className="text-muted-foreground text-sm">
                             ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
+                        </span>
+                        
+                        {/* SEGUIDORES */}
+                        <div className="h-4 w-px bg-border mx-1"></div>
+                        <span className="text-muted-foreground text-sm font-medium">
+                            {oficio._count?.followers || 0} seguidores
                         </span>
                     </div>
                 )}

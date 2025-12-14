@@ -10,6 +10,7 @@ export async function GET() {
       include: {
         oficio: {
             select: {
+                id: true,
                 titulo: true,
                 logo: true // Add logo if needed for display
             }

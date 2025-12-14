@@ -54,33 +54,34 @@ export async function GET(
     }
 
     // Estructurar la respuesta
-    const oficio = user.oficios.length > 0 ? user.oficios[0] : null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let oficio: any = user.oficios.length > 0 ? { ...user.oficios[0] } : null;
 
-    // 3. Filtrar datos según visibilidad
-    let userEmail = user.email;
-
+    // Obtener contadores si existe el oficio
     if (oficio) {
-        // @ts-ignore - Prisma types might not be updated yet
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const followersCount = await (prisma as any).follow.count({
+            where: { oficioId: oficio.id }
+        });
+        oficio._count = { followers: followersCount };
+
+        // 3. Filtrar datos según visibilidad
         if (!oficio.showContact) {
             oficio.telefono = "Oculto por el profesional";
-            userEmail = "Oculto por el profesional"; 
+             // No need to hide user email here, we handle it below
         }
-        // @ts-ignore
         if (!oficio.showLocation) {
             oficio.direccionText = "Ubicación oculta";
             oficio.latitud = null;
             oficio.longitud = null;
         }
-        // @ts-ignore
         if (!oficio.showSchedule) {
             oficio.schedule = null;
         }
-        // @ts-ignore
         if (!oficio.showSocial) {
             oficio.facebook = null;
             oficio.instagram = null;
         }
-        // @ts-ignore
         if (!oficio.showGallery) {
             oficio.fotos = [];
         }
@@ -89,11 +90,16 @@ export async function GET(
         }
     }
 
+    let userEmail = user.email;
+    if (oficio && !oficio.showContact) {
+         userEmail = "Oculto por el profesional";
+    }
+
     return NextResponse.json({
       user: {
         id: user.id,
         name: user.name,
-        email: userEmail, // Email might be public or not, usually public for contact if not hidden
+        email: userEmail, 
         role: user.role,
         createdAt: user.createdAt,
       },

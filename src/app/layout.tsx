@@ -21,6 +21,7 @@ import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MobileNav } from "@/components/MobileNav";
 import { AuthProvider } from "@/components/AuthProvider";
+import { FollowProvider } from "@/hooks/use-follows";
 
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
@@ -73,60 +74,62 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
           <AuthProvider session={session}>
-            {/* HEADER */}
-            <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-              <div className="container mx-auto flex h-16 items-center justify-between px-4">
-                <div className="flex items-center gap-6">
-                  <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-                    <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
-                    FyNe
-                  </Link>
-                  <Navbar />
+            <FollowProvider>
+              {/* HEADER */}
+              <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                <div className="container mx-auto flex h-16 items-center justify-between px-4">
+                  <div className="flex items-center gap-6">
+                    <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
+                      <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
+                      FyNe
+                    </Link>
+                    <Navbar />
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <UserMenu />
+                    <MobileNav />
+                  </div>
                 </div>
+              </header>
 
-                <div className="flex items-center gap-4">
-                  <UserMenu />
-                  <MobileNav />
-                </div>
-              </div>
-            </header>
+              {/* CONTENIDO PRINCIPAL */}
+              <main className="flex-1 w-full">
+                {children}
+              </main>
 
-            {/* CONTENIDO PRINCIPAL */}
-            <main className="flex-1 w-full">
-              {children}
-            </main>
-
-            {/* FOOTER */}
-            <footer className="border-t bg-muted/40">
-              <div className="container mx-auto py-10 px-4 md:px-6">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Image src="/3.png" alt="FyNe Logo" width={32} height={32} className="object-contain dark:invert" />
-                      <h3 className="text-lg font-bold">FyNe</h3>
+              {/* FOOTER */}
+              <footer className="border-t bg-muted/40">
+                <div className="container mx-auto py-10 px-4 md:px-6">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Image src="/3.png" alt="FyNe Logo" width={32} height={32} className="object-contain dark:invert" />
+                        <h3 className="text-lg font-bold">FyNe</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Conectando profesionales con clientes en tu ciudad. Rápido, seguro y confiable.
+                      </p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      Conectando profesionales con clientes en tu ciudad. Rápido, seguro y confiable.
-                    </p>
+                    <div>
+                      <h4 className="font-semibold mb-3">Legal</h4>
+                      <ul className="space-y-2 text-sm text-muted-foreground">
+                        <li><Link href="/privacy" className="hover:text-foreground">Política de Privacidad</Link></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-3">Contacto</h4>
+                      <ul className="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="mailto:contacto@fyne.mx" className="hover:text-foreground">contacto@fyne.mx</a></li>
+                      </ul>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-semibold mb-3">Legal</h4>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li><Link href="/privacy" className="hover:text-foreground">Política de Privacidad</Link></li>
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-3">Contacto</h4>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li><a href="mailto:contacto@fyne.mx" className="hover:text-foreground">contacto@fyne.mx</a></li>
-                    </ul>
+                  <div className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
+                    &copy; {new Date().getFullYear()} FyNe. Todos los derechos reservados.
                   </div>
                 </div>
-                <div className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
-                  &copy; {new Date().getFullYear()} FyNe. Todos los derechos reservados.
-                </div>
-              </div>
-            </footer>
+              </footer>
+            </FollowProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

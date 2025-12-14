@@ -59,6 +59,7 @@ model User {
   messagesSent         Message[]      @relation("MessageSender")
   
   applications         JobApplication[] // Solicitudes de empleo enviadas
+  follows              Follow[]
 }
 
 model Account {
@@ -127,6 +128,21 @@ model Oficio {
   vacantes      Vacante[]     // Ofertas de empleo publicadas
   requestsReceived ServiceRequest[]
   posts            Post[]
+  followers        Follow[]
+}
+
+model Follow {
+  id        Int      @id @default(autoincrement())
+  
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  oficioId  Int
+  oficio    Oficio   @relation(fields: [oficioId], references: [id])
+  
+  createdAt DateTime @default(now())
+
+  @@unique([userId, oficioId])
 }
 
 // ----------------------------------------------------

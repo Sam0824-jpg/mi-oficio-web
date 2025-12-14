@@ -8,6 +8,7 @@ import { ArrowRight, Search, MapPin, Briefcase, User, Clock } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubscribeButton } from "@/components/SubscribeButton";
 
 interface Post {
   id: number;
@@ -16,6 +17,7 @@ interface Post {
   createdAt: string;
   authorId: number;
   oficio?: {
+      id: number;
       titulo: string;
       logo?: string;
   };
@@ -121,23 +123,34 @@ export default function Home() {
               ) : (
                 posts.map((post) => (
                   <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-                    <CardHeader className="flex flex-row items-start gap-4 pb-3">
+                    <CardHeader className="flex flex-row items-center gap-4 pb-3">
                       <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
                         {post.oficio?.logo ? (
                             <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
                         ) : (
-                            <User className="h-6 w-6" />
+                            <div className="flex items-center justify-center w-full h-full bg-muted text-muted-foreground">
+                                <User className="h-6 w-6" />
+                            </div>
                         )}
                       </div>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col flex-1">
                         {/* 1. Nombre de la empresa (Titulo del Oficio) */}
                         <h3 className="font-bold text-lg leading-tight text-primary">
                             {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
                         </h3>
                         {/* 2. Nombre del profesional */}
-                        <span className="text-sm text-muted-foreground font-medium">
-                            {post.author.name}
-                        </span>
+                        <div className="flex items-center justify-between w-full">
+                            <span className="text-sm text-muted-foreground font-medium">
+                                {post.author.name}
+                            </span>
+                            
+                            {/* Subscribe Button */}
+                            {post.oficio?.id && (
+                                <div onClick={(e) => e.stopPropagation()}>
+                                    <SubscribeButton oficioId={post.oficio.id} />
+                                </div>
+                            )}
+                        </div>
                         <span className="text-xs text-muted-foreground/70 flex items-center gap-1 mt-1">
                            <Clock className="h-3 w-3" /> {new Date(post.createdAt).toLocaleDateString()}
                         </span>
