@@ -26,6 +26,8 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   
+  const [isMercadoUser, setIsMercadoUser] = useState(false);
+  
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isOwner = (session?.user as any)?.role === 'OWNER';
 
@@ -41,7 +43,20 @@ export default function Home() {
         console.error("Error fetching posts:", err);
         setLoading(false);
       });
-  }, []);
+
+    // Check if user is Mercado User
+    if (session) {
+        fetch('/api/users/me')
+            .then(res => res.json())
+            .then(data => {
+                if (data.oficios) {
+                     const isMercado = data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === 'mercado'));
+                     setIsMercadoUser(isMercado);
+                }
+            })
+            .catch(err => console.error("Error checking mercado status:", err));
+    }
+  }, [session]);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -49,8 +64,8 @@ export default function Home() {
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
         
-        {/* Botón Publicar para Profesionales */}
-        {isOwner && (
+        {/* Botón Publicar para Profesionales (NO MERCADO) */}
+        {isOwner && !isMercadoUser && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
                 <Button className="rounded-full shadow-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold px-6 animate-in fade-in zoom-in duration-300">
                     <Link href="/publicar" className="flex items-center gap-2">

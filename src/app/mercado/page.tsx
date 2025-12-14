@@ -79,8 +79,8 @@ export default function MercadoPage() {
             const res = await fetch("/api/users/me");
             if (res.ok) {
                 const data = await res.json();
-                if (data.oficio && data.oficio.categories) {
-                    const hasTrade = data.oficio.categories.some((c: any) => c.name === "Compra / Venta en general");
+                if (data.oficios) {
+                    const hasTrade = data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === "mercado"));
                     setCanPublish(hasTrade);
                 }
             }

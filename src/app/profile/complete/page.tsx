@@ -58,10 +58,29 @@ export default function CompleteProfilePage() {
         paymentMethods: [] as string[]
     });
 
+    const [existingOficios, setExistingOficios] = useState<any[]>([]);
+
     useEffect(() => {
         if (status === "unauthenticated") {
             router.push("/login");
         }
+
+        // Fetch user profile to check existing oficios
+        fetch('/api/users/me')
+            .then(res => res.json())
+            .then(data => {
+                if (data.oficios) {
+                    setExistingOficios(data.oficios);
+                    
+                    // Rule: If already has Mercado profile, cannot add ANY more.
+                    const hasMercado = data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === 'mercado'));
+                    if (hasMercado) {
+                        alert("Tu cuenta está configurada como perfil de Mercado. No puedes agregar más perfiles.");
+                        router.push('/profile');
+                    }
+                }
+            })
+            .catch(err => console.error(err));
         
         // Fetch categories
         fetch("/api/categories")
@@ -105,6 +124,15 @@ export default function CompleteProfilePage() {
     const toggleCategory = (slug: string) => {
         setOficioData(prev => {
             const current = prev.categorySlugs;
+            
+            // Rule: "Mercado" requires a fresh account (no existing profiles)
+            if (slug === 'mercado' && !current.includes(slug)) {
+                if (existingOficios.length > 0) {
+                    alert("Para crear un perfil de Compra / Venta en general (Mercado) necesitas hacer una cuenta nueva que sea exclusivamente para ese servicio.");
+                    return prev;
+                }
+            }
+
             if (current.includes(slug)) {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
