@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { name, description, price, imageUrl } = body;
+    const { name, description, price, imageUrl, oficioId } = body;
 
     if (!name || !price) {
       return NextResponse.json({ error: "Nombre y precio son requeridos" }, { status: 400 });
@@ -63,11 +63,12 @@ export async function POST(req: Request) {
 
     const prisma = getPrisma();
 
-    // 1. Get User and Oficio
+    // 1. Get User and verify ownership of the selected oficio
     const user = await prisma.user.findUnique({
         where: { email: session.user.email },
         include: {
             oficios: {
+                where: { id: oficioId }, // Only fetch the selected one
                 include: {
                     categories: true
                 }
@@ -76,15 +77,15 @@ export async function POST(req: Request) {
     });
 
     if (!user || user.oficios.length === 0) {
-        return NextResponse.json({ error: "No tienes un perfil profesional" }, { status: 403 });
+        return NextResponse.json({ error: "Perfil no válido o no autorizado" }, { status: 403 });
     }
 
     const oficio = user.oficios[0];
 
     // 2. Verify Trade
-    const hasTrade = oficio.categories.some(cat => cat.name === "Compra / Venta en general");
+    const hasTrade = oficio.categories.some(cat => cat.slug === "mercado" || cat.name === "Compra / Venta en general");
     if (!hasTrade) {
-        return NextResponse.json({ error: "No tienes permiso para publicar en el Mercado" }, { status: 403 });
+        return NextResponse.json({ error: "Este perfil no tiene permiso para publicar en Mercado" }, { status: 403 });
     }
 
     // 3. Create Item
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
             description: description || "",
             price: parseFloat(price),
             imageUrl,
-            isProduct: true // Always true for Mercado items? Or let them choose? Assuming true for "Compra/Venta"
+            isProduct: true
         }
     });
 

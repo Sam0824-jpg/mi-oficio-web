@@ -42,9 +42,11 @@ export default function MercadoPage() {
         name: "",
         description: "",
         price: "",
-        imageUrl: ""
+        imageUrl: "",
+        oficioId: ""
     });
     const [publishOpen, setPublishOpen] = useState(false);
+    const [oficioList, setOficioList] = useState<any[]>([]);
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -73,15 +75,23 @@ export default function MercadoPage() {
     };
 
     const checkPermission = async () => {
-        // We can check this by trying to hit the POST endpoint with a dummy check or just fetching user profile
-        // For now, let's fetch user profile to see if they have the category
         try {
             const res = await fetch("/api/users/me");
             if (res.ok) {
                 const data = await res.json();
                 if (data.oficios) {
-                    const hasTrade = data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === "mercado"));
-                    setCanPublish(hasTrade);
+                    // Filter profiles that have 'mercado' category
+                    const validOficios = data.oficios.filter((o: any) => 
+                        o.categories.some((c: any) => c.slug === "mercado")
+                    );
+                    
+                    if (validOficios.length > 0) {
+                        setCanPublish(true);
+                        setOficioList(validOficios);
+                        setNewItem(prev => ({ ...prev, oficioId: validOficios[0].id.toString() }));
+                    } else {
+                        setCanPublish(false);
+                    }
                 }
             }
         } catch (error) {
@@ -90,19 +100,22 @@ export default function MercadoPage() {
     };
 
     const handlePublish = async () => {
-        if (!newItem.name || !newItem.price) return;
+        if (!newItem.name || !newItem.price || !newItem.oficioId) return;
         
         setIsPublishing(true);
         try {
             const res = await fetch("/api/mercado/items", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(newItem)
+                body: JSON.stringify({
+                    ...newItem,
+                    oficioId: parseInt(newItem.oficioId)
+                })
             });
 
             if (res.ok) {
                 setPublishOpen(false);
-                setNewItem({ name: "", description: "", price: "", imageUrl: "" });
+                setNewItem({ name: "", description: "", price: "", imageUrl: "", oficioId: oficioList[0]?.id?.toString() || "" });
                 fetchItems(); // Refresh list
             } else {
                 alert("Error al publicar. Verifica que tengas el permiso necesario.");
@@ -142,6 +155,32 @@ export default function MercadoPage() {
                                 <DialogTitle>Publicar en el Mercado</DialogTitle>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
+                                
+                                {/* Profile Selection */}
+                                {oficioList.length > 1 && (
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Publicar como:</label>
+                                        <div className="flex flex-wrap gap-2">
+                                            {oficioList.map((oficio) => (
+                                                <div 
+                                                    key={oficio.id}
+                                                    onClick={() => setNewItem(prev => ({ ...prev, oficioId: oficio.id.toString() }))}
+                                                    className={`cursor-pointer border rounded-lg p-2 px-3 flex items-center gap-2 transition-all ${newItem.oficioId === oficio.id.toString() ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-secondary/50'}`}
+                                                >
+                                                    {oficio.logo ? (
+                                                        <img src={oficio.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
+                                                    ) : (
+                                                        <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px]">
+                                                            {oficio.titulo.charAt(0)}
+                                                        </div>
+                                                    )}
+                                                    <span className="text-sm font-medium">{oficio.titulo}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium">Nombre del Artículo</label>
                                     <Input 
@@ -178,6 +217,7 @@ export default function MercadoPage() {
                                         onChange={(urls) => setNewItem({...newItem, imageUrl: urls[0] || ""})}
                                         onRemove={() => setNewItem({...newItem, imageUrl: ""})}
                                         maxFiles={1}
+                                        className="w-full aspect-square md:aspect-video rounded-xl"
                                     />
                                 </div>
                                 <Button onClick={handlePublish} disabled={isPublishing} className="w-full">
