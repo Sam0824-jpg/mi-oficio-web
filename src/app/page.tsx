@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { PostActions } from "@/components/PostActions";
 
 interface Post {
   id: number;
@@ -35,6 +36,15 @@ export default function Home() {
   
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isOwner = (session?.user as any)?.role === 'OWNER';
+
+  const handlePostDeleted = (deletedPostId: number) => {
+    setPosts(prev => prev.filter(p => p.id !== deletedPostId));
+  };
+
+  const handlePostUpdated = (updatedPostId: number, newContent: string) => {
+    setPosts(prev => prev.map(p => p.id === updatedPostId ? { ...p, content: newContent } : p));
+  };
+
 
   useEffect(() => {
     // Fetch posts
@@ -155,6 +165,18 @@ export default function Home() {
                            <Clock className="h-3 w-3" /> {new Date(post.createdAt).toLocaleDateString()}
                         </span>
                       </div>
+
+                      {/* POST ACTIONS (Edit/Delete) */}
+                      {session?.user?.id && String(session.user.id) === String(post.authorId) && (
+                          <div onClick={(e) => e.stopPropagation()}>
+                              <PostActions 
+                                  postId={post.id} 
+                                  initialContent={post.content} 
+                                  onPostDeleted={handlePostDeleted}
+                                  onPostUpdated={handlePostUpdated}
+                              />
+                          </div>
+                      )}
                     </CardHeader>
                     <CardContent className="pb-4 space-y-4">
                       {/* 3. Texto de descripcion */}
