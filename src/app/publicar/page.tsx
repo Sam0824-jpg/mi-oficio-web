@@ -103,19 +103,22 @@ export default function PublicarPage() {
 
 
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
+            <div className="space-y-4 flex flex-col items-center">
+              <label className="text-xl font-bold text-center w-full">
                 Imagen de la Publicación (Opcional)
               </label>
-              <div className="w-full">
+              
+              <div className="w-full max-w-md mx-auto">
                 <ImageUpload 
                     value={formData.imageUrl ? [formData.imageUrl] : []}
                     onChange={(urls) => setFormData({ ...formData, imageUrl: urls[0] || "" })}
                     onRemove={() => setFormData({ ...formData, imageUrl: "" })}
                     maxFiles={1}
+                    className="w-full aspect-video h-auto rounded-xl border-2 border-dashed border-muted-foreground/25"
                 />
               </div>
-              <p className="text-xs text-muted-foreground mt-2">
+
+              <p className="text-sm text-muted-foreground text-center">
                 Sube una imagen para mostrar tu trabajo o servicio.
               </p>
             </div>
