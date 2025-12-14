@@ -79,18 +79,17 @@ export default function MercadoPage() {
             const res = await fetch("/api/users/me");
             if (res.ok) {
                 const data = await res.json();
-                if (data.oficios) {
-                    // Filter profiles that have 'mercado' category
-                    const validOficios = data.oficios.filter((o: any) => 
-                        o.categories.some((c: any) => c.slug === "mercado")
-                    );
-                    
-                    if (validOficios.length > 0) {
-                        setCanPublish(true);
-                        setOficioList(validOficios);
-                        setNewItem(prev => ({ ...prev, oficioId: validOficios[0].id.toString() }));
+                if (data.oficios && data.oficios.length > 0) {
+                    setOficioList(data.oficios);
+                    setCanPublish(true); // Allow opening dialog to see requirements/select
+
+                    // Default selection: Try to find a Mercado profile first
+                    const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => c.slug === "mercado"));
+                    if (mercadoProfile) {
+                        setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
                     } else {
-                        setCanPublish(false);
+                        // Default to first available, but UI will block it
+                        setNewItem(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
                     }
                 }
             }
@@ -98,6 +97,15 @@ export default function MercadoPage() {
             console.error("Error checking permission:", error);
         }
     };
+    
+    // Helper to check if current selection is valid
+    const isSelectionValid = () => {
+        const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
+        return selected?.categories?.some((c: any) => c.slug === "mercado");
+    };
+    
+    // Check if user has ANY Mercado profile
+    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => c.slug === "mercado"));
 
     const handlePublish = async () => {
         if (!newItem.name || !newItem.price || !newItem.oficioId) return;
@@ -154,10 +162,23 @@ export default function MercadoPage() {
                             <DialogHeader>
                                 <DialogTitle>Publicar en el Mercado</DialogTitle>
                             </DialogHeader>
-                            <div className="space-y-4 py-4">
-                                
-                                {/* Profile Selection */}
-                                {oficioList.length > 1 && (
+                            
+                            {!hasAnyMercadoProfile ? (
+                                <div className="py-6 text-center space-y-4">
+                                    <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
+                                        <p className="font-semibold">⚠️ Perfil Requerido</p>
+                                        <p className="text-sm mt-1">
+                                            Para publicar en esta sección, necesitas tener un perfil con la categoría <strong>"Compra / Venta en general"</strong>.
+                                        </p>
+                                    </div>
+                                    <Button onClick={() => router.push('/profile')} variant="outline">
+                                        Gestionar mis Perfiles
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="space-y-4 py-4">
+                                    
+                                    {/* Profile Selection */}
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium">Publicar como:</label>
                                         <div className="flex flex-wrap gap-2">
@@ -178,53 +199,63 @@ export default function MercadoPage() {
                                                 </div>
                                             ))}
                                         </div>
+                                        
+                                        {/* Warning for INVALID Profile Selection */}
+                                        {!isSelectionValid() && (
+                                            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
+                                                ⛔ <strong>Perfil no permitido:</strong> Este perfil NO tiene la categoría de Mercado. Selecciona un perfil de "Compra / Venta en general" o crea uno nuevo.
+                                            </div>
+                                        )}
                                     </div>
-                                )}
-                                
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium">Nombre del Artículo</label>
-                                    <Input 
-                                        placeholder="Ej. Taladro Industrial" 
-                                        value={newItem.name}
-                                        onChange={e => setNewItem({...newItem, name: e.target.value})}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium">Precio</label>
-                                    <div className="relative">
-                                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Nombre del Artículo</label>
                                         <Input 
-                                            type="number" 
-                                            placeholder="0.00" 
-                                            className="pl-9"
-                                            value={newItem.price}
-                                            onChange={e => setNewItem({...newItem, price: e.target.value})}
+                                            placeholder="Ej. Taladro Industrial" 
+                                            value={newItem.name}
+                                            onChange={e => setNewItem({...newItem, name: e.target.value})}
+                                            disabled={!isSelectionValid()}
                                         />
                                     </div>
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Precio</label>
+                                        <div className="relative">
+                                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                            <Input 
+                                                type="number" 
+                                                placeholder="0.00" 
+                                                className="pl-9"
+                                                value={newItem.price}
+                                                onChange={e => setNewItem({...newItem, price: e.target.value})}
+                                                disabled={!isSelectionValid()}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Descripción</label>
+                                        <Textarea 
+                                            placeholder="Detalles del estado, características, etc." 
+                                            value={newItem.description}
+                                            onChange={e => setNewItem({...newItem, description: e.target.value})}
+                                            disabled={!isSelectionValid()}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Foto del Artículo</label>
+                                        <ImageUpload 
+                                            value={newItem.imageUrl ? [newItem.imageUrl] : []}
+                                            onChange={(urls) => setNewItem({...newItem, imageUrl: urls[0] || ""})}
+                                            onRemove={() => setNewItem({...newItem, imageUrl: ""})}
+                                            maxFiles={1}
+                                            className="w-full aspect-square md:aspect-video rounded-xl"
+                                        />
+                                    </div>
+                                    <Button onClick={handlePublish} disabled={isPublishing || !isSelectionValid()} className="w-full">
+                                        {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                        Publicar Ahora
+                                    </Button>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium">Descripción</label>
-                                    <Textarea 
-                                        placeholder="Detalles del estado, características, etc." 
-                                        value={newItem.description}
-                                        onChange={e => setNewItem({...newItem, description: e.target.value})}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium">Foto del Artículo</label>
-                                    <ImageUpload 
-                                        value={newItem.imageUrl ? [newItem.imageUrl] : []}
-                                        onChange={(urls) => setNewItem({...newItem, imageUrl: urls[0] || ""})}
-                                        onRemove={() => setNewItem({...newItem, imageUrl: ""})}
-                                        maxFiles={1}
-                                        className="w-full aspect-square md:aspect-video rounded-xl"
-                                    />
-                                </div>
-                                <Button onClick={handlePublish} disabled={isPublishing} className="w-full">
-                                    {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                                    Publicar Ahora
-                                </Button>
-                            </div>
+                            )}
                         </DialogContent>
                     </Dialog>
                 )}

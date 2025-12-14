@@ -131,6 +131,13 @@ export default function PublicarPage() {
                     </div>
                 </div>
             )}
+            
+            {/* Warning for Mercado Profiles */}
+            {oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado') && (
+                <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm">
+                    ⚠️ <strong>Acción no permitida:</strong> Este perfil es de "Compra / Venta en general" y solo puede publicar en la sección de Mercado. Por favor selecciona otro perfil para publicar en el inicio.
+                </div>
+            )}
 
             <div className="space-y-2">
               <label htmlFor="content" className="text-sm font-medium">
@@ -168,7 +175,10 @@ export default function PublicarPage() {
               </p>
             </div>
 
-            <Button className="w-full" disabled={isLoading}>
+            <Button 
+                className="w-full" 
+                disabled={isLoading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado')}
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
