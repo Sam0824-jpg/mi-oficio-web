@@ -79,9 +79,12 @@ export default async function RootLayout({
               <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 items-center justify-between px-4">
                   <div className="flex items-center gap-6">
-                    <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-                      <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
-                      FyNe
+                    <Link href="/" className="flex items-center gap-2">
+                      <Image src="/3.png" alt="FyNe Logo" width={48} height={48} className="object-contain dark:invert" />
+                      <div className="flex flex-col leading-none">
+                        <span className="font-bold text-2xl tracking-tighter">FyNe</span>
+                        <span className="text-[10px] font-semibold tracking-wide text-foreground/80">Find your need</span>
+                      </div>
                     </Link>
                     <Navbar />
                   </div>

@@ -52,9 +52,12 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="left" className="w-[300px] sm:w-[400px]">
         <SheetHeader>
-          <SheetTitle className="text-left font-bold text-xl flex items-center gap-2">
-            <Image src="/3.png" alt="FyNe Logo" width={32} height={32} className="object-contain dark:invert" />
-            FyNe
+          <SheetTitle className="text-left flex items-center gap-2">
+            <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
+             <div className="flex flex-col leading-none text-left">
+                <span className="font-bold text-xl tracking-tighter">FyNe</span>
+                <span className="text-[10px] font-semibold tracking-wide text-muted-foreground">Find your need</span>
+              </div>
           </SheetTitle>
         </SheetHeader>
         <div className="flex flex-col gap-4 py-4">
