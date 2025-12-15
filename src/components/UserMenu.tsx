@@ -48,11 +48,7 @@ export function UserMenu() {
   if (isLoggedIn) {
     return (
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" asChild className="rounded-full px-4">
-            <Link href="/mercado" className="font-medium text-primary">
-                Mercado
-            </Link>
-        </Button>
+
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
