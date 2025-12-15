@@ -13,6 +13,7 @@ export default function PublicarPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [oficios, setOficios] = useState<any[]>([]);
   const [formData, setFormData] = useState({
@@ -54,6 +55,7 @@ export default function PublicarPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isImageUploading) return;
     setIsLoading(true);
     setError(null);
 
@@ -153,8 +155,6 @@ export default function PublicarPage() {
               />
             </div>
 
-
-
             <div className="space-y-4 flex flex-col items-center">
               <label className="text-xl font-bold text-center w-full">
                 Imagen de la Publicación (Opcional)
@@ -167,6 +167,8 @@ export default function PublicarPage() {
                     onRemove={() => setFormData({ ...formData, imageUrl: "" })}
                     maxFiles={1}
                     className="w-full aspect-video h-auto rounded-xl border-2 border-dashed border-muted-foreground/25"
+                    onUploadStart={() => setIsImageUploading(true)}
+                    onUploadEnd={() => setIsImageUploading(false)}
                 />
               </div>
 
@@ -177,12 +179,12 @@ export default function PublicarPage() {
 
             <Button 
                 className="w-full" 
-                disabled={isLoading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado')}
+                disabled={isLoading || isImageUploading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado')}
             >
-              {isLoading ? (
+              {isLoading || isImageUploading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Publicando...
+                  {isImageUploading ? "Subiendo imagen..." : "Publicando..."}
                 </>
               ) : (
                 "Publicar Ahora"

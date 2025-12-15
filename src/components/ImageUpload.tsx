@@ -13,6 +13,8 @@ interface ImageUploadProps {
   disabled?: boolean;
   maxFiles?: number;
   className?: string;
+  onUploadStart?: () => void;
+  onUploadEnd?: () => void;
 }
 
 export default function ImageUpload({
@@ -21,7 +23,9 @@ export default function ImageUpload({
   onRemove,
   disabled,
   maxFiles = 1,
-  className
+  className,
+  onUploadStart,
+  onUploadEnd
 }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -38,6 +42,7 @@ export default function ImageUpload({
     const objectUrl = URL.createObjectURL(file);
     setLocalPreview(objectUrl);
     setIsUploading(true);
+    if (onUploadStart) onUploadStart();
 
     const formData = new FormData();
     formData.append("file", file);
@@ -64,6 +69,7 @@ export default function ImageUpload({
       alert("Error al subir la imagen. Inténtalo de nuevo.");
     } finally {
       setIsUploading(false);
+      if (onUploadEnd) onUploadEnd();
       setLocalPreview(null); // Clear local preview
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
