@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
@@ -90,6 +90,12 @@ export default async function RootLayout({
                   </div>
 
                   <div className="flex items-center gap-4">
+                    <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:text-primary">
+                      <Link href="/categorias">
+                        <Search className="h-5 w-5" />
+                        <span className="sr-only">Buscar</span>
+                      </Link>
+                    </Button>
                     <UserMenu />
                     <MobileNav />
                   </div>

@@ -66,6 +66,15 @@ export default function Home() {
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
         
+        {/* Botón Mercado (Izquierda - Abajo del Logo) */}
+        <div className="absolute top-4 left-4 md:top-8 md:left-8 z-10">
+            <Button className="rounded-full shadow-lg bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold px-6 animate-in fade-in zoom-in duration-300">
+                <Link href="/mercado" className="flex items-center gap-2">
+                    <Briefcase className="h-4 w-4" /> Mercado
+                </Link>
+            </Button>
+        </div>
+
         {/* Botón Publicar para Profesionales */}
         {isOwner && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
