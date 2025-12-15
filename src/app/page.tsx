@@ -68,7 +68,7 @@ export default function Home() {
         
         {/* Botón Mercado (Izquierda - Abajo del Logo) */}
         <div className="absolute top-4 left-4 md:top-8 md:left-8 z-10">
-            <Button className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white font-medium px-6 border border-white/10 animate-in fade-in zoom-in duration-300">
+            <Button className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300">
                 <Link href="/mercado" className="flex items-center gap-2">
                     <ShoppingBag className="h-4 w-4" /> Mercado
                 </Link>
