@@ -111,7 +111,6 @@ export default function PublicProfilePage() {
         {/* BOTÓN DE MENSAJE Y SUSCRIPCIÓN */}
         {user && user.role === 'OWNER' && (
             <div className="flex items-center gap-2">
-                {oficio && <SubscribeButton oficioId={oficio.id} />}
                 <Button 
                     onClick={async () => {
                         try {
@@ -169,6 +168,11 @@ export default function PublicProfilePage() {
                         </span>
                     </div>
                 )}
+                
+                {/* FOLLOW BUTTON */}
+                <div className="mt-3">
+                    <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full" />
+                </div>
             </div>
             
             {/* BOTÓN DE MENSAJE (Eliminado de aquí) */}

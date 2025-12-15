@@ -54,11 +54,11 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
                 <Loader2 className="h-4 w-4 animate-spin" />
             ) : following ? (
                 <>
-                  <BellOff className="h-4 w-4" /> Dejar de seguir
+                  <BellOff className="h-4 w-4" /> Siguiendo
                 </>
             ) : (
                 <>
-                  <Bell className="h-4 w-4" /> Suscribirse
+                  <Bell className="h-4 w-4" /> Seguir
                 </>
             )}
         </Button>
