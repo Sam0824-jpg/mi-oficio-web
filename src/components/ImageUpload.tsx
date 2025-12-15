@@ -82,7 +82,7 @@ export default function ImageUpload({
                 </div>
                 <Image
                     fill
-                    className="object-cover"
+                    className="object-contain"
                     alt="Preview"
                     src={localPreview}
                 />
@@ -110,7 +110,7 @@ export default function ImageUpload({
               </div>
               <Image
                 fill
-                className="object-cover"
+                className="object-contain"
                 alt="Image"
                 src={optimizeImage(url, 200)}
               />

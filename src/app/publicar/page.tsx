@@ -171,7 +171,7 @@ export default function PublicarPage() {
               </div>
 
               <p className="text-sm text-muted-foreground text-center">
-                Sube una imagen para mostrar tu trabajo o servicio.
+                Sube una imagen para hacer un anuncio.
               </p>
             </div>
 
