@@ -8,7 +8,10 @@ import { ModeToggle } from "@/components/mode-toggle";
 export function Navbar() {
   const pathname = usePathname();
 
-  const links: { href: string; label: string }[] = [];
+  const links = [
+    { href: "/", label: "Inicio" },
+    { href: "/empleos", label: "Empleos" },
+  ];
 
   return (
     <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
