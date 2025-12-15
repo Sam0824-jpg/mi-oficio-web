@@ -36,10 +36,7 @@ export function MobileNav() {
     router.refresh();
   };
 
-  const links = [
-    { href: "/", label: "Inicio" },
-    { href: "/empleos", label: "Empleos" },
-  ];
+  const links: { href: string; label: string }[] = [];
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
