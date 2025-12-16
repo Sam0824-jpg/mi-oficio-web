@@ -80,7 +80,7 @@ export default function Home() {
         {/* Botón Buscar (Derecha - Alineado con Mercado) */}
         {!session && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10 md:hidden">
-                <Button className="rounded-full shadow-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold px-6 animate-in fade-in zoom-in duration-300">
+                <Button className="rounded-full shadow-md bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm border border-input font-medium px-6 animate-in fade-in zoom-in duration-300">
                     <Link href="/categorias" className="flex items-center gap-2">
                         <Search className="h-4 w-4" /> Buscar
                     </Link>
