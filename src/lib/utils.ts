@@ -6,11 +6,15 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function optimizeImage(url: string, width: number = 500) {
-  if (!url || !url.includes("cloudinary.com")) return url;
-  // Inyectar transformaciones: f_auto (formato), q_auto (calidad), w_{width} (ancho), c_limit (no estirar)
-  const parts = url.split("/upload/");
-  if (parts.length < 2) return url;
-  return `${parts[0]}/upload/f_auto,q_auto,w_${width},c_limit/${parts[1]}`;
+  if (!url) return "";
+  if (!url.includes("cloudinary.com")) return url;
+  
+  // Basic check to see if we can safely inject params
+  if (url.includes("/upload/") && !url.includes("/upload/f_auto")) {
+      return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
+  }
+  
+  return url;
 }
 
 export function normalizeText(text: string) {
