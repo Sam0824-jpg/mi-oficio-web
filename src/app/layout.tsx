@@ -26,11 +26,7 @@ import { FollowProvider } from "@/hooks/use-follows";
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
   description: "Encuentra y publica servicios en tu ciudad",
-  icons: {
-    icon: '/icon-light.png?v=2',
-    shortcut: '/icon-light.png?v=2',
-    apple: '/icon-light.png?v=2',
-  },
+  // Icons are handled by file-based metadata (icon.tsx, apple-icon.tsx)
   manifest: '/manifest.json',
   openGraph: {
     title: "FyNe - Find your need",
