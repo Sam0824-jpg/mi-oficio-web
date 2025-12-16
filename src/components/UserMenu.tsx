@@ -52,9 +52,9 @@ export function UserMenu() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-2 rounded-full">
+            <Button variant="outline" size="sm" className="gap-2 rounded-full h-9 px-3">
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Mi Cuenta</span>
+              <span className="hidden md:inline">Mi Perfil</span>
             </Button>
           </DropdownMenuTrigger>
           
