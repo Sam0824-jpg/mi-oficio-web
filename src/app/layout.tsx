@@ -90,7 +90,7 @@ export default async function RootLayout({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="icon" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 shadow-sm transition-all hover:scale-105">
+                    <Button variant="ghost" size="icon" asChild className={`rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 shadow-sm transition-all hover:scale-105 ${!session ? 'hidden md:inline-flex' : ''}`}>
                       <Link href="/categorias">
                         <Search className="h-4 w-4" />
                         <span className="sr-only">Buscar</span>

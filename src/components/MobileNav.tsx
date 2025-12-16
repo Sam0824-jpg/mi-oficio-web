@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User } from "lucide-react";
+import { Menu, LogOut, User, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -61,6 +61,15 @@ export function MobileNav() {
         </SheetHeader>
         <div className="flex flex-col gap-4 py-4">
           <nav className="flex flex-col gap-2">
+            {!isLoggedIn && (
+                <Link
+                  href="/categorias"
+                  onClick={() => setOpen(false)}
+                  className="px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground flex items-center gap-2"
+                >
+                  <Search className="h-4 w-4" /> Buscar
+                </Link>
+            )}
             {links.map((link) => {
               const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
               return (
