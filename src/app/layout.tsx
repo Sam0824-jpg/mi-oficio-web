@@ -27,14 +27,9 @@ export const metadata: Metadata = {
   title: "FyNe - Find your need",
   description: "Encuentra y publica servicios en tu ciudad",
   icons: {
-    icon: [
-      { url: '/icon-light.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark.png', media: '(prefers-color-scheme: dark)' },
-    ],
-    shortcut: ['/icon-light.png'],
-    apple: [
-      { url: '/icon-light.png' }, // Apple touch icon doesn't support dark mode media queries reliably, sticking to light/standard
-    ],
+    icon: '/icon-light.png',
+    shortcut: '/icon-light.png',
+    apple: '/icon-light.png',
   },
   manifest: '/manifest.json',
   openGraph: {
@@ -44,7 +39,7 @@ export const metadata: Metadata = {
     siteName: "FyNe",
     images: [
       {
-        url: '/3.png',
+        url: '/icon-light.png',
         width: 800,
         height: 800,
         alt: 'FyNe Logo',
