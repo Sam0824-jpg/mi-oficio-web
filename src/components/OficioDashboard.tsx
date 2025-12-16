@@ -249,7 +249,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     <Pencil className="h-4 w-4" /> Editar
                                 </Link>
                             </Button>
-                            <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
                         </div>
 
                         <Button size="sm" className="rounded-full gap-2" asChild>
@@ -266,6 +265,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6 px-0">
+                    <div className="flex justify-start mb-2">
+                         <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                    </div>
+
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
                             <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Servicio</label>
