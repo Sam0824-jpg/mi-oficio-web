@@ -97,12 +97,14 @@ export default async function RootLayout({
                       </Link>
                     </Button>
 
-                    <Button variant="ghost" size="icon" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 shadow-sm transition-all hover:scale-105">
-                      <Link href="/empleos">
-                        <Briefcase className="h-4 w-4" />
-                        <span className="sr-only">Empleos</span>
-                      </Link>
-                    </Button>
+                    {session && (
+                      <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105">
+                        <Link href="/empleos">
+                          <Briefcase className="h-4 w-4" />
+                          <span className="hidden md:inline">Empleo</span>
+                        </Link>
+                      </Button>
+                    )}
 
                     <UserMenu />
                     <MobileNav />
