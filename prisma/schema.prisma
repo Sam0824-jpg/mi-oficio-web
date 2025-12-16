@@ -60,6 +60,8 @@ model User {
   
   applications         JobApplication[] // Solicitudes de empleo enviadas
   follows              Follow[]
+  savedPosts           SavedPost[]
+  savedItems           SavedCatalogItem[]
 }
 
 model Account {
@@ -173,6 +175,8 @@ model CatalogItem {
   price       Float     // Para el filtro "Menor precio"
   imageUrl    String?   // URL de la imagen del producto/servicio (Almacenada en S3/Cloudinary)
   isProduct   Boolean   @default(false) // true para producto (ropa), false para servicio (plomería)
+  
+  savedBy     SavedCatalogItem[]
 }
 
 model Foto {
@@ -255,6 +259,36 @@ model Post {
 
   oficio      Oficio?   @relation(fields: [oficioId], references: [id])
   oficioId    Int?
+
+  savedBy     SavedPost[]
+}
+
+model SavedPost {
+  id        Int      @id @default(autoincrement())
+  
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id])
+  
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+}
+
+model SavedCatalogItem {
+  id        Int      @id @default(autoincrement())
+  
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  catalogItemId Int
+  item          CatalogItem @relation(fields: [catalogItemId], references: [id])
+  
+  createdAt DateTime @default(now())
+
+  @@unique([userId, catalogItemId])
 }
 
 model JobAlert {

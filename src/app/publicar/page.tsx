@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Image as ImageIcon, Loader2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
+import { AccountSelector } from "@/components/AccountSelector";
 
 export default function PublicarPage() {
   const router = useRouter();
@@ -111,32 +112,17 @@ export default function PublicarPage() {
 
             {/* Profile Selection */}
             {oficios.length > 0 && (
-                <div className="space-y-2">
-                    <label className="text-sm font-medium">Publicar como:</label>
-                    <div className="flex flex-wrap gap-2">
-                        {oficios.map((oficio) => (
-                            <div 
-                                key={oficio.id}
-                                onClick={() => setFormData({ ...formData, oficioId: oficio.id.toString() })}
-                                className={`cursor-pointer border rounded-lg p-2 px-3 flex items-center gap-2 transition-all ${formData.oficioId === oficio.id.toString() ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-secondary/50'}`}
-                            >
-                                {oficio.logo ? (
-                                    <img src={oficio.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
-                                ) : (
-                                    <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px]">
-                                        {oficio.titulo.charAt(0)}
-                                    </div>
-                                )}
-                                <span className="text-sm font-medium">{oficio.titulo}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <AccountSelector 
+                    accounts={oficios}
+                    selectedId={formData.oficioId}
+                    onSelect={(id) => setFormData({ ...formData, oficioId: id })}
+                    isMercadoMode={false}
+                />
             )}
             
             {/* Warning for Mercado Profiles */}
             {oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado') && (
-                <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm">
+                <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm mt-3">
                     ⚠️ <strong>Acción no permitida:</strong> Este perfil es de "Compra / Venta en general" y solo puede publicar en la sección de Mercado. Por favor selecciona otro perfil para publicar en el inicio.
                 </div>
             )}

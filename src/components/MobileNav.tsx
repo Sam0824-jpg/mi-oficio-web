@@ -42,78 +42,85 @@ export function MobileNav() {
   ];
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden">
-          <Menu className="h-5 w-5" />
-          <span className="sr-only">Menú</span>
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="left" className="w-[300px] sm:w-[400px]">
-        <SheetHeader>
-          <SheetTitle className="text-left flex items-center gap-2">
-            <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
-             <div className="flex flex-col leading-none text-left">
-                <span className="font-bold text-xl tracking-tighter">FyNe</span>
-                <span className="text-[10px] font-semibold tracking-wide text-muted-foreground">Find your need</span>
-              </div>
-          </SheetTitle>
-        </SheetHeader>
-        <div className="flex flex-col gap-4 py-4">
-          <nav className="flex flex-col gap-2">
-            {!isLoggedIn && (
-                <Link
-                  href="/categorias"
-                  onClick={() => setOpen(false)}
-                  className="px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground flex items-center gap-2"
-                >
-                  <Search className="h-4 w-4" /> Buscar
-                </Link>
-            )}
-            {links.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground",
-                    isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+    <div className="relative md:hidden flex flex-col items-center">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon">
+            <Menu className="h-5 w-5" />
+            <span className="sr-only">Menú</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-[300px] sm:w-[400px]">
+          <SheetHeader>
+            <SheetTitle className="text-left flex items-center gap-2">
+              <Image src="/3.png" alt="FyNe Logo" width={40} height={40} className="object-contain dark:invert" />
+               <div className="flex flex-col leading-none text-left">
+                  <span className="font-bold text-xl tracking-tighter">FyNe</span>
+                  <span className="text-[10px] font-semibold tracking-wide text-muted-foreground">Find your need</span>
+                </div>
+            </SheetTitle>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <nav className="flex flex-col gap-2">
+              {links.map((link) => {
+                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground",
+                      isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
 
-          <div className="border-t pt-4 space-y-4">
-            {isLoggedIn && (
-              <>
-                <Link
-                  href="/profile"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
-                >
-                  <User className="h-4 w-4" /> Mi Perfil
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-red-50 hover:text-red-600 text-red-500"
-                >
-                  <LogOut className="h-4 w-4" /> Cerrar Sesión
-                </button>
-              </>
-            )}
-            
-            <div className="flex items-center justify-between px-4 pt-2 border-t">
-              <span className="text-sm font-medium text-muted-foreground">Tema</span>
-              <ModeToggle />
+            <div className="border-t pt-4 space-y-4">
+              {isLoggedIn && (
+                <>
+                  <Link
+                    href="/profile"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+                  >
+                    <User className="h-4 w-4" /> Mi Perfil
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-red-50 hover:text-red-600 text-red-500"
+                  >
+                    <LogOut className="h-4 w-4" /> Cerrar Sesión
+                  </button>
+                </>
+              )}
+              
+              <div className="flex items-center justify-between px-4 pt-2 border-t">
+                <span className="text-sm font-medium text-muted-foreground">Tema</span>
+                <ModeToggle />
+              </div>
             </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </SheetContent>
+      </Sheet>
+      
+      {!isLoggedIn && (
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="absolute top-full mt-1"
+        >
+          <Link href="/categorias">
+            <Search className="h-5 w-5" />
+            <span className="sr-only">Buscar</span>
+          </Link>
+        </Button>
+      )}
+    </div>
   );
 }

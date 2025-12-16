@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { getCurrentUserId } from "@/lib/auth";
 
 export async function GET(req: Request) {
   try {
     const prisma = getPrisma();
+    const userId = await getCurrentUserId();
     
     // Fetch all items from professionals with "Compra / Venta en general" category
     // We need to find Oficios that have this category, and then get their CatalogItems
@@ -32,6 +34,10 @@ export async function GET(req: Request) {
                 }
             }
           }
+        },
+        savedBy: {
+            where: { userId: userId ?? -1 },
+            select: { userId: true }
         }
       },
       orderBy: {

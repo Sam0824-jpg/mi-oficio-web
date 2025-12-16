@@ -6,6 +6,8 @@ import { getCurrentUserId } from "@/lib/auth";
 export async function GET() {
   try {
     const prisma = getPrisma();
+    const userId = await getCurrentUserId();
+
     const posts = await prisma.post.findMany({
       include: {
         oficio: {
@@ -25,6 +27,10 @@ export async function GET() {
               take: 1
             }
           }
+        },
+        savedBy: {
+            where: { userId: userId ?? -1 },
+            select: { userId: true }
         }
       },
       orderBy: {

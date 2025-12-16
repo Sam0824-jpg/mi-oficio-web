@@ -10,6 +10,7 @@ import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
+import { PostLikeButton } from "@/components/PostLikeButton";
 
 interface Post {
   id: number;
@@ -26,6 +27,7 @@ interface Post {
     name: string;
     oficios: { titulo: string }[];
   };
+  savedBy?: { userId: number }[];
 }
 
 export default function Home() {
@@ -175,17 +177,25 @@ export default function Home() {
                         </span>
                       </div>
 
-                      {/* POST ACTIONS (Edit/Delete) */}
-                      {session?.user?.id && String(session.user.id) === String(post.authorId) && (
-                          <div onClick={(e) => e.stopPropagation()}>
-                              <PostActions 
-                                  postId={post.id} 
-                                  initialContent={post.content} 
-                                  onPostDeleted={handlePostDeleted}
-                                  onPostUpdated={handlePostUpdated}
-                              />
-                          </div>
-                      )}
+                      {/* ACTIONS */}
+                      <div className="flex items-center gap-1">
+                          <PostLikeButton 
+                            id={post.id} 
+                            initialIsSaved={!!post.savedBy?.length} 
+                          />
+                          
+                          {/* POST ACTIONS (Edit/Delete) */}
+                          {session?.user?.id && String(session.user.id) === String(post.authorId) && (
+                              <div onClick={(e) => e.stopPropagation()}>
+                                  <PostActions 
+                                      postId={post.id} 
+                                      initialContent={post.content} 
+                                      onPostDeleted={handlePostDeleted}
+                                      onPostUpdated={handlePostUpdated}
+                                  />
+                              </div>
+                          )}
+                      </div>
                     </CardHeader>
                     <CardContent className="pb-4 space-y-4">
                       {/* 3. Texto de descripcion */}

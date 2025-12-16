@@ -1,0 +1,65 @@
+"use client";
+
+import { useState } from "react";
+import { Heart } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+interface LikeButtonProps {
+    id: number | string;
+    type?: 'post' | 'item';
+    initialIsSaved: boolean;
+    className?: string;
+}
+
+export function PostLikeButton({ id, type = 'post', initialIsSaved, className }: LikeButtonProps) {
+    const { status } = useSession();
+    const router = useRouter();
+    const [isSaved, setIsSaved] = useState(initialIsSaved);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const toggleSave = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (status === "unauthenticated") {
+            router.push("/login"); 
+            return;
+        }
+
+        setIsSaved(!isSaved); // Optimistic
+
+        try {
+            const endpoint = type === 'post' ? "/api/posts/save" : "/api/mercado/items/save";
+            const bodyKey = type === 'post' ? "postId" : "itemId";
+
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ [bodyKey]: id }),
+            });
+
+            if (!res.ok) {
+                setIsSaved(initialIsSaved); // Revert
+            }
+        } catch (error) {
+            console.error(error);
+            setIsSaved(initialIsSaved);
+        }
+    };
+
+    return (
+        <Button 
+            size="icon" 
+            variant="ghost" 
+            className={cn("rounded-full hover:bg-pink-100 hover:text-pink-600", className)}
+            onClick={toggleSave}
+            disabled={isLoading}
+        >
+            <Heart className={cn("h-5 w-5 transition-all text-muted-foreground", isSaved && "fill-red-500 text-red-500 scale-110")} />
+            <span className="sr-only">{isSaved ? "Quitar de favoritos" : "Guardar en favoritos"}</span>
+        </Button>
+    );
+}

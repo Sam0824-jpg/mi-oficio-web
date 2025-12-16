@@ -12,6 +12,8 @@ import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign } from "luc
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { PostLikeButton } from "@/components/PostLikeButton";
+import { AccountSelector } from "@/components/AccountSelector";
 
 interface MarketItem {
     id: number;
@@ -28,7 +30,8 @@ interface MarketItem {
             name: string;
             email: string;
         }
-    }
+    };
+    savedBy?: { userId: number }[];
 }
 
 export default function MercadoPage() {
@@ -181,34 +184,19 @@ export default function MercadoPage() {
                                 <div className="space-y-4 py-4">
                                     
                                     {/* Profile Selection */}
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Publicar como:</label>
-                                        <div className="flex flex-wrap gap-2">
-                                            {oficioList.map((oficio) => (
-                                                <div 
-                                                    key={oficio.id}
-                                                    onClick={() => setNewItem(prev => ({ ...prev, oficioId: oficio.id.toString() }))}
-                                                    className={`cursor-pointer border rounded-lg p-2 px-3 flex items-center gap-2 transition-all ${newItem.oficioId === oficio.id.toString() ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-secondary/50'}`}
-                                                >
-                                                    {oficio.logo ? (
-                                                        <img src={oficio.logo} className="w-5 h-5 rounded-full object-cover" alt="" />
-                                                    ) : (
-                                                        <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px]">
-                                                            {oficio.titulo.charAt(0)}
-                                                        </div>
-                                                    )}
-                                                    <span className="text-sm font-medium">{oficio.titulo}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        
-                                        {/* Warning for INVALID Profile Selection */}
+                                    <AccountSelector 
+                                        accounts={oficioList}
+                                        selectedId={newItem.oficioId}
+                                        onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
+                                        isMercadoMode={true}
+                                    />
+                                    
+                                    {/* Warning for INVALID Profile Selection */}
                                         {!isSelectionValid() && (
                                             <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
                                                 ⛔ <strong>Perfil no permitido:</strong> Este perfil NO tiene la categoría de Mercado. Selecciona un perfil de "Compra / Venta en general" o crea uno nuevo.
                                             </div>
                                         )}
-                                    </div>
                                     
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium">Nombre del Artículo</label>
@@ -311,6 +299,9 @@ export default function MercadoPage() {
                                             </Button>
                                             <div onClick={(e) => e.stopPropagation()}>
                                                <SubscribeButton oficioId={item.oficio.id} />
+                                            </div>
+                                            <div onClick={(e) => e.stopPropagation()}>
+                                                <PostLikeButton id={item.id} type="item" initialIsSaved={!!item.savedBy?.length} />
                                             </div>
                                         </div>
                                     )}
