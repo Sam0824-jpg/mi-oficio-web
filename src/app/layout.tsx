@@ -76,7 +76,7 @@ export default async function RootLayout({
                   <div className="flex items-center gap-6">
                     <Link href="/" className="flex items-center gap-1.5 md:gap-2">
                       <div className="relative w-8 h-8 md:w-12 md:h-12">
-                          <Image src="/icon-light.png" alt="FyNe Logo" fill className="object-cover rounded-full" />
+                          <Image src="/3.png" alt="FyNe Logo" fill className="object-contain dark:invert" />
                       </div>
                       <div className="flex flex-col leading-none">
                         <span className="font-bold text-lg md:text-2xl tracking-tighter">FyNe</span>
