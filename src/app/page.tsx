@@ -218,11 +218,7 @@ export default function Home() {
                           <img 
                             src={optimizeImage(post.imageUrl, 800)} 
                             alt="Publicidad" 
-                            className="w-full h-auto object-contain" 
-                            onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none';
-                                (e.target as HTMLImageElement).parentElement!.style.display = 'none';
-                            }}
+                            className="w-full h-auto object-cover max-h-[500px]" 
                           />
                         </div>
                       )}

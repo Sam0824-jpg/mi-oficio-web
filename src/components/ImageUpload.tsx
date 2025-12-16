@@ -86,9 +86,8 @@ export default function ImageUpload({
                 <div className="absolute inset-0 flex items-center justify-center z-20 bg-black/10">
                     <Loader2 className="h-8 w-8 animate-spin text-white" />
                 </div>
-                <Image
-                    fill
-                    className="object-contain"
+                <img
+                    className="w-full h-full object-contain"
                     alt="Preview"
                     src={localPreview}
                 />
@@ -114,9 +113,8 @@ export default function ImageUpload({
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-              <Image
-                fill
-                className="object-contain"
+              <img
+                className="w-full h-full object-contain"
                 alt="Image"
                 src={optimizeImage(url, 200)}
               />
