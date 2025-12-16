@@ -10,7 +10,6 @@ export function Navbar() {
 
   const links = [
     { href: "/", label: "Inicio" },
-    { href: "/empleos", label: "Empleos" },
   ];
 
   return (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag } from "lucide-react";
+import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,7 +93,7 @@ export default function Home() {
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
                 <Button className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300">
                     <Link href="/publicar" className="flex items-center gap-2">
-                        <Briefcase className="h-4 w-4" /> Publicar
+                        <Plus className="h-4 w-4" /> Publicar
                     </Link>
                 </Button>
             </div>

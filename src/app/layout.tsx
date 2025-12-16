@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search } from "lucide-react";
+import { Menu, Search, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
@@ -89,13 +89,21 @@ export default async function RootLayout({
                     <Navbar />
                   </div>
 
-                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3">
                     <Button variant="ghost" asChild className={`rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105 ${!session ? 'hidden md:inline-flex' : ''}`}>
                       <Link href="/categorias">
                         <Search className="h-4 w-4" />
                         <span className="hidden md:inline">Buscar</span>
                       </Link>
                     </Button>
+
+                    <Button variant="ghost" size="icon" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 shadow-sm transition-all hover:scale-105">
+                      <Link href="/empleos">
+                        <Briefcase className="h-4 w-4" />
+                        <span className="sr-only">Empleos</span>
+                      </Link>
+                    </Button>
+
                     <UserMenu />
                     <MobileNav />
                   </div>

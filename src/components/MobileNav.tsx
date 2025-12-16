@@ -38,7 +38,6 @@ export function MobileNav() {
 
   const links = [
     { href: "/", label: "Inicio" },
-    { href: "/empleos", label: "Empleos" },
   ];
 
   return (
