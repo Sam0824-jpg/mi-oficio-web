@@ -118,8 +118,8 @@ export function PostActions({ postId, initialContent, onPostDeleted, onPostUpdat
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleDelete(); }} disabled={isDeleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sí, eliminar"}
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleDelete(); }} disabled={isDeleting} className="bg-red-600 text-white hover:bg-red-700 font-bold border border-red-800">
+              {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sí, eliminar publicación"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
