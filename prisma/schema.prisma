@@ -142,6 +142,9 @@ model Follow {
   
   createdAt DateTime @default(now())
 
+  notifyJobs  Boolean  @default(false)
+  notifyPosts Boolean  @default(false)
+
   @@unique([userId, oficioId])
 }
 

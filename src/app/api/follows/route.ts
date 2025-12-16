@@ -81,3 +81,68 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export async function PUT(req: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { oficioId, notifyJobs, notifyPosts } = await req.json();
+
+    if (!oficioId) {
+      return NextResponse.json({ error: "Oficio ID required" }, { status: 400 });
+    }
+
+    const prisma = getPrisma();
+    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Update preferences
+    // If not following, this might fail or we should decide if we create a follow?
+    // Design decision: You must be following to have prefs.
+    // If we try to update prefs for a non-existing follow, we could either error or auto-follow.
+    // Let's assume auto-follow logic or just update if exists.
+    // Implementation Plan said: "If user checks a box -> Auto-follow implied".
+    
+    const existingFollow = await prisma.follow.findUnique({
+      where: {
+        userId_oficioId: {
+          userId: user.id,
+          oficioId: parseInt(oficioId)
+        }
+      }
+    });
+
+    if (!existingFollow) {
+      // Create new follow with these prefs
+      const newFollow = await prisma.follow.create({
+        data: {
+          userId: user.id,
+          oficioId: parseInt(oficioId),
+          notifyJobs: notifyJobs ?? false,
+          notifyPosts: notifyPosts ?? false
+        }
+      });
+      return NextResponse.json(newFollow);
+    } else {
+        // Update existing
+        const updatedFollow = await prisma.follow.update({
+            where: { id: existingFollow.id },
+            data: {
+                notifyJobs: notifyJobs ?? existingFollow.notifyJobs,
+                notifyPosts: notifyPosts ?? existingFollow.notifyPosts
+            }
+        });
+        return NextResponse.json(updatedFollow);
+    }
+
+  } catch (error) {
+    console.error("Error updating follow prefs:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}

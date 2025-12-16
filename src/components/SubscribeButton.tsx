@@ -13,6 +13,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface SubscribeButtonProps {
   oficioId: number;
@@ -21,7 +29,7 @@ interface SubscribeButtonProps {
 }
 
 export function SubscribeButton({ oficioId, className, variant = "icon" }: SubscribeButtonProps) {
-  const { isFollowing, toggleFollow } = useFollows();
+  const { isFollowing, toggleFollow, getFollowPrefs, updateFollowPrefs } = useFollows();
   const { status } = useSession();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -43,6 +51,8 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
   };
 
   if (variant === "full") {
+      const prefs = following ? getFollowPrefs(oficioId) : { notifyJobs: false, notifyPosts: false };
+
       return (
         <div className={cn("flex items-center gap-2", className)}>
             <Button 
@@ -60,24 +70,53 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
                 )}
             </Button>
 
-            <Button
-                onClick={handleClick}
-                variant={following ? "outline" : "secondary"}
-                size="icon"
-                className="rounded-full shrink-0"
-                disabled={isLoading}
-            >
-                 {following ? (
-                    <BellOff className="h-4 w-4" />
-                ) : (
+            {following ? (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="rounded-full shrink-0"
+                            disabled={isLoading}
+                        >
+                            <BellOff className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuCheckboxItem 
+                            checked={prefs.notifyJobs}
+                            onCheckedChange={(checked) => updateFollowPrefs(oficioId, { notifyJobs: checked })}
+                        >
+                            Ofertas de Empleo
+                        </DropdownMenuCheckboxItem>
+                        <DropdownMenuCheckboxItem
+                            checked={prefs.notifyPosts}
+                            onCheckedChange={(checked) => updateFollowPrefs(oficioId, { notifyPosts: checked })}
+                        >
+                            Anuncios
+                        </DropdownMenuCheckboxItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ) : (
+                 <Button
+                    onClick={handleClick} // Clicking logic for non-following bell? Behaves as follow currently
+                    variant="secondary"
+                    size="icon"
+                    className="rounded-full shrink-0"
+                    disabled={isLoading}
+                >
                     <Bell className="h-4 w-4" />
-                )}
-            </Button>
+                </Button>
+            )}
         </div>
       );
   }
 
-  // Icon variant (Bell)
+  // Icon variant (Bell) - Keep simple for now or update similarly? 
+  // User mainly asked for the profile page buttons (full variant).
+  // I will leave icon variant simple as a toggle to avoid complexity elsewhere unless asked.
   return (
     <TooltipProvider>
       <Tooltip>
