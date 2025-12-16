@@ -44,24 +44,36 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
 
   if (variant === "full") {
       return (
-        <Button 
-            onClick={handleClick} 
-            variant={following ? "outline" : "default"}
-            className={cn("gap-2", className)}
-            disabled={isLoading}
-        >
-            {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-            ) : following ? (
-                <>
-                  <BellOff className="h-4 w-4" /> Siguiendo
-                </>
-            ) : (
-                <>
-                  <Bell className="h-4 w-4" /> Seguir
-                </>
-            )}
-        </Button>
+        <div className={cn("flex items-center gap-2", className)}>
+            <Button 
+                onClick={handleClick} 
+                variant={following ? "outline" : "default"}
+                className="flex-1 rounded-full"
+                disabled={isLoading}
+            >
+                {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                ) : following ? (
+                    "Siguiendo"
+                ) : (
+                    "Seguir"
+                )}
+            </Button>
+
+            <Button
+                onClick={handleClick}
+                variant={following ? "outline" : "secondary"}
+                size="icon"
+                className="rounded-full shrink-0"
+                disabled={isLoading}
+            >
+                 {following ? (
+                    <BellOff className="h-4 w-4" />
+                ) : (
+                    <Bell className="h-4 w-4" />
+                )}
+            </Button>
+        </div>
       );
   }
 
