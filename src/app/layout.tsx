@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   title: "FyNe - Find your need",
   description: "Encuentra y publica servicios en tu ciudad",
   icons: {
-    icon: '/icon-light.png',
-    shortcut: '/icon-light.png',
-    apple: '/icon-light.png',
+    icon: '/icon-light.png?v=2',
+    shortcut: '/icon-light.png?v=2',
+    apple: '/icon-light.png?v=2',
   },
   manifest: '/manifest.json',
   openGraph: {
