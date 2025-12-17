@@ -20,8 +20,8 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
       <style>
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f6f9fc; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
         .container { width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 40px; margin-bottom: 40px; }
-        .header { background-color: #000000; padding: 24px; text-align: center; }
-        .header h1 { color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+        .header { background-color: #ffffff; padding: 24px; text-align: center; border-bottom: 1px solid #e1e4e8; }
+        .header h1 { color: #000000; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
         .content { padding: 40px 32px; color: #333333; line-height: 1.6; font-size: 16px; }
         .content h2 { margin-top: 0; color: #1a1a1a; font-size: 20px; font-weight: 600; }
         .cta-button { display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 6px; font-weight: 600; margin-top: 24px; text-align: center; }
@@ -33,7 +33,7 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
     <body>
       <div class="container">
         <div class="header">
-          <img src="${APP_URL}/logo.png" alt="FyNe" style="max-width: 150px; height: auto;" />
+          <img src="${APP_URL}/3.png" alt="FyNe" style="max-width: 120px; height: auto;" />
         </div>
         <div class="content">
           <h2>${title}</h2>
