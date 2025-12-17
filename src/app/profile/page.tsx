@@ -201,7 +201,7 @@ export default function ProfilePage() {
       {user?.role === 'OWNER' && oficios.length > 0 && (
         <div className="w-full space-y-4">
             <Accordion type="single" collapsible className="w-full space-y-4" value={selectedOficioId?.toString()} onValueChange={(val) => {
-                if (val) {
+                if (typeof val === 'string' && val) {
                     setSelectedOficioId(parseInt(val));
                 } else {
                     setSelectedOficioId(null);
