@@ -155,16 +155,18 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
             size="icon"
             onClick={handleClick}
             className={cn(
-              "rounded-full h-9 w-9 transition-all hover:bg-secondary/80", 
-              following ? "text-primary bg-primary/10 hover:bg-primary/20" : "text-muted-foreground",
+              "rounded-full h-10 w-10 transition-all active:scale-95", 
+              following 
+                ? "text-primary bg-primary/10 hover:bg-primary/20 ring-1 ring-primary/20 shadow-sm" 
+                : "text-muted-foreground hover:bg-primary/5 hover:text-primary",
               className
             )}
             disabled={isLoading}
           >
             {isLoading ? (
-               <Loader2 className="h-4 w-4 animate-spin" />
+               <Loader2 className="h-5 w-5 animate-spin" />
             ) : following ? (
-               <BellRing className="h-5 w-5 fill-current" />
+               <BellRing className="h-5 w-5 fill-current animate-in zoom-in duration-300" />
             ) : (
                <Bell className="h-5 w-5" />
             )}

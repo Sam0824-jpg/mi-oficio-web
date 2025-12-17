@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -54,12 +54,16 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
         <Button 
             size="icon" 
             variant="ghost" 
-            className={cn("rounded-full hover:bg-pink-100 hover:text-pink-600", className)}
+            className={cn(
+                "rounded-full transition-all hover:bg-primary/10 hover:text-primary", 
+                isSaved && "text-primary hover:text-primary",
+                className
+            )}
             onClick={toggleSave}
             disabled={isLoading}
         >
-            <Heart className={cn("h-5 w-5 transition-all text-muted-foreground", isSaved && "fill-red-500 text-red-500 scale-110")} />
-            <span className="sr-only">{isSaved ? "Quitar de favoritos" : "Guardar en favoritos"}</span>
+            <Bookmark className={cn("h-6 w-6 transition-all", isSaved && "fill-current scale-110")} />
+            <span className="sr-only">{isSaved ? "Quitar de guardados" : "Guardar publicación"}</span>
         </Button>
     );
 }

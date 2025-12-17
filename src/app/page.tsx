@@ -10,6 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
+import { ExpandableText } from "@/components/ExpandableText";
 
 interface Post {
   id: number;
@@ -189,11 +190,6 @@ export default function Home() {
 
                       {/* ACTIONS */}
                       <div className="flex items-center gap-1">
-                          <PostLikeButton 
-                            id={post.id} 
-                            initialIsSaved={!!post.savedBy?.length} 
-                          />
-                          
                           {/* POST ACTIONS (Edit/Delete) */}
                           {session?.user?.id && String(session.user.id) === String(post.authorId) && (
                               <div onClick={(e) => e.stopPropagation()}>
@@ -209,7 +205,7 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="pb-4 space-y-4">
                       {/* 3. Texto de descripcion */}
-                      <p className="text-base whitespace-pre-wrap leading-relaxed">{post.content}</p>
+                      <ExpandableText content={post.content} maxLength={150} />
                       
                       {/* 4. Imagen de publicidad */}
                       {post.imageUrl && (
@@ -223,7 +219,11 @@ export default function Home() {
                         </div>
                       )}
                     </CardContent>
-                    <CardFooter className="pt-0 flex justify-end pb-4 px-6">
+                    <CardFooter className="pt-0 flex justify-between items-center pb-4 px-6">
+                       <PostLikeButton 
+                         id={post.id} 
+                         initialIsSaved={!!post.savedBy?.length} 
+                       />
                        <Button variant="outline" size="sm" className="rounded-full" asChild>
                           <Link href={`/profile/${post.authorId}`}>Ver Perfil</Link>
                        </Button>
