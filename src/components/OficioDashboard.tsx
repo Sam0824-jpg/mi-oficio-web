@@ -32,6 +32,7 @@ interface OficioProfile {
   showSchedule: boolean;
   showSocial: boolean;
   showGallery: boolean;
+  showCatalog: boolean;
   _count?: { followers: number };
   catalog?: { id: number; name: string }[];
   reviews: {
@@ -380,7 +381,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                         <div className="space-y-2">
                              <div className="flex items-center gap-2 mb-2">
-                                <label className="text-sm font-medium text-muted-foreground">Palabras Clave (Servicios)</label>
+                                <h4 className="font-medium flex items-center gap-2 text-lg">
+                                    <ShoppingBag className="h-5 w-5 text-primary" /> ¿Qué servicios o productos ofreces?
+                                </h4>
                              </div>
                              <div className="bg-muted/10 p-4 rounded-xl border border-border/50">
                                 <ServiceKeywordsEditor 
@@ -567,6 +570,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                 { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
                                 { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
                                 { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
+                                { id: 'showCatalog', label: 'Mostrar Servicios/Productos', desc: 'Permitir que los clientes vean tu lista de servicios en tu perfil.' },
                                 { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
                             ].map((item) => (
                                 <div key={item.id} className="flex items-center justify-between">

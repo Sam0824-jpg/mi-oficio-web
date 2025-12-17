@@ -345,8 +345,8 @@ export default function EditProfilePage() {
 
                          {/* SECCIÓN DE SERVICIOS / PRODUCTOS */}
                          <div className="space-y-4 border-t pt-4">
-                            <h4 className="font-medium flex items-center gap-2">
-                                <span className="bg-primary/10 text-primary p-1 rounded">¿Qué servicios o productos ofreces?</span>
+                            <h4 className="font-medium flex items-center gap-2 text-lg">
+                                ¿Qué servicios o productos ofreces?
                             </h4>
                             <p className="text-sm text-muted-foreground">
                                 Agrega los servicios principales que ofreces para que aparezcan en tu perfil.
