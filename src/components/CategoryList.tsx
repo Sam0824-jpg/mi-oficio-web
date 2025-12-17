@@ -58,7 +58,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   // Search Effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
-      if (searchTerm.length > 2) {
+      if (searchTerm.length >= 1) { // Changed to allow even 1 char if user wants, or at least 2. Let's do >= 1 for maximum responsiveness, or >= 2. User input "SD" is 2.
         setIsSearchingOficios(true);
         try {
           const res = await fetch(`/api/search?query=${encodeURIComponent(searchTerm)}`);
