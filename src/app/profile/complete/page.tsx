@@ -64,6 +64,20 @@ export default function CompleteProfilePage() {
         paymentMethods: [] as string[]
     });
 
+    // Catalog Items State
+    const [catalogItems, setCatalogItems] = useState<{name: string, price: string, description: string}[]>([]);
+    const [newItem, setNewItem] = useState({ name: "", price: "", description: "" });
+
+    const addCatalogItem = () => {
+        if (!newItem.name.trim()) return;
+        setCatalogItems(prev => [...prev, newItem]);
+        setNewItem({ name: "", price: "", description: "" });
+    };
+
+    const removeCatalogItem = (index: number) => {
+        setCatalogItems(prev => prev.filter((_, i) => i !== index));
+    };
+
     const [existingOficios, setExistingOficios] = useState<any[]>([]);
 
     useEffect(() => {
@@ -153,7 +167,7 @@ export default function CompleteProfilePage() {
             const res = await fetch("/api/oficios", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(oficioData)
+                body: JSON.stringify({ ...oficioData, catalogItems })
             });
 
             if (res.ok) {
@@ -363,6 +377,82 @@ export default function CompleteProfilePage() {
                                 value={oficioData.direccionText}
                                 onChange={e => setOficioData({...oficioData, direccionText: e.target.value})}
                             />
+                        </div>
+
+                        {/* LISTA DE SERVICIOS / PRODUCTOS */}
+                        <div className="space-y-4 border-t pt-4">
+                            <h4 className="font-medium flex items-center gap-2">
+                                <span className="bg-primary/10 text-primary p-1 rounded">Lista de Servicios / Productos</span>
+                            </h4>
+                            <p className="text-sm text-muted-foreground">
+                                Agrega los servicios principales que ofreces para que aparezcan en tu perfil.
+                            </p>
+
+                            <div className="bg-secondary/5 p-4 rounded-xl space-y-4 border">
+                                <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+                                    <div className="md:col-span-5 space-y-1">
+                                        <label className="text-xs font-medium">Nombre del Servicio/Producto</label>
+                                        <Input 
+                                            placeholder="Ej. Corte de Cabello" 
+                                            value={newItem.name}
+                                            onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="md:col-span-3 space-y-1">
+                                        <label className="text-xs font-medium">Precio (Opcional)</label>
+                                        <Input 
+                                            type="number" 
+                                            placeholder="$$$" 
+                                            value={newItem.price}
+                                            onChange={(e) => setNewItem({...newItem, price: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="md:col-span-12 space-y-1">
+                                         <label className="text-xs font-medium">Descripción Corta (Opcional)</label>
+                                         <Input 
+                                            placeholder="Detalles adicionales..." 
+                                            value={newItem.description}
+                                            onChange={(e) => setNewItem({...newItem, description: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="md:col-span-12 pt-2">
+                                        <Button 
+                                            type="button" 
+                                            onClick={addCatalogItem}
+                                            className="w-full"
+                                            variant="secondary"
+                                            disabled={!newItem.name}
+                                        >
+                                            + Agregar a la lista
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                {catalogItems.length > 0 && (
+                                    <div className="space-y-2 mt-4">
+                                        {catalogItems.map((item, idx) => (
+                                            <div key={idx} className="flex items-center justify-between p-3 bg-background border rounded-lg shadow-sm">
+                                                <div>
+                                                    <p className="font-medium text-sm">{item.name}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {item.price ? `$${item.price}` : "Precio a convenir"} 
+                                                        {item.description && ` • ${item.description}`}
+                                                    </p>
+                                                </div>
+                                                <Button 
+                                                    type="button" 
+                                                    variant="ghost" 
+                                                    size="sm" 
+                                                    onClick={() => removeCatalogItem(idx)}
+                                                    className="text-red-500 hover:text-red-700 h-8 w-8 p-0"
+                                                >
+                                                    ✕
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         <div className="space-y-3 border-t pt-4">

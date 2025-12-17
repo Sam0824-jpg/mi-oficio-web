@@ -24,7 +24,8 @@ export async function POST(req: Request) {
         paymentMethods,
         categorySlugs,
         lat,
-        lng
+        lng,
+        catalogItems
     } = body;
 
     if (!titulo || !telefono || (!categorySlugs || categorySlugs.length === 0)) {
@@ -69,7 +70,16 @@ export async function POST(req: Request) {
             },
             schedule: schedule ? JSON.stringify(schedule) : null,
             servicioDomicilio: servicioDomicilio || false,
-            paymentMethods: paymentMethods || []
+            paymentMethods: paymentMethods || [],
+            // Create catalog items if present
+            catalog: catalogItems && Array.isArray(catalogItems) && catalogItems.length > 0 ? {
+                create: catalogItems.map((item: any) => ({
+                    name: item.name,
+                    price: item.price ? parseFloat(item.price) : 0,
+                    description: item.description || "",
+                    isProduct: false // Default to service/false for now, or infer?
+                }))
+            } : undefined
         }
     });
 
