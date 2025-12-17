@@ -184,9 +184,53 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       <div className="space-y-4">
         
         {searchTerm && (matchingOficios.length > 0 || filteredGroups.length > 0) ? (
-            <Accordion type="multiple" defaultValue={["professionals", "products", "categories"]} className="space-y-4">
+            <Accordion type="multiple" defaultValue={["categories", "professionals", "products"]} className="space-y-4">
+
+                {/* 1. Categorías Coincidentes */}
+                {filteredGroups.length > 0 && (
+                    <AccordionItem value="categories" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
+                        <AccordionTrigger className="px-6 hover:no-underline py-4">
+                            <div className="flex items-center gap-3">
+                                <Search className="h-5 w-5 text-primary" />
+                                <span className="text-lg font-bold text-left">Categorías Coincidentes</span>
+                                <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
+                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                </span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="px-6 pb-6 pt-2">
+                             <div className="space-y-6">
+                                {filteredGroups.map(({ groupName, cats }) => (
+                                    <div key={groupName}>
+                                        <h4 className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider pl-1 border-l-2 border-primary/50 ml-1">{groupName}</h4>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                            {cats.map((cat) => (
+                                                <Link 
+                                                    key={cat.slug} 
+                                                    href={`/oficios/${cat.slug}`} 
+                                                    onClick={() => saveRecent(cat)}
+                                                    className="group"
+                                                >
+                                                    <Card className="h-full bg-background/50 border-border/40 hover:border-primary/50 hover:bg-accent/5 transition-all duration-200 flex items-center p-3 gap-3 rounded-xl hover:-translate-y-0.5 hover:shadow-sm">
+                                                        <div className="p-2 rounded-full bg-secondary/50 text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-all duration-200 shrink-0">
+                                                            <CategoryIcon slug={cat.slug} className="h-4 w-4" />
+                                                        </div>
+                                                        <div className="overflow-hidden">
+                                                            <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
+                                                            <p className="text-[10px] text-muted-foreground truncate">{cat.cantidad} servicios</p>
+                                                        </div>
+                                                    </Card>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                             </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                )}
                 
-                {/* 1. Profesionales / Negocios */}
+                {/* 2. Profesionales / Negocios */}
                 {matchingOficios.length > 0 && (
                     <AccordionItem value="professionals" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
                         <AccordionTrigger className="px-6 hover:no-underline py-4">
@@ -240,7 +284,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     </AccordionItem>
                 )}
 
-                {/* 2. Productos / Servicios */}
+                {/* 3. Productos / Servicios */}
                 {(() => {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const foundProducts = matchingOficios.flatMap(o => 
@@ -289,49 +333,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     );
                 })()}
 
-                {/* 3. Categorías Coincidentes */}
-                {filteredGroups.length > 0 && (
-                    <AccordionItem value="categories" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
-                        <AccordionTrigger className="px-6 hover:no-underline py-4">
-                            <div className="flex items-center gap-3">
-                                <Search className="h-5 w-5 text-primary" />
-                                <span className="text-lg font-bold text-left">Categorías Coincidentes</span>
-                                <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
-                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                </span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-6 pb-6 pt-2">
-                             <div className="space-y-6">
-                                {filteredGroups.map(({ groupName, cats }) => (
-                                    <div key={groupName}>
-                                        <h4 className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider pl-1 border-l-2 border-primary/50 ml-1">{groupName}</h4>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                            {cats.map((cat) => (
-                                                <Link 
-                                                    key={cat.slug} 
-                                                    href={`/oficios/${cat.slug}`} 
-                                                    onClick={() => saveRecent(cat)}
-                                                    className="group"
-                                                >
-                                                    <Card className="h-full bg-background/50 border-border/40 hover:border-primary/50 hover:bg-accent/5 transition-all duration-200 flex items-center p-3 gap-3 rounded-xl hover:-translate-y-0.5 hover:shadow-sm">
-                                                        <div className="p-2 rounded-full bg-secondary/50 text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-all duration-200 shrink-0">
-                                                            <CategoryIcon slug={cat.slug} className="h-4 w-4" />
-                                                        </div>
-                                                        <div className="overflow-hidden">
-                                                            <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
-                                                            <p className="text-[10px] text-muted-foreground truncate">{cat.cantidad} servicios</p>
-                                                        </div>
-                                                    </Card>
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                             </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                )}
             </Accordion>
         ) : (
             // VISTA ORIGINAL (SIN BÚSQUEDA)
