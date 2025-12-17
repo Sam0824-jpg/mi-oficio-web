@@ -1,8 +1,6 @@
-"use client";
-
 import { useFollows } from "@/hooks/use-follows";
 import { Button } from "@/components/ui/button";
-import { Bell, BellOff, Loader2 } from "lucide-react";
+import { Bell, BellOff, BellRing, Loader2, Briefcase, Megaphone, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -20,6 +18,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 
 interface SubscribeButtonProps {
@@ -50,73 +49,103 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
     setIsLoading(false);
   };
 
+  const handlePrefChange = (e: Event, prefKey: "notifyJobs" | "notifyPosts", checked: boolean) => {
+      e.preventDefault(); // Prevent closing
+      updateFollowPrefs(oficioId, { [prefKey]: checked });
+  };
+
   if (variant === "full") {
       const prefs = following ? getFollowPrefs(oficioId) : { notifyJobs: false, notifyPosts: false };
+      const hasNotifications = prefs.notifyJobs || prefs.notifyPosts;
 
       return (
         <div className={cn("flex items-center gap-2", className)}>
             <Button 
                 onClick={handleClick} 
                 variant={following ? "outline" : "default"}
-                className="flex-1 rounded-full"
+                className={cn(
+                    "flex-1 rounded-full transition-all duration-300 font-medium",
+                    following ? "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10" : "shadow-lg hover:shadow-xl hover:scale-105"
+                )}
                 disabled={isLoading}
             >
                 {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                 ) : following ? (
-                    "Siguiendo"
+                    <>
+                        <Check className="mr-2 h-4 w-4" /> Siguiendo
+                    </>
                 ) : (
                     "Seguir"
                 )}
             </Button>
 
-            {following ? (
+            {following && (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
-                            className="rounded-full shrink-0"
+                            className={cn(
+                                "rounded-full shrink-0 h-10 w-10 border transition-all duration-300",
+                                hasNotifications 
+                                    ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 shadow-md ring-2 ring-primary/20" 
+                                    : "bg-background text-muted-foreground border-input hover:bg-accent hover:text-accent-foreground"
+                            )}
                             disabled={isLoading}
                         >
-                            <BellOff className="h-4 w-4" />
+                            {hasNotifications ? (
+                                <BellRing className="h-5 w-5 fill-current animate-pulse-slow" />
+                            ) : (
+                                <BellOff className="h-5 w-5" />
+                            )}
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Notificaciones</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuCheckboxItem 
-                            checked={prefs.notifyJobs}
-                            onCheckedChange={(checked) => updateFollowPrefs(oficioId, { notifyJobs: checked })}
+                    <DropdownMenuContent align="end" className="w-64 p-2 rounded-xl shadow-xl border-border/60 backdrop-blur-sm bg-background/95">
+                        <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            Personalizar Alertas
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator className="my-1" />
+                        
+                        <div 
+                            className="flex items-center justify-between px-2 py-2.5 rounded-lg hover:bg-accent cursor-pointer transition-colors"
+                            onClick={(e) => handlePrefChange(e as any, "notifyJobs", !prefs.notifyJobs)}
                         >
-                            Ofertas de Empleo
-                        </DropdownMenuCheckboxItem>
-                        <DropdownMenuCheckboxItem
-                            checked={prefs.notifyPosts}
-                            onCheckedChange={(checked) => updateFollowPrefs(oficioId, { notifyPosts: checked })}
+                            <div className="flex items-center gap-3">
+                                <div className={cn("p-1.5 rounded-md", prefs.notifyJobs ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground")}>
+                                    <Briefcase className="h-4 w-4" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-sm font-medium leading-none">Ofertas de Empleo</span>
+                                    <span className="text-[10px] text-muted-foreground mt-0.5">Vacantes nuevas</span>
+                                </div>
+                            </div>
+                            {prefs.notifyJobs && <Check className="h-4 w-4 text-primary" />}
+                        </div>
+
+                        <div 
+                            className="flex items-center justify-between px-2 py-2.5 rounded-lg hover:bg-accent cursor-pointer transition-colors"
+                            onClick={(e) => handlePrefChange(e as any, "notifyPosts", !prefs.notifyPosts)}
                         >
-                            Anuncios
-                        </DropdownMenuCheckboxItem>
+                            <div className="flex items-center gap-3">
+                                <div className={cn("p-1.5 rounded-md", prefs.notifyPosts ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground")}>
+                                    <Megaphone className="h-4 w-4" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-sm font-medium leading-none">Anuncios y Promos</span>
+                                    <span className="text-[10px] text-muted-foreground mt-0.5">Publicaciones del negocio</span>
+                                </div>
+                            </div>
+                            {prefs.notifyPosts && <Check className="h-4 w-4 text-primary" />}
+                        </div>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            ) : (
-                 <Button
-                    onClick={handleClick} // Clicking logic for non-following bell? Behaves as follow currently
-                    variant="secondary"
-                    size="icon"
-                    className="rounded-full shrink-0"
-                    disabled={isLoading}
-                >
-                    <Bell className="h-4 w-4" />
-                </Button>
             )}
         </div>
       );
   }
 
-  // Icon variant (Bell) - Keep simple for now or update similarly? 
-  // User mainly asked for the profile page buttons (full variant).
-  // I will leave icon variant simple as a toggle to avoid complexity elsewhere unless asked.
+  // Icon variant (Bell)
   return (
     <TooltipProvider>
       <Tooltip>
@@ -126,7 +155,7 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
             size="icon"
             onClick={handleClick}
             className={cn(
-              "rounded-full h-8 w-8 transition-all hover:bg-secondary/80", 
+              "rounded-full h-9 w-9 transition-all hover:bg-secondary/80", 
               following ? "text-primary bg-primary/10 hover:bg-primary/20" : "text-muted-foreground",
               className
             )}
@@ -135,14 +164,14 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
             {isLoading ? (
                <Loader2 className="h-4 w-4 animate-spin" />
             ) : following ? (
-               <Bell className="h-5 w-5 fill-current" />
+               <BellRing className="h-5 w-5 fill-current" />
             ) : (
                <Bell className="h-5 w-5" />
             )}
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{following ? "Desactivar notificaciones" : "Activar notificaciones"}</p>
+          <p>{following ? "Dejar de seguir" : "Seguir este negocio"}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
