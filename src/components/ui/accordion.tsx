@@ -6,8 +6,9 @@ import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const AccordionContext = React.createContext<{
-  value?: string
+  value?: string | string[]
   onValueChange?: (value: string) => void
+  type?: "single" | "multiple"
 }>({})
 
 const AccordionItemContext = React.createContext<{
@@ -20,23 +21,38 @@ const Accordion = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement> & {
     type?: "single" | "multiple"
     collapsible?: boolean
-    value?: string
-    onValueChange?: (value: string) => void
+    value?: string | string[]
+    defaultValue?: string | string[]
+    onValueChange?: (value: string | string[]) => void
   }
->(({ className, type, collapsible, value, onValueChange, ...props }, ref) => {
-  
+>(({ className, type = "single", collapsible, value: controlledValue, defaultValue, onValueChange, ...props }, ref) => {
+  const [internalValue, setInternalValue] = React.useState<string | string[] | undefined>(
+    defaultValue || (type === "multiple" ? [] : undefined)
+  )
+
+  const value = controlledValue !== undefined ? controlledValue : internalValue
+
   const handleValueChange = (itemValue: string) => {
-    if (itemValue === value) {
-        if (collapsible) {
-            onValueChange?.("")
+    if (type === "multiple") {
+        const currentValues = Array.isArray(value) ? value : (value ? [value] : [])
+        let newValues: string[]
+        if (currentValues.includes(itemValue)) {
+            newValues = currentValues.filter(v => v !== itemValue)
+        } else {
+            newValues = [...currentValues, itemValue]
         }
+        setInternalValue(newValues)
+        onValueChange?.(newValues)
     } else {
-        onValueChange?.(itemValue)
+        // Single
+        const newValue = itemValue === value ? (collapsible ? "" : itemValue) : itemValue
+        setInternalValue(newValue)
+        onValueChange?.(newValue)
     }
   }
 
   return (
-    <AccordionContext.Provider value={{ value, onValueChange: handleValueChange }}>
+    <AccordionContext.Provider value={{ value, onValueChange: handleValueChange, type }}>
       <div ref={ref} className={cn("space-y-2", className)} {...props} />
     </AccordionContext.Provider>
   )
@@ -47,8 +63,14 @@ const AccordionItem = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { value: string }
 >(({ className, value, ...props }, ref) => {
-  const { value: selectedValue } = React.useContext(AccordionContext)
-  const isOpen = selectedValue === value
+  const { value: selectedValue, type } = React.useContext(AccordionContext)
+  
+  let isOpen = false
+  if (type === "multiple") {
+      isOpen = Array.isArray(selectedValue) && selectedValue.includes(value)
+  } else {
+      isOpen = selectedValue === value
+  }
 
   return (
     <AccordionItemContext.Provider value={{ value, isOpen }}>
