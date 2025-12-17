@@ -219,7 +219,7 @@ export default function PublicProfilePage() {
             </div>
 
             {/* SECCIÓN DE SERVICIOS / PRODUCTOS (Ofreces) */}
-            {oficio.catalog && oficio.catalog.length > 0 && (
+            {oficio.catalog && oficio.catalog.length > 0 && oficio.showCatalog && (
                 <div className="space-y-3">
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                         <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
