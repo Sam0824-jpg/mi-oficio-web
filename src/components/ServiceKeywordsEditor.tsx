@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { X, Plus, Tag } from "lucide-react";
+import { X, Plus, Tag, Check } from "lucide-react";
 
 export interface CatalogItem {
     id: number;
@@ -26,6 +26,8 @@ export function ServiceKeywordsEditor({
     const [newItemName, setNewItemName] = useState("");
     const [adding, setAdding] = useState(false);
     const [loading, setLoading] = useState(false);
+
+    const [showSuccess, setShowSuccess] = useState(false);
 
     const handleAdd = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
@@ -67,6 +69,8 @@ export function ServiceKeywordsEditor({
                 onUpdate([...initialKeywords, newItem]);
                 setNewItemName("");
                 setAdding(false);
+                setShowSuccess(true);
+                setTimeout(() => setShowSuccess(false), 3000);
             } else {
                 alert("Error al agregar el servicio");
             }
@@ -131,15 +135,22 @@ export function ServiceKeywordsEditor({
                 )}
                 
                 {!adding && (
-                    <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
-                        onClick={() => setAdding(true)}
-                    >
-                        <Plus className="h-3 w-3" /> Agregar
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
+                            onClick={() => setAdding(true)}
+                        >
+                            <Plus className="h-3 w-3" /> Agregar
+                        </Button>
+                        {showSuccess && (
+                            <span className="text-green-600 text-xs font-medium flex items-center gap-1 animate-in fade-in zoom-in duration-300">
+                                <Check className="h-3 w-3" /> Guardado
+                            </span>
+                        )}
+                    </div>
                 )}
             </div>
 
