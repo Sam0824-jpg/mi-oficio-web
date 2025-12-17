@@ -62,9 +62,14 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
     const [availableCategories, setAvailableCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
     const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>(oficio.categories || []);
 
+    // Payment Methods Editing State
+    const [isEditingPayments, setIsEditingPayments] = useState(false);
+    const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
+
     useEffect(() => {
         setEditDescription(oficio.descripcion);
         setEditCategories(oficio.categories || []);
+        setEditPaymentMethods(oficio.paymentMethods || []);
     }, [oficio]);
 
     useEffect(() => {
@@ -133,6 +138,29 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                 setIsEditingCategories(false);
             } else {
                 alert('Error al guardar las categorías');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error de conexión');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleSavePayments = async () => {
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/oficios/${oficio.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ paymentMethods: editPaymentMethods })
+            });
+
+            if (res.ok) {
+                onUpdate({ ...oficio, paymentMethods: editPaymentMethods });
+                setIsEditingPayments(false);
+            } else {
+                alert('Error al guardar los métodos de pago');
             }
         } catch (error) {
             console.error(error);
@@ -390,21 +418,44 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                 ) : (
                                     <span className="text-muted-foreground text-sm italic">No especificados</span>
                                 )}
-                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => {
-                                    const newMethods = prompt("Ingresa los métodos de pago separados por coma (Ej: Efectivo, Tarjeta):", oficio.paymentMethods ? oficio.paymentMethods.join(", ") : "");
-                                    if (newMethods !== null) {
-                                        const methodsArray = newMethods.split(",").map(s => s.trim()).filter(Boolean);
-                                        fetch(`/api/oficios/${oficio.id}`, {
-                                            method: 'PUT',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ paymentMethods: methodsArray })
-                                        }).then(res => {
-                                            if(res.ok) onUpdate({ ...oficio, paymentMethods: methodsArray });
-                                        });
-                                    }
-                                }}>
-                                    <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
-                                </Button>
+                                {!isEditingPayments ? (
+                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => setIsEditingPayments(true)}>
+                                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                                    </Button>
+                                ) : (
+                                    <div className="w-full mt-2 bg-muted/30 p-4 rounded-xl space-y-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
+                                                <div key={method} className="flex items-center space-x-2">
+                                                    <input 
+                                                        type="checkbox"
+                                                        id={`payment-${method}`}
+                                                        checked={editPaymentMethods.includes(method)}
+                                                        onChange={() => {
+                                                            setEditPaymentMethods(prev => 
+                                                                prev.includes(method) 
+                                                                    ? prev.filter(m => m !== method)
+                                                                    : [...prev, method]
+                                                            );
+                                                        }}
+                                                        className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
+                                                    />
+                                                    <label htmlFor={`payment-${method}`} className="text-sm cursor-pointer select-none">
+                                                        {method}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="flex justify-end gap-2 pt-2 border-t border-muted-foreground/10">
+                                            <Button size="sm" variant="outline" onClick={() => setIsEditingPayments(false)}>
+                                                Cancelar
+                                            </Button>
+                                            <Button size="sm" onClick={handleSavePayments} disabled={saving}>
+                                                {saving ? "Guardando..." : "Guardar Cambios"}
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
