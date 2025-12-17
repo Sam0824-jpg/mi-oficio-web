@@ -149,7 +149,7 @@ export default function PublicarPage() {
               <div className="w-full max-w-md mx-auto">
                 <ImageUpload 
                     value={formData.imageUrl ? [formData.imageUrl] : []}
-                    onChange={(urls) => setFormData({ ...formData, imageUrl: urls[0] || "" })}
+                    onChange={(url) => setFormData({ ...formData, imageUrl: Array.isArray(url) ? url[0] : url || "" })}
                     onRemove={() => setFormData({ ...formData, imageUrl: "" })}
                     maxFiles={1}
                     className="w-full aspect-video h-auto rounded-xl border-2 border-dashed border-muted-foreground/25"
