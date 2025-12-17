@@ -99,8 +99,11 @@ export async function GET(req: Request) {
                 // Buscar en Categorías
                 if (oficio.categories.some(cat => normalizeText(cat.name).includes(normalizedQuery))) return true;
                 
-                // Buscar en Catálogo
-                if (oficio.catalog.some(item => normalizeText(item.name).includes(normalizedQuery))) return true;
+                // Buscar en Catálogo (Nombre y Descripción)
+                if (oficio.catalog.some(item => 
+                    normalizeText(item.name).includes(normalizedQuery) || 
+                    (item.description && normalizeText(item.description).includes(normalizedQuery))
+                )) return true;
 
                 return false;
             });
