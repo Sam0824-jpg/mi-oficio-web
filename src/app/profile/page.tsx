@@ -67,6 +67,8 @@ interface OficioProfile {
   showSchedule: boolean;
   showSocial: boolean;
   showGallery: boolean;
+  showCatalog: boolean;
+  catalog?: { id: number; name: string }[];
   reviews: {
     id: number;
     rating: number;
