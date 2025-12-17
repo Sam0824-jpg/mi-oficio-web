@@ -95,7 +95,7 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/users/me');
+        const res = await fetch('/api/users/me', { cache: 'no-store' });
         
         console.log("ProfilePage: API Response status:", res.status);
 
