@@ -87,25 +87,31 @@ export async function GET(req: Request) {
         filteredOficios = oficiosWithDistance;
 
         if (query) {
-            const normalizedQuery = normalizeText(query);
+            const STOP_WORDS = ["de", "del", "la", "el", "en", "y", "a", "los", "las", "con", "por", "para", "un", "una", "al", "o", "es", "son", "se"];
+            const normalizedQueryFull = normalizeText(query);
+            const keywords = normalizedQueryFull.split(/\s+/).filter(w => !STOP_WORDS.includes(w) && w.length > 0);
+            const searchTerms = keywords.length > 0 ? keywords : [normalizedQueryFull];
             
             filteredOficios = filteredOficios.filter(oficio => {
-                // Buscar en Título
-                if (normalizeText(oficio.titulo).includes(normalizedQuery)) return true;
+                const titleNorm = normalizeText(oficio.titulo);
+                const descNorm = normalizeText(oficio.descripcion);
                 
-                // Buscar en Descripción
-                if (normalizeText(oficio.descripcion).includes(normalizedQuery)) return true;
-                
-                // Buscar en Categorías
-                if (oficio.categories.some(cat => normalizeText(cat.name).includes(normalizedQuery))) return true;
-                
-                // Buscar en Catálogo (Nombre y Descripción)
-                if (oficio.catalog.some(item => 
-                    normalizeText(item.name).includes(normalizedQuery) || 
-                    (item.description && normalizeText(item.description).includes(normalizedQuery))
-                )) return true;
+                // Pre-calculate mapped arrays for performance if list is huge, but here it's fine
+                const categoriesNorm = oficio.categories.map(c => normalizeText(c.name));
+                const catalogNorm = oficio.catalog.map(i => ({ 
+                    name: normalizeText(i.name), 
+                    desc: i.description ? normalizeText(i.description) : "" 
+                }));
 
-                return false;
+                // Logic: MATCH if ALL keywords are present in the "document" (any field)
+                // This allows searching "Plomero Centro" -> Matches Title "Plomero" and Address/Desc "Centro"
+                return searchTerms.every(term => {
+                    if (titleNorm.includes(term)) return true;
+                    if (descNorm.includes(term)) return true;
+                    if (categoriesNorm.some(c => c.includes(term))) return true;
+                    if (catalogNorm.some(i => i.name.includes(term) || i.desc.includes(term))) return true;
+                    return false;
+                });
             });
         }
 
