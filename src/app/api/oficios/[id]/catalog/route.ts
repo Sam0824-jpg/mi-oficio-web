@@ -48,7 +48,8 @@ export async function POST(
 
   } catch (error) {
     console.error("Error creating keyword:", error);
-    return NextResponse.json({ error: "Error interno" }, { status: 500 });
+    // @ts-ignore
+    return NextResponse.json({ error: `Error interno: ${error.message || error}` }, { status: 500 });
   }
 }
 

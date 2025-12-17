@@ -196,7 +196,8 @@ export async function PUT(
 
   } catch (error) {
     console.error("Error updating oficio:", error);
-    return NextResponse.json({ error: "Error interno" }, { status: 500 });
+    // @ts-ignore
+    return NextResponse.json({ error: `Error al actualizar: ${error.message || error}` }, { status: 500 });
   }
 }
 
