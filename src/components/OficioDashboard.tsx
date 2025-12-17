@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { FollowersList } from "@/components/FollowersList";
+import { ServiceKeywordsEditor } from "@/components/ServiceKeywordsEditor";
 
 interface OficioProfile {
   id: number;
@@ -32,6 +33,7 @@ interface OficioProfile {
   showSocial: boolean;
   showGallery: boolean;
   _count?: { followers: number };
+  catalog?: { id: number; name: string }[];
   reviews: {
     id: number;
     rating: number;
@@ -374,6 +376,19 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     </div>
                                 </div>
                             )}
+                        </div>
+
+                        <div className="space-y-2">
+                             <div className="flex items-center gap-2 mb-2">
+                                <label className="text-sm font-medium text-muted-foreground">Palabras Clave (Servicios)</label>
+                             </div>
+                             <div className="bg-muted/10 p-4 rounded-xl border border-border/50">
+                                <ServiceKeywordsEditor 
+                                    oficioId={oficio.id} 
+                                    initialKeywords={oficio.catalog || []} 
+                                    onUpdate={(newItems) => onUpdate({ ...oficio, catalog: newItems })}
+                                />
+                             </div>
                         </div>
 
                         <div className="space-y-1">

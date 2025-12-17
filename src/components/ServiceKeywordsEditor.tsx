@@ -1,0 +1,151 @@
+"use client";
+
+import { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { X, Plus, Tag } from "lucide-react";
+
+interface CatalogItem {
+    id: number;
+    name: string;
+}
+
+interface ServiceKeywordsEditorProps {
+    oficioId: number;
+    initialKeywords: CatalogItem[];
+    onUpdate: (items: CatalogItem[]) => void;
+}
+
+export function ServiceKeywordsEditor({ oficioId, initialKeywords, onUpdate }: ServiceKeywordsEditorProps) {
+    const [newItemName, setNewItemName] = useState("");
+    const [adding, setAdding] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    const handleAdd = async (e?: React.FormEvent) => {
+        if (e) e.preventDefault();
+        
+        const name = newItemName.trim();
+        if (!name) return;
+
+        // Optimistic check
+        if (initialKeywords.some(k => k.name.toLowerCase() === name.toLowerCase())) {
+            alert("Este servicio ya está en tu lista.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch(`/api/oficios/${oficioId}/catalog`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name })
+            });
+
+            if (res.ok) {
+                const newItem = await res.json();
+                onUpdate([...initialKeywords, newItem]);
+                setNewItemName("");
+                setAdding(false);
+            } else {
+                alert("Error al agregar el servicio");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDelete = async (itemId: number) => {
+        if (!confirm("¿Eliminar este servicio?")) return;
+
+        // Optimistic update
+        const previous = [...initialKeywords];
+        onUpdate(initialKeywords.filter(i => i.id !== itemId));
+
+        try {
+            const res = await fetch(`/api/oficios/${oficioId}/catalog?itemId=${itemId}`, {
+                method: "DELETE"
+            });
+
+            if (!res.ok) {
+                // Revert
+                onUpdate(previous);
+                alert("Error al eliminar");
+            }
+        } catch (error) {
+            console.error(error);
+            onUpdate(previous);
+            alert("Error de conexión");
+        }
+    };
+
+    return (
+        <div className="space-y-4">
+             <div className="flex flex-wrap gap-2">
+                {initialKeywords.length > 0 ? (
+                    initialKeywords.map((item) => (
+                        <div key={item.id} className="flex items-center gap-1 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-sm font-medium border border-primary/20 group transition-all hover:bg-primary/20">
+                            <span>{item.name}</span>
+                            <button 
+                                onClick={() => handleDelete(item.id)}
+                                className="ml-1 text-primary/60 hover:text-red-500 transition-colors p-0.5"
+                                aria-label="Eliminar"
+                            >
+                                <X className="h-3 w-3" />
+                            </button>
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-sm text-muted-foreground italic">
+                        Agrega palabras clave para mejorar tu visibilidad en búsquedas.
+                    </p>
+                )}
+                
+                {!adding && (
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
+                        onClick={() => setAdding(true)}
+                    >
+                        <Plus className="h-3 w-3" /> Agregar Servicio
+                    </Button>
+                )}
+            </div>
+
+            {adding && (
+                 <form onSubmit={handleAdd} className="flex gap-2 items-center animate-in fade-in zoom-in duration-200">
+                    <div className="relative flex-1 max-w-sm">
+                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <input 
+                            autoFocus
+                            type="text"
+                            value={newItemName}
+                            onChange={(e) => setNewItemName(e.target.value)}
+                            placeholder="Ej. Manicura, Frenos, Pastel..."
+                            className="w-full pl-9 pr-4 py-2 rounded-full border border-input bg-background/50 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                        />
+                    </div>
+                    <div className="flex gap-1">
+                        <Button type="submit" size="sm" className="rounded-full" disabled={loading || !newItemName.trim()}>
+                            {loading ? "..." : "Agregar"}
+                        </Button>
+                        <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm" 
+                            className="rounded-full w-8 h-8 p-0 text-muted-foreground hover:text-red-500"
+                            onClick={() => {
+                                setAdding(false);
+                                setNewItemName("");
+                            }}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                 </form>
+            )}
+        </div>
+    );
+}

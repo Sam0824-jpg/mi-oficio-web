@@ -21,6 +21,7 @@ export async function GET(
       where: { id: oficioId },
       include: {
         categories: true,
+        catalog: true,
       }
     });
 
