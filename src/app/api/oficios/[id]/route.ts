@@ -179,6 +179,8 @@ export async function PUT(
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             create: catalog.map((item: any) => ({
                 name: item.name,
+                price: 0, // Required by schema
+                description: "",
                 isProduct: false // Default
             }))
         };
