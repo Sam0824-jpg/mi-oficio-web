@@ -13,6 +13,7 @@ import Link from "next/link";
 import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 
 const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
   ssr: false,
@@ -59,7 +60,8 @@ export default function EditProfilePage() {
             sun: { open: "00:00", close: "00:00", active: false }
         },
         servicioDomicilio: false,
-        paymentMethods: [] as string[]
+        paymentMethods: [] as string[],
+        catalog: [] as CatalogItem[]
     });
 
     useEffect(() => {
@@ -119,7 +121,8 @@ export default function EditProfilePage() {
                         sun: { open: "00:00", close: "00:00", active: false }
                     },
                     servicioDomicilio: oficio.servicioDomicilio || false,
-                    paymentMethods: oficio.paymentMethods || []
+                    paymentMethods: oficio.paymentMethods || [],
+                    catalog: oficio.catalog || []
                 });
 
             } catch (error) {
@@ -339,6 +342,23 @@ export default function EditProfilePage() {
                                 onChange={e => setOficioData({...oficioData, direccionText: e.target.value})}
                             />
                         </div>
+
+                         {/* SECCIÓN DE SERVICIOS / PRODUCTOS */}
+                         <div className="space-y-4 border-t pt-4">
+                            <h4 className="font-medium flex items-center gap-2">
+                                <span className="bg-primary/10 text-primary p-1 rounded">¿Qué servicios o productos ofreces?</span>
+                            </h4>
+                            <p className="text-sm text-muted-foreground">
+                                Agrega los servicios principales que ofreces para que aparezcan en tu perfil.
+                            </p>
+                            <div className="bg-secondary/5 p-4 rounded-xl border">
+                                <ServiceKeywordsEditor 
+                                    initialKeywords={oficioData.catalog} 
+                                    onUpdate={(items) => setOficioData({ ...oficioData, catalog: items })}
+                                    mode="controlled"
+                                />
+                            </div>
+                         </div>
 
                         <div className="space-y-3 border-t pt-4">
                             <h4 className="font-medium">Ubicación en Mapa</h4>

@@ -80,7 +80,9 @@ export async function PUT(
         showLocation,
         showSchedule,
         showSocial,
-        showGallery
+        showGallery,
+        showCatalog,
+        catalog
     } = body;
 
     const prisma = getPrisma();
@@ -104,6 +106,7 @@ export async function PUT(
     }
 
     // Prepare update data dynamic object
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const updateData: any = {};
 
     if (titulo !== undefined) updateData.titulo = titulo;
@@ -124,6 +127,7 @@ export async function PUT(
     if (showSchedule !== undefined) updateData.showSchedule = showSchedule;
     if (showSocial !== undefined) updateData.showSocial = showSocial;
     if (showGallery !== undefined) updateData.showGallery = showGallery;
+    if (showCatalog !== undefined) updateData.showCatalog = showCatalog;
 
     // Lat/Lng Logic
     let finalLat = existingOficio.latitud;
@@ -139,11 +143,9 @@ export async function PUT(
         locationChanged = true;
     }
 
-    // Geocoding fallback if address changed but coords not provided (or provided as 0/null?)
-    // If frontend sends specific coords, use them. If not, and address changed, try geocode.
+    // Geocoding fallback
     if (direccionText !== undefined && direccionText !== existingOficio.direccionText && !locationChanged) {
          try {
-             // Only geocode if we didn't receive explicit coords in this same request
              if (lat === undefined && lng === undefined) {
                  const coords = await geocodeAddress(direccionText);
                  if (coords) {
@@ -154,7 +156,6 @@ export async function PUT(
              }
          } catch (e) {
              console.error("Geocoding failed", e);
-             // Continue without updating coords
          }
     }
 
@@ -163,7 +164,7 @@ export async function PUT(
         updateData.longitud = finalLng;
     }
 
-    // Category Logic (Only update if array provided)
+    // Category Logic
     if (Array.isArray(categorySlugs)) {
         updateData.categories = {
             set: [], // Disconnect old
@@ -171,10 +172,22 @@ export async function PUT(
         };
     }
 
+    // Catalog Logic (Replace all)
+    if (Array.isArray(catalog)) {
+        updateData.catalog = {
+            deleteMany: {}, // Clear existing
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            create: catalog.map((item: any) => ({
+                name: item.name,
+                isProduct: false // Default
+            }))
+        };
+    }
+
     const updatedOficio = await prisma.oficio.update({
         where: { id: oficioId },
         data: updateData,
-        include: { categories: true } // Return categories to keep frontend sync
+        include: { categories: true }
     });
 
     return NextResponse.json(updatedOficio);
