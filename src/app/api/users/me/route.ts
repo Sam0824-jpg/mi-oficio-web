@@ -46,7 +46,8 @@ export async function GET(req: Request) {
               orderBy: {
                 createdAt: 'desc'
               }
-            }
+            },
+            catalog: true
           }
         }
       },
