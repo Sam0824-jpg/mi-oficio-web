@@ -16,7 +16,12 @@ interface ApplicationModalProps {
   trigger?: React.ReactNode;
 }
 
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+
 export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: ApplicationModalProps) {
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -41,6 +46,11 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
     setLoading(true);
 
     try {
+      if (status === "unauthenticated") {
+        router.push("/login");
+        return;
+      }
+
       if (type === "UPLOAD" && !fileUrl) {
         throw new Error("Debes subir un archivo (imagen de tu solicitud).");
       }
@@ -48,17 +58,10 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
         throw new Error("Nombre y teléfono son obligatorios.");
       }
 
-      const token = localStorage.getItem("token");
-      if (!token) {
-        window.location.href = "/login";
-        return;
-      }
-
       const res = await fetch("/api/applications", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
             vacanteId,
@@ -102,7 +105,11 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
           </DialogDescription>
         </DialogHeader>
 
-        {success ? (
+        {status === "loading" ? (
+             <div className="flex justify-center py-8">
+                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
+             </div>
+        ) : success ? (
           <div className="flex flex-col items-center justify-center py-10 text-green-600">
             <CheckCircle className="h-16 w-16 mb-4" />
             <h3 className="text-xl font-bold">¡Solicitud Enviada!</h3>
