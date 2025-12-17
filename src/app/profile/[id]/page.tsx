@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useSession, getSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard, Trash2 } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard, Trash2, ShoppingBag } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
@@ -34,6 +34,8 @@ interface OficioProfile {
   avgRating: number;
   paymentMethods: string[];
   reviewsVisible: boolean;
+  showCatalog?: boolean;
+  catalog?: { id: number; name: string; }[];
   reviews: {
     id: number;
     rating: number;
@@ -215,6 +217,22 @@ export default function PublicProfilePage() {
                 {oficio.descripcion}
               </p>
             </div>
+
+            {/* SECCIÓN DE SERVICIOS / PRODUCTOS (Ofreces) */}
+            {oficio.catalog && oficio.catalog.length > 0 && (
+                <div className="space-y-3">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                        <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
+                    </h3>
+                    <div className="p-4 bg-muted/30 rounded-2xl flex flex-wrap gap-2">
+                        {oficio.catalog.map(item => (
+                            <span key={item.id} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium border border-primary/20">
+                                {item.name}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
 
 
 

@@ -28,6 +28,7 @@ export async function GET(
         oficios: {
           include: {
             categories: true,
+            catalog: true,
             fotos: true,
             reviews: {
               include: {
@@ -87,6 +88,9 @@ export async function GET(
         }
         if (!oficio.reviewsVisible) {
             oficio.reviews = [];
+        }
+        if (!oficio.showCatalog) { // Added logic for showCatalog
+            oficio.catalog = null;
         }
     }
 
