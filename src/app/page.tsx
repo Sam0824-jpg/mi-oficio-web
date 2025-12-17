@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { optimizeImage } from "@/lib/utils";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
@@ -216,7 +215,7 @@ export default function Home() {
                       {post.imageUrl && (
                         <div className="rounded-xl overflow-hidden border border-border/50 bg-secondary/10">
                           <img 
-                            src={optimizeImage(post.imageUrl, 800)} 
+                            src={post.imageUrl} 
                             alt="Publicidad" 
                             className="w-full h-auto object-cover max-h-[500px]"
                             referrerPolicy="no-referrer" 
