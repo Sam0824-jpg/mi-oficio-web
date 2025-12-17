@@ -12,11 +12,11 @@ export function ExpandableText({ content, maxLength = 150 }: ExpandableTextProps
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (content.length <= maxLength) {
-    return <p className="text-base whitespace-pre-wrap leading-relaxed">{content}</p>;
+    return <p className="text-base whitespace-pre-wrap leading-snug">{content}</p>;
   }
 
   return (
-    <div className="text-base whitespace-pre-wrap leading-relaxed">
+    <div className="text-base whitespace-pre-wrap leading-snug">
       {isExpanded ? content : `${content.slice(0, maxLength)}...`}
       <Button
         variant="link"
