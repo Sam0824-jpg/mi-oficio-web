@@ -118,6 +118,7 @@ model Oficio {
   showSchedule  Boolean       @default(true)
   showSocial    Boolean       @default(true)
   showGallery   Boolean       @default(true)
+  showCatalog   Boolean       @default(true)
   
   // Relaciones
   owner         User          @relation(fields: [ownerId], references: [id])
@@ -284,7 +285,7 @@ model SavedCatalogItem {
   user      User     @relation(fields: [userId], references: [id])
   
   catalogItemId Int
-  item          CatalogItem @relation(fields: [catalogItemId], references: [id])
+  item          CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
   
   createdAt DateTime @default(now())
 
