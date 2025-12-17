@@ -34,6 +34,12 @@ export default function CompleteProfilePage() {
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
     const [showMapModal, setShowMapModal] = useState(false);
 
+    // Custom Category State
+    const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
+    const [newCategoryName, setNewCategoryName] = useState("");
+    const [newCategoryGroup, setNewCategoryGroup] = useState("");
+    const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+
     const [oficioData, setOficioData] = useState({
         categorySlugs: [] as string[],
         titulo: "",
@@ -87,6 +93,57 @@ export default function CompleteProfilePage() {
             })
             .catch(err => console.error("Error loading categories:", err));
     }, [status, router]);
+
+    const handleCreateCategory = async () => {
+        if (!newCategoryName.trim() || !newCategoryGroup) {
+            alert("Por favor ingresa el nombre y selecciona un grupo.");
+            return;
+        }
+
+        setIsCreatingCategory(true);
+        try {
+            const res = await fetch("/api/categories", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
+            });
+
+            if (res.ok) {
+                const newCat: Category = await res.json();
+                
+                // Add to local state
+                setCategories(prev => [...prev, newCat].sort((a, b) => a.name.localeCompare(b.name)));
+                
+                // Select it
+                setOficioData(prev => {
+                    const current = prev.categorySlugs;
+                    if (!current.includes(newCat.slug)) {
+                         // Check limit
+                         if (current.length >= 3) {
+                             alert("Categoría creada, pero no seleccionada porque ya tienes 3. Desmarca alguna para seleccionarla.");
+                             return prev;
+                         }
+                         return { ...prev, categorySlugs: [...current, newCat.slug] };
+                    }
+                    return prev;
+                });
+
+                // Reset and close
+                setNewCategoryName("");
+                setNewCategoryGroup("");
+                setShowCustomCategoryModal(false);
+                alert("¡Categoría creada exitosamente!");
+            } else {
+                const data = await res.json();
+                alert(data.error || "Error al crear categoría");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+        } finally {
+            setIsCreatingCategory(false);
+        }
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -197,6 +254,19 @@ export default function CompleteProfilePage() {
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                            
+                            {/* Custom Category Feature */}
+                            <div className="pt-2">
+                                <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="w-full border-dashed"
+                                    onClick={() => setShowCustomCategoryModal(true)}
+                                >
+                                    + ¿No encuentras tu servicio? Agrégalo aquí
+                                </Button>
                             </div>
                         </div>
 
@@ -345,6 +415,48 @@ export default function CompleteProfilePage() {
                                     </div>
                                     <div className="p-4 border-t flex justify-end">
                                         <Button type="button" onClick={() => setShowMapModal(false)}>Confirmar</Button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Modal Custom Category */}
+                        {showCustomCategoryModal && (
+                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                                <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+                                    <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        ¿No encuentras tu oficio? Agrégalo y ayúdanos a crecer.
+                                    </p>
+                                    
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Nombre del Servicio</label>
+                                        <Input 
+                                            placeholder="Ej. Paseador de Perros" 
+                                            value={newCategoryName}
+                                            onChange={(e) => setNewCategoryName(e.target.value)}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Categoría Principal (Grupo)</label>
+                                        <select 
+                                            className="w-full p-2 border rounded-md bg-background"
+                                            value={newCategoryGroup}
+                                            onChange={(e) => setNewCategoryGroup(e.target.value)}
+                                        >
+                                            <option value="">Selecciona un grupo...</option>
+                                            {availableGroups.map(g => (
+                                                <option key={g} value={g}>{g}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="flex justify-end gap-2 pt-2">
+                                        <Button variant="outline" onClick={() => setShowCustomCategoryModal(false)}>Cancelar</Button>
+                                        <Button onClick={handleCreateCategory} disabled={isCreatingCategory}>
+                                            {isCreatingCategory ? <Loader2 className="animate-spin" /> : "Agregar"}
+                                        </Button>
                                     </div>
                                 </div>
                             </div>
