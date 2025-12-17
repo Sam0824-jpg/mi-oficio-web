@@ -163,7 +163,8 @@ export async function GET(req: Request) {
             category: oficio.categories[0] ? {
                 slug: oficio.categories[0].slug,
                 name: oficio.categories[0].name
-            } : null
+            } : null,
+            catalog: oficio.catalog // Include full catalog for frontend filtering/display
         }));
 
         return NextResponse.json(results);
