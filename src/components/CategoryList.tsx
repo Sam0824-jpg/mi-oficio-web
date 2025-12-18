@@ -231,20 +231,27 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 )}
                 
                 {/* 2. Profesionales / Negocios */}
-                {matchingOficios.length > 0 && (
+                {(() => {
+                    const professionalsToDisplay = matchingOficios.filter(oficio => 
+                        normalizeText(oficio.titulo).includes(normalizeText(searchTerm))
+                    );
+
+                    if (professionalsToDisplay.length === 0) return null;
+
+                    return (
                     <AccordionItem value="professionals" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
                         <AccordionTrigger className="px-6 hover:no-underline py-4">
                             <div className="flex items-center gap-3">
                                 <Briefcase className="h-5 w-5 text-primary" />
                                 <span className="text-lg font-bold text-left">Profesionales / Negocios</span>
                                 <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
-                                    {matchingOficios.length}
+                                    {professionalsToDisplay.length}
                                 </span>
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-6 pb-6 pt-2">
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {matchingOficios.map((oficio) => (
+                                {professionalsToDisplay.map((oficio) => (
                                     <Card key={oficio.id} className="h-full hover:shadow-lg transition-all duration-300 border-border/40 hover:border-primary/50 group overflow-hidden flex flex-col">
                                         <div className="p-5 space-y-3 flex-1">
                                                 <Link 
@@ -282,7 +289,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                             </div>
                         </AccordionContent>
                     </AccordionItem>
-                )}
+                    );
+                })()}
 
                 {/* 3. Productos / Servicios */}
                 {(() => {
@@ -308,21 +316,25 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent className="px-6 pb-6 pt-2">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div className="flex flex-col gap-2">
                                     {foundProducts.map((prod, idx) => (
-                                        <Card key={idx} className="p-4 flex flex-col gap-2 hover:shadow-md transition-all border-border/40 hover:border-primary/50">
-                                            <div className="flex justify-between items-start">
-                                                <h4 className="font-bold text-base line-clamp-1 text-primary">{prod.name}</h4>
-                                                {prod.price > 0 && <span className="text-sm font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">${prod.price}</span>}
-                                            </div>
-                                            <p className="text-sm text-muted-foreground line-clamp-2 min-h-[40px]">{prod.description}</p>
-                                            <div className="mt-2 pt-3 border-t border-border/30 flex justify-between items-center text-xs">
-                                                <div className="flex items-center gap-1 text-muted-foreground truncate max-w-[150px]">
+                                        <Card key={idx} className="p-3 flex items-center justify-between hover:shadow-md transition-all border-border/40 hover:border-primary/50 group">
+                                            <div className="flex flex-col gap-0.5 min-w-0">
+                                                <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">{prod.name}</h4>
+                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                                     <Briefcase className="h-3 w-3" />
-                                                    <span className="truncate">{prod.ownerName}</span>
+                                                    <span className="truncate max-w-[150px]">{prod.ownerName}</span>
                                                 </div>
-                                                <Link href={`/profile/${prod.ownerId}`} className="text-primary font-semibold hover:underline bg-primary/5 px-2 py-1 rounded-md">
-                                                    Ver
+                                            </div>
+                                            
+                                            <div className="flex items-center gap-3 shrink-0">
+                                                {prod.price > 0 && (
+                                                    <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                                                        ${prod.price}
+                                                    </span>
+                                                )}
+                                                <Link href={`/profile/${prod.ownerId}`} className="text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 rounded-full transition-colors">
+                                                    Ver Perfil
                                                 </Link>
                                             </div>
                                         </Card>
