@@ -9,7 +9,18 @@ import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Briefcase, ArrowLeft, Loader2, MapPin, Upload, X } from "lucide-react";
+import { User, Briefcase, ArrowLeft, Loader2, MapPin, Upload, X, Search, Check } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { findMostSimilar } from "@/lib/stringUtils";
 
 const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
   ssr: false,
@@ -36,10 +47,19 @@ export default function RegisterPage() {
   const [showMapModal, setShowMapModal] = useState(false);
   
   // New Category State
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [filteredCategories, setFilteredCategories] = useState<Category[]>([]);
+  
   const [isAddingNewCategory, setIsAddingNewCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryGroup, setNewCategoryGroup] = useState("");
   const [availableGroups, setAvailableGroups] = useState<string[]>([]);
+  
+  // Similarity Check State
+  const [showSimilarityDialog, setShowSimilarityDialog] = useState(false);
+  const [suggestedCategory, setSuggestedCategory] = useState<Category | null>(null);
+  const [pendingNewCategoryName, setPendingNewCategoryName] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -79,6 +99,7 @@ export default function RegisterPage() {
       .then(data => {
         if (Array.isArray(data)) {
           setCategories(data);
+          setFilteredCategories(data);
           // Extract unique groups
           const groups = Array.from(new Set(data.map((c: Category) => c.group).filter(Boolean))) as string[];
           setAvailableGroups(groups.sort());
@@ -86,6 +107,64 @@ export default function RegisterPage() {
       })
       .catch(err => console.error("Error loading categories:", err));
   }, []);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    setIsDropdownOpen(true);
+    
+    if (!value.trim()) {
+        setFilteredCategories(categories);
+        return;
+    }
+
+    const filtered = categories.filter(cat => 
+        cat.name.toLowerCase().includes(value.toLowerCase())
+    );
+    setFilteredCategories(filtered);
+  };
+
+  const checkSimilarityAndAdd = () => {
+    if (!searchTerm.trim()) return;
+
+    // First check if exact match exists
+    const exactMatch = categories.find(c => c.name.toLowerCase() === searchTerm.toLowerCase());
+    if (exactMatch) {
+       selectCategory(exactMatch);
+       return;
+    }
+
+    // Check for similarity
+    const match = findMostSimilar(searchTerm, categories);
+    
+    if (match) {
+        setSuggestedCategory(match.item); // The actual Category object
+        setPendingNewCategoryName(searchTerm);
+        setShowSimilarityDialog(true);
+    } else {
+        // No conflict, proceed to add new
+        startAddNewCategory(searchTerm);
+    }
+  };
+
+  const startAddNewCategory = (name: string) => {
+    setIsAddingNewCategory(true);
+    setNewCategoryName(name);
+    setSearchTerm("");
+    setIsDropdownOpen(false);
+  };
+
+  const selectCategory = (category: Category) => {
+    if (!oficioData.categorySlugs.includes(category.slug)) {
+        setOficioData(prev => ({
+            ...prev,
+            categorySlugs: [...prev.categorySlugs, category.slug]
+        }));
+    }
+    setSearchTerm("");
+    setIsDropdownOpen(false);
+    setIsAddingNewCategory(false);
+  };
 
   const handleRoleSelect = (selectedRole: "USER" | "OWNER") => {
     setRole(selectedRole);
@@ -407,21 +486,53 @@ export default function RegisterPage() {
           {step === 3 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona sus servicios</label>
-                <select
-                  id="categorySelect"
-                  className="flex h-10 w-full rounded-full border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  onChange={handleOficioChange}
-                  value="" 
-                >
-                  <option value="">Agregar servicio...</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                  <option value="new-category" className="font-bold text-primary">+ Agregar nuevo servicio...</option>
-                </select>
+                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona tus servicios</label>
+                
+                <div className="relative">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Buscar oficio (ej. Plomero, Electricista)..."
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            onFocus={() => setIsDropdownOpen(true)}
+                            className="pl-9"
+                        />
+                    </div>
+
+                    {isDropdownOpen && (
+                        <div className="absolute z-10 w-full mt-1 bg-popover text-popover-foreground shadow-md rounded-md border max-h-[200px] overflow-auto">
+                            {filteredCategories.length > 0 ? (
+                                filteredCategories.map((cat) => (
+                                    <div 
+                                        key={cat.id} 
+                                        className="px-4 py-2 hover:bg-accent hover:text-accent-foreground cursor-pointer flex items-center justify-between"
+                                        onClick={() => selectCategory(cat)}
+                                    >
+                                        <span>{cat.name}</span>
+                                        {oficioData.categorySlugs.includes(cat.slug) && <Check className="h-4 w-4 opacity-50" />}
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="px-4 py-2 text-sm text-muted-foreground">No se encontraron resultados</div>
+                            )}
+                            
+                            {searchTerm.trim() && !categories.some(c => c.name.toLowerCase() === searchTerm.toLowerCase()) && (
+                                <div 
+                                    className="px-4 py-2 bg-primary/5 hover:bg-primary/10 cursor-pointer text-primary font-medium border-t flex items-center gap-2"
+                                    onClick={checkSimilarityAndAdd}
+                                >
+                                    <span>+ Agregar "{searchTerm}"</span>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+                
+                {/* Overlay to close dropdown when clicking outside */}
+                {isDropdownOpen && (
+                    <div className="fixed inset-0 z-0" onClick={() => setIsDropdownOpen(false)} />
+                )}
 
                 {/* Selected Categories List */}
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -740,6 +851,36 @@ export default function RegisterPage() {
           </div>
         </CardFooter>
       </Card>
+
+      <AlertDialog open={showSimilarityDialog} onOpenChange={setShowSimilarityDialog}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>¿Quizás quisiste decir...?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Hemos encontrado un oficio similar al que intentas agregar: <br/>
+                    <span className="font-bold text-lg text-primary block mt-2">{suggestedCategory?.name}</span>
+                    <br/>
+                    Para evitar duplicados, te sugerimos usar este oficio existente.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => {
+                    setShowSimilarityDialog(false);
+                    startAddNewCategory(pendingNewCategoryName);
+                }}>
+                    No, es diferente
+                </AlertDialogCancel>
+                <AlertDialogAction onClick={() => {
+                    if (suggestedCategory) {
+                        selectCategory(suggestedCategory);
+                    }
+                    setShowSimilarityDialog(false);
+                }}>
+                    Sí, usar este
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

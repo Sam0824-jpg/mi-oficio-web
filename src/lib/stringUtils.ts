@@ -1,0 +1,61 @@
+export function levenshteinDistance(a: string, b: string): number {
+  const matrix = [];
+
+  for (let i = 0; i <= b.length; i++) {
+    matrix[i] = [i];
+  }
+
+  for (let j = 0; j <= a.length; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (let i = 1; i <= b.length; i++) {
+    for (let j = 1; j <= a.length; j++) {
+      if (b.charAt(i - 1) === a.charAt(j - 1)) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j - 1] + 1, // substitution
+          Math.min(
+            matrix[i][j - 1] + 1, // insertion
+            matrix[i - 1][j] + 1 // deletion
+          )
+        );
+      }
+    }
+  }
+
+  return matrix[b.length][a.length];
+}
+
+export function calculateSimilarity(a: string, b: string): number {
+    const longer = a.length > b.length ? a : b;
+    const shorter = a.length > b.length ? b : a;
+    
+    if (longer.length === 0) {
+        return 1.0;
+    }
+    
+    const distance = levenshteinDistance(longer.toLowerCase(), shorter.toLowerCase());
+    return (longer.length - distance) / longer.length;
+}
+
+export function findMostSimilar(query: string, candidates: { id: number; name: string; slug: string }[]): { item: { id: number; name: string; slug: string }, similarity: number } | null {
+    let bestMatch = null;
+    let maxSimilarity = 0;
+
+    for (const item of candidates) {
+        const similarity = calculateSimilarity(query, item.name);
+        if (similarity > maxSimilarity) {
+            maxSimilarity = similarity;
+            bestMatch = item;
+        }
+    }
+
+    // Threshold for suggestion (e.g., 70% similar)
+    if (maxSimilarity >= 0.7) {
+        return { item: bestMatch!, similarity: maxSimilarity };
+    }
+
+    return null;
+}
