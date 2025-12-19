@@ -3,13 +3,26 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Clock, User, Briefcase } from "lucide-react";
+import { Loader2, Check, X, Clock, User, Briefcase, Calendar } from "lucide-react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface ServiceRequest {
     id: number;
     description: string;
-    status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+    status: string; // 'PENDING' | 'PROPOSED' | 'SCHEDULED' | 'ACCEPTED' | 'REJECTED'
     createdAt: string;
+    proposedDates?: string; // JSON string
+    scheduledDate?: string;
     oficio: { titulo: string };
     client: { name: string; email: string };
 }
@@ -18,6 +31,12 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const [requests, setRequests] = useState<ServiceRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState<number | null>(null);
+    
+    // Proposal State
+    const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
+    const [proposedDateOne, setProposedDateOne] = useState("");
+    const [proposedDateTwo, setProposedDateTwo] = useState("");
+    const [isProposalDialogOpen, setIsProposalDialogOpen] = useState(false);
 
     const fetchRequests = async () => {
         try {
@@ -46,7 +65,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
         fetchRequests();
     }, [role, oficioId]);
 
-    const handleStatusUpdate = async (id: number, status: 'ACCEPTED' | 'REJECTED') => {
+    const handleStatusUpdate = async (id: number, status: string, extraData?: any) => {
         setUpdating(id);
         try {
             const token = localStorage.getItem('token');
@@ -56,17 +75,27 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ status })
+                body: JSON.stringify({ status, ...extraData })
             });
 
             if (res.ok) {
-                setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+                setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
+                if (status === 'PROPOSED') setIsProposalDialogOpen(false);
             }
         } catch (error) {
             console.error("Error updating status:", error);
         } finally {
             setUpdating(null);
         }
+    };
+
+    const handleSendProposal = async () => {
+        if (!selectedRequest || !proposedDateOne) return;
+        
+        const dates = [proposedDateOne];
+        if (proposedDateTwo) dates.push(proposedDateTwo);
+
+        await handleStatusUpdate(selectedRequest.id, 'PROPOSED', { proposedDates: JSON.stringify(dates) });
     };
 
     if (loading) {
@@ -108,11 +137,14 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 </p>
                             </div>
                             <div className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                                req.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 border-green-200' :
+                                req.status === 'SCHEDULED' || req.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 border-green-200' :
                                 req.status === 'REJECTED' ? 'bg-red-100 text-red-700 border-red-200' :
+                                req.status === 'PROPOSED' ? 'bg-blue-100 text-blue-700 border-blue-200' :
                                 'bg-yellow-100 text-yellow-700 border-yellow-200'
                             }`}>
-                                {req.status === 'ACCEPTED' ? 'ACEPTADO' :
+                                {req.status === 'SCHEDULED' ? 'AGENDADO' :
+                                 req.status === 'ACCEPTED' ? 'ACEPTADO' :
+                                 req.status === 'PROPOSED' ? 'PROPUESTA RECIBIDA' :
                                  req.status === 'REJECTED' ? 'RECHAZADO' : 'PENDIENTE'}
                             </div>
                         </div>
@@ -121,6 +153,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                             &quot;{req.description}&quot;
                         </p>
 
+                        {/* --- ACTIONS FOR OWNER --- */}
                         {role === 'OWNER' && req.status === 'PENDING' && (
                             <div className="flex gap-2 justify-end">
                                 <Button 
@@ -135,23 +168,100 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 </Button>
                                 <Button 
                                     size="sm" 
-                                    className="rounded-full bg-green-600 hover:bg-green-700 text-white"
-                                    onClick={() => handleStatusUpdate(req.id, 'ACCEPTED')}
+                                    className="rounded-full bg-primary text-primary-foreground"
+                                    onClick={() => {
+                                        setSelectedRequest(req);
+                                        setIsProposalDialogOpen(true);
+                                    }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}
-                                    Aceptar
+                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4 mr-1" />}
+                                    Agendar Cita
                                 </Button>
                             </div>
                         )}
+
+                        {role === 'OWNER' && (req.status === 'PROPOSED' || req.status === 'SCHEDULED') && (
+                            <div className="text-sm text-muted-foreground bg-secondary/10 p-2 rounded-lg mt-2">
+                                {req.status === 'SCHEDULED' ? (
+                                    <p className="text-green-600 font-medium">
+                                        <Check className="inline h-4 w-4 mr-1" />
+                                        Cita agendada para: {new Date(req.scheduledDate!).toLocaleString()}
+                                    </p>
+                                ) : (
+                                    <p className="text-blue-600">
+                                        Has enviado una propuesta de fechas. Esperando confirmación del cliente.
+                                    </p>
+                                )}
+                            </div>
+                        )}
                         
-                        {role === 'USER' && req.status === 'ACCEPTED' && (
-                            <div className="text-sm text-green-600 font-medium flex items-center gap-2 bg-green-50 p-2 rounded-lg">
-                                <Check className="h-4 w-4" /> El profesional ha aceptado tu solicitud. ¡Ponte en contacto!
+                        {/* --- ACTIONS FOR USER --- */}
+                        {role === 'USER' && req.status === 'PROPOSED' && req.proposedDates && (
+                            <div className="mt-3 p-3 bg-blue-50 border border-blue-100 rounded-xl">
+                                <p className="text-sm font-medium text-blue-800 mb-2">El profesional ha propuesto las siguientes fechas:</p>
+                                <div className="space-y-2">
+                                    {JSON.parse(req.proposedDates).map((dateStr: string, idx: number) => (
+                                        <div key={idx} className="flex justify-between items-center bg-white p-2 rounded-lg border">
+                                            <span className="text-sm">{new Date(dateStr).toLocaleString()}</span>
+                                            <Button 
+                                                size="sm" 
+                                                className="h-7 text-xs rounded-full"
+                                                onClick={() => handleStatusUpdate(req.id, 'SCHEDULED', { scheduledDate: dateStr })}
+                                                disabled={updating === req.id}
+                                            >
+                                                {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Confirmar"}
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {role === 'USER' && req.status === 'SCHEDULED' && (
+                            <div className="text-sm text-green-600 font-medium flex items-center gap-2 bg-green-50 p-2 rounded-lg mt-2">
+                                <Check className="h-4 w-4" /> Cita confirmada para el {new Date(req.scheduledDate!).toLocaleString()}
                             </div>
                         )}
                     </div>
                 ))}
+
+                {/* PROPOSAL DIALOG */}
+                <Dialog open={isProposalDialogOpen} onOpenChange={setIsProposalDialogOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Proponer Fechas</DialogTitle>
+                            <DialogDescription>
+                                Selecciona 1 o 2 opciones de fechas y horas disponibles para realizar el servicio.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="grid gap-2">
+                                <Label>Opción 1</Label>
+                                <Input 
+                                    type="datetime-local" 
+                                    value={proposedDateOne}
+                                    onChange={(e) => setProposedDateOne(e.target.value)}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label>Opción 2 (Opcional)</Label>
+                                <Input 
+                                    type="datetime-local" 
+                                    value={proposedDateTwo}
+                                    onChange={(e) => setProposedDateTwo(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsProposalDialogOpen(false)}>Cancelar</Button>
+                            <Button onClick={handleSendProposal} disabled={!proposedDateOne || updating === selectedRequest?.id}>
+                                {updating === selectedRequest?.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Enviar Propuesta
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </CardContent>
         </Card>
     );

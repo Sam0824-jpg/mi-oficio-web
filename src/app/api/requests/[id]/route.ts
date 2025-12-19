@@ -23,9 +23,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         }
 
         const body = await request.json();
-        const { status } = body;
+        const { status, proposedDates, scheduledDate } = body;
 
-        if (!status || !['ACCEPTED', 'REJECTED'].includes(status)) {
+        // Expanded status list
+        if (!status || !['ACCEPTED', 'REJECTED', 'PROPOSED', 'SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status)) {
             return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
         }
 
@@ -33,7 +34,6 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const { id } = await params;
         const requestId = parseInt(id);
 
-        // Verify ownership (only the professional who received it can update)
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
             include: { oficio: true }
@@ -43,15 +43,51 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             return NextResponse.json({ error: "Solicitud no encontrada" }, { status: 404 });
         }
 
-        // Check if the user is the owner of the oficio
-        if (serviceRequest.oficio.ownerId !== decoded.userId) {
+        // PERMISSION CHECK
+        const isOwner = serviceRequest.oficio.ownerId === decoded.userId;
+        const isClient = serviceRequest.clientId === decoded.userId;
+
+        if (!isOwner && !isClient) {
             return NextResponse.json({ error: "No tienes permiso para modificar esta solicitud" }, { status: 403 });
         }
 
+        // Specific Roles Logic
+        // Owner typically proposes (PROPOSED) or Accepts (ACCEPTED) or Rejects (REJECTED)
+        // Client typically Confirms (SCHEDULED) or Cancels (CANCELLED)
+
+        const updateData: any = { status };
+        if (proposedDates) updateData.proposedDates = proposedDates;
+        if (scheduledDate) updateData.scheduledDate = new Date(scheduledDate);
+
         const updatedRequest = await prisma.serviceRequest.update({
             where: { id: requestId },
-            data: { status }
+            data: updateData
         });
+
+        // NOTIFICATIONS LOGIC (Simplified)
+        if (status === 'PROPOSED' && isOwner) {
+            // Notify Client
+             await prisma.notification.create({
+                data: {
+                    userId: serviceRequest.clientId,
+                    title: "Nueva propuesta de fecha",
+                    message: `El profesional de ${serviceRequest.oficio.titulo} ha propuesto fechas para tu servicio.`,
+                    type: "PROPOSAL_RECEIVED",
+                    link: "/profile" // Redirect to requests list
+                }
+            });
+        } else if (status === 'SCHEDULED' && isClient) {
+            // Notify Owner
+             await prisma.notification.create({
+                data: {
+                    userId: serviceRequest.oficio.ownerId,
+                    title: "Servicio Agendado",
+                    message: `El cliente ha confirmado la fecha del servicio para el ${new Date(scheduledDate).toLocaleDateString()}.`,
+                    type: "SCHEDULE_CONFIRMED",
+                    link: "/agenda"
+                }
+            });
+        }
 
         return NextResponse.json(updatedRequest);
 

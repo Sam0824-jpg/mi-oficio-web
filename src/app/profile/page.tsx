@@ -155,11 +155,18 @@ export default function ProfilePage() {
           <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
         </div>
         {user?.role === 'OWNER' && (
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
-                <Link href="/profile/complete">
-                    <Plus className="h-4 w-4" /> Agregar Perfil
-                </Link>
-            </Button>
+            <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+                    <Link href="/profile/complete">
+                        <Plus className="h-4 w-4" /> Agregar Perfil
+                    </Link>
+                </Button>
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+                    <Link href="/agenda">
+                        <Calendar className="h-4 w-4" /> Agenda
+                    </Link>
+                </Button>
+            </div>
         )}
 
       </div>
