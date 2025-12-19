@@ -45,7 +45,7 @@ export function AccountSelector({
         const isMarket = account.categories?.some((c: any) => c.slug === "mercado");
         return !isMarket;
     } else {
-        // In "Mercado", ONLY Market accounts are allowed
+        // In "Mi Mercado", ONLY Market accounts are allowed
         const isMarket = account.categories?.some((c: any) => c.slug === "mercado");
         return !!isMarket;
     }
@@ -128,7 +128,7 @@ export function AccountSelector({
                                 <p className={cn("font-medium text-sm", !valid && "text-muted-foreground")}>{account.titulo}</p>
                                 {!valid && (
                                     <p className="text-[10px] text-red-500">
-                                        {isMercadoMode ? "No apto para Mercado" : "Solo para Mercado"}
+                                        {isMercadoMode ? "No apto para Mi Mercado" : "Solo para Mi Mercado"}
                                     </p>
                                 )}
                              </div>

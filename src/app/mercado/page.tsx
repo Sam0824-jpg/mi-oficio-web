@@ -149,7 +149,7 @@ export default function MercadoPage() {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
-                        <ShoppingBag className="h-8 w-8 text-primary" /> Mercado
+                        <ShoppingBag className="h-8 w-8 text-primary" /> Mi Mercado
                     </h1>
                     <p className="text-muted-foreground mt-1">
                         Compra y venta de artículos por profesionales verificados.
@@ -165,7 +165,7 @@ export default function MercadoPage() {
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[500px]">
                             <DialogHeader>
-                                <DialogTitle>Publicar en el Mercado</DialogTitle>
+                                <DialogTitle>Publicar en Mi Mercado</DialogTitle>
                             </DialogHeader>
                             
                             {!hasAnyMercadoProfile ? (
