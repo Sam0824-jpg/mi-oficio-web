@@ -155,18 +155,38 @@ export default function ProfilePage() {
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-40">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
-          <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
+        <div className="flex items-center gap-4">
+           {/* Title Section */}
+           <div>
+            <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
+            <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
+           </div>
+           
+           {/* 'Agregar Perfil' - Left Side */}
+           {user?.role === 'OWNER' && (
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap hidden md:flex" asChild>
+                  <Link href="/profile/complete">
+                      <Plus className="h-4 w-4" /> Agregar Perfil
+                  </Link>
+              </Button>
+           )}
         </div>
+
         {user?.role === 'OWNER' && (
-            <div className="flex gap-2 ml-auto">
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+            <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
+                {/* Mobile only 'Agregar Perfil' to ensure it appears somewhere sensible or keep it duplicated/hidden? 
+                    Actually, let's just keep 'Agregar Perfil' in the flow. 
+                    If we want it 'left' on desktop, putting it in the first child div works. 
+                    On mobile (flex-col), it will be under the title.
+                */}
+                
+                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:hidden" asChild>
                     <Link href="/profile/complete">
                         <Plus className="h-4 w-4" /> Agregar Perfil
                     </Link>
                 </Button>
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" asChild>
+
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
                     <Link href="/agenda">
                         <Calendar className="h-4 w-4" /> Agenda
                     </Link>
