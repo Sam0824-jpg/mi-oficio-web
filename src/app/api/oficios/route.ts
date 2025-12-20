@@ -16,6 +16,7 @@ export async function POST(req: Request) {
         descripcion, 
         telefono, 
         direccionText, 
+        googleMapsUrl, // NEW FIELD
         facebook, 
         instagram, 
         logo, 
@@ -58,8 +59,9 @@ export async function POST(req: Request) {
             titulo,
             descripcion: descripcion || `Servicios de ${titulo}`,
             telefono,
-            direccionText,
-            facebook,
+        direccionText, 
+        googleMapsUrl, // NEW FIELD
+        facebook,
             instagram,
             logo,
             latitud: finalLat,

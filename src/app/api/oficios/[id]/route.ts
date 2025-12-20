@@ -65,6 +65,7 @@ export async function PUT(
         descripcion, 
         telefono, 
         direccionText, 
+        googleMapsUrl, // NEW FIELD
         facebook, 
         instagram, 
         logo, 
@@ -82,6 +83,7 @@ export async function PUT(
         showSocial,
         showGallery,
         showCatalog,
+        showOwnerName,
         catalog
     } = body;
 
@@ -113,6 +115,7 @@ export async function PUT(
     if (descripcion !== undefined) updateData.descripcion = descripcion;
     if (telefono !== undefined) updateData.telefono = telefono;
     if (direccionText !== undefined) updateData.direccionText = direccionText;
+    if (googleMapsUrl !== undefined) updateData.googleMapsUrl = googleMapsUrl;
     if (facebook !== undefined) updateData.facebook = facebook;
     if (instagram !== undefined) updateData.instagram = instagram;
     if (logo !== undefined) updateData.logo = logo;
@@ -128,6 +131,7 @@ export async function PUT(
     if (showSocial !== undefined) updateData.showSocial = showSocial;
     if (showGallery !== undefined) updateData.showGallery = showGallery;
     if (showCatalog !== undefined) updateData.showCatalog = showCatalog;
+    if (showOwnerName !== undefined) updateData.showOwnerName = showOwnerName;
 
     // Lat/Lng Logic
     let finalLat = existingOficio.latitud;

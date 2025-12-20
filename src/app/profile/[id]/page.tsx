@@ -25,6 +25,8 @@ interface OficioProfile {
   descripcion: string;
   telefono: string;
   direccionText: string | null;
+  googleMapsUrl: string | null;
+  showOwnerName?: boolean; // NEW FIELD
   schedule: string | null;
   facebook: string | null;
   instagram: string | null;
@@ -285,8 +287,18 @@ export default function PublicProfilePage() {
                 <h3 className="font-semibold text-lg flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-primary" /> Ubicación
                 </h3>
-                <div className="p-4 bg-muted/30 rounded-2xl">
+                <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
                     <p className="font-medium">{oficio.direccionText || 'Servicio a domicilio / Sin ubicación física'}</p>
+                    {oficio.googleMapsUrl && (
+                        <a 
+                            href={oficio.googleMapsUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                        >
+                            <MapPin className="h-3 w-3" /> Ver en Google Maps
+                        </a>
+                    )}
                 </div>
               </div>
               
@@ -413,21 +425,26 @@ export default function PublicProfilePage() {
             )}
 
             {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ AL FINAL) */}
-            <div className="mt-8 pt-8 border-t border-border/40">
-                <div className="flex items-center gap-3 bg-secondary/5 p-4 rounded-2xl">
-                    <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0">
-                        <User className="h-6 w-6" />
-                    </div>
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">Perfil gestionado por:</p>
-                        <p className="font-bold text-lg">{user.name}</p>
-                    </div>
-                    <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground bg-background border border-border/50 px-3 py-1.5 rounded-full shadow-sm">
-                        <Calendar className="h-3.5 w-3.5" />
-                        <span>Miembro desde {new Date(user.createdAt).toLocaleDateString()}</span>
+            {oficio.showOwnerName && (
+                <div className="mt-8 pt-8 border-t border-border/40">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-muted/20 p-6 rounded-2xl border border-border/50">
+                        <div className="flex items-center gap-4">
+                            <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 shadow-sm border border-border/20">
+                                <User className="h-7 w-7" />
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Perfil Gestionado Por</p>
+                                <p className="font-bold text-xl text-foreground">{user.name}</p>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-background px-4 py-2 rounded-full border shadow-sm">
+                            <Calendar className="h-4 w-4 text-primary" />
+                            <span>Miembro desde {new Date(user.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
 
 
 

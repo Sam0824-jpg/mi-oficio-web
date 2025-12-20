@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Upload, Loader2, CheckCircle } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
+import { DigitalApplicationForm } from "@/components/DigitalApplicationForm";
 
 interface ApplicationModalProps {
   vacanteId: number;
@@ -92,6 +93,48 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
     }
   };
 
+  const handleDigitalSubmit = async (data: any, cvUrl: string | null) => {
+    setError("");
+    setLoading(true);
+
+    try {
+        if (status === "unauthenticated") {
+            router.push("/login");
+            return;
+        }
+
+        const res = await fetch("/api/applications", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                vacanteId,
+                type: "DIGITAL",
+                digitalData: data,
+                fileUrl: cvUrl
+            })
+        });
+
+        const resData = await res.json();
+
+        if (!res.ok) {
+            throw new Error(resData.error || "Error al enviar solicitud");
+        }
+
+        setSuccess(true);
+        setTimeout(() => {
+            setOpen(false);
+            setSuccess(false);
+        }, 2000);
+
+    } catch (err) {
+        setError(err instanceof Error ? err.message : "Error desconocido");
+    } finally {
+        setLoading(false);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -129,49 +172,19 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
             )}
 
             <TabsContent value="digital" className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="fullName">Nombre Completo *</Label>
-                    <Input id="fullName" value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="phone">Teléfono *</Label>
-                    <Input id="phone" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="address">Dirección</Label>
-                    <Input id="address" value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} />
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="experience">Experiencia Laboral</Label>
-                <Textarea 
-                    id="experience" 
-                    placeholder="Describe tus trabajos anteriores..." 
-                    value={formData.experience} 
-                    onChange={e => setFormData({...formData, experience: e.target.value})}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="education">Educación / Estudios</Label>
-                <Input id="education" value={formData.education} onChange={e => setFormData({...formData, education: e.target.value})} />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="skills">Habilidades / Herramientas</Label>
-                <Input id="skills" placeholder="Ej. Manejo de taladro, Excel, Inglés..." value={formData.skills} onChange={e => setFormData({...formData, skills: e.target.value})} />
-              </div>
-
-              <Button onClick={() => handleSubmit("DIGITAL")} className="w-full mt-4" disabled={loading}>
-                {loading ? <Loader2 className="animate-spin mr-2" /> : <FileText className="mr-2 h-4 w-4" />}
-                Enviar Solicitud Digital
-              </Button>
+               <div className="max-h-[60vh] overflow-y-auto pr-2">
+                   <DigitalApplicationForm 
+                        isLoading={loading}
+                        onSubmit={(data, cvUrl) => {
+                            // Validate essential fields
+                            if (!data.personal.nombre || !data.personal.telefono) {
+                                setError("Nombre y Teléfono son obligatorios");
+                                return;
+                            }
+                            handleDigitalSubmit(data, cvUrl);
+                        }}
+                   />
+               </div>
             </TabsContent>
 
             <TabsContent value="upload" className="space-y-6 py-4">

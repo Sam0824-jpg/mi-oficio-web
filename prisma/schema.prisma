@@ -99,6 +99,7 @@ model Oficio {
   // Geolocalización (para filtro "Más cerca")
   latitud       Float?        // Coordenada latitudinal
   longitud      Float?        // Coordenada longitudinal
+  googleMapsUrl String?       // Link directo a Google Maps
   
   // Estado del negocio (para filtro "Abierto hoy")
   isOpen        Boolean       @default(true) // Estado actual manual
@@ -120,6 +121,7 @@ model Oficio {
   showSocial    Boolean       @default(true)
   showGallery   Boolean       @default(true)
   showCatalog   Boolean       @default(true)
+  showOwnerName Boolean       @default(true)
   
   // Relaciones
   owner         User          @relation(fields: [ownerId], references: [id])

@@ -15,10 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 
-const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
-  ssr: false,
-  loading: () => <div className="h-[400px] w-full bg-muted animate-pulse flex items-center justify-center">Cargando mapa...</div>
-});
+import { LocationSection } from "@/components/profile/LocationSection";
 
 interface Category {
   id: number;
@@ -45,6 +42,7 @@ export default function CompleteProfilePage() {
         categorySlugs: [] as string[],
         titulo: "",
         direccionText: "",
+        googleMapsUrl: "", // NEW FIELD
         facebook: "",
         instagram: "",
         telefono: "",
@@ -359,88 +357,16 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* Ubicación */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Dirección (Texto)</label>
-                            <Input 
-                                placeholder="Ej. Av. Reforma 123, Centro"
-                                value={oficioData.direccionText}
-                                onChange={e => setOficioData({...oficioData, direccionText: e.target.value})}
+                        {/* Ubicación (New Component) */}
+                        <div className="space-y-3 border-t pt-4">
+                            <LocationSection 
+                                lat={oficioData.lat} 
+                                lng={oficioData.lng} 
+                                direccionText={oficioData.direccionText}
+                                googleMapsUrl={oficioData.googleMapsUrl}
+                                onLocationChange={(data) => setOficioData(prev => ({ ...prev, ...data }))}
                             />
                         </div>
-
-                        {/* LISTA DE SERVICIOS / PRODUCTOS */}
-                        <div className="space-y-4 border-t pt-4">
-                            <h4 className="font-medium flex items-center gap-2 text-lg">
-                                ¿Qué servicios o productos ofreces?
-                            </h4>
-                            <p className="text-sm text-muted-foreground">
-                                Agrega los servicios principales que ofreces para que aparezcan en tu perfil.
-                            </p>
-
-                            <div className="bg-secondary/5 p-4 rounded-xl border">
-                                <ServiceKeywordsEditor 
-                                    initialKeywords={catalogItems}
-                                    onUpdate={setCatalogItems}
-                                    mode="controlled"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3 border-t pt-4">
-                            <h4 className="font-medium">Ubicación en Mapa</h4>
-                            <div className="flex gap-2">
-                                <Button type="button" variant="outline" onClick={() => {
-                                    if (navigator.geolocation) {
-                                        navigator.geolocation.getCurrentPosition(
-                                            (position) => {
-                                                setOficioData(prev => ({
-                                                    ...prev,
-                                                    lat: position.coords.latitude.toString(),
-                                                    lng: position.coords.longitude.toString()
-                                                }));
-                                            },
-                                            () => alert("No se pudo obtener ubicación")
-                                        );
-                                    }
-                                }}>
-                                    Usar mi ubicación
-                                </Button>
-                                <Button type="button" variant="outline" onClick={() => setShowMapModal(true)}>
-                                    Abrir Mapa
-                                </Button>
-                            </div>
-                            {oficioData.lat && (
-                                <p className="text-xs text-green-600 flex items-center gap-1">
-                                    <MapPin className="h-3 w-3" /> 
-                                    Coordenadas: {parseFloat(oficioData.lat).toFixed(4)}, {parseFloat(oficioData.lng).toFixed(4)}
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Modal Mapa */}
-                        {showMapModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                                <div className="bg-background rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
-                                    <div className="p-4 border-b flex justify-between items-center">
-                                        <h3 className="font-bold text-lg">Seleccionar Ubicación</h3>
-                                        <Button variant="ghost" size="sm" onClick={() => setShowMapModal(false)}>X</Button>
-                                    </div>
-                                    <div className="p-4">
-                                        <LocationPickerMap 
-                                            initialLat={oficioData.lat ? parseFloat(oficioData.lat) : undefined}
-                                            initialLng={oficioData.lng ? parseFloat(oficioData.lng) : undefined}
-                                            onLocationSelect={(lat, lng) => {
-                                                setOficioData(prev => ({ ...prev, lat: lat.toString(), lng: lng.toString() }));
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="p-4 border-t flex justify-end">
-                                        <Button type="button" onClick={() => setShowMapModal(false)}>Confirmar</Button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
 
                         {/* Modal Custom Category */}
                         {showCustomCategoryModal && (

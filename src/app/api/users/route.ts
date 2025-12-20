@@ -124,6 +124,7 @@ export async function POST(req: Request) {
             descripcion: oficioData.descripcion || `Servicios de ${oficioData.titulo}`,
             telefono: oficioData.telefono,
             direccionText: oficioData.direccionText,
+            googleMapsUrl: oficioData.googleMapsUrl, // NEW FIELD
             facebook: oficioData.facebook,
             instagram: oficioData.instagram,
             logo: oficioData.logo,

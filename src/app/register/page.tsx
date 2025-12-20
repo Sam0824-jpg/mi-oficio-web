@@ -22,10 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { findMostSimilar } from "@/lib/stringUtils";
 
-const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
-  ssr: false,
-  loading: () => <div className="h-[400px] w-full bg-muted animate-pulse flex items-center justify-center">Cargando mapa...</div>
-});
+import { LocationSection } from "@/components/profile/LocationSection";
 
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import { processImage } from "@/lib/imageUtils";
@@ -72,6 +69,7 @@ export default function RegisterPage() {
     categorySlugs: [] as string[],
     titulo: "",
     direccionText: "",
+    googleMapsUrl: "", // NEW FIELD
     facebook: "",
     instagram: "",
     telefono: "",
@@ -731,103 +729,16 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {/* Ubicación GPS */}
+              {/* Ubicación (New Component) */}
               <div className="space-y-3 border-t pt-4">
-                <h4 className="font-medium">Ubicación Exacta</h4>
-                <p className="text-xs text-muted-foreground">Permite que los clientes te encuentren por cercanía.</p>
-                
-                <div className="space-y-2">
-                    {/* Opción 1: No poner ubicación */}
-                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => {
-                        setOficioData(prev => ({ ...prev, lat: "", lng: "" }));
-                    }}>
-                        <input 
-                            type="radio" 
-                            name="locationOption" 
-                            checked={!oficioData.lat} 
-                            onChange={() => {}}
-                            className="h-4 w-4 text-primary"
-                        />
-                        <span className="text-sm">No poner ubicación</span>
-                    </div>
-
-                    {/* Opción 2: Usar mi ubicación actual */}
-                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => {
-                        if (navigator.geolocation) {
-                            navigator.geolocation.getCurrentPosition(
-                                (position) => {
-                                    setOficioData(prev => ({
-                                        ...prev,
-                                        lat: position.coords.latitude.toString(),
-                                        lng: position.coords.longitude.toString()
-                                    }));
-                                },
-                                (error) => alert("No se pudo obtener la ubicación.")
-                            );
-                        }
-                    }}>
-                        <input 
-                            type="radio" 
-                            name="locationOption" 
-                            checked={!!oficioData.lat && !showMapModal} // Simple check, logic can be refined
-                            onChange={() => {}}
-                            className="h-4 w-4 text-primary"
-                        />
-                        <span className="text-sm">Usar mi ubicación actual</span>
-                    </div>
-
-                    {/* Opción 3: Seleccionar ubicación */}
-                    <div className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-accent/5 cursor-pointer" onClick={() => setShowMapModal(true)}>
-                        <input 
-                            type="radio" 
-                            name="locationOption" 
-                            checked={false} // Always false here, map selection sets coords
-                            onChange={() => {}}
-                            className="h-4 w-4 text-primary"
-                        />
-                        <span className="text-sm">Seleccionar ubicación en el mapa</span>
-                    </div>
-                </div>
-
-                {oficioData.lat && (
-                    <p className="text-xs text-green-600 font-medium text-center mt-2">
-                        <MapPin className="inline h-3 w-3 mr-1" />
-                        Ubicación seleccionada: {parseFloat(oficioData.lat).toFixed(4)}, {parseFloat(oficioData.lng).toFixed(4)}
-                    </p>
-                )}
+                <LocationSection 
+                    lat={oficioData.lat} 
+                    lng={oficioData.lng} 
+                    direccionText={oficioData.direccionText}
+                    googleMapsUrl={oficioData.googleMapsUrl}
+                    onLocationChange={(data: any) => setOficioData((prev: any) => ({ ...prev, ...data }))}
+                />
               </div>
-
-              {/* Modal del Mapa */}
-              {showMapModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-background rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
-                        <div className="p-4 border-b flex justify-between items-center">
-                            <h3 className="font-bold text-lg">Seleccionar Ubicación</h3>
-                            <Button variant="ghost" size="sm" onClick={() => setShowMapModal(false)}>X</Button>
-                        </div>
-                        <div className="p-4">
-                            <LocationPickerMap 
-                                initialLat={oficioData.lat ? parseFloat(oficioData.lat) : undefined}
-                                initialLng={oficioData.lng ? parseFloat(oficioData.lng) : undefined}
-                                onLocationSelect={(lat, lng) => {
-                                    setOficioData(prev => ({
-                                        ...prev,
-                                        lat: lat.toString(),
-                                        lng: lng.toString()
-                                    }));
-                                    // Don't close immediately, let user confirm visually or click X/Confirm
-                                }}
-                            />
-                            <p className="text-xs text-muted-foreground mt-2 text-center">
-                                Haz clic en el mapa para marcar tu ubicación.
-                            </p>
-                        </div>
-                        <div className="p-4 border-t flex justify-end">
-                            <Button onClick={() => setShowMapModal(false)}>Confirmar Ubicación</Button>
-                        </div>
-                    </div>
-                </div>
-              )}
               
               <Button className="w-full" disabled={isLoading}>
                 {isLoading ? (
