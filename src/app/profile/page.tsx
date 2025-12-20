@@ -113,7 +113,12 @@ export default function ProfilePage() {
             // localStorage.removeItem('token'); // No longer needed
             router.push('/login');
           }
-          setError('No se pudo cargar el perfil.');
+          try {
+            const errorData = await res.json();
+            setError(errorData.error || `No se pudo cargar el perfil (${res.status})`);
+          } catch {
+             setError(`No se pudo cargar el perfil (${res.status})`);
+          }
         }
       } catch (err) {
         console.error(err);

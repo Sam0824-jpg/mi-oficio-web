@@ -82,7 +82,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error("Error GET /api/users/me:", error);
     return NextResponse.json(
-      { error: "Error interno del servidor." },
+      { error: `Error interno: ${(error as Error).message}` },
       { status: 500 }
     );
   }
