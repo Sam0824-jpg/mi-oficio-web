@@ -183,56 +183,55 @@ export default function ProfilePage() {
            )}
         </div>
 
-        {user?.role === 'OWNER' && (
-            <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
-                {/* Mobile only 'Agregar Perfil' to ensure it appears somewhere sensible or keep it duplicated/hidden? 
-                    Actually, let's just keep 'Agregar Perfil' in the flow. 
-                    If we want it 'left' on desktop, putting it in the first child div works. 
-                    On mobile (flex-col), it will be under the title.
-                */}
-                
+        <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
+             {/* Owner specific: Agenda */}
+             {user?.role === 'OWNER' && (
+                <>
                  <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:hidden" asChild>
                     <Link href="/profile/complete">
                         <Plus className="h-4 w-4" /> Agregar Perfil
                     </Link>
                 </Button>
-
-
-
                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
                     <Link href="/agenda">
                         <Calendar className="h-4 w-4" /> Agenda
                     </Link>
                 </Button>
-            </div>
-        )}
+                </>
+             )}
 
-        {user?.role !== 'OWNER' && (
-            <div className="flex gap-2 items-center w-full md:w-auto justify-end">
-                  <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                      <Link href="/mis-postulaciones">
-                          <Briefcase className="h-4 w-4" /> Mis Postulaciones
-                      </Link>
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
-                            <MessageCircle className="h-4 w-4" /> Mensajes
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                                <User className="h-4 w-4" />
-                                <span>Perfil Personal</span>
-                            </Link>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-        )}
+             {/* Common buttons: Mis Postulaciones & Messages */}
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                  <Link href="/mis-postulaciones">
+                      <Briefcase className="h-4 w-4" /> Mis Postulaciones
+                  </Link>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
+                        <MessageCircle className="h-4 w-4" /> Mensajes
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            <span>Perfil Personal</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    {user?.role === 'OWNER' && oficios.map((oficio) => (
+                        <DropdownMenuItem key={oficio.id} asChild>
+                        <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                            <Briefcase className="h-4 w-4" />
+                            <span>{oficio.titulo}</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
 
       </div>
 
@@ -270,35 +269,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {user?.role === 'OWNER' && (
-        <div className="flex justify-end gap-2">
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
-                    <MessageCircle className="h-4 w-4" /> Mensajes
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                    <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <span>Perfil Personal</span>
-                    </Link>
-                </DropdownMenuItem>
-                {oficios.map((oficio) => (
-                        <DropdownMenuItem key={oficio.id} asChild>
-                        <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                            <Briefcase className="h-4 w-4" />
-                            <span>{oficio.titulo}</span>
-                        </Link>
-                    </DropdownMenuItem>
-                ))}
-            </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      )}
+
 
       {/* Profile Switcher & Add Button */}
       {/* OFICIOS LIST (ACCORDION) */}
@@ -364,15 +335,7 @@ export default function ProfilePage() {
 
 
       {/* SECCIÓN DE USUARIO (CLIENTE) */}
-      {user?.role === 'USER' && (
-        <div className="grid gap-8 md:grid-cols-2">
-            {/* Mis Postulaciones */}
-            <div className="space-y-4">
-                <UserApplicationsList />
-            </div>
 
-        </div>
-      )}
 
       {/* DELETE ACCOUNT BUTTON */}
       <div className="mt-12 pt-8 border-t border-border/40 flex justify-center pb-8">
