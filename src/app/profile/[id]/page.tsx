@@ -162,10 +162,10 @@ export default function PublicProfilePage() {
           <div className="h-32 bg-gradient-to-r from-primary/10 to-primary/5"></div>
           <CardHeader className="-mt-12 relative z-10 pb-6">
              {/* Header Unificado */}
-             <div className="flex flex-col md:flex-row items-start md:items-end gap-6">
+             <div className="flex items-end gap-4">
                 
                 {/* Logo / Icono */}
-                <div className="bg-background p-2 rounded-2xl shadow-sm md:ml-4 shrink-0">
+                <div className="bg-background p-2 rounded-2xl shadow-sm shrink-0">
                     <div className="h-24 w-24 bg-primary/10 rounded-xl flex items-center justify-center text-primary overflow-hidden border border-border/10">
                         {oficio.logo ? (
                             <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
@@ -176,34 +176,34 @@ export default function PublicProfilePage() {
                 </div>
 
                 {/* Información */}
-                <div className="flex-1 space-y-2 pb-1 text-center md:text-left">
+                <div className="flex-1 space-y-1 pb-2 text-left">
                     <div>
-                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">{oficio.titulo}</h1>
-                        <p className="text-lg text-muted-foreground">
+                        <h1 className="text-2xl md:text-4xl font-bold tracking-tight text-primary leading-tight">{oficio.titulo}</h1>
+                        <p className="text-base text-muted-foreground">
                             {oficio.categories.map(c => c.name).join(', ')}
                         </p>
                     </div>
 
                     {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
-                        <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-                            <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-sm">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-xs md:text-sm">
                                 <span>★</span>
                                 <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
                             </div>
-                            <span className="text-muted-foreground text-sm">
+                            <span className="text-muted-foreground text-xs md:text-sm">
                                 ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
                             </span>
                             
                             {/* SEGUIDORES */}
-                            <div className="h-4 w-px bg-border mx-1"></div>
-                            <span className="text-muted-foreground text-sm font-medium">
+                            <div className="h-3 w-px bg-border mx-1"></div>
+                            <span className="text-muted-foreground text-xs md:text-sm font-medium">
                                 {oficio._count?.followers || 0} seguidores
                             </span>
                         </div>
                     )}
                     
-                    <div className="pt-2 flex justify-center md:justify-start">
-                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8" />
+                    <div className="pt-2">
+                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-6 h-8 text-xs md:text-sm" />
                     </div>
                 </div>
              </div>
