@@ -19,6 +19,7 @@ interface Vacante {
     titulo: string;
     direccionText: string | null;
   };
+  applications?: { status: string }[];
 }
 
 export default function EmpleosPage() {
@@ -139,7 +140,13 @@ export default function EmpleosPage() {
                 </div>
                 </CardContent>
                 <CardFooter>
-                <ApplicationModal vacanteId={empleo.id} vacanteTitulo={empleo.titulo} />
+                  {empleo.applications && empleo.applications.length > 0 ? (
+                      <Button disabled className="w-full rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
+                          Esperando Respuesta
+                      </Button>
+                  ) : (
+                    <ApplicationModal vacanteId={empleo.id} vacanteTitulo={empleo.titulo} />
+                  )}
                 </CardFooter>
             </Card>
             ))}
