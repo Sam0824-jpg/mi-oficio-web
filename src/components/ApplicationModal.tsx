@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Upload, Loader2, CheckCircle } from "lucide-react";
-import ImageUpload from "@/components/ImageUpload";
+import FileUpload from "@/components/FileUpload";
 import { DigitalApplicationForm } from "@/components/DigitalApplicationForm";
 
 interface ApplicationModalProps {
@@ -190,16 +190,17 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
             <TabsContent value="upload" className="space-y-6 py-4">
               <div className="text-center space-y-2">
                 <div className="bg-secondary/20 p-6 rounded-xl border-2 border-dashed border-border/60">
-                    <h4 className="font-medium mb-2">Sube tu Solicitud Escaneada</h4>
+                    <h4 className="font-medium mb-2">Sube tu CV o Solicitud</h4>
                     <p className="text-sm text-muted-foreground mb-4">
-                        Si ya llenaste una solicitud de empleo en papel, tómale una foto o escanéala y súbela aquí.
+                        Adjunta tu Currículum Vitae (CV) o una foto/escaneo de tu solicitud de empleo elaborada.
                     </p>
                     <div className="max-w-xs mx-auto">
-                        <ImageUpload 
-                            value={fileUrl ? [fileUrl] : []} 
-                            onChange={(url) => setFileUrl(Array.isArray(url) ? url[0] : url)}
+                        <FileUpload 
+                            value={fileUrl} 
+                            onChange={setFileUrl} 
                             onRemove={() => setFileUrl("")}
-                            maxFiles={1}
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            label="Subir Archivo (PDF/IMG)"
                         />
                     </div>
                 </div>

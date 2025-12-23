@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import FileUpload from "@/components/FileUpload";
-import { Loader2, Save, FileText } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 
 interface DigitalApplicationFormProps {
   onSubmit: (data: any, fileUrl: string | null) => void;
@@ -16,7 +15,6 @@ interface DigitalApplicationFormProps {
 }
 
 export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicationFormProps) {
-  const [fileUrl, setFileUrl] = useState<string>("");
   
   const [formData, setFormData] = useState({
     personal: {
@@ -342,29 +340,12 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
 
       </Accordion>
 
-      {/* CV UPLOAD */}
-      <div className="border-t pt-6 mt-6">
-        <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" /> Currículum Vitae (CV)
-        </h3>
-        <p className="text-sm text-muted-foreground mb-4">
-            Por favor, adjunta tu CV en formato PDF o Imagen para complementar tu solicitud.
-        </p>
-        <div className="max-w-md">
-            <FileUpload 
-                value={fileUrl} 
-                onChange={setFileUrl} 
-                onRemove={() => setFileUrl("")}
-                accept=".pdf,.jpg,.jpeg,.png"
-                label="Subir CV"
-            />
-        </div>
-      </div>
+
 
       <div className="pt-6">
-         <Button onClick={() => onSubmit(formData, fileUrl)} className="w-full h-12 text-lg" disabled={isLoading}>
+         <Button onClick={() => onSubmit(formData, null)} className="w-full h-12 text-lg" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
-            Enviar Solicitud Completa
+            Enviar Solicitud Digital
          </Button>
       </div>
 
