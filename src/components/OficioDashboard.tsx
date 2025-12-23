@@ -309,7 +309,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                 </CardHeader>
                 <CardContent className="space-y-6 px-0">
                     <div className="flex flex-wrap gap-2 mb-4">
-                         <Button size="sm" className="rounded-full gap-2 shadow-sm hover:shadow-md transition-all bg-primary/90 hover:bg-primary text-primary-foreground px-4" asChild>
+                         <Button size="sm" className="h-10 px-6 rounded-full gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all bg-primary text-primary-foreground font-medium" asChild>
                             <Link href="/profile/publicar-empleo">
                                 <Plus className="h-4 w-4" /> Publicar Empleo
                             </Link>
