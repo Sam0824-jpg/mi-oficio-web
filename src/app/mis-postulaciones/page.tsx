@@ -4,7 +4,26 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
-// ... previous imports ...
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Briefcase, MapPin, Calendar } from "lucide-react";
+import Link from "next/link";
+import { optimizeImage } from "@/lib/utils";
+
+interface Application {
+  id: number;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  createdAt: string;
+  vacante: {
+    titulo: string;
+    oficio: {
+      titulo: string;
+      logo: string | null;
+      direccionText: string | null;
+    };
+  };
+}
 
 export default function MisPostulacionesPage() {
   const { data: session, status } = useSession();
