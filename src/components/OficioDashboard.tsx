@@ -318,9 +318,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                     </div>
 
-                    <div className="flex justify-start mb-2">
-                         <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
-                    </div>
+
 
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
@@ -331,7 +329,12 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                         <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
                                     </div>
                                 )}
-                                <div className="font-bold text-xl">{oficio.titulo}</div>
+                                <div>
+                                    <div className="font-bold text-xl">{oficio.titulo}</div>
+                                    <div className="mt-1">
+                                        <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
