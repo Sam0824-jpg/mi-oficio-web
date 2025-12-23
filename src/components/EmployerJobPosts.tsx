@@ -13,7 +13,7 @@ interface Vacante {
   titulo: string;
   descripcion: string;
   sueldo: string | null;
-  createdAt: string;
+  creadoEn: string;
   isActive: boolean;
   _count: {
     applications: number;
@@ -100,7 +100,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
                   <div>
                     <h4 className="font-bold text-base">{vacante.titulo}</h4>
                     {!vacante.isActive && <Badge variant="secondary" className="text-xs">Inactivo</Badge>}
-                    <p className="text-xs text-muted-foreground mt-1">Publicado el {new Date(vacante.createdAt).toLocaleDateString()}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Publicado el {new Date(vacante.creadoEn).toLocaleDateString()}</p>
                   </div>
                   <div>
                     <Badge variant="outline" className="flex items-center gap-1">
