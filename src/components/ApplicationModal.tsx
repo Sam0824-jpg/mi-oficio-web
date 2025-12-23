@@ -200,7 +200,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
                             onChange={setFileUrl} 
                             onRemove={() => setFileUrl("")}
                             accept=".pdf,.jpg,.jpeg,.png"
-                            label="Subir Archivo (PDF/IMG)"
+                            label="Subir Imagen o Archivo"
                         />
                     </div>
                 </div>
