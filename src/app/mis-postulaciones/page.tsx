@@ -21,6 +21,7 @@ interface Application {
       titulo: string;
       logo: string | null;
       direccionText: string | null;
+      ownerId: number;
     };
   };
 }
@@ -118,14 +119,20 @@ export default function MisPostulacionesPage() {
                             </div>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-2 w-full md:w-auto mt-4 md:mt-0">
+                            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto mt-4 md:mt-0">
+                                <Button variant="outline" className="w-full sm:w-auto rounded-full" asChild>
+                                    <Link href={`/profile/${app.vacante.oficio.ownerId}`}>
+                                        Ver Perfil
+                                    </Link>
+                                </Button>
+
                                 {app.status === "ACCEPTED" && (
-                                    <Button className="w-full md:w-auto rounded-full bg-green-600 hover:bg-green-700">
+                                    <Button className="w-full sm:w-auto rounded-full bg-green-600 hover:bg-green-700">
                                         Contactar
                                     </Button>
                                 )}
                                 {app.status === "PENDING" && (
-                                    <Button variant="outline" className="w-full md:w-auto rounded-full" disabled>
+                                    <Button variant="outline" className="w-full sm:w-auto rounded-full bg-yellow-50 text-yellow-600 border-yellow-200" disabled>
                                         Esperando respuesta
                                     </Button>
                                 )}

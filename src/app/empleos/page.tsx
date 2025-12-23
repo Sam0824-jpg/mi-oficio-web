@@ -18,6 +18,7 @@ interface Vacante {
   oficio: {
     titulo: string;
     direccionText: string | null;
+    ownerId: number;
   };
   applications?: { status: string }[];
 }
@@ -139,13 +140,18 @@ export default function EmpleosPage() {
                     <Clock className="h-3 w-3 shrink-0" /> Publicado {formatTimeAgo(empleo.creadoEn)}
                 </div>
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="flex gap-2">
+                  <Button variant="outline" className="flex-1 rounded-full" asChild>
+                      <Link href={`/profile/${empleo.oficio.ownerId}`}>Ver Perfil</Link>
+                  </Button>
                   {empleo.applications && empleo.applications.length > 0 ? (
-                      <Button disabled className="w-full rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
+                      <Button disabled className="flex-1 rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
                           Esperando Respuesta
                       </Button>
                   ) : (
-                    <ApplicationModal vacanteId={empleo.id} vacanteTitulo={empleo.titulo} />
+                    <div className="flex-1">
+                        <ApplicationModal vacanteId={empleo.id} vacanteTitulo={empleo.titulo} />
+                    </div>
                   )}
                 </CardFooter>
             </Card>
