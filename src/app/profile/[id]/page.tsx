@@ -159,8 +159,7 @@ export default function PublicProfilePage() {
       {/* INFORMACIÓN DEL OFICIO (CONTENIDO) */}
       {user.role === 'OWNER' && oficio && (
         <Card className="rounded-3xl border-muted/60 shadow-lg overflow-hidden">
-          <div className="h-32 bg-gradient-to-r from-primary/10 to-primary/5"></div>
-          <CardHeader className="-mt-12 relative z-10 pb-6">
+          <CardHeader className="pb-6">
              {/* Header Unificado */}
              <div className="flex flex-col gap-4">
                 
@@ -205,7 +204,7 @@ export default function PublicProfilePage() {
                     )}
                     
                     <div>
-                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8 w-full md:w-auto" />
+                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8" />
                     </div>
                 </div>
              </div>
