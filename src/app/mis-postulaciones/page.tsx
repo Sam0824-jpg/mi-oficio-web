@@ -1,46 +1,31 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Briefcase, MapPin, Calendar, Clock, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { optimizeImage } from "@/lib/utils";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
-interface Application {
-  id: number;
-  status: "PENDING" | "ACCEPTED" | "REJECTED";
-  createdAt: string;
-  vacante: {
-    titulo: string;
-    oficio: {
-      titulo: string;
-      logo: string | null;
-      direccionText: string | null;
-    };
-  };
-}
+// ... previous imports ...
 
 export default function MisPostulacionesPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchApplications = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        window.location.href = "/login";
+    if (status === "unauthenticated") {
+        router.push("/login");
         return;
-      }
+    }
+    if (status === "loading") return;
 
+    const fetchApplications = async () => {
       try {
-        const res = await fetch("/api/applications", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await fetch("/api/applications");
         if (res.ok) {
           const data = await res.json();
           setApplications(data);
+        } else if (res.status === 401) {
+            router.push("/login");
         }
       } catch (error) {
         console.error("Error fetching applications", error);
@@ -50,7 +35,7 @@ export default function MisPostulacionesPage() {
     };
 
     fetchApplications();
-  }, []);
+  }, [status, router]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
