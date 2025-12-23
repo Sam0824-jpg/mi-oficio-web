@@ -29,13 +29,8 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
 
   useEffect(() => {
     const fetchApplications = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
       try {
-        const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}`);
         if (res.ok) {
           const data = await res.json();
           setApplications(data);
@@ -53,12 +48,11 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);
     try {
-        const token = localStorage.getItem("token");
+    try {
         const res = await fetch(`/api/applications/${id}/status`, {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
             },
             body: JSON.stringify({ status })
         });
