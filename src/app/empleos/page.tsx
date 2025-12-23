@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
+import Link from "next/link";
 
 interface Vacante {
   id: number;
