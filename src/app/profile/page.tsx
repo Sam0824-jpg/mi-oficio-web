@@ -243,7 +243,14 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+          {user?.role !== 'OWNER' && (
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                  <Link href="/mis-postulaciones">
+                      <Briefcase className="h-4 w-4" /> Mis Postulaciones
+                  </Link>
+              </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
