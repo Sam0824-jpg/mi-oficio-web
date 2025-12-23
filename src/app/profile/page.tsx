@@ -207,6 +207,33 @@ export default function ProfilePage() {
             </div>
         )}
 
+        {user?.role !== 'OWNER' && (
+            <div className="flex gap-2 items-center w-full md:w-auto justify-end">
+                  <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                      <Link href="/mis-postulaciones">
+                          <Briefcase className="h-4 w-4" /> Mis Postulaciones
+                      </Link>
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
+                            <MessageCircle className="h-4 w-4" /> Mensajes
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                                <User className="h-4 w-4" />
+                                <span>Perfil Personal</span>
+                            </Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        )}
+
       </div>
 
       {/* INFORMACIÓN PERSONAL */}
@@ -243,15 +270,9 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end gap-2">
-          {user?.role !== 'OWNER' && (
-              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                  <Link href="/mis-postulaciones">
-                      <Briefcase className="h-4 w-4" /> Mis Postulaciones
-                  </Link>
-              </Button>
-          )}
-          <DropdownMenu>
+      {user?.role === 'OWNER' && (
+        <div className="flex justify-end gap-2">
+            <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
                     <MessageCircle className="h-4 w-4" /> Mensajes
@@ -277,6 +298,7 @@ export default function ProfilePage() {
             </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      )}
 
       {/* Profile Switcher & Add Button */}
       {/* OFICIOS LIST (ACCORDION) */}
