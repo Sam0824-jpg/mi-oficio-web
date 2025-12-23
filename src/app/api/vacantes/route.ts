@@ -4,17 +4,39 @@ import { auth } from "@/auth";
 
 const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const prisma = getPrisma();
+    const { searchParams } = new URL(req.url);
+    const oficioId = searchParams.get('oficioId');
+    const role = searchParams.get('role'); // 'owner' to see even non-active ones?
+
+    const where: any = {};
+    
+    // If filtering by oficioId (e.g. Owner looking at their own jobs)
+    if (oficioId) {
+        where.oficioId = parseInt(oficioId);
+        // If owner, maybe show all? For now let's keep isActive logic simple or open.
+        // Usually, an owner wants to see ALL their jobs, active or not.
+        // But the previous code hardcoded `where: { isActive: true }`.
+        // Let's allow overriding isActive if it's the specific oficio view (implied by oficioId present?)
+        // Or keep showing only active ones on public feed.
+    } else {
+        where.isActive = true;
+    }
+
     const vacantes = await prisma.vacante.findMany({
-      where: { isActive: true },
+      where,
       include: {
         oficio: {
-          select: {
-            titulo: true,
-            direccionText: true
-          }
+           select: {
+             titulo: true,
+             direccionText: true,
+             logo: true // Included logo for UI
+           }
+        },
+        _count: {
+            select: { applications: true } // Count applications
         }
       },
       orderBy: {

@@ -12,6 +12,7 @@ import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { FollowersList } from "@/components/FollowersList";
 import { ServiceKeywordsEditor } from "@/components/ServiceKeywordsEditor";
+import { EmployerJobPosts } from "@/components/EmployerJobPosts";
 
 interface OficioProfile {
   id: number;
@@ -657,9 +658,16 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                 <div>
                     <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                        <Briefcase className="h-5 w-5" /> Solicitudes de Empleo
+                        <Briefcase className="h-5 w-5" /> Mis Empleos Publicados
                     </h3>
-                    <EmployerApplications oficioId={oficio.id} />
+                    <EmployerJobPosts oficioId={oficio.id} />
+                    
+                    {/* 
+                      Previously: EmployerApplications (Solicitudes Recibidas). 
+                      User requested to remove the "employment section at the bottom".
+                      Replaced with Job Management (Delete Job).
+                      Ideally, we should integrate application viewing into the Job Card.
+                    */}
                 </div>
 
                 <div className="pt-8 border-t border-border/40 flex justify-center pb-8">
