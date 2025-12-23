@@ -205,7 +205,7 @@ export default function PublicProfilePage() {
                     )}
                     
                     <div>
-                        <SubscribeButton oficioId={oficio.id} variant="default" className="rounded-full px-8 w-full md:w-auto" />
+                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8 w-full md:w-auto" />
                     </div>
                 </div>
              </div>
