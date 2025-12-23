@@ -313,31 +313,32 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
 
-                            <div className="flex items-start gap-4">
-                                <div className="flex flex-col items-center gap-3 shrink-0">
-                                    {oficio.logo ? (
-                                        <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20">
-                                            <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
-                                        </div>
-                                    ) : (
-                                        <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border-2 border-secondary">
-                                            <Briefcase className="h-8 w-8 text-muted-foreground" />
-                                        </div>
-                                    )}
-                                    <Button size="sm" className="w-full px-4 rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium whitespace-nowrap" asChild>
-                                        <Link href="/profile/publicar-empleo">
-                                            <Plus className="h-4 w-4 mr-1.5" /> Publicar Empleo
-                                        </Link>
-                                    </Button>
-                                </div>
-                                <div className="pt-1 space-y-2">
-                                    <div>
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="shrink-0">
+                                        {oficio.logo ? (
+                                            <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20">
+                                                <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                                            </div>
+                                        ) : (
+                                            <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border-2 border-secondary">
+                                                <Briefcase className="h-8 w-8 text-muted-foreground" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="space-y-1">
                                         <div className="font-bold text-xl">{oficio.titulo}</div>
-                                        <div className="mt-1">
+                                        <div>
                                             <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
                                         </div>
                                     </div>
                                 </div>
+                                
+                                <Button size="sm" className="w-full md:w-auto px-6 rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
+                                    <Link href="/profile/publicar-empleo">
+                                        <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
+                                    </Link>
+                                </Button>
                             </div>
                         </div>
                         
