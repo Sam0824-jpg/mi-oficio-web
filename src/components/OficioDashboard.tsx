@@ -324,9 +324,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                             <Briefcase className="h-8 w-8 text-muted-foreground" />
                                         </div>
                                     )}
-                                    <Button size="sm" className="h-8 w-full px-3 text-xs rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium whitespace-nowrap" asChild>
+                                    <Button size="sm" className="w-full px-4 rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium whitespace-nowrap" asChild>
                                         <Link href="/profile/publicar-empleo">
-                                            <Plus className="h-3.5 w-3.5 mr-1" /> Publicar
+                                            <Plus className="h-4 w-4 mr-1.5" /> Publicar Empleo
                                         </Link>
                                     </Button>
                                 </div>

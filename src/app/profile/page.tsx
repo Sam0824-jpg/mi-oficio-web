@@ -266,7 +266,7 @@ export default function ProfilePage() {
       </Card>
 
       {user?.role === 'OWNER' && (
-        <div className="flex justify-start gap-2">
+        <div className="flex justify-between gap-2">
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
                 <Link href="/mis-postulaciones">
                     <Briefcase className="h-4 w-4" /> Mis Postulaciones
