@@ -312,7 +312,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Servicio</label>
+
                             <div className="flex items-start gap-4">
                                 <div className="flex flex-col items-center gap-3 shrink-0">
                                     {oficio.logo ? (
