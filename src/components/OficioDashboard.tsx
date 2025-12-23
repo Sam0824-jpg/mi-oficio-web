@@ -303,13 +303,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                     <CardTitle className="flex items-center gap-2">
                         <Briefcase className="h-5 w-5" /> Información del Negocio
                     </CardTitle>
-                    <CardDescription>
-                        Así es como te ven los clientes en la plataforma
-                    </CardDescription>
+
                 </CardHeader>
                 <CardContent className="space-y-6 px-0">
-                    <div className="flex flex-wrap gap-2 mb-4">
-                         <Button size="sm" className="h-10 px-6 rounded-full gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all bg-primary text-primary-foreground font-medium" asChild>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                         <Button size="sm" className="h-9 px-4 rounded-full gap-2 shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
                             <Link href="/profile/publicar-empleo">
                                 <Plus className="h-4 w-4" /> Publicar Empleo
                             </Link>

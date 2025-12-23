@@ -168,31 +168,7 @@ export default function ProfilePage() {
            <div className="w-full">
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap">
-                            <MessageCircle className="h-4 w-4" /> Mensajes
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                                <User className="h-4 w-4" />
-                                <span>Perfil Personal</span>
-                            </Link>
-                        </DropdownMenuItem>
-                        {oficios.map((oficio) => (
-                             <DropdownMenuItem key={oficio.id} asChild>
-                                <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                    <Briefcase className="h-4 w-4" />
-                                    <span>{oficio.titulo}</span>
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+
             </div>
             <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
            </div>
@@ -266,6 +242,34 @@ export default function ProfilePage() {
         </div>
         </CardContent>
       </Card>
+
+      <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
+                    <MessageCircle className="h-4 w-4" /> Mensajes
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        <span>Perfil Personal</span>
+                    </Link>
+                </DropdownMenuItem>
+                {oficios.map((oficio) => (
+                        <DropdownMenuItem key={oficio.id} asChild>
+                        <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                            <Briefcase className="h-4 w-4" />
+                            <span>{oficio.titulo}</span>
+                        </Link>
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
       {/* Profile Switcher & Add Button */}
       {/* OFICIOS LIST (ACCORDION) */}
