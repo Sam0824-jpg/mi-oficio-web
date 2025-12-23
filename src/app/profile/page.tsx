@@ -24,6 +24,14 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import {
   Accordion,
@@ -185,6 +193,32 @@ export default function ProfilePage() {
                         <Plus className="h-4 w-4" /> Agregar Perfil
                     </Link>
                 </Button>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0">
+                            <MessageCircle className="h-4 w-4" /> Mensajes
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                                <User className="h-4 w-4" />
+                                <span>Perfil Personal</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        {oficios.map((oficio) => (
+                             <DropdownMenuItem key={oficio.id} asChild>
+                                <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                    <Briefcase className="h-4 w-4" />
+                                    <span>{oficio.titulo}</span>
+                                </Link>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
 
                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
                     <Link href="/agenda">

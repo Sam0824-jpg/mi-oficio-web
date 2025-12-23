@@ -657,17 +657,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
             {/* ADDED SECTIONS: Messages, Requests, Applications */}
             <div className="mt-8 pt-8 border-t space-y-8">
-                <div>
-                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                        <MessageCircle className="h-5 w-5" /> Mensajes
-                    </h3>
-                    <div className="bg-muted/20 p-6 rounded-2xl text-center">
-                        <p className="text-muted-foreground mb-4">Gestiona tus conversaciones con clientes.</p>
-                        <Button asChild variant="outline">
-                            <Link href="/messages">Ir a Mensajes</Link>
-                        </Button>
-                    </div>
-                </div>
+
 
                 <div>
                     <ServiceRequestsList role="OWNER" oficioId={oficio.id} />
