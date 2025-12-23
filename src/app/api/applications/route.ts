@@ -132,7 +132,7 @@ export async function GET(req: Request) {
                     select: { 
                         titulo: true, 
                         oficio: { 
-                            select: { titulo: true, logo: true, direccionText: true } 
+                            select: { titulo: true, logo: true, direccionText: true, ownerId: true } 
                         } 
                     }
                 }

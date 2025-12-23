@@ -40,7 +40,8 @@ export async function GET(req: Request) {
            select: {
              titulo: true,
              direccionText: true,
-             logo: true
+             logo: true,
+             ownerId: true
            }
         },
         _count: {
