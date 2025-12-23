@@ -54,7 +54,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const jobTitle = updated.vacante.titulo;
 
     if (candidateEmail) {
-        sendApplicationStatusEmail(candidateEmail, applicantName, jobTitle, status).catch(console.error);
+        try {
+            await sendApplicationStatusEmail(candidateEmail, applicantName, jobTitle, status);
+        } catch (emailError) {
+             console.error("Error sending status email:", emailError);
+        }
     }
 
     return NextResponse.json(updated);

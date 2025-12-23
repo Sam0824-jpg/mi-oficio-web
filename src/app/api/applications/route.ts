@@ -60,8 +60,11 @@ export async function POST(req: Request) {
     const jobTitle = application.vacante.titulo;
 
     if (employerEmail) {
-        // We don't await this to avoid blocking the response
-        sendNewApplicationEmail(employerEmail, applicantName, jobTitle).catch(console.error);
+        try {
+            await sendNewApplicationEmail(employerEmail, applicantName, jobTitle);
+        } catch (emailError) {
+            console.error("Error sending email:", emailError);
+        }
     }
 
     return NextResponse.json(application);
