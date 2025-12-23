@@ -22,6 +22,7 @@ interface UserProfile {
 interface OficioProfile {
   id: number;
   titulo: string;
+  logo: string | null;
   descripcion: string;
   telefono: string;
   direccionText: string | null;
@@ -112,7 +113,7 @@ export default function PublicProfilePage() {
             </Link>
         </Button>
 
-        {/* BOTÓN DE MENSAJE Y SUSCRIPCIÓN */}
+        {/* BOTÓN DE MENSAJE */}
         {user && user.role === 'OWNER' && (
             <div className="flex items-center gap-2">
                 <Button 
@@ -129,7 +130,6 @@ export default function PublicProfilePage() {
                             if (res.ok) {
                                 router.push("/messages");
                             } else if (res.status === 401) {
-                                // Only redirect if the server explicitly says Unauthorized
                                 router.push("/login");
                             } else {
                                 console.error("Error creating conversation");
@@ -147,69 +147,66 @@ export default function PublicProfilePage() {
         )}
       </div>
 
-      {/* ENCABEZADO PRINCIPAL: INFORMACIÓN DEL NEGOCIO */}
-      {user.role === 'OWNER' && oficio ? (
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <h1 className="text-4xl font-bold tracking-tight text-primary">{oficio.titulo}</h1>
-                <p className="text-lg text-muted-foreground mt-1">
-                    {oficio.categories.map(c => c.name).join(', ')}
-                </p>
-                {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
-                    <div className="flex items-center gap-2 mt-2 flex-wrap">
-                        <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md">
-                            <span>★</span>
-                            <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
-                        </div>
-                        <span className="text-muted-foreground text-sm">
-                            ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
-                        </span>
-                        
-                        {/* SEGUIDORES */}
-                        <div className="h-4 w-px bg-border mx-1"></div>
-                        <span className="text-muted-foreground text-sm font-medium">
-                            {oficio._count?.followers || 0} seguidores
-                        </span>
-                    </div>
-                )}
-                
-                {/* FOLLOW BUTTON */}
-                <div className="mt-3">
-                    <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full" />
-                </div>
-            </div>
-            
-            {/* BOTÓN DE MENSAJE (Eliminado de aquí) */}
-        </div>
-      ) : (
-        // Fallback for non-owners or missing oficio (shouldn't happen often based on logic)
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
-                <p className="text-muted-foreground">
-                    {user.role === 'OWNER' ? 'Profesional Verificado' : 'Usuario de la Comunidad'}
-                </p>
-            </div>
-        </div>
-      )}
+      {!oficio && user.role === 'OWNER' ? (
+        <Card className="rounded-3xl border-dashed">
+          <CardContent className="p-12 text-center text-muted-foreground">
+            <Briefcase className="h-12 w-12 mx-auto mb-4 opacity-20" />
+            <p>Este profesional aún no ha completado la información de su negocio.</p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* INFORMACIÓN DEL OFICIO (CONTENIDO) */}
       {user.role === 'OWNER' && oficio && (
         <Card className="rounded-3xl border-muted/60 shadow-lg overflow-hidden">
           <div className="h-32 bg-gradient-to-r from-primary/10 to-primary/5"></div>
-          <CardHeader className="-mt-12 relative z-10 pb-0">
-             {/* Icono del oficio */}
-            <div className="flex justify-between items-end">
-                <div className="bg-background p-2 rounded-2xl shadow-sm inline-block">
-                    <div className="h-20 w-20 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                        <Briefcase className="h-10 w-10" />
+          <CardHeader className="-mt-12 relative z-10 pb-6">
+             {/* Header Unificado */}
+             <div className="flex flex-col md:flex-row items-start md:items-end gap-6">
+                
+                {/* Logo / Icono */}
+                <div className="bg-background p-2 rounded-2xl shadow-sm md:ml-4 shrink-0">
+                    <div className="h-24 w-24 bg-primary/10 rounded-xl flex items-center justify-center text-primary overflow-hidden border border-border/10">
+                        {oficio.logo ? (
+                            <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                        ) : (
+                            <Briefcase className="h-10 w-10" />
+                        )}
                     </div>
                 </div>
-            </div>
-            
-            {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ ABAJO) */}
 
+                {/* Información */}
+                <div className="flex-1 space-y-2 pb-1 text-center md:text-left">
+                    <div>
+                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">{oficio.titulo}</h1>
+                        <p className="text-lg text-muted-foreground">
+                            {oficio.categories.map(c => c.name).join(', ')}
+                        </p>
+                    </div>
 
+                    {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
+                        <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
+                            <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-sm">
+                                <span>★</span>
+                                <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
+                            </div>
+                            <span className="text-muted-foreground text-sm">
+                                ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
+                            </span>
+                            
+                            {/* SEGUIDORES */}
+                            <div className="h-4 w-px bg-border mx-1"></div>
+                            <span className="text-muted-foreground text-sm font-medium">
+                                {oficio._count?.followers || 0} seguidores
+                            </span>
+                        </div>
+                    )}
+                    
+                    <div className="pt-2 flex justify-center md:justify-start">
+                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8" />
+                    </div>
+                </div>
+             </div>
           </CardHeader>
           <CardContent className="space-y-8">
             
