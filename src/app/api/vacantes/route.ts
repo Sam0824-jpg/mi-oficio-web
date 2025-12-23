@@ -25,6 +25,14 @@ export async function GET(req: Request) {
         where.isActive = true;
     }
 
+    let userId: number | undefined;
+    const session = await auth();
+    
+    if (session?.user?.email) {
+        const user = await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } });
+        userId = user?.id;
+    }
+
     const vacantes = await prisma.vacante.findMany({
       where,
       include: {
@@ -32,12 +40,16 @@ export async function GET(req: Request) {
            select: {
              titulo: true,
              direccionText: true,
-             logo: true // Included logo for UI
+             logo: true
            }
         },
         _count: {
-            select: { applications: true } // Count applications
-        }
+            select: { applications: true }
+        },
+        applications: userId ? {
+            where: { applicantId: userId },
+            select: { status: true }
+        } : undefined
       },
       orderBy: {
         creadoEn: 'desc'
