@@ -162,48 +162,50 @@ export default function PublicProfilePage() {
           <div className="h-32 bg-gradient-to-r from-primary/10 to-primary/5"></div>
           <CardHeader className="-mt-12 relative z-10 pb-6">
              {/* Header Unificado */}
-             <div className="flex items-end gap-4">
+             <div className="flex flex-col gap-4">
                 
-                {/* Logo / Icono */}
-                <div className="bg-background p-2 rounded-2xl shadow-sm shrink-0">
-                    <div className="h-24 w-24 bg-primary/10 rounded-xl flex items-center justify-center text-primary overflow-hidden border border-border/10">
+                {/* Fila 1: Logo y Nombre */}
+                <div className="flex items-center gap-4">
+                    {/* Logo / Icono */}
+                    <div className="h-24 w-24 bg-primary/10 rounded-full flex items-center justify-center text-primary overflow-hidden border-4 border-background shadow-sm shrink-0">
                         {oficio.logo ? (
                             <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
                         ) : (
                             <Briefcase className="h-10 w-10" />
                         )}
                     </div>
-                </div>
 
-                {/* Información */}
-                <div className="flex-1 space-y-1 pb-2 text-left">
-                    <div>
+                    {/* Nombre y Categoría */}
+                    <div className="text-left">
                         <h1 className="text-2xl md:text-4xl font-bold tracking-tight text-primary leading-tight">{oficio.titulo}</h1>
-                        <p className="text-base text-muted-foreground">
+                        <p className="text-base text-muted-foreground mt-1">
                             {oficio.categories.map(c => c.name).join(', ')}
                         </p>
                     </div>
+                </div>
 
+                {/* Fila 2: Ratings y Botón */}
+                <div className="space-y-4">
                     {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-xs md:text-sm">
+                        <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-sm">
                                 <span>★</span>
                                 <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
                             </div>
-                            <span className="text-muted-foreground text-xs md:text-sm">
+                            <span className="text-muted-foreground text-sm">
                                 ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
                             </span>
                             
                             {/* SEGUIDORES */}
-                            <div className="h-3 w-px bg-border mx-1"></div>
-                            <span className="text-muted-foreground text-xs md:text-sm font-medium">
+                            <div className="h-4 w-px bg-border"></div>
+                            <span className="text-muted-foreground text-sm font-medium">
                                 {oficio._count?.followers || 0} seguidores
                             </span>
                         </div>
                     )}
                     
-                    <div className="pt-2">
-                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-6 h-8 text-xs md:text-sm" />
+                    <div>
+                        <SubscribeButton oficioId={oficio.id} variant="default" className="rounded-full px-8 w-full md:w-auto" />
                     </div>
                 </div>
              </div>
