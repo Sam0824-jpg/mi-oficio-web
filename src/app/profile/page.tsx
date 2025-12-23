@@ -371,28 +371,6 @@ export default function ProfilePage() {
                 <UserApplicationsList />
             </div>
 
-            {/* Mensajes */}
-            <div className="space-y-4">
-                <Card className="rounded-3xl border-muted/60 shadow-sm h-full">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <MessageCircle className="h-5 w-5" /> Mensajes
-                        </CardTitle>
-                        <CardDescription>Tus conversaciones con profesionales</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-col items-center justify-center py-8 text-center space-y-4">
-                        <div className="p-4 bg-primary/10 rounded-full text-primary">
-                            <MessageCircle className="h-8 w-8" />
-                        </div>
-                        <p className="text-muted-foreground max-w-xs">
-                            Revisa tus mensajes para coordinar con los profesionales o dar seguimiento a tus empleos.
-                        </p>
-                        <Button asChild className="rounded-full w-full max-w-xs">
-                            <Link href="/messages">Ir a Mensajes</Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
         </div>
       )}
 
