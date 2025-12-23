@@ -313,23 +313,27 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="space-y-1">
                             <label className="text-sm font-medium text-muted-foreground">Nombre del Negocio / Servicio</label>
-                            <div className="flex items-center gap-4">
-                                {oficio.logo && (
-                                    <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20 shrink-0">
-                                        <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
-                                    </div>
-                                )}
-                                <div>
+                            <div className="flex items-start gap-4">
+                                <div className="flex flex-col items-center gap-3 shrink-0">
+                                    {oficio.logo ? (
+                                        <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20">
+                                            <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                                        </div>
+                                    ) : (
+                                        <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border-2 border-secondary">
+                                            <Briefcase className="h-8 w-8 text-muted-foreground" />
+                                        </div>
+                                    )}
+                                    <Button size="sm" className="h-8 w-full px-3 text-xs rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium whitespace-nowrap" asChild>
+                                        <Link href="/profile/publicar-empleo">
+                                            <Plus className="h-3.5 w-3.5 mr-1" /> Publicar
+                                        </Link>
+                                    </Button>
+                                </div>
+                                <div className="pt-1">
                                     <div className="font-bold text-xl">{oficio.titulo}</div>
                                     <div className="mt-1">
                                         <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
-                                    </div>
-                                    <div className="mt-2">
-                                         <Button size="sm" className="h-8 px-4 text-xs rounded-full gap-1.5 shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
-                                            <Link href="/profile/publicar-empleo">
-                                                <Plus className="h-3.5 w-3.5" /> Publicar Empleo
-                                            </Link>
-                                        </Button>
                                     </div>
                                 </div>
                             </div>
