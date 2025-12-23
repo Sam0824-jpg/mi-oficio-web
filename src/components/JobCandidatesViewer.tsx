@@ -48,7 +48,6 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);
     try {
-    try {
         const res = await fetch(`/api/applications/${id}/status`, {
             method: "PATCH",
             headers: {
