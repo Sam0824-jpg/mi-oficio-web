@@ -45,10 +45,10 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 rounded-full text-muted-foreground hover:text-foreground">
-                    <User className="h-3 w-3" />
+                <Button variant="secondary" size="sm" className="h-8 pl-3 pr-4 gap-2 rounded-full bg-secondary/50 hover:bg-secondary text-secondary-foreground shadow-sm border border-transparent hover:border-border transition-all">
+                    <User className="h-3.5 w-3.5" />
                     <span className="font-semibold">{followerCount}</span>
-                    <span className="text-xs font-normal opacity-80">seguidores</span>
+                    <span className="text-xs font-medium opacity-70">seguidores</span>
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md max-h-[80vh] flex flex-col">

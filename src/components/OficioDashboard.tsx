@@ -283,16 +283,25 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                 </Link>
                             </Button>
                         </div>
-
-                        <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
+                    </div>
+                    <CardTitle className="flex items-center gap-2">
+                        <Briefcase className="h-5 w-5" /> Información del Negocio
+                    </CardTitle>
+                    <CardDescription>
+                        Así es como te ven los clientes en la plataforma
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6 px-0">
+                    <div className="flex flex-wrap gap-2 mb-4">
+                         <Button size="sm" variant="outline" className="rounded-full gap-2 border-dashed border-primary/50 hover:bg-primary/5 hover:border-primary text-primary" asChild>
                             <Link href="/profile/publicar-empleo">
-                                <Briefcase className="h-4 w-4" /> Publicar Empleo
+                                <Plus className="h-4 w-4" /> Publicar Empleo
                             </Link>
                         </Button>
 
                         <Dialog>
                             <DialogTrigger asChild>
-                                <Button size="sm" className="rounded-full gap-2">
+                                <Button size="sm" variant="secondary" className="rounded-full gap-2">
                                     <Briefcase className="h-4 w-4" /> Mis Empleos
                                 </Button>
                             </DialogTrigger>
@@ -306,14 +315,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             </DialogContent>
                         </Dialog>
                     </div>
-                    <CardTitle className="flex items-center gap-2">
-                        <Briefcase className="h-5 w-5" /> Información del Negocio
-                    </CardTitle>
-                    <CardDescription>
-                        Así es como te ven los clientes en la plataforma
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6 px-0">
+
                     <div className="flex justify-start mb-2">
                          <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
                     </div>
