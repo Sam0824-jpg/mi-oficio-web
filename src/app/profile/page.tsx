@@ -200,37 +200,33 @@ export default function ProfilePage() {
                 </>
              )}
 
-             {/* Common buttons: Mis Postulaciones & Messages */}
-              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                  <Link href="/mis-postulaciones">
-                      <Briefcase className="h-4 w-4" /> Mis Postulaciones
-                  </Link>
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
-                        <MessageCircle className="h-4 w-4" /> Mensajes
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                            <User className="h-4 w-4" />
-                            <span>Perfil Personal</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    {user?.role === 'OWNER' && oficios.map((oficio) => (
-                        <DropdownMenuItem key={oficio.id} asChild>
-                        <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                            <Briefcase className="h-4 w-4" />
-                            <span>{oficio.titulo}</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
+             {/* Common buttons: Mis Postulaciones & Messages - CLIENT ONLY in Header */}
+             {user?.role !== 'OWNER' && (
+                <>
+                  <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                      <Link href="/mis-postulaciones">
+                          <Briefcase className="h-4 w-4" /> Mis Postulaciones
+                      </Link>
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
+                            <MessageCircle className="h-4 w-4" /> Mensajes
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                                <User className="h-4 w-4" />
+                                <span>Perfil Personal</span>
+                            </Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                </>
+             )}
         </div>
 
       </div>
@@ -268,6 +264,42 @@ export default function ProfilePage() {
         </div>
         </CardContent>
       </Card>
+
+      {/* Owner specific: Buttons in Body */}
+      {user?.role === 'OWNER' && (
+        <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                <Link href="/mis-postulaciones">
+                    <Briefcase className="h-4 w-4" /> Mis Postulaciones
+                </Link>
+            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
+                        <MessageCircle className="h-4 w-4" /> Mensajes
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            <span>Perfil Personal</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    {oficios.map((oficio) => (
+                        <DropdownMenuItem key={oficio.id} asChild>
+                            <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                <Briefcase className="h-4 w-4" />
+                                <span>{oficio.titulo}</span>
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+      )}
 
 
 
