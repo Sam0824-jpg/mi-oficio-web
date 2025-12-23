@@ -65,36 +65,41 @@ export function UserApplicationsList() {
             </CardHeader>
             <CardContent className="space-y-4">
                 {applications.map((app) => (
-                    <div key={app.id} className="p-4 rounded-2xl border bg-card hover:bg-accent/5 transition-colors">
-                        <div className="flex justify-between items-start gap-4">
-                            <div className="space-y-1">
-                                <h4 className="font-semibold text-lg">{app.vacante.titulo}</h4>
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <Building2 className="h-3 w-3" />
-                                    <span>{app.vacante.oficio.titulo}</span>
-                                </div>
-                                {app.vacante.oficio.direccionText && (
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                        <MapPin className="h-3 w-3" />
-                                        <span>{app.vacante.oficio.direccionText}</span>
+                    <div key={app.id} className="p-5 rounded-2xl border bg-card hover:shadow-md transition-all duration-300 group">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+                            <div className="space-y-2">
+                                <div>
+                                    <h4 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors">{app.vacante.titulo}</h4>
+                                    <div className="flex items-center gap-2 text-sm font-medium text-foreground/80 mt-1">
+                                        <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                                        <span>{app.vacante.oficio.titulo}</span>
                                     </div>
-                                )}
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                                    <Calendar className="h-3 w-3" />
-                                    <span>Postulado el {new Date(app.createdAt).toLocaleDateString()}</span>
+                                </div>
+                                
+                                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                                    {app.vacante.oficio.direccionText && (
+                                        <div className="flex items-center gap-1.5">
+                                            <MapPin className="h-3 w-3" />
+                                            <span>{app.vacante.oficio.direccionText}</span>
+                                        </div>
+                                    )}
+                                    <div className="flex items-center gap-1.5">
+                                        <Calendar className="h-3 w-3" />
+                                        <span>Postulado el {new Date(app.createdAt).toLocaleDateString()}</span>
+                                    </div>
                                 </div>
                             </div>
                             
                             <Badge variant={
                                 app.status === 'ACCEPTED' ? 'default' : 
                                 app.status === 'REJECTED' ? 'destructive' : 'secondary'
-                            } className={
-                                app.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 hover:bg-green-200' : 
-                                app.status === 'REJECTED' ? 'bg-red-100 text-red-700 hover:bg-red-200' : 
-                                'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
-                            }>
-                                {app.status === 'ACCEPTED' ? 'Seleccionado' : 
-                                 app.status === 'REJECTED' ? 'No seleccionado' : 'En revisión'}
+                            } className={`px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider shrink-0 w-fit ${
+                                app.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 hover:bg-green-200 border-green-200' : 
+                                app.status === 'REJECTED' ? 'bg-red-100 text-red-700 hover:bg-red-200 border-red-200' : 
+                                'bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border-yellow-200'
+                            }`}>
+                                {app.status === 'ACCEPTED' ? 'Aceptada' : 
+                                 app.status === 'REJECTED' ? 'No Seleccionada' : 'En Revisión'}
                             </Badge>
                         </div>
                     </div>
