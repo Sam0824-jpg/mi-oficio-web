@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
@@ -283,11 +284,27 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             </Button>
                         </div>
 
-                        <Button size="sm" className="rounded-full gap-2" asChild>
+                        <Button size="sm" variant="outline" className="rounded-full gap-2" asChild>
                             <Link href="/profile/publicar-empleo">
                                 <Briefcase className="h-4 w-4" /> Publicar Empleo
                             </Link>
                         </Button>
+
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="sm" className="rounded-full gap-2">
+                                    <Briefcase className="h-4 w-4" /> Mis Empleos
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+                                <DialogHeader>
+                                    <DialogTitle>Mis Empleos Publicados</DialogTitle>
+                                </DialogHeader>
+                                <div className="flex-1 overflow-y-auto pr-2">
+                                    <EmployerJobPosts oficioId={oficio.id} />
+                                </div>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                     <CardTitle className="flex items-center gap-2">
                         <Briefcase className="h-5 w-5" /> Información del Negocio
@@ -656,19 +673,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                     <ServiceRequestsList role="OWNER" oficioId={oficio.id} />
                 </div>
 
-                <div>
-                    <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                        <Briefcase className="h-5 w-5" /> Mis Empleos Publicados
-                    </h3>
-                    <EmployerJobPosts oficioId={oficio.id} />
-                    
-                    {/* 
-                      Previously: EmployerApplications (Solicitudes Recibidas). 
-                      User requested to remove the "employment section at the bottom".
-                      Replaced with Job Management (Delete Job).
-                      Ideally, we should integrate application viewing into the Job Card.
-                    */}
-                </div>
+
 
                 <div className="pt-8 border-t border-border/40 flex justify-center pb-8">
                      <Button 

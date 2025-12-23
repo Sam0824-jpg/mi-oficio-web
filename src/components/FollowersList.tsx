@@ -45,13 +45,10 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" className="h-auto py-2 px-4 rounded-xl flex flex-col items-center gap-1 bg-background hover:bg-muted border border-border shadow-sm">
-                   <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider font-semibold">
-                       <User className="h-3 w-3" /> Seguidores
-                   </div>
-                   <div className="text-2xl font-bold text-foreground">
-                       {followerCount}
-                   </div>
+                <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 rounded-full text-muted-foreground hover:text-foreground">
+                    <User className="h-3 w-3" />
+                    <span className="font-semibold">{followerCount}</span>
+                    <span className="text-xs font-normal opacity-80">seguidores</span>
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md max-h-[80vh] flex flex-col">

@@ -88,6 +88,7 @@ export async function GET(req: Request) {
 
     if (role === 'employer') {
         const oficioIdParam = searchParams.get("oficioId");
+        const vacanteIdParam = searchParams.get("vacanteId");
         
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const whereClause: any = {
@@ -100,6 +101,10 @@ export async function GET(req: Request) {
 
         if (oficioIdParam) {
             whereClause.vacante.oficio.id = parseInt(oficioIdParam);
+        }
+        
+        if (vacanteIdParam) {
+            whereClause.vacante.id = parseInt(vacanteIdParam);
         }
 
         const applications = await prisma.jobApplication.findMany({
