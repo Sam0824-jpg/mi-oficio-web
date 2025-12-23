@@ -306,15 +306,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                 </CardHeader>
                 <CardContent className="space-y-6 px-0">
-                    <div className="flex flex-wrap gap-2 mb-2">
-                         <Button size="sm" className="h-9 px-4 rounded-full gap-2 shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
-                            <Link href="/profile/publicar-empleo">
-                                <Plus className="h-4 w-4" /> Publicar Empleo
-                            </Link>
-                        </Button>
 
-
-                    </div>
 
 
 
@@ -331,6 +323,13 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     <div className="font-bold text-xl">{oficio.titulo}</div>
                                     <div className="mt-1">
                                         <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                                    </div>
+                                    <div className="mt-2">
+                                         <Button size="sm" className="h-8 px-4 text-xs rounded-full gap-1.5 shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
+                                            <Link href="/profile/publicar-empleo">
+                                                <Plus className="h-3.5 w-3.5" /> Publicar Empleo
+                                            </Link>
+                                        </Button>
                                     </div>
                                 </div>
                             </div>
