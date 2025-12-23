@@ -210,8 +210,8 @@ export default function ProfilePage() {
           </div>
           <div className="space-y-1">
             <label className="text-sm font-medium text-muted-foreground">Correo Electrónico</label>
-            <div className="flex items-center gap-2 font-medium text-lg">
-              <Mail className="h-4 w-4 text-muted-foreground" /> {user?.email}
+            <div className="flex items-center gap-2 font-medium text-lg break-all">
+              <Mail className="h-4 w-4 text-muted-foreground shrink-0" /> {user?.email}
             </div>
           </div>
           <div className="space-y-1">

@@ -47,7 +47,7 @@ export function UserApplicationsList() {
 
     if (applications.length === 0) {
         return (
-            <Card className="rounded-3xl border-dashed bg-secondary/5">
+            <Card className="rounded-3xl border-muted/60 shadow-sm bg-secondary/5">
                 <CardContent className="p-8 text-center text-muted-foreground">
                     <Briefcase className="h-10 w-10 mx-auto mb-3 opacity-20" />
                     <p>No te has postulado a ningún empleo aún.</p>
