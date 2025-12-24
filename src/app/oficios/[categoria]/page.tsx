@@ -1,9 +1,7 @@
-"use client";
-
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, MapPin, Star, Filter, ChevronDown, DollarSign } from 'lucide-react';
+import { Search, MapPin, Star, Filter, ChevronDown, DollarSign, Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { normalizeText } from "@/lib/utils";
@@ -16,6 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
+import dynamic from 'next/dynamic';
+
+const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
+  ssr: false,
+  loading: () => <div className="h-[600px] w-full bg-secondary/20 animate-pulse rounded-3xl" />
+});
 
 interface OficioResult {
     id: number;
@@ -26,6 +30,8 @@ interface OficioResult {
     distance: number | null;
     minPrice: number;
     isOpen: boolean;
+    latitud: number | null;
+    longitud: number | null;
 }
 
 export default function SearchResultsPage() {
@@ -40,6 +46,7 @@ export default function SearchResultsPage() {
     const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [isNear, setIsNear] = useState(false);
+    const [showMap, setShowMap] = useState(false);
 
     useEffect(() => {
         if (navigator.geolocation) {
@@ -122,6 +129,15 @@ export default function SearchResultsPage() {
                 </div>
                 
                 <div className="flex gap-3">
+                    <Button 
+                        variant="default" 
+                        onClick={() => setShowMap(!showMap)} 
+                        className={`rounded-full h-10 px-6 gap-2 transition-all ${showMap ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80' : 'bg-foreground text-background hover:bg-foreground/90'}`}
+                    >
+                        {showMap ? <ListIcon className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
+                        {showMap ? "Ver Lista" : "Ver Mapa"}
+                    </Button>
+
                     <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
                         Cambiar Servicio
                     </Button>
@@ -129,7 +145,7 @@ export default function SearchResultsPage() {
             </div>
 
             {/* Barra de Búsqueda y Ordenamiento Unificada */}
-            <div className="mb-10 max-w-4xl mx-auto">
+            <div className={`mb-10 max-w-4xl mx-auto transition-all duration-300 ${showMap ? 'opacity-50 pointer-events-none scale-95 hidden' : ''}`}>
                 <div className="relative flex flex-col md:flex-row items-center bg-secondary/30 border border-border/40 rounded-[2rem] p-2 shadow-sm focus-within:ring-1 focus-within:ring-primary/50 focus-within:border-primary/50 transition-all">
                     
                     {/* Search Input */}
@@ -187,11 +203,6 @@ export default function SearchResultsPage() {
                         onClick={() => {
                             const newIsNear = !isNear;
                             setIsNear(newIsNear);
-                            // If enabling "Near me" and no sort is selected, default to distance sort?
-                            // Or just let it filter. Let's just filter for now as requested "combine with others".
-                            // If they want to sort by distance, they can select "Más Cerca" as a sort?
-                            // Wait, if "Más Cerca" is now a filter, we should probably remove it from the sort list or handle it differently.
-                            // Let's make "Más Cerca" button toggle the filter.
                         }}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
                             isNear 
@@ -239,8 +250,14 @@ export default function SearchResultsPage() {
                 <div className="flex justify-center items-center py-32">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                 </div>
+            ) : showMap ? (
+                // MAP VIEW
+                <div className="animate-in fade-in zoom-in-95 duration-300">
+                    <BusinessMap businesses={results} />
+                </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                // LIST VIEW
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     {results.map((oficio) => (
                         <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
                             <CardHeader className="p-6 pb-4">

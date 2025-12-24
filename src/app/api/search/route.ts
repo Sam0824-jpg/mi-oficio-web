@@ -157,6 +157,8 @@ export async function GET(req: Request) {
             descripcion: oficio.descripcion,
             avgRating: oficio.avgRating,
             distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
+            latitud: oficio.latitud,
+            longitud: oficio.longitud,
             minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
             isOpen: oficio.isOpen,
             schedule: oficio.schedule,
