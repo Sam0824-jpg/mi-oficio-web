@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag, DollarSign } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag, DollarSign, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
@@ -13,6 +13,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import dynamic from 'next/dynamic';
+import { Button } from "./ui/button";
+
+const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
+  ssr: false,
+  loading: () => <div className="h-[600px] w-full bg-secondary/20 animate-pulse rounded-3xl" />
+});
 
 interface Category {
   slug: string;
@@ -27,6 +34,9 @@ interface OficioResult {
   descripcion: string;
   avgRating: number;
   minPrice: number;
+  latitud: number | null;
+  longitud: number | null;
+  distance?: number | null;
   category?: {
     slug: string;
     name: string;
@@ -59,7 +69,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [sort, setSort] = useState('none');
   const [isOpen, setIsOpen] = useState(false);
   const [isNear, setIsNear] = useState(false);
-  const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
+  const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
+  const [showMap, setShowMap] = useState(false);
 
   // Get User Location
   useEffect(() => {
@@ -68,7 +79,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             (position) => {
                 setUserLocation({
                     lat: position.coords.latitude,
-                    lon: position.coords.longitude,
+                    lng: position.coords.longitude,
                 });
             },
             (error) => console.error("Error getting location:", error)
@@ -96,8 +107,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           
           if (sort !== 'none') url += `&sort=${sort}`;
           if (isOpen) url += `&open=true`;
-          if (isNear && userLocation) url += `&maxDistance=10&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
-          else if (sort === 'distance' && userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`; // Fallback if sort but not filtered
+          if (isNear && userLocation) url += `&maxDistance=10&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
+          else if (sort === 'distance' && userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`; // Fallback if sort but not filtered
 
           const res = await fetch(url);
           if (res.ok) {
@@ -187,6 +198,23 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
         {/* Filters Section */}
         <div className="flex flex-wrap gap-2 mt-4 justify-center">
+            
+            {/* Map Toggle - Only visible when searching and has results */}
+            {searchTerm && matchingOficios.length > 0 && (
+                <button
+                    onClick={() => setShowMap(!showMap)}
+                    className={cn(
+                        "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                        showMap
+                            ? "bg-secondary text-secondary-foreground border-secondary shadow-md" 
+                            : "bg-foreground text-background hover:opacity-90 border-transparent shadow-md"
+                    )}
+                >
+                    {showMap ? <ListIcon className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
+                    {showMap ? "Ver Lista" : "Ver Mapa"}
+                </button>
+            )}
+
             {/* Distance Filter (Toggle) */}
             <button
                 onClick={() => setIsNear(!isNear)}
@@ -271,7 +299,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       <div className="space-y-4">
         
         {searchTerm && (matchingOficios.length > 0 || filteredGroups.length > 0) ? (
-            <Accordion type="multiple" defaultValue={["categories", "professionals", "products"]} className="space-y-4">
+            showMap ? (
+                // MAP VIEW GLOBAL
+                <div className="animate-in fade-in zoom-in-95 duration-300">
+                    <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
+                </div>
+            ) : (
+                <Accordion type="multiple" defaultValue={["categories", "professionals", "products"]} className="space-y-4">
 
                 {/* 1. Categorías Coincidentes */}
                 {filteredGroups.length > 0 && (
@@ -433,6 +467,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 })()}
 
             </Accordion>
+            )
         ) : (
             // VISTA ORIGINAL (SIN BÚSQUEDA)
             filteredGroups.map(({ groupName, cats }) => {
