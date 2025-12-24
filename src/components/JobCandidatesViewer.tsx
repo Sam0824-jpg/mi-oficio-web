@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Mail, FileText, Download, Check, X, Loader2, ArrowLeft } from "lucide-react";
 import { optimizeImage } from "@/lib/utils";
+import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
 
 interface Application {
   id: number;
@@ -142,37 +143,7 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
                                             </div>
                                         </div>
                                      ) : app.fileUrl ? (
-                                        <div className="text-center">
-                                            {/* Preview Logic */}
-                                            {app.fileUrl.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
-                                                <div className="relative w-full rounded-lg overflow-hidden border mb-4">
-                                                    <img 
-                                                        src={optimizeImage(app.fileUrl, 800)} 
-                                                        alt="Documento Adjunto" 
-                                                        className="w-full h-auto object-contain max-h-[500px]" 
-                                                    />
-                                                </div>
-                                            ) : app.fileUrl.match(/\.pdf$/i) ? (
-                                                <div className="w-full h-[500px] mb-4 border rounded-lg overflow-hidden bg-muted">
-                                                    <iframe 
-                                                        src={app.fileUrl} 
-                                                        className="w-full h-full" 
-                                                        title="Vista previa del PDF"
-                                                    />
-                                                </div>
-                                            ) : (
-                                                <div className="bg-muted p-4 rounded-lg mb-4">
-                                                    <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
-                                                    <p className="text-sm font-medium">Vista previa no disponible</p>
-                                                </div>
-                                            )}
-
-                                            <Button asChild>
-                                                <a href={app.fileUrl} target="_blank" rel="noopener noreferrer">
-                                                    <Download className="mr-2 h-4 w-4" /> Download Original
-                                                </a>
-                                            </Button>
-                                        </div>
+                                        <ApplicationFilePreview url={app.fileUrl} />
                                      ) : <p className="text-red-500 text-sm">Error en datos de solicitud</p>}
                                 </div>
                             </DialogContent>
