@@ -255,7 +255,7 @@ export default function SearchResultsPage() {
             ) : showMap ? (
                 // MAP VIEW
                 <div className="animate-in fade-in zoom-in-95 duration-300">
-                    <BusinessMap businesses={results} />
+                    <BusinessMap businesses={results} userLocation={userLocation} />
                 </div>
             ) : (
                 // LIST VIEW

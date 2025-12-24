@@ -27,56 +27,73 @@ interface BusinessMapProps {
     longitud: number | null;
     distance?: number | null;
   }[];
+  userLocation?: { lat: number, lng: number } | null;
 }
 
-// Custom Marker Icon
+// Custom Marker Icon (Business)
 const customIcon = L.divIcon({
   className: 'custom-business-marker',
   html: `
-    <div class="relative flex items-center justify-center transform -translate-x-1/2 -translate-y-full hover:scale-110 transition-transform cursor-pointer">
-      <div class="relative z-10">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#0f172a" class="drop-shadow-xl" stroke="white" stroke-width="1.5">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-          <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
-        </svg>
-      </div>
+    <div style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#0f172a" stroke="white" stroke-width="1.5">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+        <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
+      </svg>
     </div>
   `,
-  iconSize: [0, 0],
-  iconAnchor: [0, 0],
-  popupAnchor: [0, -40]
+  iconSize: [48, 48],
+  iconAnchor: [24, 48],
+  popupAnchor: [0, -48]
+});
+
+// Custom Marker Icon (User Location - Blue Dot)
+const userIcon = L.divIcon({
+    className: 'user-location-marker',
+    html: `
+      <div class="relative flex items-center justify-center w-6 h-6">
+        <div class="absolute w-full h-full bg-blue-500/30 rounded-full animate-ping"></div>
+        <div class="relative w-4 h-4 bg-blue-600 border-2 border-white rounded-full shadow-md"></div>
+      </div>
+    `,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+    popupAnchor: [0, -12]
 });
 
 // Component to handle map bounds updates
-function MapEffect({ businesses }: { businesses: BusinessMapProps['businesses'] }) {
+function MapEffect({ businesses, userLocation }: { businesses: BusinessMapProps['businesses'], userLocation: BusinessMapProps['userLocation'] }) {
   const map = useMap();
 
   useEffect(() => {
-    if (businesses.length === 0) return;
-
     const validBusinesses = businesses.filter(b => b.latitud && b.longitud);
-    if (validBusinesses.length === 0) return;
+    const points: [number, number][] = validBusinesses.map(b => [b.latitud!, b.longitud!]);
 
-    const bounds = L.latLngBounds(
-        validBusinesses.map(b => [b.latitud!, b.longitud!])
-    );
+    if (userLocation) {
+        points.push([userLocation.lat, userLocation.lng]);
+    }
+
+    if (points.length === 0) return;
+
+    const bounds = L.latLngBounds(points);
     
     // Add padding to bounds
     map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
-  }, [businesses, map]);
+  }, [businesses, userLocation, map]);
 
   return null;
 }
 
-export function BusinessMap({ businesses }: BusinessMapProps) {
+export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
     const validBusinesses = useMemo(() => 
         businesses.filter(b => b.latitud && b.longitud), 
     [businesses]);
 
-    // Default center (Mexico City) if no businesses
-    const center: [number, number] = validBusinesses.length > 0 
-        ? [validBusinesses[0].latitud!, validBusinesses[0].longitud!]
-        : [19.4326, -99.1332];
+    // Default center logic: User Location -> First Business -> Mexico City
+    const center: [number, number] = userLocation 
+        ? [userLocation.lat, userLocation.lng]
+        : validBusinesses.length > 0 
+            ? [validBusinesses[0].latitud!, validBusinesses[0].longitud!]
+            : [19.4326, -99.1332];
 
     return (
         <div className="h-[600px] w-full rounded-3xl overflow-hidden border border-border/40 shadow-xl relative z-0">
@@ -92,6 +109,14 @@ export function BusinessMap({ businesses }: BusinessMapProps) {
                     url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                 />
                 
+                {/* User Location Marker */}
+                {userLocation && (
+                    <Marker position={[userLocation.lat, userLocation.lng]} icon={userIcon}>
+                         <Popup>Tu ubicación actual</Popup>
+                    </Marker>
+                )}
+                
+                {/* Business Markers */}
                 {validBusinesses.map((biz) => (
                     <Marker 
                         key={biz.id} 
@@ -123,7 +148,7 @@ export function BusinessMap({ businesses }: BusinessMapProps) {
                     </Marker>
                 ))}
 
-                <MapEffect businesses={businesses} />
+                <MapEffect businesses={businesses} userLocation={userLocation} />
             </MapContainer>
         </div>
     );
