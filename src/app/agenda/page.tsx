@@ -101,8 +101,8 @@ export default function AgendaPage() {
                                 key={idx} 
                                 onClick={() => setSelectedDate(day)}
                                 className={`
-                                    min-w-[70px] md:min-w-0 flex-1 snap-center shrink-0
-                                    group flex flex-col items-center justify-center py-5 md:py-6 rounded-[1.5rem] cursor-pointer transition-all duration-300 relative overflow-hidden
+                                    min-w-[50px] md:min-w-[60px] flex-1 snap-center shrink-0
+                                    group flex flex-col items-center justify-center py-6 md:py-8 rounded-full cursor-pointer transition-all duration-300 relative overflow-hidden
                                     ${isSelected ? 'bg-primary text-primary-foreground shadow-xl scale-110 z-10' : 'bg-card border shadow-sm hover:border-primary/50 hover:bg-accent hover:-translate-y-1'}
                                     ${isToday && !isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : ''}
                                 `}
