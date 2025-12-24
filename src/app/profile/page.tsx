@@ -174,40 +174,64 @@ export default function ProfilePage() {
            </div>
            
            {/* 'Agregar Perfil' - Left Side */}
-[
-  {
-    "AllowMultiple": false,
-    "StartLine": 177,
-    "EndLine": 183,
-    "TargetContent": "           {user?.role === 'OWNER' && (\n              <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap hidden md:flex\" asChild>\n                  <Link href=\"/profile/complete\">\n                      <Plus className=\"h-4 w-4\" /> Agregar Perfil\n                  </Link>\n              </Button>\n           )}",
-    "ReplacementContent": "           {user?.role === 'OWNER' && (\n            <DropdownMenu>\n                <DropdownMenuTrigger asChild>\n                    <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap hidden md:flex bg-background shadow-sm hover:shadow-md transition-all\">\n                        <MessageCircle className=\"h-4 w-4\" /> Mensajes\n                    </Button>\n                </DropdownMenuTrigger>\n                <DropdownMenuContent align=\"end\" className=\"w-56\">\n                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>\n                    <DropdownMenuSeparator />\n                    <DropdownMenuItem asChild>\n                        <Link href=\"/messages\" className=\"cursor-pointer flex items-center gap-2\">\n                            <User className=\"h-4 w-4\" />\n                            <span>Perfil Personal</span>\n                        </Link>\n                    </DropdownMenuItem>\n                    {oficios.map((oficio) => (\n                        <DropdownMenuItem key={oficio.id} asChild>\n                            <Link href={`/messages?oficioId=${oficio.id}`} className=\"cursor-pointer flex items-center gap-2\">\n                                <Briefcase className=\"h-4 w-4\" />\n                                <span>{oficio.titulo}</span>\n                            </Link>\n                        </DropdownMenuItem>\n                    ))}\n                </DropdownMenuContent>\n            </DropdownMenu>\n           )}"
-  },
-  {
-    "AllowMultiple": false,
-    "StartLine": 190,
-    "EndLine": 194,
-    "TargetContent": "                 <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap md:hidden\" asChild>\n                    <Link href=\"/profile/complete\">\n                        <Plus className=\"h-4 w-4\" /> Agregar Perfil\n                    </Link>\n                </Button>",
-    "ReplacementContent": "                <DropdownMenu>\n                    <DropdownMenuTrigger asChild>\n                        <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap md:hidden bg-background shadow-sm hover:shadow-md transition-all\">\n                            <MessageCircle className=\"h-4 w-4\" /> Mensajes\n                        </Button>\n                    </DropdownMenuTrigger>\n                    <DropdownMenuContent align=\"end\" className=\"w-56\">\n                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>\n                        <DropdownMenuSeparator />\n                        <DropdownMenuItem asChild>\n                            <Link href=\"/messages\" className=\"cursor-pointer flex items-center gap-2\">\n                                <User className=\"h-4 w-4\" />\n                                <span>Perfil Personal</span>\n                            </Link>\n                        </DropdownMenuItem>\n                        {oficios.map((oficio) => (\n                            <DropdownMenuItem key={oficio.id} asChild>\n                                <Link href={`/messages?oficioId=${oficio.id}`} className=\"cursor-pointer flex items-center gap-2\">\n                                    <Briefcase className=\"h-4 w-4\" />\n                                    <span>{oficio.titulo}</span>\n                                </Link>\n                            </DropdownMenuItem>\n                        ))}\n                    </DropdownMenuContent>\n                </DropdownMenu>"
-  },
-  {
-    "AllowMultiple": false,
-    "StartLine": 270,
-    "EndLine": 300,
-    "TargetContent": "            <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all\" asChild>\n                <Link href=\"/mis-postulaciones\">\n                    <Briefcase className=\"h-4 w-4\" /> Mis Postulaciones\n                </Link>\n            </Button>\n            <DropdownMenu>\n                <DropdownMenuTrigger asChild>\n                    <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all\">\n                        <MessageCircle className=\"h-4 w-4\" /> Mensajes\n                    </Button>\n                </DropdownMenuTrigger>\n                <DropdownMenuContent align=\"end\" className=\"w-56\">\n                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>\n                    <DropdownMenuSeparator />\n                    <DropdownMenuItem asChild>\n                        <Link href=\"/messages\" className=\"cursor-pointer flex items-center gap-2\">\n                            <User className=\"h-4 w-4\" />\n                            <span>Perfil Personal</span>\n                        </Link>\n                    </DropdownMenuItem>\n                    {oficios.map((oficio) => (\n                        <DropdownMenuItem key={oficio.id} asChild>\n                            <Link href={`/messages?oficioId=${oficio.id}`} className=\"cursor-pointer flex items-center gap-2\">\n                                <Briefcase className=\"h-4 w-4\" />\n                                <span>{oficio.titulo}</span>\n                            </Link>\n                        </DropdownMenuItem>\n                    ))}\n                </DropdownMenuContent>\n            </DropdownMenu>\n        </div>",
-    "ReplacementContent": "            <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all\" asChild>\n                <Link href=\"/profile/complete\">\n                    <Plus className=\"h-4 w-4\" /> Agregar Perfil\n                </Link>\n            </Button>\n            \n            <Button variant=\"outline\" size=\"sm\" className=\"rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all\" asChild>\n                <Link href=\"/mis-postulaciones\">\n                    <Briefcase className=\"h-4 w-4\" /> Mis Postulaciones\n                </Link>\n            </Button>\n        </div>"
-  }
-]
+           {user?.role === 'OWNER' && (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap hidden md:flex bg-background shadow-sm hover:shadow-md transition-all">
+                        <MessageCircle className="h-4 w-4" /> Mensajes
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            <span>Perfil Personal</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    {oficios.map((oficio) => (
+                        <DropdownMenuItem key={oficio.id} asChild>
+                            <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                <Briefcase className="h-4 w-4" />
+                                <span>{oficio.titulo}</span>
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+           )}
         </div>
 
         <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
              {/* Owner specific: Agenda */}
              {user?.role === 'OWNER' && (
                 <>
-                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:hidden" asChild>
-                    <Link href="/profile/complete">
-                        <Plus className="h-4 w-4" /> Agregar Perfil
-                    </Link>
-                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:hidden bg-background shadow-sm hover:shadow-md transition-all">
+                            <MessageCircle className="h-4 w-4" /> Mensajes
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                                <User className="h-4 w-4" />
+                                <span>Perfil Personal</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        {oficios.map((oficio) => (
+                            <DropdownMenuItem key={oficio.id} asChild>
+                                <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                    <Briefcase className="h-4 w-4" />
+                                    <span>{oficio.titulo}</span>
+                                </Link>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
                 <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
                     <Link href="/agenda">
                         <Calendar className="h-4 w-4" /> Agenda
@@ -284,35 +308,16 @@ export default function ProfilePage() {
       {user?.role === 'OWNER' && (
         <div className="flex justify-between gap-2">
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                <Link href="/profile/complete">
+                    <Plus className="h-4 w-4" /> Agregar Perfil
+                </Link>
+            </Button>
+            
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
                 <Link href="/mis-postulaciones">
                     <Briefcase className="h-4 w-4" /> Mis Postulaciones
                 </Link>
             </Button>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
-                        <MessageCircle className="h-4 w-4" /> Mensajes
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                            <User className="h-4 w-4" />
-                            <span>Perfil Personal</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    {oficios.map((oficio) => (
-                        <DropdownMenuItem key={oficio.id} asChild>
-                            <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                <Briefcase className="h-4 w-4" />
-                                <span>{oficio.titulo}</span>
-                            </Link>
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
         </div>
       )}
 
