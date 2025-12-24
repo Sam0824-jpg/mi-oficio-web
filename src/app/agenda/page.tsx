@@ -62,28 +62,33 @@ export default function AgendaPage() {
         }
 
         return (
-            <div className="space-y-6">
+            <div className="space-y-8">
                 {/* Visual Header for Calendar */}
-                <div className="flex justify-between items-center bg-card p-4 rounded-2xl border shadow-sm">
-                     <h2 className="text-xl font-bold capitalize flex items-center gap-2">
-                        <Calendar className="h-5 w-5 text-primary" />
-                        {format(selectedDate, 'MMMM yyyy', { locale: es })}
-                     </h2>
-                     <div className="flex items-center gap-1 bg-secondary/50 p-1 rounded-lg">
-                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-background" onClick={() => setSelectedDate(addDays(selectedDate, -7))}>
-                            <ChevronLeft className="h-4 w-4" />
+                <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                     <div>
+                        <h2 className="text-2xl font-bold capitalize flex items-center gap-2 text-foreground">
+                            {format(selectedDate, 'MMMM yyyy', { locale: es })}
+                        </h2>
+                        <p className="text-sm text-muted-foreground hidden md:block">
+                            Selecciona un día para ver tus servicios
+                        </p>
+                     </div>
+                     
+                     <div className="flex items-center gap-2 bg-card border shadow-sm p-1.5 rounded-xl">
+                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={() => setSelectedDate(addDays(selectedDate, -7))}>
+                            <ChevronLeft className="h-5 w-5" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-8 text-xs font-medium px-3 hover:bg-background" onClick={() => setSelectedDate(new Date())}>
+                        <Button variant="ghost" size="sm" className="h-9 text-xs font-semibold px-4 hover:bg-secondary rounded-lg uppercase tracking-wide" onClick={() => setSelectedDate(new Date())}>
                             Hoy
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-background" onClick={() => setSelectedDate(addDays(selectedDate, 7))}>
-                            <ChevronRight className="h-4 w-4" />
+                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={() => setSelectedDate(addDays(selectedDate, 7))}>
+                            <ChevronRight className="h-5 w-5" />
                         </Button>
                      </div>
                 </div>
 
                 {/* Days Strip */}
-                <div className="grid grid-cols-7 gap-2 md:gap-4">
+                <div className="grid grid-cols-7 gap-3 md:gap-6">
                     {weekDays.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
@@ -95,20 +100,20 @@ export default function AgendaPage() {
                                 key={idx} 
                                 onClick={() => setSelectedDate(day)}
                                 className={`
-                                    group flex flex-col items-center justify-center py-4 rounded-2xl cursor-pointer transition-all duration-300 relative overflow-hidden
-                                    ${isSelected ? 'bg-primary text-primary-foreground shadow-lg scale-105 ring-2 ring-primary ring-offset-2' : 'bg-card border hover:border-primary/50 hover:bg-accent'}
-                                    ${isToday && !isSelected ? 'border-primary/50 bg-primary/5' : ''}
+                                    group flex flex-col items-center justify-center py-5 md:py-6 rounded-[1.5rem] cursor-pointer transition-all duration-300 relative overflow-hidden
+                                    ${isSelected ? 'bg-primary text-primary-foreground shadow-xl scale-110 z-10' : 'bg-card border shadow-sm hover:border-primary/50 hover:bg-accent hover:-translate-y-1'}
+                                    ${isToday && !isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : ''}
                                 `}
                             >
-                                <span className={`text-[10px] uppercase font-bold tracking-wider mb-1 ${isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
-                                    {format(day, 'EEE', { locale: es })}
+                                <span className={`text-[10px] uppercase font-bold tracking-widest mb-1.5 ${isSelected ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
+                                    {format(day, 'EEE', { locale: es }).slice(0, 3)}
                                 </span>
-                                <span className={`text-xl font-bold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}>
+                                <span className={`text-xl md:text-2xl font-black ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}>
                                     {format(day, 'd')}
                                 </span>
                                 
                                 {/* Event Indicator Dots */}
-                                <div className="flex gap-1 mt-2 h-1.5">
+                                <div className="flex gap-1 mt-3 h-1.5">
                                     {hasEvents && (
                                         <div className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-primary'}`} />
                                     )}
@@ -133,43 +138,45 @@ export default function AgendaPage() {
     return (
         <div className="min-h-screen bg-secondary/5 pb-20">
             {/* Header Background */}
-            <div className="bg-background border-b px-4 py-6 md:px-8 md:py-8 shadow-sm relative">
-                <div className="container mx-auto max-w-6xl">
+            <div className="bg-background border-b px-4 pt-8 pb-12 md:px-8 md:pt-10 md:pb-16 shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+                
+                <div className="container mx-auto max-w-6xl relative z-10">
                     <div className="flex items-center gap-4 mb-2">
-                        <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary" asChild>
-                            <Link href="/profile"><ArrowLeft className="h-6 w-6" /></Link>
+                        <Button variant="outline" size="icon" className="h-10 w-10 rounded-full bg-background/50 backdrop-blur border-border hover:bg-secondary" asChild>
+                            <Link href="/profile"><ArrowLeft className="h-5 w-5" /></Link>
                         </Button>
                         <div>
-                             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-                                Agenda Profesional
+                             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+                                Agenda
                              </h1>
-                             <p className="text-muted-foreground text-sm md:text-base">
-                                Administra tus citas y organiza tu tiempo
+                             <p className="text-muted-foreground text-sm md:text-base font-medium">
+                                Gestiona tu tiempo profesional
                              </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="container mx-auto p-4 md:p-8 max-w-6xl space-y-8 -mt-6">
-                <div className="grid lg:grid-cols-12 gap-6 md:gap-8">
+            <div className="container mx-auto p-4 md:p-8 max-w-6xl space-y-8 -mt-8">
+                <div className="grid lg:grid-cols-12 gap-8">
                     
                     {/* LEFT COLUMN: Calendar (Week View) */}
-                    <div className="lg:col-span-8 space-y-6">
+                    <div className="lg:col-span-8 space-y-8">
                          {renderWeekView()}
 
                          {/* Quick Stats or Tips Area (Optional) */}
-                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            <Card className="bg-primary/5 border-primary/10 shadow-none">
-                                <CardContent className="p-4 flex flex-col items-center text-center justify-center h-full">
-                                    <span className="text-2xl font-bold text-primary">{services.filter(s => isSameDay(new Date(s.scheduledDate), new Date())).length}</span>
-                                    <span className="text-xs text-muted-foreground font-medium uppercase mt-1">Citas Hoy</span>
+                         <div className="grid grid-cols-2 gap-4">
+                            <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-none shadow-sm hover:shadow-md transition-all">
+                                <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
+                                    <span className="text-3xl font-black text-primary">{services.filter(s => isSameDay(new Date(s.scheduledDate), new Date())).length}</span>
+                                    <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Citas Hoy</span>
                                 </CardContent>
                             </Card>
-                            <Card className="bg-orange-500/5 border-orange-500/10 shadow-none">
-                                <CardContent className="p-4 flex flex-col items-center text-center justify-center h-full">
-                                    <span className="text-2xl font-bold text-orange-600">{services.length}</span>
-                                    <span className="text-xs text-muted-foreground font-medium uppercase mt-1">Total Mes</span>
+                            <Card className="bg-gradient-to-br from-orange-500/5 to-orange-500/10 border-none shadow-sm hover:shadow-md transition-all">
+                                <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
+                                    <span className="text-3xl font-black text-orange-600">{services.length}</span>
+                                    <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Total Mes</span>
                                 </CardContent>
                             </Card>
                          </div>
