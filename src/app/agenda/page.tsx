@@ -80,7 +80,7 @@ export default function AgendaPage() {
                             <ChevronLeft className="h-5 w-5" />
                         </Button>
                         <Button variant="ghost" size="sm" className="h-9 text-xs font-semibold px-4 hover:bg-secondary rounded-lg uppercase tracking-wide" onClick={handleToday}>
-                            Hoy
+                            MES
                         </Button>
                         <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={handleNextMonth}>
                             <ChevronRight className="h-5 w-5" />
@@ -89,7 +89,7 @@ export default function AgendaPage() {
                 </div>
 
                 {/* Days Strip (Month Carousel) */}
-                <div className="flex w-full overflow-x-auto pb-4 gap-3 md:gap-6 snap-x scrollbar-hide max-w-[calc(100vw-2rem)] md:max-w-full">
+                <div className="flex w-full overflow-x-auto pb-4 gap-2 md:gap-4 snap-x scrollbar-hide">
                     {daysInMonth.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
@@ -101,8 +101,8 @@ export default function AgendaPage() {
                                 key={idx} 
                                 onClick={() => setSelectedDate(day)}
                                 className={`
-                                    min-w-[50px] md:min-w-[60px] flex-1 snap-center shrink-0
-                                    group flex flex-col items-center justify-center py-6 md:py-8 rounded-full cursor-pointer transition-all duration-300 relative overflow-hidden
+                                    min-w-[45px] md:min-w-[55px] flex-1 snap-center shrink-0
+                                    group flex flex-col items-center justify-center py-8 md:py-10 rounded-full cursor-pointer transition-all duration-300 relative overflow-hidden
                                     ${isSelected ? 'bg-primary text-primary-foreground shadow-xl scale-110 z-10' : 'bg-card border shadow-sm hover:border-primary/50 hover:bg-accent hover:-translate-y-1'}
                                     ${isToday && !isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : ''}
                                 `}
