@@ -107,8 +107,23 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           
           if (sort !== 'none') url += `&sort=${sort}`;
           if (isOpen) url += `&open=true`;
-          if (isNear && userLocation) url += `&maxDistance=10&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
-          else if (sort === 'distance' && userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`; // Fallback if sort but not filtered
+          
+          // Soft Sort for "Mas Cerca" (Sort by distance, don't filter hard)
+          if (isNear && userLocation) {
+              // Override sort to distance if "Mas Cerca" is active
+              // Or append it? API only handles one sort.
+              // Let's assume "Mas Cerca" overrides other sorts for now, or use it as sort param.
+              if (sort === 'none') url += `&sort=distance`; 
+              // If sort is already set (e.g. Price), we might want to respect that. 
+              // But user explicitly clicked "Mas Cerca".
+              // Let's start by just adding userLat/Lon so distance is calc'd.
+              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
+               // If we want it to SORT by distance, we need sort=distance.
+               // Currently "Mas Cerca" is a toggle.
+               if (!url.includes('sort=')) url += `&sort=distance`;
+          } else if (sort === 'distance' && userLocation) { 
+              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`; 
+          }
 
           const res = await fetch(url);
           if (res.ok) {
@@ -364,7 +379,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                         <AccordionTrigger className="px-6 hover:no-underline py-4">
                             <div className="flex items-center gap-3">
                                 <Briefcase className="h-5 w-5 text-primary" />
-                                <span className="text-lg font-bold text-left">Profesionales / Negocios</span>
+                                <span className="text-lg font-bold text-left">Oficios / Servicios</span>
                                 <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
                                     {professionalsToDisplay.length}
                                 </span>

@@ -44,12 +44,12 @@ export async function GET(req: Request) {
     try {
         // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const whereClause: any = {};
         
-        if (isOpen) {
-            whereClause.isOpen = true;
-        }
-
+        // REMOVED: isOpen strict filter to allow "Soft Sort" (Open items first)
+        
         if (categorySlug) {
             whereClause.categories = {
                 some: { slug: categorySlug },
@@ -118,6 +118,7 @@ export async function GET(req: Request) {
         // 4. Aplicar ordenamiento avanzado (ORDER BY)
         let sortedOficios: OficioWithDistance[] = filteredOficios;
 
+        // Apply primary sort
         switch (sort) {
             case 'rating':
                 sortedOficios.sort((a, b) => b.avgRating - a.avgRating);
@@ -147,6 +148,15 @@ export async function GET(req: Request) {
                 // Ya tenemos la distancia calculada, solo ordenar
                 sortedOficios.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
                 break;
+        }
+
+        // 5. Apply Soft Sorts (Reorder "matching" items to top)
+        // If "Open Now" is active, move open items to top
+        if (isOpen) {
+             sortedOficios.sort((a, b) => {
+                if (a.isOpen === b.isOpen) return 0;
+                return a.isOpen ? -1 : 1;
+             });
         }
 
         // 5. Formatear la respuesta
