@@ -155,36 +155,32 @@ export default function Home() {
               ) : (
                 posts.map((post) => (
                   <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-                    <CardHeader className="flex flex-row items-center gap-4 pb-3">
-                      <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
+                    <CardHeader className="flex flex-row items-start gap-3 pb-0">
+                      <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden mt-1">
                         {post.oficio?.logo ? (
                             <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
                         ) : (
                             <div className="flex items-center justify-center w-full h-full bg-muted text-muted-foreground">
-                                <User className="h-6 w-6" />
+                                <User className="h-5 w-5" />
                             </div>
                         )}
                       </div>
-                      <div className="flex flex-col flex-1">
-                        {/* 1. Nombre de la empresa (Titulo del Oficio) */}
-                        <h3 className="font-bold text-lg leading-tight text-primary">
-                            {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
-                        </h3>
-                        {/* 2. Nombre del profesional */}
-                        <div className="flex items-center justify-between w-full">
-                            <span className="text-sm text-muted-foreground font-medium">
-                                {post.author.name}
-                            </span>
-                            
-                            {/* Subscribe Button */}
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                             {/* 1. Nombre de la empresa (Titulo del Oficio) */}
+                            <h3 className="font-bold text-base leading-tight text-primary truncate pr-2">
+                                {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
+                            </h3>
+                             {/* Subscribe Button */}
                             {post.oficio?.id && (
-                                <div onClick={(e) => e.stopPropagation()}>
+                                <div onClick={(e) => e.stopPropagation()} className="shrink-0 -mt-1">
                                     <SubscribeButton oficioId={post.oficio.id} />
                                 </div>
                             )}
                         </div>
-                        <span className="text-xs text-muted-foreground/70 flex items-center gap-1 mt-1">
-                           <Clock className="h-3 w-3" /> {new Date(post.createdAt).toLocaleDateString()}
+                        
+                        <span className="text-[10px] text-muted-foreground/70 flex items-center gap-1">
+                           <Clock className="h-2.5 w-2.5" /> {new Date(post.createdAt).toLocaleDateString()}
                         </span>
                       </div>
 
@@ -203,13 +199,15 @@ export default function Home() {
                           )}
                       </div>
                     </CardHeader>
-                    <CardContent className="pb-4 space-y-4">
+                    <CardContent className="pb-3 pt-2 space-y-2">
                       {/* 3. Texto de descripcion */}
-                      <ExpandableText content={post.content} maxLength={150} />
+                      <div className="text-sm leading-snug">
+                          <ExpandableText content={post.content} maxLength={150} />
+                      </div>
                       
                       {/* 4. Imagen de publicidad */}
                       {post.imageUrl && (
-                        <div className="rounded-xl overflow-hidden border border-border/50 bg-secondary/10">
+                        <div className="rounded-lg overflow-hidden border border-border/50 bg-secondary/10">
                           <img 
                             src={post.imageUrl} 
                             alt="Publicidad" 
