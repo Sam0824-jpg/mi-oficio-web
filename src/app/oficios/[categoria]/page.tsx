@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, MapPin, Star, Filter, ChevronDown } from 'lucide-react';
+import { Search, MapPin, Star, Filter, ChevronDown, DollarSign } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { normalizeText } from "@/lib/utils";
@@ -203,7 +203,7 @@ export default function SearchResultsPage() {
                     </button>
 
                     {[
-                        { id: 'rating_price', label: 'Mejor Precio', icon: null },
+                        { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
                         { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                         { id: 'rating', label: 'Mejor Calificación', icon: Star },
                     ].map((filter) => (

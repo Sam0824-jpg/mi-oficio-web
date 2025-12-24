@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag, DollarSign } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
@@ -201,7 +201,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             </button>
 
             {[
-                { id: 'rating_price', label: 'Mejor Precio', icon: null },
+                { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
                 { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                 { id: 'rating', label: 'Mejor Calificación', icon: Star },
             ].map((filter) => (
