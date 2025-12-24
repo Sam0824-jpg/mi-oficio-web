@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { format, startOfWeek, addDays, isSameDay } from "date-fns";
+import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, addMonths } from "date-fns";
 import { es } from "date-fns/locale";
 
 interface ScheduledService {
@@ -52,14 +52,15 @@ export default function AgendaPage() {
         }
     }, [status, router]);
 
-    // Timeline / Modern Week View
+    // Timeline / Month Carousel View
     const renderWeekView = () => {
-        const startDate = startOfWeek(selectedDate, { weekStartsOn: 1 }); // Monday start
-        const weekDays = [];
+        const monthStart = startOfMonth(selectedDate);
+        const monthEnd = endOfMonth(selectedDate);
+        const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
-        for (let i = 0; i < 7; i++) {
-            weekDays.push(addDays(startDate, i));
-        }
+        const handlePrevMonth = () => setSelectedDate(addMonths(selectedDate, -1));
+        const handleNextMonth = () => setSelectedDate(addMonths(selectedDate, 1));
+        const handleToday = () => setSelectedDate(new Date());
 
         return (
             <div className="space-y-8">
@@ -75,21 +76,21 @@ export default function AgendaPage() {
                      </div>
                      
                      <div className="flex items-center gap-2 bg-card border shadow-sm p-1.5 rounded-xl">
-                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={() => setSelectedDate(addDays(selectedDate, -7))}>
+                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={handlePrevMonth}>
                             <ChevronLeft className="h-5 w-5" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-9 text-xs font-semibold px-4 hover:bg-secondary rounded-lg uppercase tracking-wide" onClick={() => setSelectedDate(new Date())}>
+                        <Button variant="ghost" size="sm" className="h-9 text-xs font-semibold px-4 hover:bg-secondary rounded-lg uppercase tracking-wide" onClick={handleToday}>
                             Hoy
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={() => setSelectedDate(addDays(selectedDate, 7))}>
+                        <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-secondary rounded-lg" onClick={handleNextMonth}>
                             <ChevronRight className="h-5 w-5" />
                         </Button>
                      </div>
                 </div>
 
-                {/* Days Strip */}
-                <div className="grid grid-cols-7 gap-3 md:gap-6">
-                    {weekDays.map((day, idx) => {
+                {/* Days Strip (Month Carousel) */}
+                <div className="flex overflow-x-auto pb-4 gap-3 md:gap-6 snap-x px-1 -mx-1 scrollbar-hide">
+                    {daysInMonth.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
                         const isToday = isSameDay(day, new Date());
@@ -100,6 +101,7 @@ export default function AgendaPage() {
                                 key={idx} 
                                 onClick={() => setSelectedDate(day)}
                                 className={`
+                                    min-w-[70px] md:min-w-0 flex-1 snap-center shrink-0
                                     group flex flex-col items-center justify-center py-5 md:py-6 rounded-[1.5rem] cursor-pointer transition-all duration-300 relative overflow-hidden
                                     ${isSelected ? 'bg-primary text-primary-foreground shadow-xl scale-110 z-10' : 'bg-card border shadow-sm hover:border-primary/50 hover:bg-accent hover:-translate-y-1'}
                                     ${isToday && !isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : ''}
