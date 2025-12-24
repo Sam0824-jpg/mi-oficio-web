@@ -55,13 +55,51 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
   const [isSearchingOficios, setIsSearchingOficios] = useState(false);
 
+  // Filter State
+  const [sort, setSort] = useState('none');
+  const [isOpen, setIsOpen] = useState(false);
+  const [isNear, setIsNear] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
+
+  // Get User Location
+  useEffect(() => {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setUserLocation({
+                    lat: position.coords.latitude,
+                    lon: position.coords.longitude,
+                });
+            },
+            (error) => console.error("Error getting location:", error)
+        );
+    }
+  }, []);
+
   // Search Effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
-      if (searchTerm.length >= 1) { // Changed to allow even 1 char if user wants, or at least 2. Let's do >= 1 for maximum responsiveness, or >= 2. User input "SD" is 2.
+      // Allow search if term is present OR if filters are active (e.g. Near Me)
+      // But primary use case in this component is text search. 
+      // User requested "filters for when I search". So typically requires a term?
+      // Actually, standard behavior: if I click "Near Me" I might expect everything near me.
+      // But without a category or query, "everything near me" is huge.
+      // Let's keep the requirement: "searchTerm.length >= 1" OR maybe just apply filters if present?
+      // For now, let's Stick to requiring a term to show distinct results, unless user explicitly wants to browse all.
+      // However, "CategoryList" shows Categories by default. The "Search" reveals professionals.
+      // So filtering makes sense primarily when searching.
+      
+      if (searchTerm.length >= 1) { 
         setIsSearchingOficios(true);
         try {
-          const res = await fetch(`/api/search?query=${encodeURIComponent(searchTerm)}`);
+          let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
+          
+          if (sort !== 'none') url += `&sort=${sort}`;
+          if (isOpen) url += `&open=true`;
+          if (isNear && userLocation) url += `&maxDistance=10&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
+          else if (sort === 'distance' && userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`; // Fallback if sort but not filtered
+
+          const res = await fetch(url);
           if (res.ok) {
             const data = await res.json();
             setMatchingOficios(data);
@@ -77,7 +115,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
+  }, [searchTerm, sort, isOpen, isNear, userLocation]);
 
   // Load recents from localStorage on mount
   useEffect(() => {
@@ -133,7 +171,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Buscar una categoría..."
+              placeholder="Buscar una categoría, profesional o servicio..."
               className="w-full pl-12 pr-4 py-4 rounded-full border border-border/40 bg-secondary/30 text-foreground placeholder:text-muted-foreground/70 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all text-base"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -145,6 +183,55 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           >
             Buscar
           </button>
+        </div>
+
+        {/* Filters Section */}
+        <div className="flex flex-wrap gap-2 mt-4 justify-center">
+            {/* Distance Filter (Toggle) */}
+            <button
+                onClick={() => setIsNear(!isNear)}
+                className={cn(
+                    "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                    isNear 
+                        ? "bg-primary text-primary-foreground border-primary shadow-md" 
+                        : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                )}
+            >
+                <MapPin className="h-3.5 w-3.5" /> Más Cerca
+            </button>
+
+            {[
+                { id: 'rating_price', label: 'Más Barato', icon: null },
+                { id: 'quality_price', label: 'Calidad-Precio', icon: null },
+                { id: 'rating', label: 'Mejor Calificación', icon: Star },
+            ].map((filter) => (
+                <button
+                    key={filter.id}
+                    onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
+                    className={cn(
+                        "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                        sort === filter.id 
+                            ? "bg-primary text-primary-foreground border-primary shadow-md" 
+                            : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                    )}
+                >
+                    {filter.icon && <filter.icon className="h-3.5 w-3.5" />}
+                    {filter.label}
+                </button>
+            ))}
+            
+            {/* Open Now Filter (Independent) */}
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className={cn(
+                    "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                    isOpen 
+                        ? "bg-green-600 text-white border-green-600 shadow-md" 
+                        : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                )}
+            >
+                Abierto Ahora
+            </button>
         </div>
       </div>
 
