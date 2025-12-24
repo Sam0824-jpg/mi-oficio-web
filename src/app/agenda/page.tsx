@@ -88,7 +88,7 @@ export default function AgendaPage() {
                 </div>
 
                 {/* Days Strip */}
-                <div className="flex overflow-x-auto pb-4 gap-3 md:gap-6 snap-x px-1 -mx-1 scrollbar-hide">
+                <div className="grid grid-cols-7 gap-3 md:gap-6">
                     {weekDays.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
@@ -100,7 +100,6 @@ export default function AgendaPage() {
                                 key={idx} 
                                 onClick={() => setSelectedDate(day)}
                                 className={`
-                                    min-w-[70px] md:min-w-0 flex-1 snap-center
                                     group flex flex-col items-center justify-center py-5 md:py-6 rounded-[1.5rem] cursor-pointer transition-all duration-300 relative overflow-hidden
                                     ${isSelected ? 'bg-primary text-primary-foreground shadow-xl scale-110 z-10' : 'bg-card border shadow-sm hover:border-primary/50 hover:bg-accent hover:-translate-y-1'}
                                     ${isToday && !isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : ''}
