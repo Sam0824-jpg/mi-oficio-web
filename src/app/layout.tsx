@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, Search, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
 
 const geistSans = Geist({
