@@ -29,6 +29,10 @@ export const metadata: Metadata = {
   description: "Encuentra y publica servicios en tu ciudad",
   // Icons are handled by file-based metadata (icon.tsx, apple-icon.tsx)
   manifest: '/manifest.json',
+  icons: {
+    icon: '/3.png',
+    apple: '/3.png',
+  },
   openGraph: {
     title: "FyNe - Find your need",
     description: "Encuentra y publica servicios en tu ciudad",
@@ -36,8 +40,8 @@ export const metadata: Metadata = {
     siteName: "FyNe",
     images: [
       {
-        url: '/icon-light.png',
-        width: 800,
+        url: '/3.png',
+        width: 800, // Approximate
         height: 800,
         alt: 'FyNe Logo',
       },
