@@ -368,9 +368,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 
                 {/* 2. Profesionales / Negocios */}
                 {(() => {
-                    const professionalsToDisplay = matchingOficios.filter(oficio => 
-                        normalizeText(oficio.titulo).includes(normalizeText(searchTerm))
-                    );
+                    // API already filters by relevance (Title, Description, Category, Product)
+                    // So we display all matching oficios returned by the server.
+                    const professionalsToDisplay = matchingOficios;
 
                     if (professionalsToDisplay.length === 0) return null;
 
