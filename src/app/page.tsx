@@ -155,8 +155,8 @@ export default function Home() {
               ) : (
                 posts.map((post) => (
                   <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-                    <CardHeader className="flex flex-row items-start gap-3 pb-0">
-                      <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden mt-1">
+                    <CardHeader className="flex flex-row items-center gap-3 pb-0">
+                      <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
                         {post.oficio?.logo ? (
                             <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
                         ) : (
