@@ -184,7 +184,8 @@ export default function PublicProfilePage() {
                 </div>
 
                 {/* Fila 2: Ratings y Botón */}
-                <div className="space-y-4">
+                {/* Fila 2: Ratings y Botón */}
+                <div className="flex flex-col gap-4 items-start w-full">
                     {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
                         <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-1 rounded-md text-sm">
@@ -203,9 +204,7 @@ export default function PublicProfilePage() {
                         </div>
                     )}
                     
-                    <div>
-                        <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8 w-fit" />
-                    </div>
+                    <SubscribeButton oficioId={oficio.id} variant="full" className="rounded-full px-8 w-fit" />
                 </div>
              </div>
           </CardHeader>
