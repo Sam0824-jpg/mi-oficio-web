@@ -203,7 +203,7 @@ export default function ProfilePage() {
            )}
         </div>
 
-        <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
+        <div className="flex gap-2 items-center w-full md:w-auto justify-start md:justify-end">
              {/* Owner specific: Agenda */}
              {user?.role === 'OWNER' && (
                 <>
@@ -232,7 +232,7 @@ export default function ProfilePage() {
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:ml-0" asChild>
                     <Link href="/agenda">
                         <Calendar className="h-4 w-4" /> Agenda
                     </Link>
@@ -306,7 +306,7 @@ export default function ProfilePage() {
       </Card>
 
       {user?.role === 'OWNER' && (
-        <div className="flex justify-between gap-2">
+        <div className="flex justify-start gap-3 flex-wrap">
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
                 <Link href="/profile/complete">
                     <Plus className="h-4 w-4" /> Agregar Perfil
