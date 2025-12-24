@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { sendNewPostEmail } from "@/lib/email";
 
 // GET: Fetch all posts
 export async function GET() {
@@ -79,6 +80,34 @@ export async function POST(req: Request) {
         oficioId // Save the selected profile ID
       }
     });
+
+    // Notify Followers
+    if (oficioId) {
+       (async () => {
+          try {
+             const oficio = await prisma.oficio.findUnique({ where: { id: oficioId }, select: { titulo: true } });
+             if (!oficio) return;
+
+             const followers = await prisma.follow.findMany({
+                where: { 
+                   oficioId,
+                   notifyPosts: true
+                },
+                include: {
+                   user: { select: { email: true } }
+                }
+             });
+
+             const emailPromises = followers
+                .filter(f => f.user.email) // Ensure email exists
+                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id));
+             
+             await Promise.allSettled(emailPromises);
+          } catch (err) {
+             console.error("Error sending post notifications:", err);
+          }
+       })();
+    }
 
     return NextResponse.json(post, { status: 201 });
   } catch (error) {

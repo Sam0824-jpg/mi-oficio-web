@@ -130,3 +130,27 @@ export async function sendNewMessageEmail(to: string, senderName: string, messag
   const html = getHtmlTemplate('¡Tienes un mensaje nuevo!', body, `${APP_URL}/messages`, 'Ir al Chat');
   return sendEmail({ to, subject, html });
 }
+
+export async function sendNewPostEmail(to: string, oficioName: string, postPreview: string, postId: number) {
+  const subject = `Nueva publicación de ${oficioName}`;
+  const body = `
+    <p><strong>${oficioName}</strong> ha compartido una nueva actualización:</p>
+    <div class="quote">
+      ${postPreview.length > 100 ? postPreview.substring(0, 100) + '...' : postPreview}
+    </div>
+    <p>Entra para verla completa e interactuar.</p>
+  `;
+  const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}/posts/${postId}`, 'Ver Publicación');
+  return sendEmail({ to, subject, html });
+}
+
+export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: string, jobId: number) {
+  const subject = `Nueva vacante en ${oficioName}: ${jobTitle}`;
+  const body = `
+    <p><strong>${oficioName}</strong> está buscando talento:</p>
+    <h2>${jobTitle}</h2>
+    <p>Si cumples con el perfil, no dudes en postularte.</p>
+  `;
+  const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante'); // Directing to main job board or specific job if detail page exists
+  return sendEmail({ to, subject, html });
+}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { sendNewJobEmail } from "@/lib/email";
 
 const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
 
@@ -117,6 +118,29 @@ export async function POST(req: Request) {
         oficioId: userOficio.id
       }
     });
+
+    // Notify Followers
+    (async () => {
+        try {
+            const followers = await prisma.follow.findMany({
+                where: { 
+                    oficioId: userOficio.id,
+                    notifyJobs: true
+                },
+                include: {
+                    user: { select: { email: true } }
+                }
+            });
+
+            const emailPromises = followers
+                .filter(f => f.user.email)
+                .map(f => sendNewJobEmail(f.user.email, userOficio.titulo, titulo, vacante.id));
+            
+            await Promise.allSettled(emailPromises);
+        } catch (err) {
+            console.error("Error sending job notifications:", err);
+        }
+    })();
 
     return NextResponse.json(vacante, { status: 201 });
   } catch (error) {
