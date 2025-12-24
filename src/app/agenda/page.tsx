@@ -89,7 +89,7 @@ export default function AgendaPage() {
                 </div>
 
                 {/* Days Strip (Month Carousel) */}
-                <div className="flex w-full overflow-x-auto pb-4 gap-3 md:gap-6 snap-x scrollbar-hide">
+                <div className="flex w-full overflow-x-auto pb-4 gap-3 md:gap-6 snap-x scrollbar-hide max-w-[calc(100vw-2rem)] md:max-w-full">
                     {daysInMonth.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
@@ -164,7 +164,7 @@ export default function AgendaPage() {
                 <div className="grid lg:grid-cols-12 gap-8">
                     
                     {/* LEFT COLUMN: Calendar (Week View) */}
-                    <div className="lg:col-span-8 space-y-8">
+                    <div className="lg:col-span-8 space-y-8 min-w-0">
                          {renderWeekView()}
 
                          {/* Quick Stats or Tips Area (Optional) */}
