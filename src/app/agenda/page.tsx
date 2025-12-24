@@ -158,7 +158,7 @@ export default function AgendaPage() {
                 </div>
             </div>
 
-            <div className="container mx-auto p-4 md:p-8 max-w-6xl space-y-8 -mt-8">
+            <div className="container mx-auto p-4 md:p-8 max-w-6xl space-y-8">
                 <div className="grid lg:grid-cols-12 gap-8">
                     
                     {/* LEFT COLUMN: Calendar (Week View) */}
