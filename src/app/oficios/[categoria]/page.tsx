@@ -45,7 +45,7 @@ export default function SearchResultsPage() {
     const [sort, setSort] = useState('none');
     const [query, setQuery] = useState('');
     const [showDropdown, setShowDropdown] = useState(false);
-    const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
+    const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [isNear, setIsNear] = useState(false);
     const [showMap, setShowMap] = useState(false);
@@ -56,7 +56,7 @@ export default function SearchResultsPage() {
                 (position) => {
                     setUserLocation({
                         lat: position.coords.latitude,
-                        lon: position.coords.longitude,
+                        lng: position.coords.longitude,
                     });
                 },
                 (error) => {
@@ -64,7 +64,7 @@ export default function SearchResultsPage() {
                 }
             );
         }
-    }, []);
+    },[]);
 
     const fetchResults = useCallback(async () => {
         setLoading(true);
@@ -72,7 +72,7 @@ export default function SearchResultsPage() {
         let url = `/api/search?category=${categorySlug}&sort=${sort}`;
         
         if (query) url += `&query=${query}`;
-        if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lon}`;
+        if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
         if (isOpen) url += `&open=true`;
         if (isNear) url += `&maxDistance=10`; // 10km radius for "Near me"
 
