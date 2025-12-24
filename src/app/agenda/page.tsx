@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User, ArrowLeft, Loader2 } from "lucide-react";
@@ -24,33 +25,32 @@ export default function AgendaPage() {
     const [loading, setLoading] = useState(true);
     const [selectedDate, setSelectedDate] = useState(new Date());
 
+    const { data: session, status } = useSession();
+
     useEffect(() => {
-        const fetchAgenda = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                 // For safety if token is missing, though middleware usually handles
-                 router.push('/login');
-                 return;
-            }
+        if (status === "unauthenticated") {
+            router.push('/login');
+            return;
+        }
 
-            try {
-                // Fetch scheduled services
-                const res = await fetch('/api/requests?role=owner&status=SCHEDULED', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    setServices(data.filter((s: any) => s.scheduledDate)); // Ensure date exists
+        if (status === "authenticated") {
+            const fetchAgenda = async () => {
+                try {
+                    // Fetch scheduled services (API uses session cookies)
+                    const res = await fetch('/api/requests?role=owner&status=SCHEDULED');
+                    if (res.ok) {
+                        const data = await res.json();
+                        setServices(data.filter((s: any) => s.scheduledDate)); 
+                    }
+                } catch (error) {
+                    console.error("Error loading agenda:", error);
+                } finally {
+                    setLoading(false);
                 }
-            } catch (error) {
-                console.error("Error loading agenda:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAgenda();
-    }, [router]);
+            };
+            fetchAgenda();
+        }
+    }, [status, router]);
 
     // Simple Weekly Calendar View
     const renderWeekView = () => {

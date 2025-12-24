@@ -201,7 +201,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             </button>
 
             {[
-                { id: 'rating_price', label: 'Más Barato', icon: null },
+                { id: 'rating_price', label: 'Mejor Precio', icon: null },
                 { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                 { id: 'rating', label: 'Mejor Calificación', icon: Star },
             ].map((filter) => (
