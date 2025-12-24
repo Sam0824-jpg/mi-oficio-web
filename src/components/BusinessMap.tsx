@@ -30,12 +30,12 @@ interface BusinessMapProps {
   userLocation?: { lat: number, lng: number } | null;
 }
 
-// Custom Marker Icon (Business)
+// Custom Marker Icon (Business) - Mercado Libre Style (Blue)
 const customIcon = L.divIcon({
   className: 'custom-business-marker',
   html: `
     <div style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));">
-      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#0f172a" stroke="white" stroke-width="1.5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="#009EE3" stroke="white" stroke-width="1.5">
         <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
         <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
       </svg>
@@ -51,8 +51,8 @@ const userIcon = L.divIcon({
     className: 'user-location-marker',
     html: `
       <div class="relative flex items-center justify-center w-6 h-6">
-        <div class="absolute w-full h-full bg-blue-500/30 rounded-full animate-ping"></div>
-        <div class="relative w-4 h-4 bg-blue-600 border-2 border-white rounded-full shadow-md"></div>
+        <div class="absolute w-full h-full bg-[#009EE3]/30 rounded-full animate-ping"></div>
+        <div class="relative w-4 h-4 bg-[#009EE3] border-2 border-white rounded-full shadow-md"></div>
       </div>
     `,
     iconSize: [24, 24],
@@ -103,10 +103,10 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                 scrollWheelZoom={true} 
                 style={{ height: "100%", width: "100%" }}
             >
-                {/* Modern clean tile layer (CartoDB Voyager) */}
+                {/* Modern clean tile layer (CartoDB Positron - Mercado Libre Style) */}
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                 />
                 
                 {/* User Location Marker */}
