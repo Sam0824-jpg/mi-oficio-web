@@ -168,7 +168,7 @@ export default function Home() {
                       <div className="flex flex-col flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                              {/* 1. Nombre de la empresa (Titulo del Oficio) */}
-                            <h3 className="font-bold text-base leading-tight text-primary truncate pr-2">
+                            <h3 className="font-bold text-base leading-tight text-primary truncate pr-2 mt-1">
                                 {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
                             </h3>
                              {/* Subscribe Button */}
