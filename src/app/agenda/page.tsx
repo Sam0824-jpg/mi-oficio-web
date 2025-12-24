@@ -89,7 +89,7 @@ export default function AgendaPage() {
                 </div>
 
                 {/* Days Strip (Month Carousel) */}
-                <div className="flex overflow-x-auto pb-4 gap-3 md:gap-6 snap-x px-1 -mx-1 scrollbar-hide">
+                <div className="flex w-full overflow-x-auto pb-4 gap-3 md:gap-6 snap-x scrollbar-hide">
                     {daysInMonth.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
                         const isSelected = isSameDay(day, selectedDate);
