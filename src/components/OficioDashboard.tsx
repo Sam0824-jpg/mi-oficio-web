@@ -621,7 +621,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     {uploadCategory ? (
                                         <div className="animate-in fade-in slide-in-from-right-4 duration-500">
                                             <ImageUpload 
-                                                value={(oficio.fotos || []).map(f => f.url)} 
+                                                value={(oficio.fotos || [])
+                                                    .filter((f: any) => (f.category || "WORK") === uploadCategory)
+                                                    .map(f => f.url)
+                                                } 
                                                 onChange={handleUpload} 
                                                 onRemove={(url) => {
                                                     const photo = oficio.fotos.find(f => f.url === url);
