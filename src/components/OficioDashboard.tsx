@@ -198,7 +198,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
         }
     };
 
-    const [uploadCategory, setUploadCategory] = useState("WORK");
+    const [uploadCategory, setUploadCategory] = useState("");
 
     const handleUpload = async (url: string | string[]) => {
         // ImageUpload component returns the new URL(s).
@@ -588,21 +588,28 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                         value={uploadCategory}
                                         onChange={(e) => setUploadCategory(e.target.value)}
                                     >
+                                        <option value="" disabled>Selecciona una opción...</option>
                                         <option value="WORK">Trabajos</option>
                                         <option value="MENU">Menús</option>
                                         <option value="CERTIFICATION">Certificaciones</option>
                                     </select>
                                 </div>
                                 <div className="flex-1">
-                                     <ImageUpload 
-                                        value={(oficio.fotos || []).map(f => f.url)} 
-                                        onChange={handleUpload} 
-                                        onRemove={(url) => {
-                                            const photo = oficio.fotos.find(f => f.url === url);
-                                            if (photo) handleDeletePhoto(photo.id);
-                                        }}
-                                        maxFiles={10}
-                                    />
+                                    {uploadCategory ? (
+                                        <ImageUpload 
+                                            value={(oficio.fotos || []).map(f => f.url)} 
+                                            onChange={handleUpload} 
+                                            onRemove={(url) => {
+                                                const photo = oficio.fotos.find(f => f.url === url);
+                                                if (photo) handleDeletePhoto(photo.id);
+                                            }}
+                                            maxFiles={10}
+                                        />
+                                    ) : (
+                                        <div className="h-10 border border-dashed rounded-md flex items-center justify-center text-sm text-muted-foreground bg-muted/50 px-4 cursor-not-allowed">
+                                            Primero elige una categoría ↖
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>

@@ -45,7 +45,7 @@ export async function POST(req: Request) {
         oficioId: parseInt(targetOficioId),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         category: (category as any) || "WORK"
-      }
+      } as any
     });
 
     return NextResponse.json(foto, { status: 201 });
