@@ -180,24 +180,24 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                              <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
                                 <CardContent className="p-0">
                                      {/* Header */}
-                                     <div className="p-3 px-4 flex gap-3 items-start">
+                                    <div className="p-3 px-4 flex gap-3">
                                         <Avatar className="h-10 w-10 border border-border">
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="flex-1">
-                                            <div className="flex items-end justify-between gap-2">
-                                                <p className="font-bold text-sm leading-none text-foreground m-0 p-0 translate-y-1">{oficioName}</p>
-                                                <div className="flex items-end gap-0">
-                                                    <Button variant="ghost" size="icon" className="h-4 w-4 text-muted-foreground hover:text-primary hover:bg-transparent translate-y-1">
-                                                        <Bell className="h-3 w-3" />
+                                        <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className="font-bold text-sm text-foreground truncate">{oficioName}</p>
+                                                <div className="flex items-center shrink-0">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
+                                                        <Bell className="h-4 w-4" />
                                                     </Button>
-                                                    <Button variant="ghost" size="icon" className="h-4 w-4 text-muted-foreground hover:bg-transparent">
-                                                        <MoreHorizontal className="h-3 w-3" />
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                                                        <MoreHorizontal className="h-4 w-4" />
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <p className="text-[10px] text-muted-foreground font-medium leading-none m-0 p-0 -mt-1 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-[10px] text-muted-foreground font-medium leading-none -mt-1.5">{new Date(post.createdAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
 
