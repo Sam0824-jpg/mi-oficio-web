@@ -185,19 +185,19 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="flex-1 pt-1">
-                                            <div className="flex items-baseline justify-between gap-2">
+                                        <div className="flex-1">
+                                            <div className="flex items-center justify-between gap-2">
                                                 <p className="font-bold text-sm leading-none text-foreground">{oficioName}</p>
-                                                <div className="flex items-baseline gap-0">
-                                                    <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-primary">
-                                                        <Bell className="h-4 w-4" />
+                                                <div className="flex items-center gap-0">
+                                                    <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground hover:text-primary">
+                                                        <Bell className="h-3.5 w-3.5" />
                                                     </Button>
-                                                    <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
-                                                        <MoreHorizontal className="h-4 w-4" />
+                                                    <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground">
+                                                        <MoreHorizontal className="h-3.5 w-3.5" />
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <p className="text-[10px] text-muted-foreground font-medium leading-none mt-0.5 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-[10px] text-muted-foreground font-medium leading-none -mt-0.5 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
 
