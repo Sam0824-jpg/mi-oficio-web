@@ -186,9 +186,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
                                         <div className="flex-1 pt-1">
-                                            <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-baseline justify-between gap-2">
                                                 <p className="font-bold text-sm leading-none text-foreground">{oficioName}</p>
-                                                <div className="flex items-center gap-1">
+                                                <div className="flex items-baseline gap-0">
                                                     <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-primary">
                                                         <Bell className="h-4 w-4" />
                                                     </Button>
