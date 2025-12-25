@@ -624,13 +624,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             {oficio.reviews && oficio.reviews.length > 0 ? (
                                 oficio.reviews.map((review) => (
                                     <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
-                                        <div className="grid grid-cols-2 gap-4 mb-4">
-                                            {(oficio.fotos || []).slice(0, 2).map((foto) => (
-                                                <div key={foto.id} className="relative aspect-video rounded-lg overflow-hidden group">
-                                                    <img src={optimizeImage(foto.url, 500)} alt="Trabajo" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                                                </div>
-                                            ))}
-                                        </div>
+
                                         <div className="flex justify-between items-start mb-2">
                                             <div>
                                                 <p className="font-semibold">{review.author.name}</p>
