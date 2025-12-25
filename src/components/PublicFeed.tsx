@@ -180,15 +180,15 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                              <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
                                 <CardContent className="p-0">
                                      {/* Header */}
-                                     <div className="p-4 flex gap-3 items-start">
-                                        <Avatar className="h-10 w-10 border border-border mt-1">
+                                     <div className="p-4 flex gap-3 items-center">
+                                        <Avatar className="h-10 w-10 border border-border">
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="flex-1 flex flex-col justify-center min-h-[44px]">
+                                        <div className="flex-1">
                                             <div className="flex items-center justify-between">
-                                                <p className="font-semibold text-sm leading-none pt-1">{oficioName}</p>
-                                                <div className="flex items-center gap-1 -mt-1">
+                                                <p className="font-semibold text-sm leading-none">{oficioName}</p>
+                                                <div className="flex items-center gap-0">
                                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
                                                         <Bell className="h-4 w-4" />
                                                     </Button>
