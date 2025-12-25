@@ -7,6 +7,7 @@ Ropa, calzado y accesorios
 •	Zapatería
 •	Lencería
 •	Uniformes
+•	Sombrerería
 Entretenimiento
 •	Cine
 •	Parque de diversiones
@@ -19,14 +20,10 @@ Fotografia, video y edición
 •	Revelado de fotos digitales
 •	Estudio fotográfico
 •	Venta de marcos
-Bordado, serigrafía y grabado
-•	Fotografia
+Serigrafía y grabado
 •	Bordado en madera
 •	Serigrafía en madera
 •	Grabado en madera
-•	Bordado textil
-•	Serigrafia textil
-
 Materiales y acabados
 •	Cementos 
 •	Venta de pisos
@@ -34,6 +31,8 @@ Materiales y acabados
 •	Vidriería
 •	Ferretería
 •	Maderería
+•	Pinturas
+•	Impermeabilizantes
 Construcción
 •	Albañil
 •	Yesero
@@ -51,30 +50,43 @@ Instalaciones y mantenimientos
 •	Soldador
 •	Instalador de aire acondicionado
 •	Instalador de ventanas y puertas
-•	Instalador de canceleria/aluminio
+•	Instalador de cancelaría / aluminio
 •	Instalador de paneles solares
 •	Techador
 •	Jardinero / Podador
 •	Instalador de cámaras de seguridad
 •	Cerrajero
 •	Fumigador
-Automovilístico
-•	Mecánico automotriz
+Vehículos, materiales y piezas
+•	Taller de autos
+•	Taller de motos
 •	Técnico en aire acondicionado automotriz
 •	Eléctrico automotriz
-•	Vulcanizador / Llantera
+•	Vulcanizador / Llantero
 •	Tapicero automotriz
 •	Lavado de autos 
 •	Soldador automotriz
 •	Hojalatero
-•	Yonke
+•	Yonke / Deshuesadero
 •	Grua
-Servicios al hogar
+•	Alineación y balanceo
+•	Mofles
+•	Refaccionaria
+Telas, confección y bordado
+•	Bordado textil
+•	Serigrafia textil
+•	⁠Mercería 
+•	⁠Bordados 
+•	⁠Telas 
+•	⁠Sastre
+•	⁠Costurera
+Servicios al hogar y limpieza general
 •	Limpieza de casas
 •	Cuidado de adultos mayores
 •	Niñera
 •	Cocinero / Chef a domicilio
 •	Lavandería
+•	Detergentes
 Mascotas
 •	Veterinaria
 •	Entrenador de mascotas
@@ -95,10 +107,11 @@ Tecnología, digital y reparaciones
 •	Programador / Desarrollador web
 •	Reparación de celulares
 •	Accesorios para celulares
-Artesanales y manuales
-•	Sastre / Costurera
+•	Impresiones 3D
+Artesanales, manuales y joyería
 •	Ceramista
-•	Tejedor
+•	Joyería
+•	Relojería
 
 Deportes
 •	Tienda deportiva
@@ -107,7 +120,7 @@ Deportes
 •	Accesorios deportivos
 Compra / Venta
 •	Casa de cambio
-•	Compra / Venta en general (Mercado)
+•	Compra / Venta en general (Mi Mercadito)
 •	Compra de plásticos
 •	Compra de papel
 •	Compra de fierro
@@ -122,27 +135,32 @@ Comida y bebida
 •	Cantina
 •	Pizzeria
 •	Neveria
-•	Tortilleria
+•	Tortillería
 •	Carniceria
 •	Panadería
 •	Dulcería
-•	Cenaduria
+•	Cenaduría
 •	Polleria
-•	Depósito
+•	Depósitos
 •	Cafeteria
 •	Aguas frescas
 •	Comida china
 •	Lonchería
 •	Quesería
-•	Tortas
-•	Tamales
 •	Purificadora
+•	Cenaduría
+•	Suplementos
+•	Energéticos
+•	Jugos y licuados
+•	Paletería 
+•	Mariscos
+•	Frutería
+•	Fonda
 Comercio general
 •	Tienda de abarrotes
 •	Tienda de regalos
 •	Mueblería
 •	Papelería
-•	Merceria
 •	Ciber
 •	Tienda de musica
 •	Super
@@ -151,12 +169,13 @@ Comercio general
 •	Estacionamientos
 •	Tiendas de conveniencia
 •	Tienda china
+•	Gasera
 Plantas y flores
 •	Floreria
 •	Vivero
 Ambulante
-•	Trolelotes
-•	Raspas
+•	Carrito de trolelotes
+•	Carrito de raspas
 Logística y transporte
 •	Chofer privado
 •	Repartidor
@@ -194,7 +213,9 @@ Salud
 •	Quiropráctico
 •	Medico estetico
 •	Centro de Rehabilitación
-Educación
+•	Ortopedia 
+•	Laboratorio / Análisis clínicos
+Educación y enseñanza
 •	Kinder
 •	Escuela
 •	Preparatoria
@@ -202,7 +223,9 @@ Educación
 •	Maestro particular / Tutor
 •	Idiomas
 •	Clases de musica
-Eventos
+•	Academia de pintura
+•	Academia de baile
+Eventos y decoraciones
 •	DJ para eventos
 •	Sonidista
 •	Montador de escenarios
@@ -221,7 +244,7 @@ Belleza y cuidado personal
 •	Cuidado de la piel
 •	Gimnasio 
 •	Entrenador personal
-•	Entrenador
+•	Coach deportivo
 •	Instructor de zumba/fitness
 •	Estilista
 •	Barberia
@@ -232,6 +255,7 @@ Belleza y cuidado personal
 •	Tatuajes
 •	Lashista
 •	Spa
+•	Salón de belleza
 Hospedajes, viajes y turismo
 •	Hotel
 •	Motel
@@ -241,10 +265,12 @@ Hospedajes, viajes y turismo
 •	Cabañas 
 •	Departamentos
 •	Agencia de viajes
-Tramites
+Trámites y servicios públicos
 •	Visas
 •	Pasaportes
 •	Seguros
+Entretenimiento
+•	Cine
 Funerarios
 •	Funeraria
 •	Venta de féretros

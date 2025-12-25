@@ -1,0 +1,22 @@
+-- Enable Row Level Security on all tables to satisfy Supabase Security Advisor
+-- and prevent unauthorized access via the Data API (if enabled).
+
+ALTER TABLE "public"."User" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Account" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Oficio" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Follow" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Category" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."CatalogItem" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Foto" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Review" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Subscription" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Vacante" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Post" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."SavedPost" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."SavedCatalogItem" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."JobAlert" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."ServiceRequest" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Notification" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Conversation" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."Message" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."JobApplication" ENABLE ROW LEVEL SECURITY;

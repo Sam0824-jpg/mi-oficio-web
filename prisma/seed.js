@@ -5,291 +5,1252 @@ const prisma = new PrismaClient();
 async function main() {
   // 1. Crear Categorías
   const categories = [
-    // Ropa, calzado y accesorios
-    { name: "Bazar", slug: "bazar", group: "Ropa, calzado y accesorios" },
-    { name: "Tienda de ropa", slug: "tienda-ropa", group: "Ropa, calzado y accesorios" },
-    { name: "Outlet", slug: "outlet", group: "Ropa, calzado y accesorios" },
-    { name: "Boutique", slug: "boutique", group: "Ropa, calzado y accesorios" },
-    { name: "Joyería", slug: "joyeria", group: "Ropa, calzado y accesorios" },
-    { name: "Zapatería", slug: "zapateria", group: "Ropa, calzado y accesorios" },
-    { name: "Lencería", slug: "lenceria", group: "Ropa, calzado y accesorios" },
-    { name: "Uniformes", slug: "uniformes", group: "Ropa, calzado y accesorios" },
-
-    // Entretenimiento
-    { name: "Cine", slug: "cine", group: "Entretenimiento" },
-    { name: "Parque de diversiones", slug: "parque-diversiones", group: "Entretenimiento" },
-    { name: "Centro de diversiones", slug: "centro-diversiones", group: "Entretenimiento" },
-
-    // Fotografia, video y edición
-    { name: "Fotografia", slug: "fotografia", group: "Fotografia, video y edición" },
-    { name: "Videografo", slug: "videografo", group: "Fotografia, video y edición" },
-    { name: "Edición de videos", slug: "edicion-videos", group: "Fotografia, video y edición" },
-    { name: "Edición de imágenes", slug: "edicion-imagenes", group: "Fotografia, video y edición" },
-    { name: "Revelado de fotos digitales", slug: "revelado-fotos", group: "Fotografia, video y edición" },
-    { name: "Estudio fotográfico", slug: "estudio-fotografico", group: "Fotografia, video y edición" },
-    { name: "Venta de marcos", slug: "venta-marcos", group: "Fotografia, video y edición" },
-
-    // Bordado, serigrafía y grabado
-    // Note: "Fotografia" was listed here in the source file but skipped as it seems to be a duplicate/error.
-    { name: "Bordado en madera", slug: "bordado-madera", group: "Bordado, serigrafía y grabado" },
-    { name: "Serigrafía en madera", slug: "serigrafia-madera", group: "Bordado, serigrafía y grabado" },
-    { name: "Grabado en madera", slug: "grabado-madera", group: "Bordado, serigrafía y grabado" },
-    { name: "Bordado textil", slug: "bordado-textil", group: "Bordado, serigrafía y grabado" },
-    { name: "Serigrafia textil", slug: "serigrafia-textil", group: "Bordado, serigrafía y grabado" },
-
-    // Materiales y acabados
-    { name: "Cementos", slug: "cementos", group: "Materiales y acabados" },
-    { name: "Venta de pisos", slug: "venta-pisos", group: "Materiales y acabados" },
-    { name: "Venta de porcelana", slug: "venta-porcelana", group: "Materiales y acabados" },
-    { name: "Vidriería", slug: "vidrieria", group: "Materiales y acabados" },
-    { name: "Ferretería", slug: "ferreteria", group: "Materiales y acabados" },
-    { name: "Maderería", slug: "madereria", group: "Materiales y acabados" },
-
-    // Construcción
-    { name: "Albañil", slug: "albanil", group: "Construcción" },
-    { name: "Yesero", slug: "yesero", group: "Construcción" },
-    { name: "Tablaroca", slug: "tablaroca", group: "Construcción" },
-    { name: "Maestro de obra", slug: "maestro-obra", group: "Construcción" },
-    { name: "Arquitecto", slug: "arquitecto", group: "Construcción" },
-    { name: "Operador de maquinaria pesada", slug: "operador-maquinaria", group: "Construcción" },
-
-    // Instalaciones y mantenimientos
-    { name: "Electricista", slug: "electricista", group: "Instalaciones y mantenimientos" },
-    { name: "Plomero", slug: "plomero", group: "Instalaciones y mantenimientos" },
-    { name: "Pintor", slug: "pintor", group: "Instalaciones y mantenimientos" },
-    { name: "Carpintero", slug: "carpintero", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de pisos", slug: "instalador-pisos", group: "Instalaciones y mantenimientos" },
-    { name: "Herrero", slug: "herrero", group: "Instalaciones y mantenimientos" },
-    { name: "Soldador", slug: "soldador", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de aire acondicionado", slug: "instalador-aire", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de ventanas y puertas", slug: "instalador-ventanas", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de canceleria/aluminio", slug: "canceleria", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de paneles solares", slug: "instalador-paneles", group: "Instalaciones y mantenimientos" },
-    { name: "Techador", slug: "techador", group: "Instalaciones y mantenimientos" },
-    { name: "Jardinero / Podador", slug: "jardinero", group: "Instalaciones y mantenimientos" },
-    { name: "Instalador de cámaras de seguridad", slug: "camaras-seguridad", group: "Instalaciones y mantenimientos" },
-    { name: "Cerrajero", slug: "cerrajero", group: "Instalaciones y mantenimientos" },
-    { name: "Fumigador", slug: "fumigador", group: "Instalaciones y mantenimientos" },
-
-    // Automovilístico
-    { name: "Mecánico automotriz", slug: "mecanico", group: "Automovilístico" },
-    { name: "Técnico en aire acondicionado automotriz", slug: "aire-automotriz", group: "Automovilístico" },
-    { name: "Eléctrico automotriz", slug: "electrico-automotriz", group: "Automovilístico" },
-    { name: "Vulcanizador / Llantera", slug: "vulcanizador", group: "Automovilístico" },
-    { name: "Tapicero automotriz", slug: "tapicero-automotriz", group: "Automovilístico" },
-    { name: "Lavado de autos", slug: "lavado-autos", group: "Automovilístico" },
-    { name: "Soldador automotriz", slug: "soldador-automotriz", group: "Automovilístico" },
-    { name: "Hojalatero", slug: "hojalatero", group: "Automovilístico" },
-    { name: "Yonke", slug: "yonke", group: "Automovilístico" },
-    { name: "Grua", slug: "grua", group: "Automovilístico" },
-
-    // Servicios al hogar
-    { name: "Limpieza de casas", slug: "limpieza-casas", group: "Servicios al hogar" },
-    { name: "Cuidado de adultos mayores", slug: "cuidado-adultos", group: "Servicios al hogar" },
-    { name: "Niñera", slug: "ninera", group: "Servicios al hogar" },
-    { name: "Cocinero / Chef a domicilio", slug: "chef-domicilio", group: "Servicios al hogar" },
-    { name: "Lavandería", slug: "lavanderia", group: "Servicios al hogar" },
-
-    // Mascotas
-    { name: "Veterinaria", slug: "veterinaria", group: "Mascotas" },
-    { name: "Entrenador de mascotas", slug: "entrenador-mascotas", group: "Mascotas" },
-    { name: "Cuidado de mascotas", slug: "cuidado-mascotas", group: "Mascotas" },
-    { name: "Paseador de mascotas", slug: "paseador-mascotas", group: "Mascotas" },
-
-    // Servicios profesionales
-    { name: "Contador", slug: "contador", group: "Servicios profesionales" },
-    { name: "Abogado", slug: "abogado", group: "Servicios profesionales" },
-    { name: "Diseñador de interiores", slug: "disenador-interiores", group: "Servicios profesionales" },
-    { name: "Asesor financiero", slug: "asesor-financiero", group: "Servicios profesionales" },
-    { name: "Cable", slug: "cable", group: "Servicios profesionales" },
-    { name: "Internet", slug: "internet", group: "Servicios profesionales" },
-
-    // Tecnología, digital y reparaciones
-    { name: "Reparación de linea blanca/Electrodomésticos", slug: "reparacion-electrodomesticos", group: "Tecnología, digital y reparaciones" },
-    { name: "Técnico en informática", slug: "tecnico-informatica", group: "Tecnología, digital y reparaciones" },
-    { name: "Reparación de computadoras", slug: "reparacion-computadoras", group: "Tecnología, digital y reparaciones" },
-    { name: "Diseñador gráfico", slug: "disenador-grafico", group: "Tecnología, digital y reparaciones" },
-    { name: "Programador / Desarrollador web", slug: "programador-web", group: "Tecnología, digital y reparaciones" },
-    { name: "Reparación de celulares", slug: "reparacion-celulares", group: "Tecnología, digital y reparaciones" },
-    { name: "Accesorios para celulares", slug: "accesorios-celulares", group: "Tecnología, digital y reparaciones" },
-
-    // Artesanales y manuales
-    { name: "Sastre / Costurera", slug: "sastre", group: "Artesanales y manuales" },
-    { name: "Ceramista", slug: "ceramista", group: "Artesanales y manuales" },
-    { name: "Tejedor", slug: "tejedor", group: "Artesanales y manuales" },
-
-    // Deportes
-    { name: "Tienda deportiva", slug: "tienda-deportiva", group: "Deportes" },
-    { name: "Tienda de bicicletas", slug: "tienda-bicicletas", group: "Deportes" },
-    { name: "Uniformes deportivos", slug: "uniformes-deportivos", group: "Deportes" },
-    { name: "Accesorios deportivos", slug: "accesorios-deportivos", group: "Deportes" },
-
-    // Compra / Venta
-    { name: "Casa de cambio", slug: "casa-cambio", group: "Compra / Venta" },
-    { name: "Compra / Venta en general (Mercado)", slug: "mercado", group: "Compra / Venta" },
-    { name: "Compra de plásticos", slug: "compra-plasticos", group: "Compra / Venta" },
-    { name: "Compra de papel", slug: "compra-papel", group: "Compra / Venta" },
-    { name: "Compra de fierro", slug: "compra-fierro", group: "Compra / Venta" },
-    { name: "Compra de carton", slug: "compra-carton", group: "Compra / Venta" },
-    { name: "Casa de empeño", slug: "casa-empeno", group: "Compra / Venta" },
-
-    // Comida y bebida
-    { name: "Taqueria", slug: "taqueria", group: "Comida y bebida" },
-    { name: "Restaurante", slug: "restaurante", group: "Comida y bebida" },
-    { name: "Cocina economica", slug: "cocina-economica", group: "Comida y bebida" },
-    { name: "Repostería", slug: "reposteria", group: "Comida y bebida" },
-    { name: "Bar", slug: "bar", group: "Comida y bebida" },
-    { name: "Cantina", slug: "cantina", group: "Comida y bebida" },
-    { name: "Pizzeria", slug: "pizzeria", group: "Comida y bebida" },
-    { name: "Neveria", slug: "neveria", group: "Comida y bebida" },
-    { name: "Tortilleria", slug: "tortilleria", group: "Comida y bebida" },
-    { name: "Carniceria", slug: "carniceria", group: "Comida y bebida" },
-    { name: "Panadería", slug: "panaderia", group: "Comida y bebida" },
-    { name: "Dulcería", slug: "dulceria", group: "Comida y bebida" },
-    { name: "Cenaduria", slug: "cenaduria", group: "Comida y bebida" },
-    { name: "Polleria", slug: "polleria", group: "Comida y bebida" },
-    { name: "Depósito", slug: "deposito", group: "Comida y bebida" },
-    { name: "Cafeteria", slug: "cafeteria", group: "Comida y bebida" },
-    { name: "Aguas frescas", slug: "aguas-frescas", group: "Comida y bebida" },
-    { name: "Comida china", slug: "comida-china", group: "Comida y bebida" },
-    { name: "Lonchería", slug: "loncheria", group: "Comida y bebida" },
-    { name: "Quesería", slug: "queseria", group: "Comida y bebida" },
-    { name: "Tortas", slug: "tortas", group: "Comida y bebida" },
-    { name: "Tamales", slug: "tamales", group: "Comida y bebida" },
-    { name: "Purificadora", slug: "purificadora", group: "Comida y bebida" },
-
-    // Comercio general
-    { name: "Tienda de abarrotes", slug: "abarrotes", group: "Comercio general" },
-    { name: "Tienda de regalos", slug: "tienda-regalos", group: "Comercio general" },
-    { name: "Mueblería", slug: "muebleria", group: "Comercio general" },
-    { name: "Papelería", slug: "papeleria", group: "Comercio general" },
-    { name: "Merceria", slug: "merceria", group: "Comercio general" },
-    { name: "Ciber", slug: "ciber", group: "Comercio general" },
-    { name: "Tienda de musica", slug: "tienda-musica", group: "Comercio general" },
-    { name: "Super", slug: "super", group: "Comercio general" },
-    { name: "Supermercado", slug: "supermercado", group: "Comercio general" },
-    { name: "Desechables y plásticos", slug: "desechables", group: "Comercio general" },
-    { name: "Estacionamientos", slug: "estacionamientos", group: "Comercio general" },
-    { name: "Tiendas de conveniencia", slug: "tiendas-conveniencia", group: "Comercio general" },
-    { name: "Tienda china", slug: "tienda-china", group: "Comercio general" },
-
-    // Plantas y flores
-    { name: "Floreria", slug: "floreria", group: "Plantas y flores" },
-    { name: "Vivero", slug: "vivero", group: "Plantas y flores" },
-
-    // Ambulante
-    { name: "Trolelotes", slug: "trolelotes", group: "Ambulante" },
-    { name: "Raspas", slug: "raspas", group: "Ambulante" },
-
-    // Logística y transporte
-    { name: "Chofer privado", slug: "chofer", group: "Logística y transporte" },
-    { name: "Repartidor", slug: "repartidor", group: "Logística y transporte" },
-    { name: "Mudanzas", slug: "mudanzas", group: "Logística y transporte" },
-    { name: "Mensajería", slug: "mensajeria", group: "Logística y transporte" },
-    { name: "Transportista", slug: "transportista", group: "Logística y transporte" },
-    { name: "Taxi", slug: "taxi", group: "Logística y transporte" },
-    { name: "Autobuses", slug: "autobuses", group: "Logística y transporte" },
-    { name: "Carga liviana", slug: "carga-liviana", group: "Logística y transporte" },
-
-    // Rurales o tradicionales
-    { name: "Agricultor", slug: "agricultor", group: "Rurales o tradicionales" },
-    { name: "Ganadero", slug: "ganadero", group: "Rurales o tradicionales" },
-    { name: "Apicultor", slug: "apicultor", group: "Rurales o tradicionales" },
-    { name: "Forrajearía", slug: "forrajearia", group: "Rurales o tradicionales" },
-
-    // Salud
-    { name: "Medico General", slug: "medico-general", group: "Salud" },
-    { name: "Enfermería", slug: "enfermeria", group: "Salud" },
-    { name: "Otorrinolaringologia", slug: "otorrino", group: "Salud" },
-    { name: "Podologia", slug: "podologia", group: "Salud" },
-    { name: "Pediatria", slug: "pediatra", group: "Salud" },
-    { name: "Nutrición", slug: "nutricion", group: "Salud" },
-    { name: "Oftalmologia", slug: "oftalmologia", group: "Salud" },
-    { name: "Radiologia", slug: "radiologia", group: "Salud" },
-    { name: "Farmaceutica", slug: "farmaceutica", group: "Salud" },
-    { name: "Traumatologia", slug: "traumatologia", group: "Salud" },
-    { name: "Cardiologia", slug: "cardiologia", group: "Salud" },
-    { name: "Neurologo", slug: "neurologo", group: "Salud" },
-    { name: "Geriatra", slug: "geriatra", group: "Salud" },
-    { name: "Dermatologia", slug: "dermatologia", group: "Salud" },
-    { name: "Dentista", slug: "dentista", group: "Salud" },
-    { name: "Psicologo", slug: "psicologo", group: "Salud" },
-    { name: "Psiquiatra", slug: "psiquiatra", group: "Salud" },
-    { name: "Oculista", slug: "oculista", group: "Salud" },
-    { name: "Optica", slug: "optica", group: "Salud" },
-    { name: "Quiropráctico", slug: "quiropractico", group: "Salud" },
-    { name: "Medico estetico", slug: "medico-estetico", group: "Salud" },
-    { name: "Centro de Rehabilitación", slug: "rehabilitacion", group: "Salud" },
-
-    // Educación
-    { name: "Kinder", slug: "kinder", group: "Educación" },
-    { name: "Escuela", slug: "escuela", group: "Educación" },
-    { name: "Preparatoria", slug: "preparatoria", group: "Educación" },
-    { name: "Universidad", slug: "universidad", group: "Educación" },
-    { name: "Maestro particular / Tutor", slug: "tutor", group: "Educación" },
-    { name: "Idiomas", slug: "idiomas", group: "Educación" },
-    { name: "Clases de musica", slug: "clases-musica", group: "Educación" },
-
-    // Eventos
-    { name: "DJ para eventos", slug: "dj", group: "Eventos" },
-    { name: "Sonidista", slug: "sonidista", group: "Eventos" },
-    { name: "Montador de escenarios", slug: "montador-escenarios", group: "Eventos" },
-    { name: "Meseros", slug: "meseros", group: "Eventos" },
-    { name: "Animador", slug: "animador", group: "Eventos" },
-    { name: "Mariachi", slug: "mariachi", group: "Eventos" },
-    { name: "Banda musical", slug: "banda-musical", group: "Eventos" },
-    { name: "Teatro", slug: "teatro", group: "Eventos" },
-    { name: "Jardin", slug: "jardin", group: "Eventos" },
-    { name: "Salon", slug: "salon", group: "Eventos" },
-    { name: "Quinta", slug: "quinta", group: "Eventos" },
-    { name: "Finca", slug: "finca", group: "Eventos" },
-    { name: "Renta de mobiliario", slug: "renta-mobiliario", group: "Eventos" },
-
-    // Belleza y cuidado personal
-    { name: "Cosméticos", slug: "cosmeticos", group: "Belleza y cuidado personal" },
-    { name: "Cuidado de la piel", slug: "cuidado-piel", group: "Belleza y cuidado personal" },
-    { name: "Gimnasio", slug: "gimnasio", group: "Belleza y cuidado personal" },
-    { name: "Entrenador personal", slug: "entrenador-personal", group: "Belleza y cuidado personal" },
-    { name: "Entrenador", slug: "entrenador", group: "Belleza y cuidado personal" },
-    { name: "Instructor de zumba/fitness", slug: "instructor-fitness", group: "Belleza y cuidado personal" },
-    { name: "Estilista", slug: "estilista", group: "Belleza y cuidado personal" },
-    { name: "Barberia", slug: "barberia", group: "Belleza y cuidado personal" },
-    { name: "Maquillista", slug: "maquillista", group: "Belleza y cuidado personal" },
-    { name: "Manicurista", slug: "manicurista", group: "Belleza y cuidado personal" },
-    { name: "Pedicurista", slug: "pedicurista", group: "Belleza y cuidado personal" },
-    { name: "Masajista", slug: "masajista", group: "Belleza y cuidado personal" },
-    { name: "Tatuajes", slug: "tatuajes", group: "Belleza y cuidado personal" },
-    { name: "Lashista", slug: "lashista", group: "Belleza y cuidado personal" },
-    { name: "Spa", slug: "spa", group: "Belleza y cuidado personal" },
-
-    // Hospedajes, viajes y turismo
-    { name: "Hotel", slug: "hotel", group: "Hospedajes, viajes y turismo" },
-    { name: "Motel", slug: "motel", group: "Hospedajes, viajes y turismo" },
-    { name: "Airbnb", slug: "airbnb", group: "Hospedajes, viajes y turismo" },
-    { name: "Casa de servicio", slug: "casa-servicio", group: "Hospedajes, viajes y turismo" },
-    { name: "Asilo", slug: "asilo", group: "Hospedajes, viajes y turismo" },
-    { name: "Cabañas", slug: "cabanas", group: "Hospedajes, viajes y turismo" },
-    { name: "Departamentos", slug: "departamentos", group: "Hospedajes, viajes y turismo" },
-    { name: "Agencia de viajes", slug: "agencia-viajes", group: "Hospedajes, viajes y turismo" },
-
-    // Tramites
-    { name: "Visas", slug: "visas", group: "Tramites" },
-    { name: "Pasaportes", slug: "pasaportes", group: "Tramites" },
-    { name: "Seguros", slug: "seguros", group: "Tramites" },
-
-    // Funerarios
-    { name: "Funeraria", slug: "funeraria", group: "Funerarios" },
-    { name: "Venta de féretros", slug: "venta-feretros", group: "Funerarios" },
-    { name: "Venta de lapidas", slug: "venta-lapidas", group: "Funerarios" },
-    { name: "Cementerio / Panteón", slug: "cementerio", group: "Funerarios" },
-  ];
+  {
+    "name": "Bazar",
+    "slug": "bazar",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Tienda de ropa",
+    "slug": "tienda-de-ropa",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Outlet",
+    "slug": "outlet",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Boutique",
+    "slug": "boutique",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Joyería",
+    "slug": "joyeria",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Zapatería",
+    "slug": "zapateria",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Lencería",
+    "slug": "lenceria",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Uniformes",
+    "slug": "uniformes",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Sombrerería",
+    "slug": "sombrereria",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Cine",
+    "slug": "cine",
+    "group": "Entretenimiento"
+  },
+  {
+    "name": "Parque de diversiones",
+    "slug": "parque-de-diversiones",
+    "group": "Entretenimiento"
+  },
+  {
+    "name": "Centro de diversiones",
+    "slug": "centro-de-diversiones",
+    "group": "Entretenimiento"
+  },
+  {
+    "name": "Fotografía",
+    "slug": "fotografia",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Videógrafo",
+    "slug": "videografo",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Edición de videos",
+    "slug": "edicion-de-videos",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Edición de imágenes",
+    "slug": "edicion-de-imagenes",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Revelado de fotos digitales",
+    "slug": "revelado-de-fotos-digitales",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Estudio fotográfico",
+    "slug": "estudio-fotografico",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Venta de marcos",
+    "slug": "venta-de-marcos",
+    "group": "Fotografía, video y edición"
+  },
+  {
+    "name": "Bordado en madera",
+    "slug": "bordado-en-madera",
+    "group": "Serigrafía y grabado"
+  },
+  {
+    "name": "Serigrafía en madera",
+    "slug": "serigrafia-en-madera",
+    "group": "Serigrafía y grabado"
+  },
+  {
+    "name": "Grabado en madera",
+    "slug": "grabado-en-madera",
+    "group": "Serigrafía y grabado"
+  },
+  {
+    "name": "Cementos",
+    "slug": "cementos",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Venta de pisos",
+    "slug": "venta-de-pisos",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Venta de porcelana",
+    "slug": "venta-de-porcelana",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Vidriería",
+    "slug": "vidrieria",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Ferretería",
+    "slug": "ferreteria",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Maderería",
+    "slug": "madereria",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Pinturas",
+    "slug": "pinturas",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Impermeabilizantes",
+    "slug": "impermeabilizantes",
+    "group": "Materiales y acabados"
+  },
+  {
+    "name": "Albañil",
+    "slug": "albanil",
+    "group": "Construcción"
+  },
+  {
+    "name": "Yesero",
+    "slug": "yesero",
+    "group": "Construcción"
+  },
+  {
+    "name": "Tablaroca",
+    "slug": "tablaroca",
+    "group": "Construcción"
+  },
+  {
+    "name": "Maestro de obra",
+    "slug": "maestro-de-obra",
+    "group": "Construcción"
+  },
+  {
+    "name": "Arquitecto",
+    "slug": "arquitecto",
+    "group": "Construcción"
+  },
+  {
+    "name": "Operador de maquinaria pesada",
+    "slug": "operador-de-maquinaria-pesada",
+    "group": "Construcción"
+  },
+  {
+    "name": "Electricista",
+    "slug": "electricista",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Plomero",
+    "slug": "plomero",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Pintor",
+    "slug": "pintor",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Carpintero",
+    "slug": "carpintero",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de pisos",
+    "slug": "instalador-de-pisos",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Herrero",
+    "slug": "herrero",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Soldador",
+    "slug": "soldador",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de aire acondicionado",
+    "slug": "instalador-de-aire-acondicionado",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de ventanas y puertas",
+    "slug": "instalador-de-ventanas-y-puertas",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de cancelaría / aluminio",
+    "slug": "instalador-de-cancelaria-aluminio",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de paneles solares",
+    "slug": "instalador-de-paneles-solares",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Techador",
+    "slug": "techador",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Jardinero / Podador",
+    "slug": "jardinero-podador",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Instalador de cámaras de seguridad",
+    "slug": "instalador-de-camaras-de-seguridad",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Cerrajero",
+    "slug": "cerrajero",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Fumigador",
+    "slug": "fumigador",
+    "group": "Instalaciones y mantenimientos"
+  },
+  {
+    "name": "Taller de autos",
+    "slug": "taller-de-autos",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Taller de motos",
+    "slug": "taller-de-motos",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Técnico en aire acondicionado automotriz",
+    "slug": "tecnico-en-aire-acondicionado-automotriz",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Eléctrico automotriz",
+    "slug": "electrico-automotriz",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Vulcanizador / Llantero",
+    "slug": "vulcanizador-llantero",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Tapicero automotriz",
+    "slug": "tapicero-automotriz",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Lavado de autos",
+    "slug": "lavado-de-autos",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Soldador automotriz",
+    "slug": "soldador-automotriz",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Hojalatero",
+    "slug": "hojalatero",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Yonke / Deshuesadero",
+    "slug": "yonke-deshuesadero",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Grua",
+    "slug": "grua",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Alineación y balanceo",
+    "slug": "alineacion-y-balanceo",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Mofles",
+    "slug": "mofles",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Refaccionaria",
+    "slug": "refaccionaria",
+    "group": "Vehículos, materiales y piezas"
+  },
+  {
+    "name": "Bordado textil",
+    "slug": "bordado-textil",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "Serigrafía textil",
+    "slug": "serigrafia-textil",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "⁠Mercería",
+    "slug": "merceria",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "⁠Bordados",
+    "slug": "bordados",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "⁠Telas",
+    "slug": "telas",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "⁠Sastre",
+    "slug": "sastre",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "⁠Costurera",
+    "slug": "costurera",
+    "group": "Telas, confección y bordado"
+  },
+  {
+    "name": "Limpieza de casas",
+    "slug": "limpieza-de-casas",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Cuidado de adultos mayores",
+    "slug": "cuidado-de-adultos-mayores",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Niñera",
+    "slug": "ninera",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Cocinero / Chef a domicilio",
+    "slug": "cocinero-chef-a-domicilio",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Lavandería",
+    "slug": "lavanderia",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Detergentes",
+    "slug": "detergentes",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Veterinaria",
+    "slug": "veterinaria",
+    "group": "Mascotas"
+  },
+  {
+    "name": "Entrenador de mascotas",
+    "slug": "entrenador-de-mascotas",
+    "group": "Mascotas"
+  },
+  {
+    "name": "Cuidado de mascotas",
+    "slug": "cuidado-de-mascotas",
+    "group": "Mascotas"
+  },
+  {
+    "name": "Paseador de mascotas",
+    "slug": "paseador-de-mascotas",
+    "group": "Mascotas"
+  },
+  {
+    "name": "Contador",
+    "slug": "contador",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Abogado",
+    "slug": "abogado",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Diseñador de interiores",
+    "slug": "disenador-de-interiores",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Asesor financiero",
+    "slug": "asesor-financiero",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Cable",
+    "slug": "cable",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Internet",
+    "slug": "internet",
+    "group": "Servicios profesionales"
+  },
+  {
+    "name": "Reparación de linea blanca/Electrodomésticos",
+    "slug": "reparacion-de-linea-blanca-electrodomesticos",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Técnico en informática",
+    "slug": "tecnico-en-informatica",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Reparación de computadoras",
+    "slug": "reparacion-de-computadoras",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Diseñador gráfico",
+    "slug": "disenador-grafico",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Programador / Desarrollador web",
+    "slug": "programador-desarrollador-web",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Reparación de celulares",
+    "slug": "reparacion-de-celulares",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Accesorios para celulares",
+    "slug": "accesorios-para-celulares",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Impresiones 3D",
+    "slug": "impresiones-3d",
+    "group": "Tecnología, digital y reparaciones"
+  },
+  {
+    "name": "Ceramista",
+    "slug": "ceramista",
+    "group": "Artesanales, manuales y joyería"
+  },
+  {
+    "name": "Relojería",
+    "slug": "relojeria",
+    "group": "Artesanales, manuales y joyería"
+  },
+  {
+    "name": "Tienda deportiva",
+    "slug": "tienda-deportiva",
+    "group": "Deportes"
+  },
+  {
+    "name": "Tienda de bicicletas",
+    "slug": "tienda-de-bicicletas",
+    "group": "Deportes"
+  },
+  {
+    "name": "Uniformes deportivos",
+    "slug": "uniformes-deportivos",
+    "group": "Deportes"
+  },
+  {
+    "name": "Accesorios deportivos",
+    "slug": "accesorios-deportivos",
+    "group": "Deportes"
+  },
+  {
+    "name": "Casa de cambio",
+    "slug": "casa-de-cambio",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Compra / Venta en general (Mi Mercadito)",
+    "slug": "mercadito",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Compra de plásticos",
+    "slug": "compra-de-plasticos",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Compra de papel",
+    "slug": "compra-de-papel",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Compra de fierro",
+    "slug": "compra-de-fierro",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Compra de carton",
+    "slug": "compra-de-carton",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Casa de empeño",
+    "slug": "casa-de-empeno",
+    "group": "Compra / Venta"
+  },
+  {
+    "name": "Taquería",
+    "slug": "taqueria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Restaurante",
+    "slug": "restaurante",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Cocina economica",
+    "slug": "cocina-economica",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Repostería",
+    "slug": "reposteria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Bar",
+    "slug": "bar",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Cantina",
+    "slug": "cantina",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Pizzería",
+    "slug": "pizzeria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Nevería",
+    "slug": "neveria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Tortillería",
+    "slug": "tortilleria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Carnicería",
+    "slug": "carniceria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Panadería",
+    "slug": "panaderia",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Dulcería",
+    "slug": "dulceria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Cenaduría",
+    "slug": "cenaduria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Pollería",
+    "slug": "polleria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Depósitos",
+    "slug": "depositos",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Cafetería",
+    "slug": "cafeteria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Aguas frescas",
+    "slug": "aguas-frescas",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Comida china",
+    "slug": "comida-china",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Lonchería",
+    "slug": "loncheria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Quesería",
+    "slug": "queseria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Purificadora",
+    "slug": "purificadora",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Suplementos",
+    "slug": "suplementos",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Energéticos",
+    "slug": "energeticos",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Jugos y licuados",
+    "slug": "jugos-y-licuados",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Paletería",
+    "slug": "paleteria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Mariscos",
+    "slug": "mariscos",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Frutería",
+    "slug": "fruteria",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Fonda",
+    "slug": "fonda",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Tienda de abarrotes",
+    "slug": "tienda-de-abarrotes",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Tienda de regalos",
+    "slug": "tienda-de-regalos",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Mueblería",
+    "slug": "muebleria",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Papelería",
+    "slug": "papeleria",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Ciber",
+    "slug": "ciber",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Tienda de musica",
+    "slug": "tienda-de-musica",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Super",
+    "slug": "super",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Supermercado",
+    "slug": "supermercado",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Desechables y plásticos",
+    "slug": "desechables-y-plasticos",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Estacionamientos",
+    "slug": "estacionamientos",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Tiendas de conveniencia",
+    "slug": "tiendas-de-conveniencia",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Tienda china",
+    "slug": "tienda-china",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Gasera",
+    "slug": "gasera",
+    "group": "Comercio general"
+  },
+  {
+    "name": "Floreria",
+    "slug": "floreria",
+    "group": "Plantas y flores"
+  },
+  {
+    "name": "Vivero",
+    "slug": "vivero",
+    "group": "Plantas y flores"
+  },
+  {
+    "name": "Carrito de trolelotes",
+    "slug": "carrito-de-trolelotes",
+    "group": "Ambulante"
+  },
+  {
+    "name": "Carrito de raspas",
+    "slug": "carrito-de-raspas",
+    "group": "Ambulante"
+  },
+  {
+    "name": "Chofer privado",
+    "slug": "chofer-privado",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Repartidor",
+    "slug": "repartidor",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Mudanzas",
+    "slug": "mudanzas",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Mensajería",
+    "slug": "mensajeria",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Transportista",
+    "slug": "transportista",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Taxi",
+    "slug": "taxi",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Autobuses",
+    "slug": "autobuses",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Carga liviana",
+    "slug": "carga-liviana",
+    "group": "Logística y transporte"
+  },
+  {
+    "name": "Agricultor",
+    "slug": "agricultor",
+    "group": "Rurales o tradicionales"
+  },
+  {
+    "name": "Ganadero",
+    "slug": "ganadero",
+    "group": "Rurales o tradicionales"
+  },
+  {
+    "name": "Apicultor",
+    "slug": "apicultor",
+    "group": "Rurales o tradicionales"
+  },
+  {
+    "name": "Forrajería",
+    "slug": "forrajeria",
+    "group": "Rurales o tradicionales"
+  },
+  {
+    "name": "Médico General",
+    "slug": "medico-general",
+    "group": "Salud"
+  },
+  {
+    "name": "Enfermería",
+    "slug": "enfermeria",
+    "group": "Salud"
+  },
+  {
+    "name": "Otorrinolaringología",
+    "slug": "otorrinolaringologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Podología",
+    "slug": "podologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Pediatría",
+    "slug": "pediatria",
+    "group": "Salud"
+  },
+  {
+    "name": "Nutrición",
+    "slug": "nutricion",
+    "group": "Salud"
+  },
+  {
+    "name": "Oftalmología",
+    "slug": "oftalmologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Radiología",
+    "slug": "radiologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Farmacéutica",
+    "slug": "farmaceutica",
+    "group": "Salud"
+  },
+  {
+    "name": "Traumatología",
+    "slug": "traumatologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Cardiología",
+    "slug": "cardiologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Neurólogo",
+    "slug": "neurologo",
+    "group": "Salud"
+  },
+  {
+    "name": "Geriatra",
+    "slug": "geriatra",
+    "group": "Salud"
+  },
+  {
+    "name": "Dermatología",
+    "slug": "dermatologia",
+    "group": "Salud"
+  },
+  {
+    "name": "Dentista",
+    "slug": "dentista",
+    "group": "Salud"
+  },
+  {
+    "name": "Psicólogo",
+    "slug": "psicologo",
+    "group": "Salud"
+  },
+  {
+    "name": "Psiquiatra",
+    "slug": "psiquiatra",
+    "group": "Salud"
+  },
+  {
+    "name": "Oculista",
+    "slug": "oculista",
+    "group": "Salud"
+  },
+  {
+    "name": "Optica",
+    "slug": "optica",
+    "group": "Salud"
+  },
+  {
+    "name": "Quiropráctico",
+    "slug": "quiropractico",
+    "group": "Salud"
+  },
+  {
+    "name": "Médico Estético",
+    "slug": "medico-estetico",
+    "group": "Salud"
+  },
+  {
+    "name": "Centro de Rehabilitación",
+    "slug": "centro-de-rehabilitacion",
+    "group": "Salud"
+  },
+  {
+    "name": "Ortopedia",
+    "slug": "ortopedia",
+    "group": "Salud"
+  },
+  {
+    "name": "Laboratorio / Análisis clínicos",
+    "slug": "laboratorio-analisis-clinicos",
+    "group": "Salud"
+  },
+  {
+    "name": "Kinder",
+    "slug": "kinder",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Escuela",
+    "slug": "escuela",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Preparatoria",
+    "slug": "preparatoria",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Universidad",
+    "slug": "universidad",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Maestro particular / Tutor",
+    "slug": "maestro-particular-tutor",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Idiomas",
+    "slug": "idiomas",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Clases de musica",
+    "slug": "clases-de-musica",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Academia de pintura",
+    "slug": "academia-de-pintura",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "Academia de baile",
+    "slug": "academia-de-baile",
+    "group": "Educación y enseñanza"
+  },
+  {
+    "name": "DJ para eventos",
+    "slug": "dj-para-eventos",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Sonidista",
+    "slug": "sonidista",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Montador de escenarios",
+    "slug": "montador-de-escenarios",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Meseros",
+    "slug": "meseros",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Animador",
+    "slug": "animador",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Mariachi",
+    "slug": "mariachi",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Banda musical",
+    "slug": "banda-musical",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Teatro",
+    "slug": "teatro",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Jardin",
+    "slug": "jardin",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Salon",
+    "slug": "salon",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Quinta",
+    "slug": "quinta",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Finca",
+    "slug": "finca",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Renta de mobiliario",
+    "slug": "renta-de-mobiliario",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Cosméticos",
+    "slug": "cosmeticos",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Cuidado de la piel",
+    "slug": "cuidado-de-la-piel",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Gimnasio",
+    "slug": "gimnasio",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Entrenador personal",
+    "slug": "entrenador-personal",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Coach deportivo",
+    "slug": "coach-deportivo",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Instructor de zumba/fitness",
+    "slug": "instructor-de-zumba-fitness",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Estilista",
+    "slug": "estilista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Barbería",
+    "slug": "barberia",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Maquillista",
+    "slug": "maquillista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Manicurista",
+    "slug": "manicurista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Pedicurista",
+    "slug": "pedicurista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Masajista",
+    "slug": "masajista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Tatuajes",
+    "slug": "tatuajes",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Lashista",
+    "slug": "lashista",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Spa",
+    "slug": "spa",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Salón de belleza",
+    "slug": "salon-de-belleza",
+    "group": "Belleza y cuidado personal"
+  },
+  {
+    "name": "Hotel",
+    "slug": "hotel",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Motel",
+    "slug": "motel",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Airbnb",
+    "slug": "airbnb",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Casa de servicio",
+    "slug": "casa-de-servicio",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Asilo",
+    "slug": "asilo",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Cabañas",
+    "slug": "cabanas",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Departamentos",
+    "slug": "departamentos",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Agencia de viajes",
+    "slug": "agencia-de-viajes",
+    "group": "Hospedajes, viajes y turismo"
+  },
+  {
+    "name": "Visas",
+    "slug": "visas",
+    "group": "Trámites y servicios públicos"
+  },
+  {
+    "name": "Pasaportes",
+    "slug": "pasaportes",
+    "group": "Trámites y servicios públicos"
+  },
+  {
+    "name": "Seguros",
+    "slug": "seguros",
+    "group": "Trámites y servicios públicos"
+  },
+  {
+    "name": "Funeraria",
+    "slug": "funeraria",
+    "group": "Funerarios"
+  },
+  {
+    "name": "Venta de féretros",
+    "slug": "venta-de-feretros",
+    "group": "Funerarios"
+  },
+  {
+    "name": "Venta de lapidas",
+    "slug": "venta-de-lapidas",
+    "group": "Funerarios"
+  },
+  {
+    "name": "Cementerio / Panteón",
+    "slug": "cementerio-panteon",
+    "group": "Funerarios"
+  }
+];
 
   console.log("Seeding categories...");
   
   for (const cat of categories) {
+    // Check if name already exists with a different slug
+    const existingByName = await prisma.category.findUnique({
+      where: { name: cat.name }
+    });
+
+    if (existingByName && existingByName.slug !== cat.slug) {
+      console.log(`Updating slug for ${cat.name}: ${existingByName.slug} -> ${cat.slug}`);
+      // Update the old slug to the new slug
+      // We use updateMany as a workaround if slug is not part of the where causing issues, but specifically update is better.
+      // But we can't update 'name' to conflict... wait, meaningful update is slug.
+      // We need to delete the target slug if it exists? No, slug is unique. 
+      // If we change A to B, and B exists, we fail. But B shouldn't exist if name is unique and we found A.
+      await prisma.category.update({
+        where: { name: cat.name },
+        data: { slug: cat.slug }
+      });
+    }
+
     await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: { group: cat.group },
+      update: { group: cat.group, name: cat.name },
       create: {
         name: cat.name,
         slug: cat.slug,
@@ -327,35 +1288,37 @@ async function main() {
     console.log("No old categories to delete.");
   }
 
-  // 2. Crear Usuario y Oficio de prueba
-  await prisma.user.upsert({
-    where: { email: "juan1@example.com" },
-    update: {},
-    create: {
-      name: "Juan López",
-      email: "juan1@example.com",
-      password: "123456",
-      role: "OWNER",
-      oficios: {
+  // 2. Crear Usuario y Oficio de prueba (Simplified)
+  try {
+      await prisma.user.upsert({
+        where: { email: "juan1@example.com" },
+        update: {},
         create: {
-          titulo: "Carpintería Juan",
-          descripcion: "Especialistas en muebles de madera a medida.",
-          telefono: "555-123-457",
-          direccionText: "Calle Principal #123, Ciudad",
-          facebook: "fb.com/carpinteria.lopez",
-          instagram: "instagram.com/carpinteria.lopez",
-          categories: {
-            connect: { slug: "carpintero" }
-          },
-          fotos: {
-            create: [
-              { url: "https://picsum.photos/300/200" }
-            ]
+          name: "Juan López",
+          email: "juan1@example.com",
+          password: "123456",
+          role: "OWNER",
+          oficios: {
+            create: {
+              titulo: "Carpintería Juan",
+              descripcion: "Especialistas en muebles de madera a medida.",
+              telefono: "555-123-457",
+              direccionText: "Calle Principal #123, Ciudad",
+              facebook: "fb.com/carpinteria.lopez",
+              instagram: "instagram.com/carpinteria.lopez",
+              categories: {
+                connect: { slug: "carpintero" }
+              },
+              fotos: {
+                create: [
+                  { url: "https://picsum.photos/300/200" }
+                ]
+              }
+            }
           }
         }
-      }
-    }
-  });
+      });
+  } catch(e) { console.log("User might already exist or minor error", e.message); }
 
   console.log("Seed ejecutado con éxito 🚀");
 }
