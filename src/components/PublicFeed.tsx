@@ -187,9 +187,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                         </Avatar>
                                         <div className="flex-1">
                                             <div className="flex items-end justify-between gap-2">
-                                                <p className="font-bold text-sm leading-none text-foreground m-0 p-0">{oficioName}</p>
+                                                <p className="font-bold text-sm leading-none text-foreground m-0 p-0 translate-y-0.5">{oficioName}</p>
                                                 <div className="flex items-end gap-0">
-                                                    <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground hover:text-primary hover:bg-transparent">
+                                                    <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground hover:text-primary hover:bg-transparent translate-y-0.5">
                                                         <Bell className="h-3.5 w-3.5" />
                                                     </Button>
                                                     <Button variant="ghost" size="icon" className="h-5 w-5 text-muted-foreground hover:bg-transparent">
