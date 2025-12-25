@@ -197,7 +197,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <p className="text-[10px] text-muted-foreground font-medium leading-none mt-0.5 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-[10px] text-muted-foreground font-medium leading-none -mt-1 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
 
