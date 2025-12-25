@@ -162,7 +162,7 @@ export default function EmpleosPage() {
       
       {!loading && filteredEmpleos.length === 0 && (
         <div className="text-center py-12 text-muted-foreground bg-secondary/10 rounded-3xl border border-border/40 border-dashed">
-          <p className="text-lg">No se encontraron empleos que coincidan con &quot;{searchTerm}&quot;</p>
+          <p className="text-lg">No se encontraron empleos</p>
           {searchTerm && (
             <Button variant="link" onClick={() => setSearchTerm("")} className="mt-2">
                 Limpiar búsqueda
