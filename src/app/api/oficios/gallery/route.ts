@@ -9,7 +9,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { url, oficioId } = await req.json();
+    const { url, oficioId, category } = await req.json();
     if (!url) return NextResponse.json({ error: "URL is required" }, { status: 400 });
 
     const prisma = getPrisma();
@@ -42,7 +42,9 @@ export async function POST(req: Request) {
     const foto = await prisma.foto.create({
       data: {
         url,
-        oficioId: parseInt(targetOficioId)
+        oficioId: parseInt(targetOficioId),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        category: (category as any) || "WORK"
       }
     });
 

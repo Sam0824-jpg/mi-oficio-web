@@ -183,13 +183,20 @@ model CatalogItem {
   savedBy     SavedCatalogItem[]
 }
 
+enum FotoCategory {
+  WORK
+  MENU
+  CERTIFICATION
+}
+
 model Foto {
-  id        Int    @id @default(autoincrement())
-  url       String // URL de la imagen de trabajo (Almacenada en S3/Cloudinary)
-  oficio    Oficio @relation(fields: [oficioId], references: [id])
+  id        Int          @id @default(autoincrement())
+  url       String
+  category  FotoCategory @default(WORK)
+  oficio    Oficio       @relation(fields: [oficioId], references: [id])
   oficioId  Int
   
-  createdAt DateTime @default(now())
+  createdAt DateTime     @default(now())
 }
 
 model Review {

@@ -35,6 +35,8 @@ interface Post {
 
 type FeedItem = Vacante | Post;
 
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+
 export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: number, oficioName: string, oficioLogo: string | null }) {
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,130 +94,142 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       );
   }
 
-  if (feed.length === 0) {
-    return (
-      <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-        <div className="h-12 w-12 bg-muted rounded-full flex items-center justify-center mx-auto mb-3">
-            <Briefcase className="h-6 w-6 text-muted-foreground opacity-50" />
-        </div>
-        <p className="text-muted-foreground font-medium">No hay publicaciones recientes.</p>
-      </div>
-    );
-  }
+  const vacantes = feed.filter(f => f.type === 'vacante') as Vacante[];
+  const posts = feed.filter(f => f.type === 'post') as Post[];
 
   return (
     <div className="space-y-6">
-      {feed.map((item) => {
-          if (item.type === 'vacante') {
-              const vacante = item as Vacante;
-              return (
-                <Card key={`vacante-${vacante.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
-                    <CardContent className="p-0">
-                        {/* Header styled like a social post about a job */}
-                        <div className="p-4 flex gap-3">
-                            <Avatar className="h-10 w-10 border border-border">
-                                <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
-                                <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                                <p className="font-semibold text-sm">{oficioName} <span className="font-normal text-muted-foreground">está contratando</span></p>
-                                <p className="text-xs text-muted-foreground">{new Date(vacante.creadoEn).toLocaleDateString()}</p>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </div>
+       <Tabs defaultValue={vacantes.length > 0 ? "vacantes" : "posts"} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4 bg-muted/50 p-1 rounded-xl">
+                <TabsTrigger value="vacantes" className="rounded-lg">Empleos ({vacantes.length})</TabsTrigger>
+                <TabsTrigger value="posts" className="rounded-lg">Publicaciones ({posts.length})</TabsTrigger>
+            </TabsList>
 
-                        {/* Job Content */}
-                        <div className="px-4 pb-4">
-                            <div className="bg-accent/30 rounded-xl p-5 border border-accent">
-                                <div className="flex justify-between items-start mb-2">
-                                    <h4 className="font-bold text-lg">{vacante.titulo}</h4>
-                                    <Badge variant="secondary" className="bg-background border-border">Empleo</Badge>
-                                </div>
-                                
-                                <p className="text-sm text-muted-foreground line-clamp-3 mb-4 whitespace-pre-line">
-                                    {vacante.descripcion}
-                                </p>
+            <TabsContent value="vacantes" className="animate-in fade-in slide-in-from-bottom-2">
+                {vacantes.length > 0 ? (
+                    <div className="space-y-4">
+                        {vacantes.map(vacante => (
+                            <Card key={`vacante-${vacante.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
+                                <CardContent className="p-0">
+                                    {/* Header styled like a social post about a job */}
+                                    <div className="p-4 flex gap-3">
+                                        <Avatar className="h-10 w-10 border border-border">
+                                            <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
+                                            <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-1">
+                                            <p className="font-semibold text-sm">{oficioName} <span className="font-normal text-muted-foreground">está contratando</span></p>
+                                            <p className="text-xs text-muted-foreground">{new Date(vacante.creadoEn).toLocaleDateString()}</p>
+                                        </div>
+                                    </div>
 
-                                <div className="flex flex-wrap gap-3 mb-4">
-                                     {vacante.sueldo && (
-                                        <div className="flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
-                                            <DollarSign className="h-3.5 w-3.5" /> {vacante.sueldo}
+                                    {/* Job Content */}
+                                    <div className="px-4 pb-4">
+                                        <div className="bg-accent/30 rounded-xl p-5 border border-accent">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h4 className="font-bold text-lg">{vacante.titulo}</h4>
+                                                <Badge variant="secondary" className="bg-background border-border">Empleo</Badge>
+                                            </div>
+                                            
+                                            <p className="text-sm text-muted-foreground line-clamp-3 mb-4 whitespace-pre-line">
+                                                {vacante.descripcion}
+                                            </p>
+
+                                            <div className="flex flex-wrap gap-3 mb-4">
+                                                {vacante.sueldo && (
+                                                    <div className="flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
+                                                        <DollarSign className="h-3.5 w-3.5" /> {vacante.sueldo}
+                                                    </div>
+                                                )}
+                                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-background px-2.5 py-1 rounded-full border">
+                                                    <Briefcase className="h-3.5 w-3.5" /> Presencial / Híbrido
+                                                </div>
+                                            </div>
+
+                                            <Button className="w-full rounded-full" onClick={() => window.location.href = `/empleos?q=${encodeURIComponent(vacante.titulo)}`}>
+                                                Ver Empleo
+                                            </Button>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Footer */}
+                                    <div className="px-4 py-2 border-t flex justify-between items-center text-muted-foreground">
+                                        <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
+                                            <Heart className="h-4 w-4" /> Me interesa
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="gap-2 text-xs">
+                                            <Share2 className="h-4 w-4" /> Compartir
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
+                        <Briefcase className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
+                        <p className="text-muted-foreground">No hay ofertas de empleo activas.</p>
+                    </div>
+                )}
+            </TabsContent>
+
+            <TabsContent value="posts" className="animate-in fade-in slide-in-from-bottom-2">
+                {posts.length > 0 ? (
+                    <div className="space-y-4">
+                        {posts.map(post => (
+                             <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
+                                <CardContent className="p-0">
+                                     {/* Header */}
+                                     <div className="p-4 flex gap-3">
+                                        <Avatar className="h-10 w-10 border border-border">
+                                            <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
+                                            <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-1">
+                                            <p className="font-semibold text-sm">{oficioName}</p>
+                                            <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                        </div>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="px-4 pb-2">
+                                         <p className="text-sm leading-relaxed whitespace-pre-wrap">{post.content}</p>
+                                    </div>
+
+                                    {/* Image Attachment */}
+                                    {post.imageUrl && (
+                                        <div className="mt-3">
+                                            <img src={optimizeImage(post.imageUrl, 800)} alt="Post content" className="w-full h-auto object-cover max-h-[500px] bg-muted" />
                                         </div>
                                     )}
-                                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-background px-2.5 py-1 rounded-full border">
-                                        <Briefcase className="h-3.5 w-3.5" /> Presencial / Híbrido
+
+                                    {/* Footer Actions */}
+                                     <div className="px-4 py-3 border-t mt-3 flex justify-between items-center text-muted-foreground">
+                                         <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
+                                             <Heart className="h-4 w-4" /> Me gusta
+                                         </Button>
+                                         <Button variant="ghost" size="sm" className="gap-2 text-xs">
+                                             <MessageSquare className="h-4 w-4" /> Comentar
+                                         </Button>
+                                         <Button variant="ghost" size="sm" className="gap-2 text-xs">
+                                             <Share2 className="h-4 w-4" /> Compartir
+                                         </Button>
                                     </div>
-                                </div>
-
-                                <Button className="w-full rounded-full" onClick={() => window.location.href = `/empleos?q=${encodeURIComponent(vacante.titulo)}`}>
-                                     Ver Empleo
-                                </Button>
-                            </div>
-                        </div>
-
-                        {/* Footer Actions */}
-                        <div className="px-4 py-2 border-t flex justify-between items-center text-muted-foreground">
-                             <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
-                                 <Heart className="h-4 w-4" /> Me interesa
-                             </Button>
-                             <Button variant="ghost" size="sm" className="gap-2 text-xs">
-                                 <Share2 className="h-4 w-4" /> Compartir
-                             </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-              );
-          } else {
-              const post = item as Post;
-              return (
-                <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
-                    <CardContent className="p-0">
-                         {/* Header */}
-                         <div className="p-4 flex gap-3">
-                            <Avatar className="h-10 w-10 border border-border">
-                                <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
-                                <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                                <p className="font-semibold text-sm">{oficioName}</p>
-                                <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleDateString()}</p>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </div>
-
-                        {/* Content */}
-                        <div className="px-4 pb-2">
-                             <p className="text-sm leading-relaxed whitespace-pre-wrap">{post.content}</p>
-                        </div>
-
-                        {/* Image Attachment */}
-                        {post.imageUrl && (
-                            <div className="mt-3">
-                                <img src={optimizeImage(post.imageUrl, 800)} alt="Post content" className="w-full h-auto object-cover max-h-[500px] bg-muted" />
-                            </div>
-                        )}
-
-                        {/* Footer Actions */}
-                         <div className="px-4 py-3 border-t mt-3 flex justify-between items-center text-muted-foreground">
-                             <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
-                                 <Heart className="h-4 w-4" /> Me gusta
-                             </Button>
-                             <Button variant="ghost" size="sm" className="gap-2 text-xs">
-                                 <MessageSquare className="h-4 w-4" /> Comentar
-                             </Button>
-                             <Button variant="ghost" size="sm" className="gap-2 text-xs">
-                                 <Share2 className="h-4 w-4" /> Compartir
-                             </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-              );
-          }
-      })}
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
+                        <MessageSquare className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
+                        <p className="text-muted-foreground">No hay publicaciones recientes.</p>
+                    </div>
+                )}
+            </TabsContent>
+       </Tabs>
     </div>
   );
 }

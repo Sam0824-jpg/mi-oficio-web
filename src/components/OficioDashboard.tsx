@@ -198,6 +198,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
         }
     };
 
+    const [uploadCategory, setUploadCategory] = useState("WORK");
+
     const handleUpload = async (url: string | string[]) => {
         // ImageUpload component returns the new URL(s).
         // We need to save it to the gallery.
@@ -212,7 +214,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
             const res = await fetch("/api/oficios/gallery", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url: newUrl, oficioId: oficio.id }) // Need to pass oficioId if API supports it
+                body: JSON.stringify({ url: newUrl, oficioId: oficio.id, category: uploadCategory }) 
             });
 
             if (!res.ok) throw new Error("Error guardando en base de datos");
@@ -578,15 +580,31 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                         </div>
                         
                         <div className="mb-4">
-                            <ImageUpload 
-                                value={(oficio.fotos || []).map(f => f.url)}
-                                onChange={handleUpload}
-                                onRemove={(url) => {
-                                    const photo = oficio.fotos.find(f => f.url === url);
-                                    if (photo) handleDeletePhoto(photo.id);
-                                }}
-                                maxFiles={10}
-                            />
+                            <div className="flex gap-4 items-end">
+                                <div className="space-y-2 flex-1">
+                                    <label className="text-sm font-medium">Categoría de la foto</label>
+                                    <select 
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={uploadCategory}
+                                        onChange={(e) => setUploadCategory(e.target.value)}
+                                    >
+                                        <option value="WORK">Trabajos</option>
+                                        <option value="MENU">Menús</option>
+                                        <option value="CERTIFICATION">Certificaciones</option>
+                                    </select>
+                                </div>
+                                <div className="flex-1">
+                                     <ImageUpload 
+                                        value={(oficio.fotos || []).map(f => f.url)} 
+                                        onChange={handleUpload} 
+                                        onRemove={(url) => {
+                                            const photo = oficio.fotos.find(f => f.url === url);
+                                            if (photo) handleDeletePhoto(photo.id);
+                                        }}
+                                        maxFiles={10}
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
 
