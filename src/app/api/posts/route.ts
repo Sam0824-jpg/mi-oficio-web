@@ -3,19 +3,29 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewPostEmail } from "@/lib/email";
 
-// GET: Fetch all posts
-export async function GET() {
+// GET: Fetch all posts or filter by oficioId
+export async function GET(req: Request) {
   try {
     const prisma = getPrisma();
     const userId = await getCurrentUserId();
+    
+    const { searchParams } = new URL(req.url);
+    const oficioId = searchParams.get('oficioId');
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = {};
+    if (oficioId) {
+        where.oficioId = parseInt(oficioId);
+    }
 
     const posts = await prisma.post.findMany({
+      where,
       include: {
         oficio: {
             select: {
                 id: true,
                 titulo: true,
-                logo: true // Add logo if needed for display
+                logo: true
             }
         },
         author: {

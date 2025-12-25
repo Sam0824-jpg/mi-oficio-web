@@ -12,7 +12,7 @@ import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PublicJobPosts } from "@/components/PublicJobPosts";
+import { PublicFeed } from "@/components/PublicFeed";
 
 interface UserProfile {
   id: number;
@@ -449,10 +449,10 @@ export default function PublicProfilePage() {
         {/* TAB 2: ANUNCIOS (Antes Información) - Job Ads / Posts */}
         <TabsContent value="anuncios" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">
              <div className="mb-4">
-                <h3 className="font-semibold text-lg mb-2">Anuncios y Vacantes</h3>
-                <p className="text-sm text-muted-foreground mb-4">Oportunidades laborales y novedades publicadas por este profesional.</p>
+                <h3 className="font-semibold text-lg mb-2">Novedades y Empleos</h3>
+                <p className="text-sm text-muted-foreground mb-4">Mantente al día con las últimas publicaciones y vacantes de este profesional.</p>
              </div>
-             <PublicJobPosts oficioId={oficio.id} />
+             <PublicFeed oficioId={oficio.id} oficioName={oficio.titulo} oficioLogo={oficio.logo} />
         </TabsContent>
 
         {/* TAB 3: GALERÍA (Antes Más) - Photos */}
