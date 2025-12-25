@@ -16,7 +16,7 @@ import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
-import { ServiceRequestsList } from "@/components/ServiceRequestsList";
+
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { FollowersList } from "@/components/FollowersList";
 import { ServiceKeywordsEditor } from "@/components/ServiceKeywordsEditor";
@@ -721,7 +721,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
 
                 <div>
-                    <ServiceRequestsList role="OWNER" oficioId={oficio.id} />
+
                 </div>
 
 

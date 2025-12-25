@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal } from "lucide-react";
+import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell } from "lucide-react";
 import { optimizeImage } from "@/lib/utils";
 
 interface Vacante {
@@ -180,18 +180,25 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                              <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
                                 <CardContent className="p-0">
                                      {/* Header */}
-                                     <div className="p-4 flex gap-3">
-                                        <Avatar className="h-10 w-10 border border-border">
+                                     <div className="p-4 flex gap-3 items-start">
+                                        <Avatar className="h-10 w-10 border border-border mt-1">
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="flex-1">
-                                            <p className="font-semibold text-sm">{oficioName}</p>
-                                            <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                        <div className="flex-1 flex flex-col justify-center min-h-[44px]">
+                                            <div className="flex items-center justify-between">
+                                                <p className="font-semibold text-sm leading-none pt-1">{oficioName}</p>
+                                                <div className="flex items-center gap-1 -mt-1">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
+                                                        <Bell className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                                                        <MoreHorizontal className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-muted-foreground leading-none mt-1">{new Date(post.createdAt).toLocaleDateString()}</p>
                                         </div>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </Button>
                                     </div>
 
                                     {/* Content */}
