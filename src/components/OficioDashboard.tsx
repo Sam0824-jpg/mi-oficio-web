@@ -3,7 +3,14 @@
 import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag, Plus } from "lucide-react";
+import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag, Plus, Upload, Trash2, Star, Loader2, AlertCircle } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
@@ -579,40 +586,61 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             </h3>
                         </div>
                         
-                        <div className="mb-4">
-                            <div className="flex gap-4 items-end">
-                                <div className="space-y-2 flex-1">
-                                    <label className="text-sm font-medium">Categoría de la foto</label>
-                                    <select 
-                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                        value={uploadCategory}
-                                        onChange={(e) => setUploadCategory(e.target.value)}
+                            <div className="flex flex-col md:flex-row gap-6 items-start bg-muted/30 p-6 rounded-xl border border-border/50">
+                                <div className="w-full md:w-1/3 space-y-3">
+                                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">1</div>
+                                        Elige la categoría
+                                    </label>
+                                    <Select 
+                                        value={uploadCategory} 
+                                        onValueChange={setUploadCategory}
                                     >
-                                        <option value="" disabled>Selecciona una opción...</option>
-                                        <option value="WORK">Trabajos</option>
-                                        <option value="MENU">Menús</option>
-                                        <option value="CERTIFICATION">Certificaciones</option>
-                                    </select>
+                                        <SelectTrigger className="w-full h-11 bg-background border-border/60 focus:ring-primary/20 transition-all">
+                                            <SelectValue placeholder="Selecciona una opción..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="WORK">📸 Trabajos Realizados</SelectItem>
+                                            <SelectItem value="MENU">🍽️ Menús y Cartas</SelectItem>
+                                            <SelectItem value="CERTIFICATION">🎓 Certificaciones</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p className="text-xs text-muted-foreground leading-relaxed pl-8">
+                                        Selecciona correctamente para que aparezca en la pestaña adecuada de tu perfil.
+                                    </p>
                                 </div>
-                                <div className="flex-1">
+                                
+                                <div className="hidden md:block w-px bg-border/60 self-stretch my-2"></div>
+                                
+                                <div className="w-full md:flex-1 space-y-3">
+                                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">2</div>
+                                        Sube tu imagen
+                                    </label>
+                                    
                                     {uploadCategory ? (
-                                        <ImageUpload 
-                                            value={(oficio.fotos || []).map(f => f.url)} 
-                                            onChange={handleUpload} 
-                                            onRemove={(url) => {
-                                                const photo = oficio.fotos.find(f => f.url === url);
-                                                if (photo) handleDeletePhoto(photo.id);
-                                            }}
-                                            maxFiles={10}
-                                        />
+                                        <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                                            <ImageUpload 
+                                                value={(oficio.fotos || []).map(f => f.url)} 
+                                                onChange={handleUpload} 
+                                                onRemove={(url) => {
+                                                    const photo = oficio.fotos.find(f => f.url === url);
+                                                    if (photo) handleDeletePhoto(photo.id);
+                                                }}
+                                                maxFiles={10}
+                                            />
+                                        </div>
                                     ) : (
-                                        <div className="h-10 border border-dashed rounded-md flex items-center justify-center text-sm text-muted-foreground bg-muted/50 px-4 cursor-not-allowed">
-                                            Primero elige una categoría ↖
+                                        <div className="h-32 border-2 border-dashed border-muted-foreground/20 rounded-xl flex flex-col items-center justify-center text-center p-4 bg-background transition-colors hover:bg-muted/30">
+                                            <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center mb-3">
+                                                <Upload className="h-5 w-5 text-muted-foreground/60" />
+                                            </div>
+                                            <p className="text-sm font-medium text-muted-foreground">Esperando selección...</p>
+                                            <p className="text-xs text-muted-foreground/60 mt-1">Elige una categoría a la izquierda para habilitar la subida.</p>
                                         </div>
                                     )}
                                 </div>
                             </div>
-                        </div>
                     </div>
 
                     <div className="pt-4 border-t">
