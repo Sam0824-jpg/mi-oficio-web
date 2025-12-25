@@ -5,11 +5,14 @@ import { useParams, useRouter } from 'next/navigation';
 import { useSession, getSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard, Trash2, ShoppingBag } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PublicJobPosts } from "@/components/PublicJobPosts";
 
 interface UserProfile {
   id: number;
@@ -218,15 +221,31 @@ export default function PublicProfilePage() {
           </CardHeader>
           <CardContent className="space-y-8">
             
-            <div className="space-y-2">
-              <h3 className="font-semibold text-lg">Sobre Nosotros</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                {oficio.descripcion}
-              </p>
-            </div>
+      <Tabs defaultValue="info" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
+          <TabsTrigger value="info" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Información
+          </TabsTrigger>
+          <TabsTrigger value="anuncios" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Anuncios
+          </TabsTrigger>
+          <TabsTrigger value="gallery" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Galería
+          </TabsTrigger>
+        </TabsList>
 
-            {/* SECCIÓN DE SERVICIOS / PRODUCTOS (Ofreces) */}
-            {oficio.catalog && oficio.catalog.length > 0 && oficio.showCatalog && (
+        {/* TAB 1: INFORMACIÓN (Antes Publicaciones) - Main Info */}
+        <TabsContent value="info" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+             {/* Sobre Nosotros */}
+             <div className="space-y-2">
+               <h3 className="font-semibold text-lg">Sobre Nosotros</h3>
+               <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                 {oficio.descripcion}
+               </p>
+             </div>
+
+             {/* Servicios / Productos */}
+             {oficio.catalog && oficio.catalog.length > 0 && oficio.showCatalog && (
                 <div className="space-y-3">
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                         <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
@@ -239,11 +258,10 @@ export default function PublicProfilePage() {
                         ))}
                     </div>
                 </div>
-            )}
+             )}
 
-
-
-            {oficio.schedule && (
+             {/* Horarios */}
+             {oficio.schedule && (
                 <div className="space-y-3">
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                         <Clock className="h-5 w-5 text-primary" /> Horarios de Atención
@@ -275,55 +293,57 @@ export default function PublicProfilePage() {
                         })()}
                     </div>
                 </div>
-            )}
-            
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <Phone className="h-5 w-5 text-primary" /> Contacto
-                </h3>
-                <div className="p-4 bg-muted/30 rounded-2xl">
-                    <p className="font-medium text-lg">{oficio.telefono}</p>
-                    <p className="text-sm text-muted-foreground mt-1">Llama para cotizar o agendar cita</p>
-                </div>
-              </div>
+             )}
 
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-primary" /> Ubicación
-                </h3>
-                <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
-                    <p className="font-medium">{oficio.direccionText || 'Servicio a domicilio / Sin ubicación física'}</p>
-                    {oficio.googleMapsUrl && (
-                        <a 
-                            href={oficio.googleMapsUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                        >
-                            <MapPin className="h-3 w-3" /> Ver en Google Maps
-                        </a>
-                    )}
-                </div>
-              </div>
-              
-              {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
-                <div className="space-y-3 col-span-2 md:col-span-1">
-                    <h3 className="font-semibold text-lg flex items-center gap-2">
-                        <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                        {oficio.paymentMethods.map(method => (
-                            <span key={method} className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200 font-medium">
-                                {method}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-              )}
-            </div>
+             {/* Ubicación y Contacto */}
+             <div className="grid gap-6 md:grid-cols-2">
+               <div className="space-y-3">
+                 <h3 className="font-semibold text-lg flex items-center gap-2">
+                     <Phone className="h-5 w-5 text-primary" /> Contacto
+                 </h3>
+                 <div className="p-4 bg-muted/30 rounded-2xl">
+                     <p className="font-medium text-lg">{oficio.telefono}</p>
+                     <p className="text-sm text-muted-foreground mt-1">Llama para cotizar o agendar cita</p>
+                 </div>
+               </div>
 
-            {(oficio.facebook || oficio.instagram) && (
+               <div className="space-y-3">
+                 <h3 className="font-semibold text-lg flex items-center gap-2">
+                     <MapPin className="h-5 w-5 text-primary" /> Ubicación
+                 </h3>
+                 <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
+                     <p className="font-medium">{oficio.direccionText || 'Servicio a domicilio / Sin ubicación física'}</p>
+                     {oficio.googleMapsUrl && (
+                         <a 
+                             href={oficio.googleMapsUrl} 
+                             target="_blank" 
+                             rel="noopener noreferrer" 
+                             className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                         >
+                             <MapPin className="h-3 w-3" /> Ver en Google Maps
+                         </a>
+                     )}
+                 </div>
+               </div>
+               
+               {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
+                 <div className="space-y-3 col-span-2 md:col-span-1">
+                     <h3 className="font-semibold text-lg flex items-center gap-2">
+                         <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
+                     </h3>
+                     <div className="flex flex-wrap gap-2">
+                         {oficio.paymentMethods.map(method => (
+                             <span key={method} className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200 font-medium">
+                                 {method}
+                             </span>
+                         ))}
+                     </div>
+                 </div>
+               )}
+             </div>
+
+             {/* Redes Sociales */}
+             {(oficio.facebook || oficio.instagram) && (
                 <div className="space-y-3">
                     <h3 className="font-semibold text-lg">Redes Sociales</h3>
                     <div className="flex gap-4">
@@ -342,95 +362,70 @@ export default function PublicProfilePage() {
                         )}
                     </div>
                 </div>
-            )}
+             )}
 
-            {/* GALERÍA DE TRABAJOS */}
-            {oficio.fotos && oficio.fotos.length > 0 && (
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-lg flex items-center gap-2">
-                        <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos
-                    </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {oficio.fotos.map((foto) => (
-                            <div key={foto.id} className="group relative aspect-square rounded-xl overflow-hidden border bg-muted shadow-sm hover:shadow-md transition-all">
-                                <img src={optimizeImage(foto.url, 500)} alt="Trabajo realizado" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
+             {/* Calificaciones */}
+             {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
+                 <div className="border-t pt-8 mt-8">
+                     <h3 className="font-semibold text-xl mb-6">
+                         Calificaciones y Reseñas
+                     </h3>
+                     
+                     {user.role === 'OWNER' && (
+                         <div className="bg-secondary/10 p-6 rounded-2xl mb-8">
+                             <h4 className="font-medium mb-4">Calificar a este profesional</h4>
+                             <ReviewForm oficioId={oficio.id} onReviewSubmitted={() => window.location.reload()} />
+                         </div>
+                     )}
 
-            {/* SECCIÓN DE CALIFICACIONES */}
-            {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
-                <div className="border-t pt-8 mt-8">
-                    <h3 className="font-semibold text-xl mb-6">
-                        Calificaciones y Reseñas
-                        {!oficio.reviewsVisible && (
-                            <span className="ml-2 text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
-                                (Visible solo para ti)
-                            </span>
-                        )}
-                    </h3>
-                    
-                    {/* Formulario de Reseña (Solo si es un perfil profesional) */}
-                    {user.role === 'OWNER' && (
-                        <div className="bg-secondary/10 p-6 rounded-2xl mb-8">
-                            <h4 className="font-medium mb-4">Calificar a este profesional</h4>
-                            <ReviewForm oficioId={oficio.id} onReviewSubmitted={() => window.location.reload()} />
-                        </div>
-                    )}
+                     <div className="space-y-6">
+                         {oficio.reviews && oficio.reviews.length > 0 ? (
+                             oficio.reviews.map((review) => (
+                                 <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
+                                     <div className="flex justify-between items-start mb-2">
+                                         <div>
+                                             <p className="font-semibold">{review.author.name}</p>
+                                             <p className="text-xs text-muted-foreground">
+                                                 {new Date(review.createdAt).toLocaleDateString()}
+                                             </p>
+                                         </div>
+                                         <div className="flex items-center gap-1 bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-sm font-bold">
+                                             <span>★</span> {review.rating}
+                                         </div>
+                                     </div>
+                                     <div className="flex gap-4 text-xs text-muted-foreground mb-3">
+                                         <span className="flex items-center gap-1">Servicio: <b className="text-foreground">{review.ratingService}</b></span>
+                                         <span className="flex items-center gap-1">Precio: <b className="text-foreground">{review.ratingPrice}</b></span>
+                                         <span className="flex items-center gap-1">Calidad: <b className="text-foreground">{review.ratingQuality}</b></span>
+                                     </div>
+                                     {review.comentario && (
+                                         <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
+                                             &quot;{review.comentario}&quot;
+                                         </p>
+                                     )}
+                                 </div>
+                             ))
+                         ) : (
+                             <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
+                                 <p>Aún no hay reseñas. ¡Sé el primero en opinar!</p>
+                             </div>
+                         )}
+                     </div>
+                 </div>
+             ) : (
+                 <div className="border-t pt-8 mt-8 text-center py-12 bg-muted/10 rounded-3xl">
+                     <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted mb-4">
+                         <span className="text-2xl">🔒</span>
+                     </div>
+                     <h3 className="font-semibold text-lg">Reseñas Privadas</h3>
+                     <p className="text-muted-foreground mt-2">
+                         El profesional ha decidido mantener sus calificaciones en privado.
+                     </p>
+                 </div>
+             )}
 
-                    {/* Lista de Reseñas */}
-                    <div className="space-y-6">
-                        {oficio.reviews && oficio.reviews.length > 0 ? (
-                            oficio.reviews.map((review) => (
-                                <div key={review.id} className="border-b pb-6 last:border-0 last:pb-0">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div>
-                                            <p className="font-semibold">{review.author.name}</p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {new Date(review.createdAt).toLocaleDateString()}
-                                            </p>
-                                        </div>
-                                        <div className="flex items-center gap-1 bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-sm font-bold">
-                                            <span>★</span> {review.rating}
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="flex gap-4 text-xs text-muted-foreground mb-3">
-                                        <span className="flex items-center gap-1">Servicio: <b className="text-foreground">{review.ratingService}</b></span>
-                                        <span className="flex items-center gap-1">Precio: <b className="text-foreground">{review.ratingPrice}</b></span>
-                                        <span className="flex items-center gap-1">Calidad: <b className="text-foreground">{review.ratingQuality}</b></span>
-                                    </div>
-
-                                    {review.comentario && (
-                                        <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
-                                            &quot;{review.comentario}&quot;
-                                        </p>
-                                    )}
-                                </div>
-                            ))
-                        ) : (
-                            <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
-                                <p>Aún no hay reseñas. ¡Sé el primero en opinar!</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            ) : (
-                <div className="border-t pt-8 mt-8 text-center py-12 bg-muted/10 rounded-3xl">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted mb-4">
-                        <span className="text-2xl">🔒</span>
-                    </div>
-                    <h3 className="font-semibold text-lg">Reseñas Privadas</h3>
-                    <p className="text-muted-foreground mt-2">
-                        El profesional ha decidido mantener sus calificaciones en privado.
-                    </p>
-                </div>
-            )}
-
-            {/* INFORMACIÓN DEL USUARIO (MovidA AQUÍ AL FINAL) */}
-            {oficio.showOwnerName && (
+             {/* Identidad del Propietario */}
+             {oficio.showOwnerName && (
                 <div className="mt-8 pt-8 border-t border-border/40">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-muted/20 p-6 rounded-2xl border border-border/50">
                         <div className="flex items-center gap-4">
@@ -442,14 +437,63 @@ export default function PublicProfilePage() {
                                 <p className="font-bold text-xl text-foreground">{user.name}</p>
                             </div>
                         </div>
-                        
                         <div className="flex items-center gap-2 text-sm text-muted-foreground bg-background px-4 py-2 rounded-full border shadow-sm">
                             <Calendar className="h-4 w-4 text-primary" />
                             <span>Miembro desde {new Date(user.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
                         </div>
                     </div>
                 </div>
+             )}
+        </TabsContent>
+
+        {/* TAB 2: ANUNCIOS (Antes Información) - Job Ads / Posts */}
+        <TabsContent value="anuncios" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">
+             <div className="mb-4">
+                <h3 className="font-semibold text-lg mb-2">Anuncios y Vacantes</h3>
+                <p className="text-sm text-muted-foreground mb-4">Oportunidades laborales y novedades publicadas por este profesional.</p>
+             </div>
+             <PublicJobPosts oficioId={oficio.id} />
+        </TabsContent>
+
+        {/* TAB 3: GALERÍA (Antes Más) - Photos */}
+        <TabsContent value="gallery" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {oficio.fotos && oficio.fotos.length > 0 ? (
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-lg flex items-center gap-2 mb-4">
+                        <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos ({oficio.fotos.length})
+                    </h3>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {oficio.fotos.map((foto) => (
+                             <Dialog key={foto.id}>
+                                <DialogTrigger asChild>
+                                    <div className="group relative aspect-[4/5] rounded-xl overflow-hidden border bg-muted shadow-sm hover:shadow-md transition-all cursor-pointer">
+                                        <img src={optimizeImage(foto.url, 500)} alt="Trabajo realizado" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                    </div>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden bg-black/90 border-none">
+                                    <div className="relative w-full h-full flex items-center justify-center p-4">
+                                         <img 
+                                            src={foto.url} 
+                                            alt="Vista completa" 
+                                            className="max-w-full max-h-[85vh] object-contain rounded-md" 
+                                         />
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                <div className="text-center py-16 bg-muted/30 rounded-3xl border-2 border-dashed flex flex-col items-center justify-center">
+                    <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                        <ImageIcon className="h-8 w-8 text-muted-foreground opacity-50" />
+                    </div>
+                    <h3 className="font-medium text-lg">Galería vacía</h3>
+                    <p className="text-muted-foreground">Este profesional aún no ha subido fotos de sus trabajos.</p>
+                </div>
             )}
+        </TabsContent>
+      </Tabs>
 
 
 
