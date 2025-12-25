@@ -185,11 +185,11 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
                                             <AvatarFallback className="bg-primary/10 text-primary">{oficioName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div className="flex-1 pt-0.5">
-                                            <div className="flex items-center justify-between h-5">
-                                                <p className="font-bold text-sm leading-none text-foreground">{oficioName}</p>
+                                        <div className="flex-1 pt-1">
+                                            <div className="flex items-center justify-between">
+                                                <p className="font-bold text-sm leading-none text-foreground mt-0.5">{oficioName}</p>
                                                 <div className="flex items-center gap-1">
-                                                    <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-primary">
+                                                    <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-primary mt-0.5">
                                                         <Bell className="h-4 w-4" />
                                                     </Button>
                                                     <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
@@ -197,7 +197,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                                     </Button>
                                                 </div>
                                             </div>
-                                            <p className="text-[10px] text-muted-foreground font-medium leading-none mt-1 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-[10px] text-muted-foreground font-medium leading-none mt-0.5 ml-0.5">{new Date(post.createdAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
 
