@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag, DollarSign, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -54,7 +55,10 @@ interface CategoryListProps {
 }
 
 export function CategoryList({ groupedCategories, groupOrder }: CategoryListProps) {
-  const [searchTerm, setSearchTerm] = useState("");
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') || "";
+  
+  const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     [groupOrder[0]]: true
   });
