@@ -13,6 +13,7 @@ import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicFeed } from "@/components/PublicFeed";
+import { BusinessMap } from "@/components/BusinessMap";
 
 interface UserProfile {
   id: number;
@@ -40,6 +41,8 @@ interface OficioProfile {
   fotos: { id: number; url: string }[];
   avgRating: number;
   paymentMethods: string[];
+  latitud: number | null;
+  longitud: number | null;
   servicioDomicilio: boolean;
   reviewsVisible: boolean;
   showCatalog?: boolean;
@@ -297,22 +300,64 @@ export default function PublicProfilePage() {
                 </div>
              )}
 
-             {/* Contacto, Ubicación y Servicio */}
+             {/* Contacto, Redes y Ubicación */}
              <div className="flex flex-col gap-6">
                
-               {/* Contacto */}
+               {/* Contacto / Redes Sociales */}
                <div className="space-y-3">
                  <h3 className="font-semibold text-lg flex items-center gap-2">
-                     <Phone className="h-5 w-5 text-primary" /> Contacto
+                     <Phone className="h-5 w-5 text-primary" /> Contacto / Redes Sociales
                  </h3>
-                 <div className="p-4 bg-muted/30 rounded-2xl border border-border/50">
-                     <p className="font-medium text-lg text-foreground">{oficio.telefono}</p>
-                     <p className="text-sm text-muted-foreground mt-1">Llama para cotizar o agendar cita</p>
+                 <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-4">
+                     {/* Teléfono */}
+                     <div>
+                        <p className="text-sm text-muted-foreground mb-1">Teléfono</p>
+                        <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="inline-flex items-center gap-2 text-lg font-medium text-foreground hover:text-primary transition-colors">
+                            <span className="bg-primary/10 p-2 rounded-full text-primary"><Phone className="h-4 w-4" /></span>
+                            {oficio.telefono}
+                        </Link>
+                        <p className="text-xs text-muted-foreground mt-1 ml-10">Llama para cotizar o agendar cita</p>
+                     </div>
+
+                     {/* Redes Sociales Carrusel */}
+                     {(oficio.facebook || oficio.instagram || oficio.whatsapp) && (
+                        <div className="pt-2 border-t border-border/40">
+                            <p className="text-sm text-muted-foreground mb-3">Redes Sociales</p>
+                            <div className="-mx-2 overflow-x-auto no-scrollbar pb-1 flex items-center">
+                                <div className="flex gap-3 min-w-max px-2">
+                                    {oficio.facebook && (
+                                    <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300 shadow-sm">
+                                        <Facebook className="h-4 w-4 text-blue-600" />
+                                        <span className="text-sm font-medium">Facebook</span>
+                                    </Link>
+                                    )}
+                                    
+                                    {oficio.instagram && (
+                                    <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300 shadow-sm">
+                                        <Instagram className="h-4 w-4 text-pink-600" />
+                                        <span className="text-sm font-medium">Instagram</span>
+                                    </Link>
+                                    )}
+                                    
+                                    {oficio.whatsapp && (
+                                        <Link 
+                                            href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} 
+                                            target="_blank" 
+                                            className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300 shadow-sm"
+                                        >
+                                            <MessageCircle className="h-4 w-4 text-green-600" />
+                                            <span className="text-sm font-medium">WhatsApp</span>
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                     )}
                  </div>
                </div>
 
                {/* Ubicación (Solo si existe) */}
-               {(oficio.direccionText || oficio.googleMapsUrl) && (
+               {(oficio.direccionText || oficio.googleMapsUrl || (oficio.latitud && oficio.longitud)) && (
                    <div className="space-y-3">
                      <h3 className="font-semibold text-lg flex items-center gap-2">
                          <MapPin className="h-5 w-5 text-primary" /> Ubicación
@@ -321,16 +366,47 @@ export default function PublicProfilePage() {
                          {oficio.direccionText && (
                             <p className="font-medium text-foreground">{oficio.direccionText}</p>
                          )}
-                         {oficio.googleMapsUrl && (
-                             <a 
-                                 href={oficio.googleMapsUrl} 
-                                 target="_blank" 
-                                 rel="noopener noreferrer" 
-                                 className="flex items-center justify-center gap-2 w-full bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 shadow-sm hover:shadow-md hover:bg-gray-50 dark:hover:bg-zinc-700 text-foreground font-medium py-2.5 px-4 rounded-xl transition-all duration-300"
-                             >
-                                 <MapPin className="h-4 w-4 text-red-500" /> Ver Ubicación en Google Maps
-                             </a>
-                         )}
+                         
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                             {/* 1. Ver en Mapa (FyNe) */}
+                             {oficio.latitud && oficio.longitud && (
+                                 <Dialog>
+                                     <DialogTrigger asChild>
+                                         <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5">
+                                             <MapPin className="h-4 w-4 text-primary" />
+                                             Ver en el mapa
+                                         </Button>
+                                     </DialogTrigger>
+                                     <DialogContent className="max-w-4xl p-0 overflow-hidden h-[80vh] md:h-[600px]">
+                                         <BusinessMap 
+                                             businesses={[{
+                                                 id: oficio.id,
+                                                 ownerId: user.id, // Assuming user.id relates to owner logic or just passing available id
+                                                 titulo: oficio.titulo,
+                                                 logo: oficio.logo,
+                                                 avgRating: oficio.avgRating || 0,
+                                                 latitud: oficio.latitud,
+                                                 longitud: oficio.longitud,
+                                                 distance: null
+                                             }]}
+                                             userLocation={null}
+                                         />
+                                     </DialogContent>
+                                 </Dialog>
+                             )}
+
+                             {/* 2. Ver en Google Maps */}
+                             {oficio.googleMapsUrl && (
+                                 <a 
+                                     href={oficio.googleMapsUrl} 
+                                     target="_blank" 
+                                     rel="noopener noreferrer" 
+                                     className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-sm font-medium py-2.5 px-4 rounded-md transition-all duration-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                                 >
+                                     <MapPin className="h-4 w-4 text-red-500" /> Ver en Google Maps
+                                 </a>
+                             )}
+                         </div>
                      </div>
                    </div>
                )}
@@ -364,7 +440,6 @@ export default function PublicProfilePage() {
                      )}
                  </div>
                </div>
-               
                {/* Métodos de Pago */}
                {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
                  <div className="space-y-3">
@@ -381,43 +456,6 @@ export default function PublicProfilePage() {
                  </div>
                )}
              </div>
-
-             {/* Redes Sociales */}
-             {/* Redes Sociales */}
-             {(oficio.facebook || oficio.instagram || oficio.whatsapp) && (
-                <div className="space-y-3">
-                    <h3 className="font-semibold text-lg">Redes Sociales</h3>
-                    <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2 flex items-center">
-                        <div className="flex gap-4 min-w-max">
-                            {oficio.facebook && (
-                            <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300 shadow-sm">
-                                <Facebook className="h-4 w-4 text-blue-600" />
-                                <span className="text-sm font-medium">Facebook</span>
-                            </Link>
-                            )}
-                            
-                            {oficio.instagram && (
-                            <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300 shadow-sm">
-                                <Instagram className="h-4 w-4 text-pink-600" />
-                                <span className="text-sm font-medium">Instagram</span>
-                            </Link>
-                            )}
-                            
-                            {oficio.whatsapp && (
-                                <Link 
-                                    href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} 
-                                    target="_blank" 
-                                    className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300 shadow-sm"
-                                >
-                                    <MessageCircle className="h-4 w-4 text-green-600" />
-                                    <span className="text-sm font-medium">WhatsApp</span>
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-                </div>
-             )}
-
              {/* Calificaciones */}
              {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
                  <div className="border-t pt-8 mt-8">
