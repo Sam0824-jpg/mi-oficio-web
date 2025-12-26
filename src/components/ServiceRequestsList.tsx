@@ -78,18 +78,27 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const handleStatusUpdate = async (id: number, status: string, extraData?: any) => {
         setUpdating(id);
         try {
-            const token = localStorage.getItem('token');
+            // const token = localStorage.getItem('token'); // Removed legacy token
+            
+            // If rejecting, optimistically remove it from the list or update status
+            // User requested "se elimine", so we filter it out if status is REJECTED
+            
             const res = await fetch(`/api/requests/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
+                    // 'Authorization': `Bearer ${token}` // Auth handled by session cookie
                 },
                 body: JSON.stringify({ status, ...extraData })
             });
 
             if (res.ok) {
-                setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
+                if (status === 'REJECTED') {
+                    setRequests(prev => prev.filter(r => r.id !== id));
+                } else {
+                    setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
+                }
+                
                 if (status === 'PROPOSED') setIsProposalDialogOpen(false);
             }
         } catch (error) {
@@ -174,27 +183,29 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
 
                         {/* --- ACTIONS FOR OWNER --- */}
                         {role === 'OWNER' && req.status === 'PENDING' && (
-                            <div className="flex gap-2 justify-end">
+                            <div className="grid grid-cols-2 gap-3 mt-4">
                                 <Button 
-                                    size="sm" 
                                     variant="outline" 
-                                    className="rounded-full text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                                    onClick={() => handleStatusUpdate(req.id, 'REJECTED')}
+                                    className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-10"
+                                    onClick={() => {
+                                        if (confirm("¿Estás seguro de rechazar esta solicitud? Se notificará al cliente.")) {
+                                            handleStatusUpdate(req.id, 'REJECTED');
+                                        }
+                                    }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4 mr-1" />}
+                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4 mr-2" />}
                                     Rechazar
                                 </Button>
                                 <Button 
-                                    size="sm" 
-                                    className="rounded-full bg-primary text-primary-foreground"
+                                    className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-10 font-semibold"
                                     onClick={() => {
                                         setSelectedRequest(req);
                                         setIsProposalDialogOpen(true);
                                     }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4 mr-1" />}
+                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4 mr-2" />}
                                     Agendar Cita
                                 </Button>
                             </div>

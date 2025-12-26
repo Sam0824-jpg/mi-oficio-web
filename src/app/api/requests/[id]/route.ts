@@ -1,25 +1,13 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { headers } from "next/headers";
-import jwt from "jsonwebtoken";
-
-const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
+import { auth } from "@/auth";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const headersList = await headers();
-        const authHeader = headersList.get("authorization");
+        const session = await auth();
         
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!session?.user?.email) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
-
-        const token = authHeader.split(" ")[1];
-        let decoded: { userId: number };
-        try {
-            decoded = jwt.verify(token, SECRET_KEY) as { userId: number };
-        } catch {
-            return NextResponse.json({ error: "Token inválido" }, { status: 401 });
         }
 
         const body = await request.json();
@@ -34,9 +22,16 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const { id } = await params;
         const requestId = parseInt(id);
 
+        // Get requesting user
+        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
+
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
-            include: { oficio: true }
+            include: { 
+                oficio: true,
+                client: { select: { id: true, email: true, name: true } } 
+            }
         });
 
         if (!serviceRequest) {
@@ -44,8 +39,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         }
 
         // PERMISSION CHECK
-        const isOwner = serviceRequest.oficio.ownerId === decoded.userId;
-        const isClient = serviceRequest.clientId === decoded.userId;
+        const isOwner = serviceRequest.oficio.ownerId === user.id;
+        const isClient = serviceRequest.clientId === user.id;
 
         if (!isOwner && !isClient) {
             return NextResponse.json({ error: "No tienes permiso para modificar esta solicitud" }, { status: 403 });
@@ -64,8 +59,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             data: updateData
         });
 
-        // NOTIFICATIONS LOGIC (Simplified)
-        if (status === 'PROPOSED' && isOwner) {
+        // NOTIFICATIONS LOGIC
+        if (status === 'REJECTED' && isOwner) {
+            // Notify Client via Email
+            if (serviceRequest.client.email) {
+                const { sendRequestRejectedEmail } = await import("@/lib/email");
+                await sendRequestRejectedEmail(
+                    serviceRequest.client.email,
+                    serviceRequest.client.name || "Cliente",
+                    serviceRequest.oficio.titulo
+                );
+            }
+        } else if (status === 'PROPOSED' && isOwner) {
             // Notify Client
              await prisma.notification.create({
                 data: {

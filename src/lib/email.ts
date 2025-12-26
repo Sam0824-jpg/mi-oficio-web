@@ -154,3 +154,15 @@ export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: 
   const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante'); // Directing to main job board or specific job if detail page exists
   return sendEmail({ to, subject, html });
 }
+
+export async function sendRequestRejectedEmail(to: string, clientName: string, serviceTitle: string, userMessage?: string) {
+    const subject = `Actualización de solicitud: ${serviceTitle}`;
+    const body = `
+      <p>Hola <strong>${clientName}</strong>,</p>
+      <p>Lamentamos informarte que tu solicitud de servicio para <strong>${serviceTitle}</strong> no ha podido ser aceptada en esta ocasión.</p>
+      ${userMessage ? `<p>Mensaje del profesional: "${userMessage}"</p>` : ''}
+      <p>Te invitamos a buscar otros profesionales en la plataforma que puedan ayudarte.</p>
+    `;
+    const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales');
+    return sendEmail({ to, subject, html });
+}
