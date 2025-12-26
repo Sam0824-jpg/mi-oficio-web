@@ -293,21 +293,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             </Button>
                         </div>
 
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button size="sm" variant="outline" className="rounded-full gap-2">
-                                    <Briefcase className="h-4 w-4" /> Mis Empleos
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
-                                <DialogHeader>
-                                    <DialogTitle>Mis Empleos Publicados</DialogTitle>
-                                </DialogHeader>
-                                <div className="flex-1 overflow-y-auto pr-2">
-                                    <EmployerJobPosts oficioId={oficio.id} />
-                                </div>
-                            </DialogContent>
-                        </Dialog>
+
                     </div>
                     <CardTitle className="flex items-center gap-2">
                         <Briefcase className="h-5 w-5" /> Información del Negocio
