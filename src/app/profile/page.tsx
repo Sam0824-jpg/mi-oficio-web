@@ -71,6 +71,8 @@ interface OficioProfile {
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
+  latitud: number | null;
+  longitud: number | null;
   paymentMethods: string[];
   reviewsVisible: boolean;
   showContact: boolean;

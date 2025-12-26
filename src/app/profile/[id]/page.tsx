@@ -311,19 +311,19 @@ export default function PublicProfilePage() {
                  <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-4">
                      {/* Teléfono */}
                      <div>
-                        <p className="text-sm text-muted-foreground mb-1">Teléfono</p>
-                        <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="inline-flex items-center gap-2 text-lg font-medium text-foreground hover:text-primary transition-colors">
-                            <span className="bg-primary/10 p-2 rounded-full text-primary"><Phone className="h-4 w-4" /></span>
-                            {oficio.telefono}
+                        <p className="text-sm text-muted-foreground mb-3">Teléfono</p>
+                        <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/30 text-primary transition-all duration-300 shadow-sm w-full sm:w-auto sm:inline-flex">
+                            <Phone className="h-4 w-4" />
+                            <span className="text-sm font-medium">{oficio.telefono}</span>
                         </Link>
-                        <p className="text-xs text-muted-foreground mt-1 ml-10">Llama para cotizar o agendar cita</p>
+                        <p className="text-xs text-muted-foreground mt-2 ml-1">Llama para cotizar o agendar cita</p>
                      </div>
 
                      {/* Redes Sociales Carrusel */}
                      {(oficio.facebook || oficio.instagram || oficio.whatsapp) && (
                         <div className="pt-2 border-t border-border/40">
                             <p className="text-sm text-muted-foreground mb-3">Redes Sociales</p>
-                            <div className="-mx-2 overflow-x-auto no-scrollbar pb-1 flex items-center">
+                            <div className="-mx-2 overflow-x-auto [&::-webkit-scrollbar]:hidden no-scrollbar pb-1 flex items-center">
                                 <div className="flex gap-3 min-w-max px-2">
                                     {oficio.facebook && (
                                     <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300 shadow-sm">
@@ -372,7 +372,7 @@ export default function PublicProfilePage() {
                              {oficio.latitud && oficio.longitud && (
                                  <Dialog>
                                      <DialogTrigger asChild>
-                                         <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5">
+                                         <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full">
                                              <MapPin className="h-4 w-4 text-primary" />
                                              Ver en el mapa
                                          </Button>
@@ -401,7 +401,7 @@ export default function PublicProfilePage() {
                                      href={oficio.googleMapsUrl} 
                                      target="_blank" 
                                      rel="noopener noreferrer" 
-                                     className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-sm font-medium py-2.5 px-4 rounded-md transition-all duration-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                                     className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-sm font-medium py-2.5 px-4 rounded-full transition-all duration-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                                  >
                                      <MapPin className="h-4 w-4 text-red-500" /> Ver en Google Maps
                                  </a>

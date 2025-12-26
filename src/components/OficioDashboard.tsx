@@ -16,6 +16,7 @@ import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
+import { BusinessMap } from "@/components/BusinessMap";
 
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { FollowersList } from "@/components/FollowersList";
@@ -36,6 +37,8 @@ interface OficioProfile {
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
+  latitud: number | null;
+  longitud: number | null;
   paymentMethods: string[];
   reviewsVisible: boolean;
   showContact: boolean;
@@ -429,23 +432,58 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                         <div className="space-y-1">
                             <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
-                            <div className="flex items-center gap-2 font-medium">
-                                <MapPin className="h-4 w-4 text-muted-foreground" /> 
-                                {oficio.direccionText ? (
-                                    oficio.googleMapsUrl ? (
-                                        <Link href={oficio.googleMapsUrl} target="_blank" className="hover:underline hover:text-primary transition-colors">
-                                            {oficio.direccionText}
-                                        </Link>
-                                    ) : (
-                                        <span>{oficio.direccionText}</span>
-                                    )
-                                ) : oficio.googleMapsUrl ? (
-                                    <Link href={oficio.googleMapsUrl} target="_blank" className="hover:underline hover:text-primary transition-colors italic">
-                                        Ver ubicación en Google Maps
-                                    </Link>
-                                ) : (
-                                    <span className="text-muted-foreground italic">No especificada</span>
+                            
+                            <div className="space-y-3">
+                                {oficio.direccionText && (
+                                   <div className="flex items-center gap-2 font-medium">
+                                       <MapPin className="h-4 w-4 text-muted-foreground" />
+                                       <span>{oficio.direccionText}</span>
+                                   </div>
                                 )}
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md">
+                                    {/* 1. Ver en Mapa (FyNe) */}
+                                    {oficio.latitud && oficio.longitud && (
+                                        <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full text-xs">
+                                                    <MapPin className="h-4 w-4 text-primary" />
+                                                    Ver en el mapa
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent className="max-w-4xl p-0 overflow-hidden h-[80vh] md:h-[600px]">
+                                                <BusinessMap 
+                                                    businesses={[{
+                                                        id: oficio.id,
+                                                        ownerId: 0, // Not critical for preview
+                                                        titulo: oficio.titulo,
+                                                        logo: oficio.logo,
+                                                        avgRating: 0, // Default for preview
+                                                        latitud: oficio.latitud,
+                                                        longitud: oficio.longitud,
+                                                        distance: null
+                                                    }]}
+                                                    userLocation={null}
+                                                />
+                                            </DialogContent>
+                                        </Dialog>
+                                    )}
+
+                                    {/* 2. Ver en Google Maps */}
+                                    {oficio.googleMapsUrl && (
+                                        <Link 
+                                            href={oficio.googleMapsUrl} 
+                                            target="_blank" 
+                                            className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-xs font-medium py-2.5 px-4 rounded-full transition-all duration-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                        >
+                                            <MapPin className="h-4 w-4 text-red-500" /> Ver en Google Maps
+                                        </Link>
+                                    )}
+
+                                    {!oficio.latitud && !oficio.googleMapsUrl && !oficio.direccionText && (
+                                         <span className="text-muted-foreground italic text-sm">No especificada</span>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
