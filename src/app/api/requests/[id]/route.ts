@@ -71,7 +71,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                 await sendRequestRejectedEmail(
                     serviceRequest.client.email,
                     serviceRequest.client.name || "Cliente",
-                    serviceRequest.oficio.titulo
+                    serviceRequest.oficio.titulo,
+                    undefined, // userMessage optional
+                    serviceRequest.oficio.logo // Pass Logo
                 );
             }
         } else if (status === 'PROPOSED' && isOwner) {
@@ -96,7 +98,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     serviceRequest.oficio.owner.name || "Profesional",
                     serviceRequest.client.name || "Un cliente",
                     serviceRequest.oficio.titulo,
-                    new Date(scheduledDate)
+                    new Date(scheduledDate),
+                    serviceRequest.oficio.logo // Pass Logo
                  );
             }
 
