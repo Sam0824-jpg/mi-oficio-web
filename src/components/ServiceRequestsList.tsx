@@ -228,40 +228,51 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                         
                         {/* --- ACTIONS FOR USER --- */}
                         {role === 'USER' && req.status === 'PROPOSED' && req.proposedDates && (
-                            <div className="mt-3 p-4 bg-blue-50/50 border border-blue-100 rounded-2xl animate-in slide-in-from-top-2">
-                                <p className="text-sm font-semibold text-blue-800 mb-3 flex items-center gap-2">
-                                    <Calendar className="h-4 w-4" />
-                                    El profesional ha propuesto estas fechas:
-                                </p>
-                                <div className="grid gap-3">
+                            <div className="mt-4 animate-in fade-in slide-in-from-top-3">
+                                {/* Warning / Instruction */}
+                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 flex gap-3 text-amber-800 text-sm">
+                                    <div className="shrink-0 mt-0.5">
+                                        <Clock className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold mb-1">Selecciona una fecha</p>
+                                        <p className="text-amber-800/90 leading-relaxed">
+                                            Solo puedes elegir una opción. Al confirmar una fecha, las demás propuestas se desestimarán automáticamente.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3">
                                     {JSON.parse(req.proposedDates).map((dateStr: string, idx: number) => {
                                         const date = new Date(dateStr);
                                         return (
-                                            <div key={idx} className="flex flex-col sm:flex-row justify-between items-center bg-white p-3 rounded-xl border border-blue-100 shadow-sm gap-3">
-                                                <div className="flex flex-col">
-                                                    <span className="font-semibold text-foreground capitalize">
-                                                        {date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}
-                                                    </span>
-                                                    <span className="text-xs text-muted-foreground font-medium">
-                                                        {date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
-                                                    </span>
+                                            <div key={idx} className="group relative bg-card hover:border-primary/50 transition-all duration-200 border rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                                                <div className="flex items-center gap-4 w-full sm:w-auto">
+                                                    <div className="bg-primary/10 text-primary h-12 w-12 rounded-full flex items-center justify-center shrink-0">
+                                                        <Calendar className="h-6 w-6" />
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="font-bold text-lg capitalize text-foreground">
+                                                            {date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' })}
+                                                        </span>
+                                                        <span className="text-muted-foreground font-medium">
+                                                            {date.toLocaleDateString('es-MX', { month: 'long' })} • {date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                                                        </span>
+                                                    </div>
                                                 </div>
+                                                
                                                 <Button 
-                                                    size="sm" 
-                                                    className="w-full sm:w-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm"
+                                                    className="w-full sm:w-auto min-w-[140px] rounded-full font-semibold shadow-md hover:scale-105 transition-transform"
                                                     onClick={() => handleStatusUpdate(req.id, 'SCHEDULED', { scheduledDate: dateStr })}
                                                     disabled={updating === req.id}
                                                 >
-                                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3.5 w-3.5 mr-1" />}
+                                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
                                                     Confirmar
                                                 </Button>
                                             </div>
                                         );
                                     })}
                                 </div>
-                                <p className="text-[10px] text-blue-600/80 mt-3 text-center">
-                                    Al confirmar, se notificará al profesional y se agendará la cita.
-                                </p>
                             </div>
                         )}
 
