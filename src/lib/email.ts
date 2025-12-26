@@ -9,7 +9,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://fyne.mx';
 /**
  * Generates a professional HTML email template.
  */
-export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: string, ctaText?: string, logoUrl?: string | null) {
+export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: string, ctaText?: string) {
   return `
     <!DOCTYPE html>
     <html>
@@ -28,7 +28,6 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
         .footer { background-color: #f6f9fc; padding: 24px; text-align: center; color: #8898aa; font-size: 12px; }
         .footer a { color: #8898aa; text-decoration: underline; }
         .quote { background: #f9f9f9; border-left: 4px solid #000; margin: 20px 0; padding: 16px; font-style: italic; color: #555; }
-        .business-logo { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px auto; border: 1px solid #eee; }
       </style>
     </head>
     <body>
@@ -37,7 +36,6 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
           <img src="${APP_URL}/3.png" alt="FyNe" style="max-width: 120px; height: auto;" />
         </div>
         <div class="content">
-          ${logoUrl ? `<img src="${logoUrl}" alt="Logo" class="business-logo" />` : ''}
           <h2>${title}</h2>
           ${bodyContent}
           ${ctaLink ? `<div style="text-align: center;"><a href="${ctaLink}" class="cta-button">${ctaText || 'Ver Detalles'}</a></div>` : ''}
@@ -92,7 +90,7 @@ export async function sendNewApplicationEmail(to: string, applicantName: string,
   return sendEmail({ to, subject, html });
 }
 
-export async function sendApplicationStatusEmail(to: string, applicantName: string, jobTitle: string, status: string, logoUrl?: string | null) {
+export async function sendApplicationStatusEmail(to: string, applicantName: string, jobTitle: string, status: string) {
   const isAccepted = status === 'ACCEPTED';
   const subject = `Actualización de tu postulación: ${jobTitle}`;
   
@@ -102,7 +100,7 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
     <p>Nuevo estado: <strong style="color: ${isAccepted ? '#10b981' : '#ef4444'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
     ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
   `;
-  const html = getHtmlTemplate('Estado de Postulación Actualizado', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones', logoUrl);
+  const html = getHtmlTemplate('Estado de Postulación Actualizado', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
   return sendEmail({ to, subject, html });
 }
 
@@ -133,7 +131,7 @@ export async function sendNewMessageEmail(to: string, senderName: string, messag
   return sendEmail({ to, subject, html });
 }
 
-export async function sendNewPostEmail(to: string, oficioName: string, postPreview: string, postId: number, logoUrl?: string | null) {
+export async function sendNewPostEmail(to: string, oficioName: string, postPreview: string, postId: number) {
   const subject = `Nueva publicación de ${oficioName}`;
   const body = `
     <p><strong>${oficioName}</strong> ha compartido una nueva actualización:</p>
@@ -142,22 +140,22 @@ export async function sendNewPostEmail(to: string, oficioName: string, postPrevi
     </div>
     <p>Entra para verla completa e interactuar.</p>
   `;
-  const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}/posts/${postId}`, 'Ver Publicación', logoUrl);
+  const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}/posts/${postId}`, 'Ver Publicación');
   return sendEmail({ to, subject, html });
 }
 
-export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: string, jobId: number, logoUrl?: string | null) {
+export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: string, jobId: number) {
   const subject = `Nueva vacante en ${oficioName}: ${jobTitle}`;
   const body = `
     <p><strong>${oficioName}</strong> está buscando talento:</p>
     <h2>${jobTitle}</h2>
     <p>Si cumples con el perfil, no dudes en postularte.</p>
   `;
-  const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante', logoUrl); // Directing to main job board or specific job if detail page exists
+  const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante'); // Directing to main job board or specific job if detail page exists
   return sendEmail({ to, subject, html });
 }
 
-export async function sendRequestRejectedEmail(to: string, clientName: string, serviceTitle: string, userMessage?: string, logoUrl?: string | null) {
+export async function sendRequestRejectedEmail(to: string, clientName: string, serviceTitle: string, userMessage?: string) {
     const subject = `Actualización de solicitud: ${serviceTitle}`;
     const body = `
       <p>Hola <strong>${clientName}</strong>,</p>
@@ -165,11 +163,11 @@ export async function sendRequestRejectedEmail(to: string, clientName: string, s
       ${userMessage ? `<p>Mensaje del profesional: "${userMessage}"</p>` : ''}
       <p>Te invitamos a buscar otros profesionales en la plataforma que puedan ayudarte.</p>
     `;
-    const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales', logoUrl);
+    const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales');
     return sendEmail({ to, subject, html });
 }
 
-export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date, logoUrl?: string | null) {
+export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date) {
     const subject = `¡Cita Confirmada! - ${serviceTitle}`;
     const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
@@ -184,7 +182,7 @@ export async function sendServiceScheduledEmail(to: string, ownerName: string, c
       
       <p>Te recomendamos ponerte en contacto con el cliente si necesitas ultimar detalles.</p>
     `;
-    const html = getHtmlTemplate('¡Cita Agendada!', body, `${APP_URL}/agenda`, 'Ver mi Agenda', logoUrl);
+    const html = getHtmlTemplate('¡Cita Agendada!', body, `${APP_URL}/agenda`, 'Ver mi Agenda');
     return sendEmail({ to, subject, html });
 }
 
