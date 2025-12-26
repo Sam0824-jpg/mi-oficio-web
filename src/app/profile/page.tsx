@@ -107,8 +107,6 @@ export default function ProfilePage() {
   
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
-  const [isRequestsOpen, setIsRequestsOpen] = useState(false);
-  const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
   const [isRequestsClientView, setIsRequestsClientView] = useState(false);
 
   // Unified Profile Selection Dialog State
