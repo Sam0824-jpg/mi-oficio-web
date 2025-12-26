@@ -13,6 +13,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { OficioDashboard } from "@/components/OficioDashboard";
+import { EmployerJobPosts } from "@/components/EmployerJobPosts"; // Added import
 import { MessageCircle } from "lucide-react";
 import {
   Dialog,
@@ -100,6 +101,13 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Dialog States for Top Carousel buttons
+  const [isJobsOpen, setIsJobsOpen] = useState(false);
+  const [selectedJobOficioId, setSelectedJobOficioId] = useState<number | null>(null);
+  
+  const [isRequestsOpen, setIsRequestsOpen] = useState(false);
+  const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -168,52 +176,23 @@ export default function ProfilePage() {
            <div className="w-full">
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
-
             </div>
             <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
            </div>
-           
-           {/* 'Agregar Perfil' - Left Side */}
-           {user?.role === 'OWNER' && (
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap hidden md:flex bg-background shadow-sm hover:shadow-md transition-all">
-                        <MessageCircle className="h-4 w-4" /> Mensajes
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                            <User className="h-4 w-4" />
-                            <span>Perfil Personal</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    {oficios.map((oficio) => (
-                        <DropdownMenuItem key={oficio.id} asChild>
-                            <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                <Briefcase className="h-4 w-4" />
-                                <span>{oficio.titulo}</span>
-                            </Link>
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
-           )}
         </div>
 
-        <div className="flex gap-2 items-center w-full md:w-auto justify-between md:justify-end">
-             {/* Owner specific: Agenda */}
-             {user?.role === 'OWNER' && (
-                <>
+        {/* BUTTONS CAROUSEL */}
+        <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2">
+            <div className="flex items-center gap-3 w-max">
+                
+                {/* 1. MENSAJES */}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap md:hidden bg-background shadow-sm hover:shadow-md transition-all">
+                        <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
                             <MessageCircle className="h-4 w-4" /> Mensajes
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuContent align="start" className="w-56">
                         <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem asChild>
@@ -232,44 +211,87 @@ export default function ProfilePage() {
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap ml-auto md:ml-0" asChild>
-                    <Link href="/agenda">
-                        <Calendar className="h-4 w-4" /> Agenda
+
+                {/* 2. SOLICITUDES */}
+                {user?.role === 'OWNER' && oficios.length > 0 ? (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                <Clock className="h-4 w-4" /> Solicitudes
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {oficios.map((oficio) => (
+                                <DropdownMenuItem key={oficio.id} onClick={() => {
+                                    setSelectedRequestOficioId(oficio.id);
+                                    setIsRequestsOpen(true);
+                                }}>
+                                    <Briefcase className="h-4 w-4 mr-2" />
+                                    <span>{oficio.titulo}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                ) : (
+                    // Client viewing their sent requests
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={() => {
+                            setSelectedRequestOficioId(undefined); // Undefined matches optional prop logic for client? Or pass nothing.
+                            setIsRequestsOpen(true);
+                        }}
+                    >
+                        <Clock className="h-4 w-4" /> Solicitudes
+                    </Button>
+                )}
+                
+                {/* 3. AGENDA (Owner Only) */}
+                {user?.role === 'OWNER' && (
+                    <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                        <Link href="/agenda">
+                            <Calendar className="h-4 w-4" /> Agenda
+                        </Link>
+                    </Button>
+                )}
+
+                {/* 4. EMPLEOS PUBLICADOS (Owner Only) */}
+                {user?.role === 'OWNER' && oficios.length > 0 && (
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                <Briefcase className="h-4 w-4" /> Empleos Publicados
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            <DropdownMenuLabel>Ver empleos de:</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {oficios.map((oficio) => (
+                                <DropdownMenuItem key={oficio.id} onClick={() => {
+                                    setSelectedJobOficioId(oficio.id);
+                                    setIsJobsOpen(true);
+                                }}>
+                                    <Briefcase className="h-4 w-4 mr-2" />
+                                    <span>{oficio.titulo}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
+
+                {/* 5. POSTULACIONES */}
+                <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                    <Link href="/mis-postulaciones">
+                        <Briefcase className="h-4 w-4" /> Postulaciones
                     </Link>
                 </Button>
-                </>
-             )}
 
-             {/* Common buttons: Mis Postulaciones & Messages - CLIENT ONLY in Header */}
-             {user?.role !== 'OWNER' && (
-                <>
-                  <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                      <Link href="/mis-postulaciones">
-                          <Briefcase className="h-4 w-4" /> Mis Postulaciones
-                      </Link>
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all">
-                            <MessageCircle className="h-4 w-4" /> Mensajes
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                                <User className="h-4 w-4" />
-                                <span>Perfil Personal</span>
-                            </Link>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                </>
-             )}
+            </div>
         </div>
-
       </div>
+
 
       {/* INFORMACIÓN PERSONAL */}
       <Card className="rounded-3xl border-muted/60 shadow-sm">
@@ -305,21 +327,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {user?.role === 'OWNER' && (
-        <div className="flex justify-between gap-2">
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                <Link href="/profile/complete">
-                    <Plus className="h-4 w-4" /> Agregar Perfil
-                </Link>
-            </Button>
-            
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                <Link href="/mis-postulaciones">
-                    <Briefcase className="h-4 w-4" /> Mis Postulaciones
-                </Link>
-            </Button>
-        </div>
-      )}
 
 
 
@@ -448,6 +455,30 @@ export default function ProfilePage() {
             </DialogContent>
         </Dialog>
       </div>
+      {/* DIALOGS FOR CAROUSEL ACTIONS */}
+      
+      {/* 1. EMPLOYER JOB POSTS DIALOG */}
+      <Dialog open={isJobsOpen} onOpenChange={setIsJobsOpen}>
+          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+              <DialogHeader>
+                  <DialogTitle>Mis Empleos Publicados</DialogTitle>
+              </DialogHeader>
+              <div className="flex-1 overflow-y-auto pr-2">
+                  {/* If no id selected (shouldn't happen for owners), render nothing or fallback */}
+                  {selectedJobOficioId && <EmployerJobPosts oficioId={selectedJobOficioId} />}
+              </div>
+          </DialogContent>
+      </Dialog>
+
+      {/* 2. REQUESTS DIALOG */}
+      <Dialog open={isRequestsOpen} onOpenChange={setIsRequestsOpen}>
+          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+              <div className="flex-1 overflow-y-auto pr-2">
+                   <ServiceRequestsList role={user?.role || 'USER'} oficioId={selectedRequestOficioId} />
+              </div>
+          </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
