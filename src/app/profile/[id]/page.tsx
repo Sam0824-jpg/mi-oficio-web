@@ -34,6 +34,7 @@ interface OficioProfile {
   schedule: string | null;
   facebook: string | null;
   instagram: string | null;
+  whatsapp: string | null;
   _count: { followers: number };
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
@@ -382,23 +383,37 @@ export default function PublicProfilePage() {
              </div>
 
              {/* Redes Sociales */}
-             {(oficio.facebook || oficio.instagram) && (
+             {/* Redes Sociales */}
+             {(oficio.facebook || oficio.instagram || oficio.whatsapp) && (
                 <div className="space-y-3">
                     <h3 className="font-semibold text-lg">Redes Sociales</h3>
-                    <div className="flex gap-4">
-                        {oficio.facebook && (
-                        <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
-                            <Facebook className="h-4 w-4 text-blue-600" />
-                            <span className="text-sm font-medium">Facebook</span>
-                        </Link>
-                        )}
-                        
-                        {oficio.instagram && (
-                        <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300">
-                            <Instagram className="h-4 w-4 text-pink-600" />
-                            <span className="text-sm font-medium">Instagram</span>
-                        </Link>
-                        )}
+                    <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2 flex items-center">
+                        <div className="flex gap-4 min-w-max">
+                            {oficio.facebook && (
+                            <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300 shadow-sm">
+                                <Facebook className="h-4 w-4 text-blue-600" />
+                                <span className="text-sm font-medium">Facebook</span>
+                            </Link>
+                            )}
+                            
+                            {oficio.instagram && (
+                            <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300 shadow-sm">
+                                <Instagram className="h-4 w-4 text-pink-600" />
+                                <span className="text-sm font-medium">Instagram</span>
+                            </Link>
+                            )}
+                            
+                            {oficio.whatsapp && (
+                                <Link 
+                                    href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} 
+                                    target="_blank" 
+                                    className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300 shadow-sm"
+                                >
+                                    <MessageCircle className="h-4 w-4 text-green-600" />
+                                    <span className="text-sm font-medium">WhatsApp</span>
+                                </Link>
+                            )}
+                        </div>
                     </div>
                 </div>
              )}
