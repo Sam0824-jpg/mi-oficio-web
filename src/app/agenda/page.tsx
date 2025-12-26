@@ -223,7 +223,8 @@ export default function AgendaPage() {
                                                 {/* Timestamp Bubble */}
                                                 <div className="absolute left-0 top-0 h-16 flex flex-col items-center">
                                                      <div className="z-10 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm mb-1">
-                                                        {format(new Date(service.scheduledDate), 'HH:mm')}
+                                                        {/* Force Local Time Display by stripping Z to treat as local-relative ISO */}
+                                                        {format(new Date(service.scheduledDate.endsWith('Z') ? service.scheduledDate.slice(0, -1) : service.scheduledDate), 'hh:mm a')}
                                                      </div>
                                                      <div className="w-2.5 h-2.5 rounded-full border-2 border-primary bg-background z-10 group-hover:bg-primary transition-colors" />
                                                 </div>
