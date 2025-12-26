@@ -188,39 +188,31 @@ export default function ProfilePage() {
                 
                 {/* 1. MENSAJES */}
                 {/* 1. MENSAJES */}
-                {user?.role === 'OWNER' && oficios.length === 1 ? (
-                    <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                        <Link href={`/messages?oficioId=${oficios[0].id}`}>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
                             <MessageCircle className="h-4 w-4" /> Mensajes
-                        </Link>
-                    </Button>
-                ) : (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                <MessageCircle className="h-4 w-4" /> Mensajes
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem asChild>
-                                <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                                    <User className="h-4 w-4" />
-                                    <span>Perfil Personal</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-56">
+                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
+                                <User className="h-4 w-4" />
+                                <span>Perfil Personal</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        {oficios.map((oficio) => (
+                            <DropdownMenuItem key={oficio.id} asChild>
+                                <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                    <Briefcase className="h-4 w-4" />
+                                    <span>{oficio.titulo}</span>
                                 </Link>
                             </DropdownMenuItem>
-                            {oficios.map((oficio) => (
-                                <DropdownMenuItem key={oficio.id} asChild>
-                                    <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                        <Briefcase className="h-4 w-4" />
-                                        <span>{oficio.titulo}</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                )}
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
 
                 {/* 2. SOLICITUDES */}
                 {/* 2. SOLICITUDES */}
@@ -260,49 +252,50 @@ export default function ProfilePage() {
                 )}
                 
                 {/* 3. AGENDA (Owner Only) */}
-                {user?.role === 'OWNER' && (
-                    <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                        <Link href="/agenda">
-                            <Calendar className="h-4 w-4" /> Agenda
-                        </Link>
-                    </Button>
+                {user?.role === 'OWNER' && oficios.length > 0 && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                <Calendar className="h-4 w-4" /> Agenda
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            <DropdownMenuLabel>Ver agenda de:</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {oficios.map((oficio) => (
+                                <DropdownMenuItem key={oficio.id} asChild>
+                                    <Link href={`/agenda?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
+                                        <Briefcase className="h-4 w-4" />
+                                        <span>{oficio.titulo}</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 )}
 
                 {/* 4. EMPLEOS PUBLICADOS (Owner Only) */}
                 {user?.role === 'OWNER' && oficios.length > 0 && (
-                     oficios.length === 1 ? (
-                        <Button 
-                            variant="outline" 
-                            className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
-                            onClick={() => {
-                                setSelectedJobOficioId(oficios[0].id);
-                                setIsJobsOpen(true);
-                            }}
-                        >
-                            <Briefcase className="h-4 w-4" /> Empleos Publicados
-                        </Button>
-                     ) : (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                    <Briefcase className="h-4 w-4" /> Empleos Publicados
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-56">
-                                <DropdownMenuLabel>Ver empleos de:</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                {oficios.map((oficio) => (
-                                    <DropdownMenuItem key={oficio.id} onClick={() => {
-                                        setSelectedJobOficioId(oficio.id);
-                                        setIsJobsOpen(true);
-                                    }}>
-                                        <Briefcase className="h-4 w-4 mr-2" />
-                                        <span>{oficio.titulo}</span>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                     )
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                <Briefcase className="h-4 w-4" /> Empleos Publicados
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            <DropdownMenuLabel>Ver empleos de:</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {oficios.map((oficio) => (
+                                <DropdownMenuItem key={oficio.id} onClick={() => {
+                                    setSelectedJobOficioId(oficio.id);
+                                    setIsJobsOpen(true);
+                                }}>
+                                    <Briefcase className="h-4 w-4 mr-2" />
+                                    <span>{oficio.titulo}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 )}
 
                 {/* 5. POSTULACIONES */}
