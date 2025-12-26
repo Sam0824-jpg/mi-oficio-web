@@ -225,39 +225,26 @@ export default function ProfilePage() {
                 {/* 2. SOLICITUDES */}
                 {/* 2. SOLICITUDES */}
                 {user?.role === 'OWNER' && oficios.length > 0 ? (
-                    oficios.length === 1 ? (
-                        <Button 
-                            variant="outline" 
-                            className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
-                            onClick={() => {
-                                setSelectedRequestOficioId(oficios[0].id);
-                                setIsRequestsOpen(true);
-                            }}
-                        >
-                            <Clock className="h-4 w-4" /> Solicitudes
-                        </Button>
-                    ) : (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                    <Clock className="h-4 w-4" /> Solicitudes
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-56">
-                                <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                {oficios.map((oficio) => (
-                                    <DropdownMenuItem key={oficio.id} onClick={() => {
-                                        setSelectedRequestOficioId(oficio.id);
-                                        setIsRequestsOpen(true);
-                                    }}>
-                                        <Briefcase className="h-4 w-4 mr-2" />
-                                        <span>{oficio.titulo}</span>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                <Clock className="h-4 w-4" /> Solicitudes
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                            <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {oficios.map((oficio) => (
+                                <DropdownMenuItem key={oficio.id} onClick={() => {
+                                    setSelectedRequestOficioId(oficio.id);
+                                    setIsRequestsOpen(true);
+                                }}>
+                                    <Briefcase className="h-4 w-4 mr-2" />
+                                    <span>{oficio.titulo}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 ) : (
                     // Client viewing their sent requests
                     <Button 
@@ -369,6 +356,17 @@ export default function ProfilePage() {
 
 
       {/* Profile Switcher & Add Button */}
+      {/* 'Agregar Perfil' Button - Restored Location */}
+      {user?.role === 'OWNER' && (
+        <div className="flex justify-end">
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                <Link href="/profile/complete">
+                    <Plus className="h-4 w-4" /> Agregar Perfil
+                </Link>
+            </Button>
+        </div>
+      )}
+
       {/* OFICIOS LIST (ACCORDION) */}
       {user?.role === 'OWNER' && oficios.length > 0 && (
         <div className="w-full space-y-4">
