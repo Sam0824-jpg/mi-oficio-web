@@ -262,11 +262,11 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                                 </div>
                                                 
                                                 <Button 
-                                                    className="w-full sm:w-auto min-w-[140px] rounded-full font-semibold shadow-md hover:scale-105 transition-transform"
+                                                    className="h-9 px-6 w-auto rounded-full bg-blue-600 text-white hover:bg-blue-700 font-medium text-sm shadow-sm hover:scale-105 transition-all"
                                                     onClick={() => handleStatusUpdate(req.id, 'SCHEDULED', { scheduledDate: dateStr })}
                                                     disabled={updating === req.id}
                                                 >
-                                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+                                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3.5 w-3.5 mr-2" />}
                                                     Confirmar
                                                 </Button>
                                             </div>
