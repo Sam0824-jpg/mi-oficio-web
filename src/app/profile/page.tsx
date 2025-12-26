@@ -107,7 +107,13 @@ export default function ProfilePage() {
   
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
+  const [isRequestsOpen, setIsRequestsOpen] = useState(false);
+  const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
   const [isRequestsClientView, setIsRequestsClientView] = useState(false);
+
+  // Unified Profile Selection Dialog State
+  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS';
+  const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -188,76 +194,30 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-3 w-max">
                 
                 {/* 1. MENSAJES */}
-                {/* 1. MENSAJES */}
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                            <MessageCircle className="h-4 w-4" /> Mensajes
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-56">
-                        <DropdownMenuLabel>Ver mensajes como:</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                            <Link href="/messages" className="cursor-pointer flex items-center gap-2">
-                                <User className="h-4 w-4" />
-                                <span>Perfil Personal</span>
-                            </Link>
-                        </DropdownMenuItem>
-                        {oficios.map((oficio) => (
-                            <DropdownMenuItem key={oficio.id} asChild>
-                                <Link href={`/messages?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                    <Briefcase className="h-4 w-4" />
-                                    <span>{oficio.titulo}</span>
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <Button 
+                    variant="outline" 
+                    className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                    onClick={() => setProfileSelectionType('MESSAGES')}
+                >
+                    <MessageCircle className="h-4 w-4" /> Mensajes
+                </Button>
 
                 {/* 2. SOLICITUDES */}
-                {/* 2. SOLICITUDES */}
                 {user?.role === 'OWNER' && oficios.length > 0 ? (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                <Clock className="h-4 w-4" /> Solicitudes
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {/* Option to view SENT requests (acting as Client) */}
-                            <DropdownMenuItem onClick={() => {
-                                setIsRequestsClientView(true);
-                                setSelectedRequestOficioId(undefined);
-                                setIsRequestsOpen(true);
-                            }}>
-                                <User className="h-4 w-4 mr-2" />
-                                <span>Mis Solicitudes Enviadas</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {/* Options to view RECEIVED requests (acting as Owner) */}
-                            {oficios.map((oficio) => (
-                                <DropdownMenuItem key={oficio.id} onClick={() => {
-                                    setIsRequestsClientView(false);
-                                    setSelectedRequestOficioId(oficio.id);
-                                    setIsRequestsOpen(true);
-                                }}>
-                                    <Briefcase className="h-4 w-4 mr-2" />
-                                    <span>{oficio.titulo}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={() => setProfileSelectionType('REQUESTS')}
+                    >
+                        <Clock className="h-4 w-4" /> Solicitudes
+                    </Button>
                 ) : (
-                    // Client viewing their sent requests
                     <Button 
                         variant="outline" 
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
                         onClick={() => {
                             setIsRequestsClientView(true);
-                            setSelectedRequestOficioId(undefined); // Undefined matches optional prop logic for client? Or pass nothing.
+                            setSelectedRequestOficioId(undefined);
                             setIsRequestsOpen(true);
                         }}
                     >
@@ -267,49 +227,24 @@ export default function ProfilePage() {
                 
                 {/* 3. AGENDA (Owner Only) */}
                 {user?.role === 'OWNER' && oficios.length > 0 && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                <Calendar className="h-4 w-4" /> Agenda
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuLabel>Ver agenda de:</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {oficios.map((oficio) => (
-                                <DropdownMenuItem key={oficio.id} asChild>
-                                    <Link href={`/agenda?oficioId=${oficio.id}`} className="cursor-pointer flex items-center gap-2">
-                                        <Briefcase className="h-4 w-4" />
-                                        <span>{oficio.titulo}</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={() => setProfileSelectionType('AGENDA')}
+                    >
+                        <Calendar className="h-4 w-4" /> Agenda
+                    </Button>
                 )}
 
                 {/* 4. EMPLEOS PUBLICADOS (Owner Only) */}
                 {user?.role === 'OWNER' && oficios.length > 0 && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                <Briefcase className="h-4 w-4" /> Empleos Publicados
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuLabel>Ver empleos de:</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {oficios.map((oficio) => (
-                                <DropdownMenuItem key={oficio.id} onClick={() => {
-                                    setSelectedJobOficioId(oficio.id);
-                                    setIsJobsOpen(true);
-                                }}>
-                                    <Briefcase className="h-4 w-4 mr-2" />
-                                    <span>{oficio.titulo}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={() => setProfileSelectionType('JOBS')}
+                    >
+                        <Briefcase className="h-4 w-4" /> Empleos Publicados
+                    </Button>
                 )}
 
                 {/* 5. POSTULACIONES */}
@@ -523,6 +458,92 @@ export default function ProfilePage() {
                     />
               </div>
           </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!profileSelectionType} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
+        <DialogContent className="max-w-sm">
+            <DialogHeader>
+                <DialogTitle>Elige un perfil</DialogTitle>
+                <DialogDescription>Selecciona con qué perfil deseas continuar</DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-2 mt-2">
+                
+                {/* MESSAGES OPTIONS */}
+                {profileSelectionType === 'MESSAGES' && (
+                    <>
+                        <Button variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                            <Link href="/messages">
+                                <User className="h-5 w-5 text-muted-foreground" /> 
+                                <span className="flex-1 text-left">Perfil Personal</span>
+                            </Link>
+                        </Button>
+                        {oficios.map(oficio => (
+                             <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                                <Link href={`/messages?oficioId=${oficio.id}`}>
+                                    <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                    <span className="flex-1 text-left">{oficio.titulo}</span>
+                                </Link>
+                            </Button>
+                        ))}
+                    </>
+                )}
+
+                {/* REQUESTS OPTIONS */}
+                {profileSelectionType === 'REQUESTS' && (
+                    <>
+                        <Button variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                            setIsRequestsClientView(true);
+                            setSelectedRequestOficioId(undefined);
+                            setIsRequestsOpen(true);
+                            setProfileSelectionType(null);
+                        }}>
+                             <User className="h-5 w-5 text-muted-foreground" />
+                             <span className="flex-1 text-left">Mis Solicitudes Enviadas</span>
+                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Cliente</span>
+                        </Button>
+                        <div className="h-px bg-border my-1" />
+                        {oficios.map(oficio => (
+                             <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                                setIsRequestsClientView(false);
+                                setSelectedRequestOficioId(oficio.id);
+                                setIsRequestsOpen(true);
+                                setProfileSelectionType(null);
+                            }}>
+                                <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                <span className="flex-1 text-left">{oficio.titulo}</span>
+                            </Button>
+                        ))}
+                    </>
+                )}
+
+                {/* AGENDA OPTIONS */}
+                {profileSelectionType === 'AGENDA' && (
+                    oficios.map(oficio => (
+                        <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                           <Link href={`/agenda?oficioId=${oficio.id}`}>
+                               <Briefcase className="h-5 w-5 text-muted-foreground" />
+                               <span className="flex-1 text-left">{oficio.titulo}</span>
+                           </Link>
+                       </Button>
+                   ))
+                )}
+
+                {/* JOBS OPTIONS */}
+                {profileSelectionType === 'JOBS' && (
+                    oficios.map(oficio => (
+                        <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                            setSelectedJobOficioId(oficio.id);
+                            setIsJobsOpen(true);
+                            setProfileSelectionType(null);
+                        }}>
+                               <Briefcase className="h-5 w-5 text-muted-foreground" />
+                               <span className="flex-1 text-left">{oficio.titulo}</span>
+                       </Button>
+                   ))
+                )}
+
+            </div>
+        </DialogContent>
       </Dialog>
 
     </div>
