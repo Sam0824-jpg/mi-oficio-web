@@ -150,37 +150,45 @@ export async function GET(req: Request) {
                 break;
         }
 
-        // 5. Apply Soft Sorts (Reorder "matching" items to top)
-        // If "Open Now" is active, move open items to top
-        if (isOpen) {
-             sortedOficios.sort((a, b) => {
+        // 5. Formatear la respuesta (Calculando isOpen dinámicamente)
+        const results = sortedOficios.map(oficio => {
+            const calculatedIsOpen = isBusinessOpen(oficio.schedule);
+            
+            return {
+                id: oficio.id,
+                ownerId: oficio.ownerId,
+                titulo: oficio.titulo,
+                logo: oficio.logo,
+                descripcion: oficio.descripcion,
+                avgRating: oficio.avgRating,
+                distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
+                latitud: oficio.latitud,
+                longitud: oficio.longitud,
+                minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
+                isOpen: calculatedIsOpen, // Use dynamic calculation
+                schedule: oficio.schedule,
+                category: oficio.categories[0] ? {
+                    slug: oficio.categories[0].slug,
+                    name: oficio.categories[0].name
+                } : null,
+                catalog: oficio.catalog
+            };
+        });
+
+        // 6. Filtrar por "Abierto Ahora" si se solicita (Post-Calculation)
+        const finalResults = isOpen 
+            ? results.filter(r => r.isOpen)
+            : results;
+            
+        // 7. Sort by Open Status for "Soft Sort" (Open first) if not strictly filtering
+        if (!isOpen && sort === 'none') { // optional: nice to have open ones top
+             finalResults.sort((a, b) => {
                 if (a.isOpen === b.isOpen) return 0;
                 return a.isOpen ? -1 : 1;
              });
         }
 
-        // 5. Formatear la respuesta
-        const results = sortedOficios.map(oficio => ({
-            id: oficio.id,
-            ownerId: oficio.ownerId,
-            titulo: oficio.titulo,
-            logo: oficio.logo,
-            descripcion: oficio.descripcion,
-            avgRating: oficio.avgRating,
-            distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
-            latitud: oficio.latitud,
-            longitud: oficio.longitud,
-            minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
-            isOpen: oficio.isOpen,
-            schedule: oficio.schedule,
-            category: oficio.categories[0] ? {
-                slug: oficio.categories[0].slug,
-                name: oficio.categories[0].name
-            } : null,
-            catalog: oficio.catalog // Include full catalog for frontend filtering/display
-        }));
-
-        return NextResponse.json(results);
+        return NextResponse.json(finalResults);
 
     } catch (error) {
         console.error("Error en la búsqueda avanzada:", error);
