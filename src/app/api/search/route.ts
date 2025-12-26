@@ -28,6 +28,42 @@ function normalizeText(text: string): string {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+function isBusinessOpen(scheduleStr: string | null): boolean {
+    if (!scheduleStr) return false; // Default closed if no schedule? Or true? Usually Closed logic safer for filtering.
+
+    try {
+        const schedule = JSON.parse(scheduleStr);
+        // Get current time in Mexico City
+        const now = new Date();
+        const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
+        
+        const dayMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const currentDay = dayMap[mxTime.getDay()];
+        
+        const todaySchedule = schedule[currentDay];
+        
+        if (!todaySchedule || !todaySchedule.open || !todaySchedule.close) {
+             return false; // Closed today
+        }
+
+        // Parse HH:mm
+        const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
+        const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
+        
+        const currentHour = mxTime.getHours();
+        const currentMin = mxTime.getMinutes();
+        
+        const timeInMinutes = currentHour * 60 + currentMin;
+        const openInMinutes = openHour * 60 + openMin;
+        const closeInMinutes = closeHour * 60 + closeMin;
+        
+        return timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes;
+
+    } catch (e) {
+        return false; // Error parsing schedule
+    }
+}
+
 export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
