@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard } from "lucide-react";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock } from "lucide-react";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
@@ -474,7 +474,7 @@ export default function ProfilePage() {
       <Dialog open={isRequestsOpen} onOpenChange={setIsRequestsOpen}>
           <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
               <div className="flex-1 overflow-y-auto pr-2">
-                   <ServiceRequestsList role={user?.role || 'USER'} oficioId={selectedRequestOficioId} />
+                   <ServiceRequestsList role={(user?.role as 'OWNER' | 'USER') || 'USER'} oficioId={selectedRequestOficioId} />
               </div>
           </DialogContent>
       </Dialog>
