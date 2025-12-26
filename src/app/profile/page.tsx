@@ -214,27 +214,41 @@ export default function ProfilePage() {
                 </DropdownMenu>
 
                 {/* 2. SOLICITUDES */}
+                {/* 2. SOLICITUDES */}
                 {user?.role === 'OWNER' && oficios.length > 0 ? (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
-                                <Clock className="h-4 w-4" /> Solicitudes
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56">
-                            <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {oficios.map((oficio) => (
-                                <DropdownMenuItem key={oficio.id} onClick={() => {
-                                    setSelectedRequestOficioId(oficio.id);
-                                    setIsRequestsOpen(true);
-                                }}>
-                                    <Briefcase className="h-4 w-4 mr-2" />
-                                    <span>{oficio.titulo}</span>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    oficios.length === 1 ? (
+                        <Button 
+                            variant="outline" 
+                            className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                            onClick={() => {
+                                setSelectedRequestOficioId(oficios[0].id);
+                                setIsRequestsOpen(true);
+                            }}
+                        >
+                            <Clock className="h-4 w-4" /> Solicitudes
+                        </Button>
+                    ) : (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all">
+                                    <Clock className="h-4 w-4" /> Solicitudes
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-56">
+                                <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {oficios.map((oficio) => (
+                                    <DropdownMenuItem key={oficio.id} onClick={() => {
+                                        setSelectedRequestOficioId(oficio.id);
+                                        setIsRequestsOpen(true);
+                                    }}>
+                                        <Briefcase className="h-4 w-4 mr-2" />
+                                        <span>{oficio.titulo}</span>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )
                 ) : (
                     // Client viewing their sent requests
                     <Button 
