@@ -184,6 +184,7 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                             </div>
                         </Popup>
                     </Marker>
+                );
                 })}
 
                 <MapEffect businesses={businesses} userLocation={userLocation} />
