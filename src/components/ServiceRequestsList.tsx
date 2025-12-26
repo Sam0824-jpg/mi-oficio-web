@@ -38,24 +38,34 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const [proposedDateTwo, setProposedDateTwo] = useState("");
     const [isProposalDialogOpen, setIsProposalDialogOpen] = useState(false);
 
+    const [error, setError] = useState("");
+
     const fetchRequests = async () => {
+        setLoading(true);
+        setError("");
         try {
             const token = localStorage.getItem('token');
-            if (!token) return;
+            if (!token) {
+                // Temporary: Try fetching without token if session cookie handles it?
+                // Actually the API uses `auth()`, which uses cookies. Token header might be redundant or for JWT flow.
+                // Let's rely on cookie (standard NextAuth).
+            }
 
             const query = new URLSearchParams({ role: role.toLowerCase() });
             if (oficioId) query.append("oficioId", oficioId.toString());
 
-            const res = await fetch(`/api/requests?${query.toString()}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const res = await fetch(`/api/requests?${query.toString()}`);
             
             if (res.ok) {
                 const data = await res.json();
                 setRequests(data);
+            } else {
+                const err = await res.json();
+                setError(err.error || "Error al cargar solicitudes");
             }
         } catch (error) {
             console.error("Error fetching requests:", error);
+            setError("Error de conexión");
         } finally {
             setLoading(false);
         }
@@ -100,6 +110,15 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
 
     if (loading) {
         return <div className="py-8 text-center text-muted-foreground">Cargando solicitudes...</div>;
+    }
+
+    if (error) {
+        return (
+             <div className="py-8 text-center text-red-500">
+                <p>{error}</p>
+                <Button variant="link" onClick={fetchRequests}>Reintentar</Button>
+            </div>
+        );
     }
 
     if (requests.length === 0) {
