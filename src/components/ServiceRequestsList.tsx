@@ -216,7 +216,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 {req.status === 'SCHEDULED' ? (
                                     <p className="text-green-600 font-medium">
                                         <Check className="inline h-4 w-4 mr-1" />
-                                        Cita agendada para: {new Date(req.scheduledDate!).toLocaleString()}
+                                        Cita agendada para: {new Date(req.scheduledDate!.endsWith('Z') ? req.scheduledDate!.slice(0, -1) : req.scheduledDate!).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}
                                     </p>
                                 ) : (
                                     <p className="text-blue-600">
@@ -278,7 +278,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
 
                         {role === 'USER' && req.status === 'SCHEDULED' && (
                             <div className="text-sm text-green-600 font-medium flex items-center gap-2 bg-green-50 p-2 rounded-lg mt-2">
-                                <Check className="h-4 w-4" /> Cita confirmada para el {new Date(req.scheduledDate!).toLocaleString()}
+                                <Check className="h-4 w-4" /> Cita confirmada para el {new Date(req.scheduledDate!.endsWith('Z') ? req.scheduledDate!.slice(0, -1) : req.scheduledDate!).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}
                             </div>
                         )}
                     </div>
