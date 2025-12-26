@@ -72,7 +72,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             }
         } else if (status === 'PROPOSED' && isOwner) {
             // Notify Client
-             await prisma.notification.create({
+             await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.clientId,
                     title: "Nueva propuesta de fecha",
@@ -83,7 +83,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             });
         } else if (status === 'SCHEDULED' && isClient) {
             // Notify Owner
-             await prisma.notification.create({
+             await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.oficio.ownerId,
                     title: "Servicio Agendado",
