@@ -110,7 +110,7 @@ export async function POST(req: Request) {
 
              const emailPromises = followers
                 .filter(f => f.user.email) // Ensure email exists
-                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id, oficio.logo));
+                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id));
              
              await Promise.allSettled(emailPromises);
           } catch (err) {
