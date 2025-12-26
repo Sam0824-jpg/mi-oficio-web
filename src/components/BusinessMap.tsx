@@ -22,6 +22,7 @@ interface BusinessMapProps {
     id: number;
     ownerId: number;
     titulo: string;
+    logo?: string | null;
     avgRating: number;
     latitud: number | null;
     longitud: number | null;
@@ -120,11 +121,45 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                 )}
                 
                 {/* Business Markers */}
-                {validBusinesses.map((biz) => (
+                {validBusinesses.map((biz) => {
+                     // Create dynamic icon per business
+                     const markerIcon = L.divIcon({
+                        className: 'custom-business-marker',
+                        html: `
+                          <div class="relative group cursor-pointer" style="width: auto;">
+                             <div class="flex flex-col items-center transform -translate-x-1/2 -translate-y-full hover:scale-110 transition-transform duration-200">
+                                
+                                {/* Label with Logo and Name - Pill Style */}
+                                <div class="flex items-center gap-2 bg-white rounded-full pl-1 pr-3 py-1 shadow-md border border-gray-100 whitespace-nowrap mb-1">
+                                    <div class="h-6 w-6 rounded-full bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-100 flex items-center justify-center">
+                                        ${biz.logo 
+                                            ? `<img src="${biz.logo}" class="h-full w-full object-cover" alt="" />`
+                                            : `<div class="text-[9px] font-bold text-blue-600">${biz.titulo.substring(0,2).toUpperCase()}</div>`
+                                        }
+                                    </div>
+                                    <span class="text-xs font-bold text-gray-800 max-w-[120px] truncate block">${biz.titulo}</span>
+                                </div>
+
+                                {/* Pin Needle */}
+                                <div class="relative">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#009EE3" stroke="white" stroke-width="1.5" class="drop-shadow-sm">
+                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                                        <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
+                                    </svg>
+                                </div>
+                             </div>
+                          </div>
+                        `,
+                        iconSize: [0, 0], // CSS handles sizing
+                        iconAnchor: [0, 0], // CSS handles positioning
+                        popupAnchor: [0, -50]
+                     });
+
+                    return (
                     <Marker 
                         key={biz.id} 
                         position={[biz.latitud!, biz.longitud!]} 
-                        icon={customIcon}
+                        icon={markerIcon}
                     >
                         <Popup className="custom-popup">
                             <div className="p-1 min-w-[200px]">
