@@ -29,6 +29,7 @@ interface OficioProfile {
   logo: string | null;
   telefono: string;
   direccionText: string | null;
+  googleMapsUrl: string | null;
   facebook: string | null;
   instagram: string | null;
   whatsapp: string | null;
@@ -430,7 +431,21 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
                             <div className="flex items-center gap-2 font-medium">
                                 <MapPin className="h-4 w-4 text-muted-foreground" /> 
-                                {oficio.direccionText || 'No especificada'}
+                                {oficio.direccionText ? (
+                                    oficio.googleMapsUrl ? (
+                                        <Link href={oficio.googleMapsUrl} target="_blank" className="hover:underline hover:text-primary transition-colors">
+                                            {oficio.direccionText}
+                                        </Link>
+                                    ) : (
+                                        <span>{oficio.direccionText}</span>
+                                    )
+                                ) : oficio.googleMapsUrl ? (
+                                    <Link href={oficio.googleMapsUrl} target="_blank" className="hover:underline hover:text-primary transition-colors italic">
+                                        Ver ubicación en Google Maps
+                                    </Link>
+                                ) : (
+                                    <span className="text-muted-foreground italic">No especificada</span>
+                                )}
                             </div>
                         </div>
 
@@ -541,7 +556,14 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
 
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-muted-foreground">Redes Sociales</label>
-                        <div className="flex gap-4">
+                        <div className="flex flex-wrap gap-3">
+                            {/* Phone Button */}
+                            {oficio.telefono && (
+                                <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center gap-2 px-4 py-2 rounded-full border border-gray-200 bg-gray-50/50 hover:bg-gray-100 hover:border-gray-300 text-gray-700 transition-all duration-300">
+                                    <Phone className="h-4 w-4 text-gray-600" />
+                                    <span className="text-sm font-medium">{oficio.telefono}</span>
+                                </Link>
+                            )}
                             {oficio.facebook ? (
                                 <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
                                     <Facebook className="h-4 w-4 text-blue-600" />

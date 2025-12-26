@@ -6,7 +6,7 @@ import { useSession, getSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard, Trash2, ShoppingBag } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLeft, Image as ImageIcon, MessageCircle, Clock, CreditCard, Trash2, ShoppingBag, Check } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
@@ -39,6 +39,7 @@ interface OficioProfile {
   fotos: { id: number; url: string }[];
   avgRating: number;
   paymentMethods: string[];
+  servicioDomicilio: boolean;
   reviewsVisible: boolean;
   showCatalog?: boolean;
   catalog?: { id: number; name: string; }[];
@@ -295,46 +296,84 @@ export default function PublicProfilePage() {
                 </div>
              )}
 
-             {/* Ubicación y Contacto */}
-             <div className="grid gap-6 md:grid-cols-2">
+             {/* Contacto, Ubicación y Servicio */}
+             <div className="flex flex-col gap-6">
+               
+               {/* Contacto */}
                <div className="space-y-3">
                  <h3 className="font-semibold text-lg flex items-center gap-2">
                      <Phone className="h-5 w-5 text-primary" /> Contacto
                  </h3>
-                 <div className="p-4 bg-muted/30 rounded-2xl">
-                     <p className="font-medium text-lg">{oficio.telefono}</p>
+                 <div className="p-4 bg-muted/30 rounded-2xl border border-border/50">
+                     <p className="font-medium text-lg text-foreground">{oficio.telefono}</p>
                      <p className="text-sm text-muted-foreground mt-1">Llama para cotizar o agendar cita</p>
                  </div>
                </div>
 
+               {/* Ubicación (Solo si existe) */}
+               {(oficio.direccionText || oficio.googleMapsUrl) && (
+                   <div className="space-y-3">
+                     <h3 className="font-semibold text-lg flex items-center gap-2">
+                         <MapPin className="h-5 w-5 text-primary" /> Ubicación
+                     </h3>
+                     <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-3">
+                         {oficio.direccionText && (
+                            <p className="font-medium text-foreground">{oficio.direccionText}</p>
+                         )}
+                         {oficio.googleMapsUrl && (
+                             <a 
+                                 href={oficio.googleMapsUrl} 
+                                 target="_blank" 
+                                 rel="noopener noreferrer" 
+                                 className="flex items-center justify-center gap-2 w-full bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 shadow-sm hover:shadow-md hover:bg-gray-50 dark:hover:bg-zinc-700 text-foreground font-medium py-2.5 px-4 rounded-xl transition-all duration-300"
+                             >
+                                 <MapPin className="h-4 w-4 text-red-500" /> Ver Ubicación en Google Maps
+                             </a>
+                         )}
+                     </div>
+                   </div>
+               )}
+
+               {/* Modo de Servicio (Separado) */}
                <div className="space-y-3">
                  <h3 className="font-semibold text-lg flex items-center gap-2">
-                     <MapPin className="h-5 w-5 text-primary" /> Ubicación
+                     <Briefcase className="h-5 w-5 text-primary" /> Modo de Servicio
                  </h3>
-                 <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
-                     <p className="font-medium">{oficio.direccionText || 'Servicio a domicilio / Sin ubicación física'}</p>
-                     {oficio.googleMapsUrl && (
-                         <a 
-                             href={oficio.googleMapsUrl} 
-                             target="_blank" 
-                             rel="noopener noreferrer" 
-                             className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                         >
-                             <MapPin className="h-3 w-3" /> Ver en Google Maps
-                         </a>
+                 <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-2xl border border-border/50">
+                     {oficio.servicioDomicilio ? (
+                         <>
+                            <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
+                                <Check className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <p className="font-medium text-foreground">Servicio a Domicilio Disponible</p>
+                                <p className="text-sm text-muted-foreground">Este profesional puede acudir a tu ubicación.</p>
+                            </div>
+                         </>
+                     ) : (
+                         <>
+                            <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
+                                <MapPin className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <p className="font-medium text-foreground">Solo en Local / Ubicación Física</p>
+                                <p className="text-sm text-muted-foreground">Debes acudir a la ubicación del profesional.</p>
+                            </div>
+                         </>
                      )}
                  </div>
                </div>
                
+               {/* Métodos de Pago */}
                {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
-                 <div className="space-y-3 col-span-2 md:col-span-1">
+                 <div className="space-y-3">
                      <h3 className="font-semibold text-lg flex items-center gap-2">
                          <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
                      </h3>
                      <div className="flex flex-wrap gap-2">
                          {oficio.paymentMethods.map(method => (
-                             <span key={method} className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200 font-medium">
-                                 {method}
+                             <span key={method} className="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm border border-green-200 font-medium flex items-center gap-1">
+                                 <Check className="h-3 w-3" /> {method}
                              </span>
                          ))}
                      </div>

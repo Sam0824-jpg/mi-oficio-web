@@ -64,6 +64,7 @@ interface OficioProfile {
   logo: string | null;
   telefono: string;
   direccionText: string | null;
+  googleMapsUrl: string | null;
   facebook: string | null;
   instagram: string | null;
   whatsapp: string | null;
