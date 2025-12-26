@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     if (oficioId) {
        (async () => {
           try {
-             const oficio = await prisma.oficio.findUnique({ where: { id: oficioId }, select: { titulo: true } });
+             const oficio = await prisma.oficio.findUnique({ where: { id: oficioId }, select: { titulo: true, logo: true } });
              if (!oficio) return;
 
              const followers = await prisma.follow.findMany({
@@ -110,7 +110,7 @@ export async function POST(req: Request) {
 
              const emailPromises = followers
                 .filter(f => f.user.email) // Ensure email exists
-                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id));
+                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id, oficio.logo));
              
              await Promise.allSettled(emailPromises);
           } catch (err) {
