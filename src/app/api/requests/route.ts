@@ -84,6 +84,8 @@ export async function GET(request: Request) {
         const role = searchParams.get("role"); // 'client' or 'owner'
 
         const oficioIdParam = searchParams.get("oficioId");
+        
+        console.log(`API/Requests GET: Role=${role}, OficioId=${oficioIdParam}, User=${user.email} (${userId})`);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let whereClause: any = {};
@@ -101,6 +103,7 @@ export async function GET(request: Request) {
                     select: { id: true }
                 });
                 const oficioIds = userOficios.map((o: { id: number }) => o.id);
+                console.log(`API/Requests: Found Owned Oficios: ${oficioIds.join(', ')}`);
                 whereClause = { oficioId: { in: oficioIds } };
             }
         } else {
@@ -116,6 +119,8 @@ export async function GET(request: Request) {
             },
             orderBy: { createdAt: 'desc' }
         });
+        
+        console.log(`API/Requests: Found ${requests.length} requests for query:`, JSON.stringify(whereClause));
 
         return NextResponse.json(requests);
 
