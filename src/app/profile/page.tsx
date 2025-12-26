@@ -182,8 +182,9 @@ export default function ProfilePage() {
         </div>
 
         {/* BUTTONS CAROUSEL */}
-        <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2">
-            <div className="flex items-center gap-3 w-max">
+        <div className="w-full overflow-hidden">
+            <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2 flex items-center">
+                <div className="flex items-center gap-3 w-max">
                 
                 {/* 1. MENSAJES */}
                 <DropdownMenu>
