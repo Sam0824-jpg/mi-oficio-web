@@ -186,7 +186,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                             <div className="grid grid-cols-2 gap-3 mt-4">
                                 <Button 
                                     variant="outline" 
-                                    className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-10"
+                                    className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-10 px-2 flex items-center justify-center gap-2"
                                     onClick={() => {
                                         if (confirm("¿Estás seguro de rechazar esta solicitud? Se notificará al cliente.")) {
                                             handleStatusUpdate(req.id, 'REJECTED');
@@ -194,19 +194,19 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                     }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4 mr-2" />}
-                                    Rechazar
+                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                                    <span className="truncate">Rechazar</span>
                                 </Button>
                                 <Button 
-                                    className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-10 font-semibold"
+                                    className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-2 font-semibold flex items-center justify-center gap-2"
                                     onClick={() => {
                                         setSelectedRequest(req);
                                         setIsProposalDialogOpen(true);
                                     }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4 mr-2" />}
-                                    Agendar Cita
+                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4" />}
+                                    <span className="truncate">Agendar Cita</span>
                                 </Button>
                             </div>
                         )}
