@@ -107,6 +107,7 @@ export default function ProfilePage() {
   
   const [isRequestsOpen, setIsRequestsOpen] = useState(false);
   const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
+  const [isRequestsClientView, setIsRequestsClientView] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -226,8 +227,20 @@ export default function ProfilePage() {
                         <DropdownMenuContent align="start" className="w-56">
                             <DropdownMenuLabel>Ver solicitudes de:</DropdownMenuLabel>
                             <DropdownMenuSeparator />
+                            {/* Option to view SENT requests (acting as Client) */}
+                            <DropdownMenuItem onClick={() => {
+                                setIsRequestsClientView(true);
+                                setSelectedRequestOficioId(undefined);
+                                setIsRequestsOpen(true);
+                            }}>
+                                <User className="h-4 w-4 mr-2" />
+                                <span>Mis Solicitudes Enviadas</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            {/* Options to view RECEIVED requests (acting as Owner) */}
                             {oficios.map((oficio) => (
                                 <DropdownMenuItem key={oficio.id} onClick={() => {
+                                    setIsRequestsClientView(false);
                                     setSelectedRequestOficioId(oficio.id);
                                     setIsRequestsOpen(true);
                                 }}>
@@ -243,6 +256,7 @@ export default function ProfilePage() {
                         variant="outline" 
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
                         onClick={() => {
+                            setIsRequestsClientView(true);
                             setSelectedRequestOficioId(undefined); // Undefined matches optional prop logic for client? Or pass nothing.
                             setIsRequestsOpen(true);
                         }}
@@ -503,7 +517,10 @@ export default function ProfilePage() {
       <Dialog open={isRequestsOpen} onOpenChange={setIsRequestsOpen}>
           <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
               <div className="flex-1 overflow-y-auto pr-2">
-                   <ServiceRequestsList role={(user?.role as 'OWNER' | 'USER') || 'USER'} oficioId={selectedRequestOficioId} />
+                   <ServiceRequestsList 
+                      role={isRequestsClientView ? 'USER' : (user?.role as 'OWNER' | 'USER') || 'USER'} 
+                      oficioId={selectedRequestOficioId} 
+                    />
               </div>
           </DialogContent>
       </Dialog>
