@@ -365,7 +365,7 @@ export default function ProfilePage() {
       {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {user?.role === 'OWNER' && (
-        <div className="flex justify-end">
+        <div className="flex justify-start">
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
                 <Link href="/profile/complete">
                     <Plus className="h-4 w-4" /> Agregar Perfil
