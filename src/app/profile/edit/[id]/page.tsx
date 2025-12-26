@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, MessageCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -43,6 +43,7 @@ export default function EditProfilePage() {
         googleMapsUrl: "", // NEW FIELD
         facebook: "",
         instagram: "",
+        whatsapp: "",
         telefono: "",
         descripcion: "",
         logo: "",
@@ -106,6 +107,7 @@ export default function EditProfilePage() {
                     googleMapsUrl: oficio.googleMapsUrl || "",
                     facebook: oficio.facebook || "",
                     instagram: oficio.instagram || "",
+                    whatsapp: oficio.whatsapp || "",
                     telefono: oficio.telefono || "",
                     descripcion: oficio.descripcion || "",
                     logo: oficio.logo || "",
@@ -301,6 +303,17 @@ export default function EditProfilePage() {
                                     value={oficioData.instagram}
                                     onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
                                 />
+                            </div>
+                            <div className="space-y-2 col-span-2">
+                                <label className="text-sm font-medium flex items-center gap-2">
+                                    <MessageCircle className="h-4 w-4 text-green-600" /> WhatsApp (Opcional)
+                                </label>
+                                <Input 
+                                    placeholder="Ej. https://wa.me/5215512345678 o 5512345678"
+                                    value={oficioData.whatsapp}
+                                    onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
+                                />
+                                <p className="text-xs text-muted-foreground">Te recomendamos usar el formato de enlace corto (wa.me) o solo el número.</p>
                             </div>
                         </div>
 

@@ -64,7 +64,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     [groupOrder[0]]: true
   });
   const [recentCategories, setRecentCategories] = useState<Category[]>([]);
-  const [showAllRecents, setShowAllRecents] = useState(false);
+
   
   // Business Search State
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
@@ -161,8 +161,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   }, []);
 
   const saveRecent = (cat: Category) => {
-    // Store up to 20 recent items, but only show 5 by default
-    const newRecents = [cat, ...recentCategories.filter(c => c.slug !== cat.slug)].slice(0, 20);
+    // Store up to 5 recent items
+    const newRecents = [cat, ...recentCategories.filter(c => c.slug !== cat.slug)].slice(0, 5);
     setRecentCategories(newRecents);
     localStorage.setItem("recent_categories", JSON.stringify(newRecents));
   };
@@ -291,17 +291,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                         <span className="text-blue-500">↺</span> Recientes
                     </h3>
-                    {recentCategories.length > 5 && (
-                        <button 
-                            onClick={() => setShowAllRecents(!showAllRecents)}
-                            className="text-xs text-primary hover:underline font-medium"
-                        >
-                            {showAllRecents ? "Ver menos" : "Ver todos"}
-                        </button>
-                    )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    {(showAllRecents ? recentCategories : recentCategories.slice(0, 5)).map(cat => (
+                    {recentCategories.map(cat => (
                         <Link 
                             key={cat.slug} 
                             href={`/oficios/${cat.slug}`}

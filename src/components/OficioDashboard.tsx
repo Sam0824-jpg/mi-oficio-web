@@ -31,6 +31,7 @@ interface OficioProfile {
   direccionText: string | null;
   facebook: string | null;
   instagram: string | null;
+  whatsapp: string | null;
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
@@ -560,6 +561,17 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                             ) : (
                                 <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
                                     <Instagram className="h-4 w-4" /> <span className="text-sm">No conectado</span>
+                                </span>
+                            )}
+                            
+                            {oficio.whatsapp ? (
+                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300">
+                                    <MessageCircle className="h-4 w-4 text-green-600" />
+                                    <span className="text-sm font-medium">WhatsApp</span>
+                                </Link>
+                            ) : (
+                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
+                                    <MessageCircle className="h-4 w-4" /> <span className="text-sm">No conectado</span>
                                 </span>
                             )}
                         </div>

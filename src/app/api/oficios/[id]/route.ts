@@ -68,6 +68,7 @@ export async function PUT(
         googleMapsUrl, // NEW FIELD
         facebook, 
         instagram, 
+        whatsapp,
         logo, 
         schedule, 
         servicioDomicilio, 
@@ -118,6 +119,7 @@ export async function PUT(
     if (googleMapsUrl !== undefined) updateData.googleMapsUrl = googleMapsUrl;
     if (facebook !== undefined) updateData.facebook = facebook;
     if (instagram !== undefined) updateData.instagram = instagram;
+    if (whatsapp !== undefined) updateData.whatsapp = whatsapp;
     if (logo !== undefined) updateData.logo = logo;
     if (schedule !== undefined) updateData.schedule = typeof schedule === 'string' ? schedule : JSON.stringify(schedule);
     if (servicioDomicilio !== undefined) updateData.servicioDomicilio = servicioDomicilio;

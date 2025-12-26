@@ -95,6 +95,7 @@ model Oficio {
   direccionText String?       // Dirección legible para el usuario
   facebook      String?
   instagram     String?
+  whatsapp      String?
   
   // Geolocalización (para filtro "Más cerca")
   latitud       Float?        // Coordenada latitudinal

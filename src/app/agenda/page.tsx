@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, addMonths } from "date-fns";
+import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isSameMonth } from "date-fns";
 import { es } from "date-fns/locale";
 
 interface ScheduledService {
@@ -177,7 +177,9 @@ export default function AgendaPage() {
                             </Card>
                             <Card className="bg-gradient-to-br from-orange-500/5 to-orange-500/10 border-none shadow-sm hover:shadow-md transition-all">
                                 <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
-                                    <span className="text-3xl font-black text-orange-600">{services.length}</span>
+                                    <span className="text-3xl font-black text-orange-600">
+                                        {services.filter(s => isSameMonth(new Date(s.scheduledDate), selectedDate)).length}
+                                    </span>
                                     <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Total Mes</span>
                                 </CardContent>
                             </Card>

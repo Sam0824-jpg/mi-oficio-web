@@ -107,10 +107,10 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                 scrollWheelZoom={true} 
                 style={{ height: "100%", width: "100%" }}
             >
-                {/* Modern clean tile layer (CartoDB Voyager - More detailed and distinct) */}
+                {/* Modern clean tile layer (CartoDB Positron - Minimalist & Modern) */}
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                 />
                 
                 {/* User Location Marker */}
@@ -129,25 +129,25 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                           <div class="relative group cursor-pointer" style="width: auto; min-width: max-content;">
                              <div class="flex flex-col items-center transform -translate-x-1/2 -translate-y-full hover:scale-110 transition-transform duration-300 ease-out origin-bottom">
                                 
-                                <div class="flex items-center gap-2.5 bg-white/95 backdrop-blur-sm rounded-full pl-1 pr-3.5 py-1.5 shadow-[0_4px_15px_-3px_rgba(0,0,0,0.2)] border border-white/40 ring-1 ring-black/5 whitespace-nowrap mb-1.5">
-                                    <div class="h-7 w-7 rounded-full bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-200 flex items-center justify-center shadow-inner relative">
+                                <div class="flex items-center gap-1 bg-white/95 backdrop-blur-sm rounded-full px-1 py-0.5 shadow-[0_2px_5px_-2px_rgba(0,0,0,0.15)] border border-white/60 ring-1 ring-black/5 whitespace-nowrap mb-0.5">
+                                    <div class="h-3.5 w-3.5 rounded-full bg-gray-50 overflow-hidden flex-shrink-0 border border-gray-200 flex items-center justify-center shadow-sm relative">
                                         ${biz.logo 
                                             ? `<img src="${biz.logo}" class="h-full w-full object-cover" alt="" />`
-                                            : `<div class="w-full h-full bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center"><span class="text-[9px] font-black text-blue-600 tracking-tighter">${biz.titulo.substring(0,2).toUpperCase()}</span></div>`
+                                            : `<div class="w-full h-full bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center"><span class="text-[6px] font-black text-blue-600 tracking-tighter">${biz.titulo.substring(0,2).toUpperCase()}</span></div>`
                                         }
                                     </div>
                                     <div class="flex flex-col">
-                                        <span class="text-[11px] font-bold text-gray-800 leading-tight max-w-[140px] truncate">${biz.titulo}</span>
-                                        <div class="flex items-center gap-0.5 mt-0.5">
-                                             <span class="text-[9px] font-bold bg-amber-100 text-amber-700 px-1 py-[1px] rounded flex items-center gap-0.5 border border-amber-200/50">
+                                        <span class="text-[8px] font-bold text-gray-800 leading-tight max-w-[70px] truncate">${biz.titulo}</span>
+                                        <div class="flex items-center gap-0.5">
+                                             <span class="text-[7px] font-bold text-amber-600 flex items-center gap-0.5">
                                                 ★ ${biz.avgRating.toFixed(1)}
                                              </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="relative drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="#009EE3" stroke="white" stroke-width="2">
+                                <div class="relative drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#009EE3" stroke="white" stroke-width="1.5">
                                         <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
                                         <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
                                     </svg>
@@ -157,7 +157,7 @@ export function BusinessMap({ businesses, userLocation }: BusinessMapProps) {
                         `,
                         iconSize: [0, 0], // CSS handles sizing
                         iconAnchor: [0, 0], // CSS handles positioning
-                        popupAnchor: [0, -55]
+                        popupAnchor: [0, -35]
                      });
 
                     return (

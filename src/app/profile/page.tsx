@@ -66,6 +66,7 @@ interface OficioProfile {
   direccionText: string | null;
   facebook: string | null;
   instagram: string | null;
+  whatsapp: string | null;
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   servicioDomicilio: boolean;
