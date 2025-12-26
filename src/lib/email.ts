@@ -166,3 +166,22 @@ export async function sendRequestRejectedEmail(to: string, clientName: string, s
     const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales');
     return sendEmail({ to, subject, html });
 }
+
+export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date) {
+    const subject = `¡Cita Confirmada! - ${serviceTitle}`;
+    const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    
+    const body = `
+      <p>Hola <strong>${ownerName}</strong>,</p>
+      <p>¡Buenas noticias! El cliente <strong>${clientName}</strong> ha aceptado tu propuesta y ha confirmado la cita.</p>
+      
+      <div class="quote">
+        <strong>Servicio:</strong> ${serviceTitle}<br/>
+        <strong>Fecha Agendada:</strong> ${formattedDate}
+      </div>
+      
+      <p>Te recomendamos ponerte en contacto con el cliente si necesitas ultimar detalles.</p>
+    `;
+    const html = getHtmlTemplate('¡Cita Agendada!', body, `${APP_URL}/agenda`, 'Ver mi Agenda');
+    return sendEmail({ to, subject, html });
+}

@@ -29,7 +29,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
             include: { 
-                oficio: true,
+                oficio: {
+                    include: {
+                        owner: { select: { email: true, name: true } }
+                    }
+                },
                 client: { select: { id: true, email: true, name: true } } 
             }
         });
@@ -71,7 +75,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                 );
             }
         } else if (status === 'PROPOSED' && isOwner) {
-            // Notify Client
+            // Notify Client (System Notification)
              await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.clientId,
@@ -82,7 +86,21 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                 }
             });
         } else if (status === 'SCHEDULED' && isClient) {
-            // Notify Owner
+            // Notify Owner (Email + System Notification)
+            
+            // 1. Send Email
+            if (serviceRequest.oficio.owner.email) {
+                 const { sendServiceScheduledEmail } = await import("@/lib/email");
+                 await sendServiceScheduledEmail(
+                    serviceRequest.oficio.owner.email,
+                    serviceRequest.oficio.owner.name || "Profesional",
+                    serviceRequest.client.name || "Un cliente",
+                    serviceRequest.oficio.titulo,
+                    new Date(scheduledDate)
+                 );
+            }
+
+            // 2. System Notification
              await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.oficio.ownerId,
