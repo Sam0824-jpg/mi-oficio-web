@@ -164,6 +164,7 @@ export async function GET(req: Request) {
             id: oficio.id,
             ownerId: oficio.ownerId,
             titulo: oficio.titulo,
+            logo: oficio.logo,
             descripcion: oficio.descripcion,
             avgRating: oficio.avgRating,
             distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,

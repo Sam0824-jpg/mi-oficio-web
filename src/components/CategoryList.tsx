@@ -32,6 +32,7 @@ interface OficioResult {
   id: number;
   ownerId: number;
   titulo: string;
+  logo?: string | null;
   descripcion: string;
   avgRating: number;
   minPrice: number;
