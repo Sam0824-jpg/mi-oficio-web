@@ -114,21 +114,15 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           if (sort !== 'none') url += `&sort=${sort}`;
           if (isOpen) url += `&open=true`;
           
-          // Soft Sort for "Mas Cerca" (Sort by distance, don't filter hard)
-          if (isNear && userLocation) {
+            // Soft Sort for "Mas Cerca" (Sort by distance, don't filter hard)
+          if (isNear) {
               // Override sort to distance if "Mas Cerca" is active
-              // Or append it? API only handles one sort.
-              // Let's assume "Mas Cerca" overrides other sorts for now, or use it as sort param.
-              if (sort === 'none') url += `&sort=distance`; 
-              // If sort is already set (e.g. Price), we might want to respect that. 
-              // But user explicitly clicked "Mas Cerca".
-              // Let's start by just adding userLat/Lon so distance is calc'd.
-              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
-               // If we want it to SORT by distance, we need sort=distance.
-               // Currently "Mas Cerca" is a toggle.
                if (!url.includes('sort=')) url += `&sort=distance`;
-          } else if (sort === 'distance' && userLocation) { 
-              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`; 
+          }
+
+          // ALWAYS send user location if available so we get distance data
+          if (userLocation) {
+              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
           }
 
           const res = await fetch(url);
@@ -197,24 +191,25 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     <div className="space-y-8 max-w-5xl mx-auto">
       
       {/* Search Bar */}
-      <div className="relative max-w-2xl mx-auto mb-8">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+      {/* Search Bar */}
+      <div className="mb-10 max-w-4xl mx-auto">
+        <div className="flex flex-col gap-4 max-w-lg mx-auto">
+          <div className="relative w-full">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar una categoría, profesional o servicio..."
-              className="w-full pl-12 pr-4 py-4 rounded-full border border-border/40 bg-secondary/30 text-foreground placeholder:text-muted-foreground/70 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all text-base"
+              className="w-full pl-12 pr-4 h-14 bg-secondary/30 border border-border/20 text-lg rounded-2xl shadow-none focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all placeholder:text-muted-foreground/60"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <button 
-            className="px-8 py-4 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity shadow-md min-w-[120px]"
+          <Button 
+            className="w-full rounded-full h-12 text-lg font-bold bg-white text-black hover:bg-white/90 shadow-md"
             onClick={() => {}} 
           >
             Buscar
-          </button>
+          </Button>
         </div>
 
         {/* Filters Section */}
@@ -416,9 +411,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                     className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
                                                 />
                                             </div>
-                                            <Link href={`/profile/${oficio.ownerId}`} className="text-sm font-semibold text-secondary-foreground hover:bg-secondary/80 bg-secondary px-6 py-2 rounded-full h-10 flex items-center justify-center border border-transparent transition-colors">
-                                                Ver Perfil
-                                            </Link>
+                                            <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
+                                                <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
+                                            </Button>
                                         </div>
                                     </Card>
                                 ))}
