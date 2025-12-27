@@ -402,7 +402,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                     }}
                                                 >
                                                     <div className="flex justify-between items-center mb-1">
-                                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1 pr-2">{oficio.titulo}</h3>
+                                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0">{oficio.titulo}</h3>
                                                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border-green-200' : 'bg-red-100 text-red-600 border-red-200'}`}>
                                                             {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
                                                         </span>
