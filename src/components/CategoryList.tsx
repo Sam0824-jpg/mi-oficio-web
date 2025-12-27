@@ -401,23 +401,25 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                         }
                                                     }}
                                                 >
-                                                    <div className="flex justify-between items-start">
-                                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">{oficio.titulo}</h3>
-                                                        <div className="flex flex-wrap gap-2 mt-1">
-                                                            <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full border border-yellow-200">
-                                                                <Star className="h-3 w-3 fill-current" /> {oficio.avgRating.toFixed(1)}
-                                                            </div>
-                                                            <span className={`px-2 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border ${oficio.isOpen ? 'bg-green-100 text-green-600 border-green-200' : 'bg-red-100 text-red-600 border-red-200'}`}>
-                                                                {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
-                                                            </span>
-                                                            {oficio.distance !== null && oficio.distance !== undefined && (
-                                                                <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-full border border-border/50">
-                                                                    <MapPin className="h-3 w-3" /> {oficio.distance} km
-                                                                </div>
-                                                            )}
-                                                        </div>
+                                                    <div className="flex justify-between items-center mb-1">
+                                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1 pr-2">{oficio.titulo}</h3>
+                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border-green-200' : 'bg-red-100 text-red-600 border-red-200'}`}>
+                                                            {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
+                                                        </span>
                                                     </div>
-                                                    <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{oficio.descripcion}</p>
+                                                    
+                                                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{oficio.descripcion}</p>
+
+                                                    <div className="flex flex-wrap gap-2">
+                                                        <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full border border-yellow-200">
+                                                            <Star className="h-3 w-3 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                                        </div>
+                                                        {oficio.distance !== null && oficio.distance !== undefined && (
+                                                            <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-full border border-border/50">
+                                                                <MapPin className="h-3 w-3" /> {oficio.distance} km
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </Link>
                                         </div>
                                         <div className="p-4 pt-0 mt-auto flex gap-2 items-center border-t border-border/40 bg-secondary/5">
