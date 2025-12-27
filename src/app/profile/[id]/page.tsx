@@ -73,6 +73,39 @@ export default function PublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Calculate Open/Closed Status
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+      if (oficio?.schedule) {
+          try {
+              const schedule = JSON.parse(oficio.schedule);
+              const now = new Date();
+              const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
+              const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+              const currentDay = dayMap[mxTime.getDay()];
+              const todaySchedule = schedule[currentDay];
+
+              if (todaySchedule && todaySchedule.active && todaySchedule.open && todaySchedule.close) {
+                  const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
+                  const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
+                  
+                  const currentHour = mxTime.getHours();
+                  const currentMin = mxTime.getMinutes();
+                  
+                  const timeInMinutes = currentHour * 60 + currentMin;
+                  const openInMinutes = openHour * 60 + openMin;
+                  const closeInMinutes = closeHour * 60 + closeMin;
+                  
+                  setIsOpen(timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes);
+              } else {
+                  setIsOpen(false);
+              }
+          } catch (e) {
+              setIsOpen(false);
+          }
+      }
+  }, [oficio]);
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -117,38 +150,7 @@ export default function PublicProfilePage() {
     );
   }
 
-  // Calculate Open/Closed Status
-  const [isOpen, setIsOpen] = useState(false);
-  useEffect(() => {
-      if (oficio?.schedule) {
-          try {
-              const schedule = JSON.parse(oficio.schedule);
-              const now = new Date();
-              const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
-              const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-              const currentDay = dayMap[mxTime.getDay()];
-              const todaySchedule = schedule[currentDay];
 
-              if (todaySchedule && todaySchedule.active && todaySchedule.open && todaySchedule.close) {
-                  const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
-                  const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
-                  
-                  const currentHour = mxTime.getHours();
-                  const currentMin = mxTime.getMinutes();
-                  
-                  const timeInMinutes = currentHour * 60 + currentMin;
-                  const openInMinutes = openHour * 60 + openMin;
-                  const closeInMinutes = closeHour * 60 + closeMin;
-                  
-                  setIsOpen(timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes);
-              } else {
-                  setIsOpen(false);
-              }
-          } catch (e) {
-              setIsOpen(false);
-          }
-      }
-  }, [oficio]);
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-24">
