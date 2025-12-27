@@ -37,7 +37,7 @@ function isBusinessOpen(scheduleStr: string | null): boolean {
         const now = new Date();
         const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
         
-        const dayMap = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
         const currentDay = dayMap[mxTime.getDay()];
         
         const todaySchedule = schedule[currentDay];

@@ -85,6 +85,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     link: "/profile" // Redirect to requests list
                 }
             });
+
+            // Send Email Notification
+            if (serviceRequest.client.email) {
+                const { sendProposalReceivedEmail } = await import("@/lib/email");
+                await sendProposalReceivedEmail(
+                    serviceRequest.client.email,
+                    serviceRequest.client.name || "Cliente",
+                    serviceRequest.oficio.titulo,
+                    serviceRequest.oficio.owner.name || "Profesional"
+                );
+            }
         } else if (status === 'SCHEDULED' && isClient) {
             // Notify Owner (Email + System Notification)
             

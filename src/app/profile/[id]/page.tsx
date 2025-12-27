@@ -112,6 +112,39 @@ export default function PublicProfilePage() {
     );
   }
 
+  // Calculate Open/Closed Status
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+      if (oficio?.schedule) {
+          try {
+              const schedule = JSON.parse(oficio.schedule);
+              const now = new Date();
+              const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
+              const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+              const currentDay = dayMap[mxTime.getDay()];
+              const todaySchedule = schedule[currentDay];
+
+              if (todaySchedule && todaySchedule.active && todaySchedule.open && todaySchedule.close) {
+                  const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
+                  const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
+                  
+                  const currentHour = mxTime.getHours();
+                  const currentMin = mxTime.getMinutes();
+                  
+                  const timeInMinutes = currentHour * 60 + currentMin;
+                  const openInMinutes = openHour * 60 + openMin;
+                  const closeInMinutes = closeHour * 60 + closeMin;
+                  
+                  setIsOpen(timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes);
+              } else {
+                  setIsOpen(false);
+              }
+          } catch (e) {
+              setIsOpen(false);
+          }
+      }
+  }, [oficio]);
+
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-24">
       <div className="flex justify-between items-center mb-6">
@@ -213,6 +246,11 @@ export default function PublicProfilePage() {
                             <div className="h-3 w-px bg-border"></div>
                             <span className="text-muted-foreground text-xs md:text-sm font-medium">
                                 {oficio._count?.followers || 0} seguidores
+                            </span>
+
+                            <div className="h-3 w-px bg-border"></div>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${isOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                                {isOpen ? 'ABIERTO' : 'CERRADO'}
                             </span>
                         </div>
                     )}
@@ -346,7 +384,7 @@ export default function PublicProfilePage() {
                                             className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300 shadow-sm"
                                         >
                                             <MessageCircle className="h-4 w-4 text-green-600" />
-                                            <span className="text-sm font-medium">WhatsApp</span>
+                                            <span className="text-sm font-medium">{oficio.whatsapp.replace(/^https?:\/\/(wa\.me|api\.whatsapp\.com)\//, '')}</span>
                                         </Link>
                                     )}
                                 </div>

@@ -272,6 +272,23 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                             </div>
                                         );
                                     })}
+
+                                </div>
+                                
+                                <div className="mt-4 flex justify-center">
+                                    <Button 
+                                        variant="ghost" 
+                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 text-sm gap-2"
+                                        onClick={() => {
+                                            if (confirm("¿Estás seguro de rechazar la propuesta? Esto cancelará la solicitud.")) {
+                                                handleStatusUpdate(req.id, 'REJECTED');
+                                            }
+                                        }}
+                                        disabled={updating === req.id}
+                                    >
+                                        <X className="h-4 w-4" />
+                                        Rechazar Propuesta
+                                    </Button>
                                 </div>
                             </div>
                         )}

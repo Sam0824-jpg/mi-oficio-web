@@ -6,13 +6,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Send, X } from "lucide-react";
 import { useSession, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 interface RequestServiceButtonProps {
     oficioId: number;
     oficioName: string;
+    className?: string;
 }
 
-export function RequestServiceButton({ oficioId, oficioName }: RequestServiceButtonProps) {
+export function RequestServiceButton({ oficioId, oficioName, className }: RequestServiceButtonProps) {
     const { data: session, status } = useSession();
     const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
@@ -86,7 +88,7 @@ export function RequestServiceButton({ oficioId, oficioName }: RequestServiceBut
         <>
             <Button 
                 onClick={() => setIsOpen(true)} 
-                className="w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg transition-all hover:scale-105 active:scale-95"
+                className={cn("w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg transition-all hover:scale-105 active:scale-95", className)}
             >
                 Solicitar Servicio
             </Button>

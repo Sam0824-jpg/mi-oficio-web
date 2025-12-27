@@ -148,10 +148,10 @@ export default function SearchResultsPage() {
 
             {/* Barra de Búsqueda y Ordenamiento Unificada */}
             <div className={`mb-10 max-w-4xl mx-auto transition-all duration-300 ${showMap ? 'opacity-50 pointer-events-none scale-95 hidden' : ''}`}>
-                <div className="relative flex flex-col md:flex-row items-center bg-secondary/30 border border-border/40 rounded-[2rem] p-2 shadow-sm focus-within:ring-1 focus-within:ring-primary/50 focus-within:border-primary/50 transition-all">
+                <div className="flex flex-col gap-4 max-w-lg mx-auto">
                     
                     {/* Search Input */}
-                    <div className="relative flex-1 w-full md:w-auto">
+                    <div className="relative w-full">
                         <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input 
                             placeholder="¿Qué servicio buscas?" 
@@ -162,12 +162,12 @@ export default function SearchResultsPage() {
                             }}
                             onFocus={() => setShowDropdown(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
-                            className="pl-12 h-14 border-0 bg-transparent text-lg shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/70"
+                            className="pl-12 h-14 bg-background/5 border-border/20 text-lg rounded-2xl shadow-none focus-visible:ring-1 focus-visible:ring-white/20 placeholder:text-muted-foreground/60 w-full"
                         />
                         
                         {/* Live Search Dropdown */}
                         {showDropdown && query && (
-                            <div className="absolute z-20 w-full mt-4 bg-card rounded-2xl shadow-xl border border-border/40 max-h-60 overflow-y-auto left-0 top-full">
+                            <div className="absolute z-20 w-full mt-2 bg-card rounded-2xl shadow-xl border border-border/40 max-h-60 overflow-y-auto left-0 top-full">
                                 {results
                                     .filter(r => normalizeText(r.titulo).includes(normalizeText(query)))
                                     .map((r) => (
@@ -193,26 +193,26 @@ export default function SearchResultsPage() {
                     </div>
 
                     {/* Search Button */}
-                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full md:w-auto rounded-full px-8 h-12 text-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-md ml-0 md:ml-2 mt-2 md:mt-0">
+                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-white text-black hover:bg-white/90 shadow-md">
                         Buscar
                     </Button>
                 </div>
 
                 {/* New Filters Section */}
-                <div className="flex flex-wrap gap-2 mt-4 justify-center">
+                <div className="flex flex-wrap gap-3 mt-6 justify-center">
                     {/* Distance Filter (Toggle) */}
                     <button
                         onClick={() => {
                             const newIsNear = !isNear;
                             setIsNear(newIsNear);
                         }}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                        className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                             isNear 
-                                ? 'bg-primary text-primary-foreground border-primary shadow-md' 
-                                : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                                ? 'bg-background border-primary text-white' 
+                                : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                         } flex items-center gap-2`}
                     >
-                        <MapPin className="h-3.5 w-3.5" /> Más Cerca
+                        <MapPin className="h-4 w-4" /> Más Cerca
                     </button>
 
                     {[
@@ -223,13 +223,13 @@ export default function SearchResultsPage() {
                         <button
                             key={filter.id}
                             onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                                 sort === filter.id 
-                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
-                                    : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                                    ? 'bg-background border-primary text-white' 
+                                    : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                             } flex items-center gap-2`}
                         >
-                            {filter.icon && <filter.icon className="h-3.5 w-3.5" />}
+                            {filter.icon && <filter.icon className="h-4 w-4" />}
                             {filter.label}
                         </button>
                     ))}
@@ -237,10 +237,10 @@ export default function SearchResultsPage() {
                     {/* Open Now Filter (Independent) */}
                     <button
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+                        className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                             isOpen 
-                                ? 'bg-green-600 text-white border-green-600 shadow-md' 
-                                : 'bg-background border-border/60 hover:bg-accent/5 text-muted-foreground'
+                                ? 'bg-background border-green-500 text-white' 
+                                : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                         }`}
                     >
                         Abierto Ahora
@@ -283,11 +283,15 @@ export default function SearchResultsPage() {
                                     )}
                                 </div>
                             </CardContent>
-                            <CardFooter className="flex justify-between items-center p-6 border-t border-border/40 bg-secondary/5 gap-3">
+                            <CardFooter className="flex justify-between items-center p-6 border-t border-border/10 bg-transparent gap-3">
                                 <div className="flex-1">
-                                    <RequestServiceButton oficioId={oficio.id} oficioName={oficio.titulo} />
+                                    <RequestServiceButton 
+                                        oficioId={oficio.id} 
+                                        oficioName={oficio.titulo}
+                                        className="w-full rounded-full bg-white text-black hover:bg-white/90 font-bold h-10" 
+                                    />
                                 </div>
-                                <Button variant="secondary" asChild className="rounded-full px-6 hover:bg-secondary/80 transition-colors">
+                                <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10">
                                     <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                 </Button>
                             </CardFooter>

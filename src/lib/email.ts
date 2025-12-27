@@ -185,3 +185,14 @@ export async function sendServiceScheduledEmail(to: string, ownerName: string, c
     const html = getHtmlTemplate('¡Cita Agendada!', body, `${APP_URL}/agenda`, 'Ver mi Agenda');
     return sendEmail({ to, subject, html });
 }
+
+export async function sendProposalReceivedEmail(to: string, clientName: string, serviceTitle: string, professionalName: string) {
+    const subject = `Nueva propuesta para ${serviceTitle}`;
+    const body = `
+      <p>Hola <strong>${clientName}</strong>,</p>
+      <p>El profesional <strong>${professionalName}</strong> te ha enviado una propuesta de fechas/presupuesto para tu solicitud de <strong>${serviceTitle}</strong>.</p>
+      <p>Ingresa a la plataforma para revisar los detalles y aceptarla o sugerir cambios.</p>
+    `;
+    const html = getHtmlTemplate('¡Tienes una Propuesta!', body, `${APP_URL}/profile?tab=requests`, 'Ver Propuesta');
+    return sendEmail({ to, subject, html });
+}
