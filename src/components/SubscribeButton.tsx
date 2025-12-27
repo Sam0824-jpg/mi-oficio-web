@@ -1,3 +1,5 @@
+"use client";
+
 import { useFollows } from "@/hooks/use-follows";
 import { Button } from "@/components/ui/button";
 import { Bell, BellOff, BellRing, Loader2, Briefcase, Megaphone, Check } from "lucide-react";
