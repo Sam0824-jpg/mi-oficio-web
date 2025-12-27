@@ -265,7 +265,7 @@ export default function SearchResultsPage() {
                             <CardHeader className="p-6 pb-4">
                                 <div className="flex justify-between items-start mb-2">
                                     <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors">{oficio.titulo}</CardTitle>
-                                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${oficio.isOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
                                         {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
                                     </span>
                                 </div>
@@ -273,11 +273,11 @@ export default function SearchResultsPage() {
                             </CardHeader>
                             <CardContent className="p-6 pt-0">
                                 <div className="flex items-center gap-4 text-sm mt-2">
-                                    <div className="flex items-center gap-1.5 text-amber-400 font-bold bg-amber-400/10 px-2 py-1 rounded-md">
+                                    <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
                                         <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
                                     </div>
                                     {oficio.distance !== null && (
-                                        <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary/50 px-2 py-1 rounded-md">
+                                        <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium">
                                             <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
                                         </div>
                                     )}
@@ -288,10 +288,10 @@ export default function SearchResultsPage() {
                                     <RequestServiceButton 
                                         oficioId={oficio.id} 
                                         oficioName={oficio.titulo}
-                                        className="w-full rounded-full bg-white text-black hover:bg-white/90 font-bold h-10" 
+                                        className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
                                     />
                                 </div>
-                                <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10">
+                                <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
                                     <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                 </Button>
                             </CardFooter>
