@@ -411,10 +411,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                         </div>
                                         <div className="p-4 pt-0 mt-auto flex gap-2 items-center border-t border-border/40 bg-secondary/5">
                                             <div className="flex-1">
-                                                <RequestServiceButton oficioId={oficio.id} oficioName={oficio.titulo} />
+                                                <RequestServiceButton 
+                                                    oficioId={oficio.id} 
+                                                    oficioName={oficio.titulo} 
+                                                    className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-9 shadow-none border border-transparent"
+                                                />
                                             </div>
-                                            <Link href={`/profile/${oficio.ownerId}`} className="text-xs font-medium text-muted-foreground hover:text-primary whitespace-nowrap px-2">
-                                                Ver Perfil →
+                                            <Link href={`/profile/${oficio.ownerId}`} className="text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap px-3 py-2 rounded-full bg-secondary/50 hover:bg-secondary transition-colors">
+                                                Ver Perfil
                                             </Link>
                                         </div>
                                     </Card>
