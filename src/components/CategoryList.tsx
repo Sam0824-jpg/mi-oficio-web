@@ -386,51 +386,37 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                         <AccordionContent className="px-6 pb-6 pt-2">
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {professionalsToDisplay.map((oficio) => (
-                                    <Card key={oficio.id} className="h-full hover:shadow-lg transition-all duration-300 border-border/40 hover:border-primary/50 group overflow-hidden flex flex-col">
-                                        <div className="p-5 space-y-3 flex-1">
-                                                <Link 
-                                                    href={`/profile/${oficio.ownerId}`} 
-                                                    className="block"
-                                                    onClick={() => {
-                                                        if (oficio.category) {
-                                                            saveRecent({
-                                                                slug: oficio.category.slug,
-                                                                nombre: oficio.category.name,
-                                                                cantidad: 0
-                                                            });
-                                                        }
-                                                    }}
-                                                >
-                                                    <div className="flex justify-between items-center mb-1">
-                                                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0">{oficio.titulo}</h3>
-                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase border shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border-green-200' : 'bg-red-100 text-red-600 border-red-200'}`}>
-                                                            {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
-                                                        </span>
-                                                    </div>
-                                                    
-                                                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{oficio.descripcion}</p>
+                                    <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1 flex flex-col h-full">
+                                        <div className="p-6 pb-4 flex-1">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h3 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0">{oficio.titulo}</h3>
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
+                                                    {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
+                                                </span>
+                                            </div>
+                                            <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-3">{oficio.descripcion}</p>
 
-                                                    <div className="flex flex-wrap gap-2">
-                                                        <div className="flex items-center gap-1 text-xs font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full border border-yellow-200">
-                                                            <Star className="h-3 w-3 fill-current" /> {oficio.avgRating.toFixed(1)}
-                                                        </div>
-                                                        {oficio.distance !== null && oficio.distance !== undefined && (
-                                                            <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-full border border-border/50">
-                                                                <MapPin className="h-3 w-3" /> {oficio.distance} km
-                                                            </div>
-                                                        )}
+                                            <div className="flex items-center gap-4 text-sm mt-auto">
+                                                <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
+                                                    <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                                </div>
+                                                {oficio.distance !== null && oficio.distance !== undefined && (
+                                                    <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium border border-border/50">
+                                                        <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
                                                     </div>
-                                                </Link>
+                                                )}
+                                            </div>
                                         </div>
-                                        <div className="p-4 pt-0 mt-auto flex gap-2 items-center border-t border-border/40 bg-secondary/5">
+                                        
+                                        <div className="p-6 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
                                             <div className="flex-1">
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
-                                                    oficioName={oficio.titulo} 
-                                                    className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-9 shadow-none border border-transparent"
+                                                    oficioName={oficio.titulo}
+                                                    className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
                                                 />
                                             </div>
-                                            <Link href={`/profile/${oficio.ownerId}`} className="text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap px-3 py-2 rounded-full bg-secondary/50 hover:bg-secondary transition-colors">
+                                            <Link href={`/profile/${oficio.ownerId}`} className="text-sm font-semibold text-secondary-foreground hover:bg-secondary/80 bg-secondary px-6 py-2 rounded-full h-10 flex items-center justify-center border border-transparent transition-colors">
                                                 Ver Perfil
                                             </Link>
                                         </div>
