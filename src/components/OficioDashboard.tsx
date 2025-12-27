@@ -16,7 +16,12 @@ import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
-import { BusinessMap } from "@/components/BusinessMap";
+import dynamic from 'next/dynamic';
+
+const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
+  ssr: false,
+  loading: () => <div className="h-64 w-full bg-secondary/20 animate-pulse rounded-lg" />
+});
 
 import { EmployerApplications } from "@/components/EmployerApplications";
 import { FollowersList } from "@/components/FollowersList";

@@ -13,7 +13,12 @@ import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicFeed } from "@/components/PublicFeed";
-import { BusinessMap } from "@/components/BusinessMap";
+import dynamic from 'next/dynamic';
+
+const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
+  ssr: false,
+  loading: () => <div className="h-64 w-full bg-secondary/20 animate-pulse rounded-lg" />
+});
 
 interface UserProfile {
   id: number;
