@@ -25,6 +25,8 @@ export default function AgendaPage() {
     const [loading, setLoading] = useState(true);
     const [selectedDate, setSelectedDate] = useState(new Date());
 
+    const [viewMode, setViewMode] = useState<'DAY' | 'MONTH'>('DAY');
+
     const { data: session, status } = useSession();
 
     useEffect(() => {
@@ -69,7 +71,11 @@ export default function AgendaPage() {
 
         const handlePrevMonth = () => setSelectedDate(addMonths(selectedDate, -1));
         const handleNextMonth = () => setSelectedDate(addMonths(selectedDate, 1));
-        const handleToday = () => setSelectedDate(new Date());
+        const handleToday = () => {
+            const today = new Date();
+            setSelectedDate(today);
+            setViewMode('DAY');
+        };
 
         return (
             <div className="space-y-8">
@@ -101,14 +107,17 @@ export default function AgendaPage() {
                 <div className="flex w-full overflow-x-auto py-4 gap-2 md:gap-4 snap-x scrollbar-hide">
                     {daysInMonth.map((day, idx) => {
                         const dayServices = services.filter(s => isSameDay(new Date(s.scheduledDate), day));
-                        const isSelected = isSameDay(day, selectedDate);
+                        const isSelected = isSameDay(day, selectedDate) && viewMode === 'DAY';
                         const isToday = isSameDay(day, new Date());
                         const hasEvents = dayServices.length > 0;
 
                         return (
                             <div 
                                 key={idx} 
-                                onClick={() => setSelectedDate(day)}
+                                onClick={() => {
+                                    setSelectedDate(day);
+                                    setViewMode('DAY');
+                                }}
                                 className={`
                                     min-w-[45px] md:min-w-[55px] flex-1 snap-center shrink-0
                                     group flex flex-col items-center justify-center py-8 md:py-10 rounded-full cursor-pointer transition-all duration-300 relative overflow-hidden
@@ -140,8 +149,13 @@ export default function AgendaPage() {
         );
     };
 
-    const selectedDayServices = services
-        .filter(s => isSameDay(new Date(s.scheduledDate), selectedDate))
+    const displayedServices = services
+        .filter(s => {
+            if (viewMode === 'MONTH') {
+                return isSameMonth(new Date(s.scheduledDate), selectedDate);
+            }
+            return isSameDay(new Date(s.scheduledDate), selectedDate);
+        })
         .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
 
     if (loading) return <div className="flex justify-center items-center h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -181,13 +195,24 @@ export default function AgendaPage() {
 
                          {/* Quick Stats or Tips Area (Optional) */}
                          <div className="grid grid-cols-2 gap-4">
-                            <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-none shadow-sm hover:shadow-md transition-all">
+                            <Card 
+                                onClick={() => {
+                                    setSelectedDate(new Date());
+                                    setViewMode('DAY');
+                                }}
+                                className="bg-gradient-to-br from-primary/5 to-primary/10 border-none shadow-sm hover:shadow-md transition-all cursor-pointer hover:ring-2 hover:ring-primary/20"
+                            >
                                 <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
                                     <span className="text-3xl font-black text-primary">{services.filter(s => isSameDay(new Date(s.scheduledDate), new Date())).length}</span>
                                     <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Citas Hoy</span>
                                 </CardContent>
                             </Card>
-                            <Card className="bg-gradient-to-br from-orange-500/5 to-orange-500/10 border-none shadow-sm hover:shadow-md transition-all">
+                            <Card 
+                                onClick={() => setViewMode('MONTH')}
+                                className={`bg-gradient-to-br from-orange-500/5 to-orange-500/10 border-none shadow-sm hover:shadow-md transition-all cursor-pointer ${
+                                    viewMode === 'MONTH' ? 'ring-2 ring-orange-500 ring-offset-2' : 'hover:ring-2 hover:ring-orange-500/20'
+                                }`}
+                            >
                                 <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
                                     <span className="text-3xl font-black text-orange-600">
                                         {services.filter(s => isSameMonth(new Date(s.scheduledDate), selectedDate)).length}
@@ -205,26 +230,32 @@ export default function AgendaPage() {
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <CardTitle className="text-base font-bold text-primary uppercase tracking-wide">
-                                            {isSameDay(selectedDate, new Date()) ? 'Hoy' : format(selectedDate, 'EEEE', { locale: es })}
+                                            {viewMode === 'MONTH' ? (
+                                                `Mes de ${format(selectedDate, 'MMMM', { locale: es })}`
+                                            ) : (
+                                                isSameDay(selectedDate, new Date()) ? 'Hoy' : format(selectedDate, 'EEEE', { locale: es })
+                                            )}
                                         </CardTitle>
                                         <CardDescription className="text-xs font-medium text-foreground/80 mt-1">
-                                            {format(selectedDate, 'd MMMM yyyy', { locale: es })}
+                                            {viewMode === 'MONTH' ? 'Resumen de Servicios' : format(selectedDate, 'd MMMM yyyy', { locale: es })}
                                         </CardDescription>
                                     </div>
                                     <div className="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">
-                                        {selectedDayServices.length} Citas
+                                        {displayedServices.length} Citas
                                     </div>
                                 </div>
                             </CardHeader>
                             <CardContent className="p-0 overflow-y-auto max-h-[600px] scrollbar-hide">
-                                {selectedDayServices.length === 0 ? (
+                                {displayedServices.length === 0 ? (
                                     <div className="flex flex-col items-center justify-center py-16 text-center px-6">
                                         <div className="h-24 w-24 bg-muted/30 rounded-full flex items-center justify-center mb-4">
                                             <Calendar className="h-10 w-10 text-muted-foreground/40" />
                                         </div>
                                         <p className="font-medium text-foreground">Sin actividades</p>
                                         <p className="text-sm text-muted-foreground mt-1 max-w-[200px]">
-                                            No tienes servicios programados para este día.
+                                            {viewMode === 'MONTH' 
+                                                ? 'No tienes servicios programados para este mes.'
+                                                : 'No tienes servicios programados para este día.'}
                                         </p>
                                     </div>
                                 ) : (
@@ -232,7 +263,7 @@ export default function AgendaPage() {
                                         {/* Vertical Line */}
                                         <div className="absolute left-[2.25rem] top-6 bottom-6 w-px bg-border/60" />
 
-                                        {selectedDayServices.map((service, idx) => (
+                                        {displayedServices.map((service, idx) => (
                                             <div key={service.id} className="relative pl-10 group">
                                                 {/* Timestamp Bubble */}
                                                 <div className="absolute left-0 top-0 h-16 flex flex-col items-center">
@@ -240,15 +271,28 @@ export default function AgendaPage() {
                                                         {/* Force Local Time Display by stripping Z to treat as local-relative ISO */}
                                                         {format(new Date(service.scheduledDate.endsWith('Z') ? service.scheduledDate.slice(0, -1) : service.scheduledDate), 'hh:mm a')}
                                                      </div>
+                                                     {viewMode === 'MONTH' && (
+                                                         <div className="z-10 text-[9px] text-muted-foreground font-bold mb-1">
+                                                             {format(new Date(service.scheduledDate), 'dd/MM')}
+                                                         </div>
+                                                     )}
                                                      <div className="w-2.5 h-2.5 rounded-full border-2 border-primary bg-background z-10 group-hover:bg-primary transition-colors" />
                                                 </div>
 
                                                 {/* Card */}
                                                 <div className="bg-card border rounded-2xl p-4 shadow-sm hover:shadow-md transition-all hover:border-primary/30 group-hover:-translate-y-0.5">
                                                     <div className="flex justify-between items-start mb-2">
-                                                        <h4 className="font-bold text-sm text-foreground line-clamp-1">
-                                                            {userRole === 'OWNER' ? service.client.name : service.oficio.titulo}
-                                                        </h4>
+                                                        <div className="flex flex-col">
+                                                            {/* Show Date in Title if Month View */}
+                                                            {viewMode === 'MONTH' && (
+                                                                <span className="text-[10px] font-bold text-primary mb-0.5 uppercase">
+                                                                    {format(new Date(service.scheduledDate), 'EEEE d', { locale: es })}
+                                                                </span>
+                                                            )}
+                                                            <h4 className="font-bold text-sm text-foreground line-clamp-1">
+                                                                {userRole === 'OWNER' ? service.client.name : service.oficio.titulo}
+                                                            </h4>
+                                                        </div>
                                                         <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
                                                             CONFIRMADO
                                                         </span>
