@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight, Briefcase } from "lucide-react";
 import Link from "next/link";
 import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isSameMonth } from "date-fns";
 import { es } from "date-fns/locale";
@@ -33,14 +33,23 @@ export default function AgendaPage() {
             return;
         }
 
-        if (status === "authenticated") {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const userRole = (session?.user as any)?.role;
+
+        if (status === "authenticated" && userRole) {
             const fetchAgenda = async () => {
                 try {
-                    // Fetch scheduled services (API uses session cookies)
-                    const res = await fetch('/api/requests?role=owner&status=SCHEDULED');
+                    setLoading(true);
+                    
+                    const roleParam = userRole === 'OWNER' ? 'owner' : 'user';
+                    
+                    // We fetch all requests but filter for those with dates
+                    const res = await fetch(`/api/requests?role=${roleParam}`);
                     if (res.ok) {
                         const data = await res.json();
-                        setServices(data.filter((s: any) => s.scheduledDate)); 
+                        // Filter for only scheduled items
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        setServices(data.filter((s: any) => s.scheduledDate && s.status === 'SCHEDULED')); 
                     }
                 } catch (error) {
                     console.error("Error loading agenda:", error);
@@ -50,7 +59,7 @@ export default function AgendaPage() {
             };
             fetchAgenda();
         }
-    }, [status, router]);
+    }, [status, router, session]);
 
     // Timeline / Month Carousel View
     const renderWeekView = () => {
@@ -136,6 +145,9 @@ export default function AgendaPage() {
         .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
 
     if (loading) return <div className="flex justify-center items-center h-screen bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const userRole = (session?.user as any)?.role;
 
     return (
         <div className="min-h-screen bg-secondary/5 pb-20">
@@ -235,7 +247,7 @@ export default function AgendaPage() {
                                                 <div className="bg-card border rounded-2xl p-4 shadow-sm hover:shadow-md transition-all hover:border-primary/30 group-hover:-translate-y-0.5">
                                                     <div className="flex justify-between items-start mb-2">
                                                         <h4 className="font-bold text-sm text-foreground line-clamp-1">
-                                                            {service.client.name}
+                                                            {userRole === 'OWNER' ? service.client.name : service.oficio.titulo}
                                                         </h4>
                                                         <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
                                                             CONFIRMADO
@@ -244,8 +256,10 @@ export default function AgendaPage() {
                                                     
                                                     <div className="space-y-2">
                                                         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
-                                                            <User className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                                                            <span className="truncate">{service.client.email}</span>
+                                                            {userRole === 'OWNER' ? <User className="h-3.5 w-3.5 shrink-0 mt-0.5" /> : <Briefcase className="h-3.5 w-3.5 shrink-0 mt-0.5" />}
+                                                            <span className="truncate">
+                                                                {userRole === 'OWNER' ? service.client.email : service.oficio.titulo}
+                                                            </span>
                                                         </div>
                                                         <div className="flex items-start gap-2 text-xs text-secondary-foreground italic">
                                                             <Clock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />

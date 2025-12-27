@@ -31,7 +31,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             include: { 
                 oficio: {
                     include: {
-                        owner: { select: { email: true, name: true } }
+                        owner: { select: { email: true, name: true, id: true } } // Added id selection
                     }
                 },
                 client: { select: { id: true, email: true, name: true } } 
@@ -54,6 +54,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         // Owner typically proposes (PROPOSED) or Accepts (ACCEPTED) or Rejects (REJECTED)
         // Client typically Confirms (SCHEDULED) or Cancels (CANCELLED)
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const updateData: any = { status };
         if (proposedDates) updateData.proposedDates = proposedDates;
         if (scheduledDate) updateData.scheduledDate = new Date(scheduledDate);
@@ -76,6 +77,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             }
         } else if (status === 'PROPOSED' && isOwner) {
             // Notify Client (System Notification)
+             // eslint-disable-next-line @typescript-eslint/no-explicit-any
              await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.clientId,
@@ -112,6 +114,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             }
 
             // 2. System Notification
+             // eslint-disable-next-line @typescript-eslint/no-explicit-any
              await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.oficio.ownerId,
@@ -128,5 +131,48 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     } catch (error) {
         console.error("Error updating request:", error);
         return NextResponse.json({ error: "Error al actualizar solicitud" }, { status: 500 });
+    }
+}
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    try {
+        const session = await auth();
+        if (!session?.user?.email) {
+            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+        }
+
+        const prisma = getPrisma();
+        const { id } = await params;
+        const requestId = parseInt(id);
+
+        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
+
+        const serviceRequest = await prisma.serviceRequest.findUnique({
+            where: { id: requestId },
+            include: { oficio: true }
+        });
+
+        if (!serviceRequest) {
+            return NextResponse.json({ error: "Solicitud no encontrada" }, { status: 404 });
+        }
+
+        // PERMISSION CHECK: Only Owner or Client can delete
+        const isOwner = serviceRequest.oficio.ownerId === user.id;
+        const isClient = serviceRequest.clientId === user.id;
+
+        if (!isOwner && !isClient) {
+            return NextResponse.json({ error: "No tienes permiso para eliminar esta solicitud" }, { status: 403 });
+        }
+
+        await prisma.serviceRequest.delete({
+            where: { id: requestId }
+        });
+
+        return NextResponse.json({ success: true });
+
+    } catch (error) {
+        console.error("Error deleting request:", error);
+        return NextResponse.json({ error: "Error al eliminar solicitud" }, { status: 500 });
     }
 }

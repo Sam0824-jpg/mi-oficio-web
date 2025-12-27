@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Clock, User, Briefcase, Calendar } from "lucide-react";
+import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2 } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -11,7 +11,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +30,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const [requests, setRequests] = useState<ServiceRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState<number | null>(null);
+    const [deleting, setDeleting] = useState<number | null>(null);
     
     // Proposal State
     const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
@@ -44,13 +44,6 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
         setLoading(true);
         setError("");
         try {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                // Temporary: Try fetching without token if session cookie handles it?
-                // Actually the API uses `auth()`, which uses cookies. Token header might be redundant or for JWT flow.
-                // Let's rely on cookie (standard NextAuth).
-            }
-
             const query = new URLSearchParams({ role: role.toLowerCase() });
             if (oficioId) query.append("oficioId", oficioId.toString());
 
@@ -78,23 +71,16 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const handleStatusUpdate = async (id: number, status: string, extraData?: any) => {
         setUpdating(id);
         try {
-            // const token = localStorage.getItem('token'); // Removed legacy token
-            
-            // If rejecting, optimistically remove it from the list or update status
-            // User requested "se elimine", so we filter it out if status is REJECTED
-            
             const res = await fetch(`/api/requests/${id}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    // 'Authorization': `Bearer ${token}` // Auth handled by session cookie
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status, ...extraData })
             });
 
             if (res.ok) {
                 if (status === 'REJECTED') {
-                    setRequests(prev => prev.filter(r => r.id !== id));
+                   // Keep it in list but mark specific status, user can delete later
+                   setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
                 } else {
                     setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
                 }
@@ -105,6 +91,24 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
             console.error("Error updating status:", error);
         } finally {
             setUpdating(null);
+        }
+    };
+
+    const handleDelete = async (id: number) => {
+        if (!confirm("¿Estás seguro de eliminar esta solicitud del historial?")) return;
+        setDeleting(id);
+        try {
+            const res = await fetch(`/api/requests/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (res.ok) {
+                setRequests(prev => prev.filter(r => r.id !== id));
+            }
+        } catch (error) {
+            console.error("Error deleting request:", error);
+        } finally {
+            setDeleting(null);
         }
     };
 
@@ -150,7 +154,9 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
             </CardHeader>
             <CardContent className="space-y-4">
                 {requests.map((req) => (
-                    <div key={req.id} className="p-4 rounded-2xl border bg-card hover:bg-accent/5 transition-colors">
+                    <div key={req.id} className="p-4 rounded-2xl border bg-card hover:bg-accent/5 transition-colors group relative">
+                        
+                        {/* Status Badge & Delete Button Row */}
                         <div className="flex justify-between items-start mb-2">
                             <div>
                                 <h4 className="font-semibold flex items-center gap-2">
@@ -164,16 +170,31 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                     {new Date(req.createdAt).toLocaleDateString()}
                                 </p>
                             </div>
-                            <div className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                                req.status === 'SCHEDULED' || req.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 border-green-200' :
-                                req.status === 'REJECTED' ? 'bg-red-100 text-red-700 border-red-200' :
-                                req.status === 'PROPOSED' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                                'bg-yellow-100 text-yellow-700 border-yellow-200'
-                            }`}>
-                                {req.status === 'SCHEDULED' ? 'AGENDADO' :
-                                 req.status === 'ACCEPTED' ? 'ACEPTADO' :
-                                 req.status === 'PROPOSED' ? 'PROPUESTA RECIBIDA' :
-                                 req.status === 'REJECTED' ? 'RECHAZADO' : 'PENDIENTE'}
+
+                            <div className="flex flex-col items-end gap-2">
+                                <div className={`px-2 py-[2px] rounded-full text-[10px] font-bold border uppercase tracking-wide ${
+                                    req.status === 'SCHEDULED' || req.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 border-green-200' :
+                                    req.status === 'REJECTED' ? 'bg-red-100 text-red-700 border-red-200' :
+                                    req.status === 'PROPOSED' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                                    'bg-yellow-100 text-yellow-700 border-yellow-200'
+                                }`}>
+                                    {req.status === 'SCHEDULED' ? 'AGENDADO' :
+                                     req.status === 'ACCEPTED' ? 'ACEPTADO' :
+                                     req.status === 'PROPOSED' ? 'PROPUESTA RECIBIDA' :
+                                     req.status === 'REJECTED' ? 'RECHAZADO' : 'PENDIENTE'}
+                                </div>
+
+                                {/* DELETE OPTION: Only for finished states */}
+                                {(req.status === 'REJECTED' || req.status === 'SCHEDULED' || req.status === 'CANCELLED') && (
+                                    <button 
+                                        onClick={() => handleDelete(req.id)}
+                                        disabled={deleting === req.id}
+                                        className="text-muted-foreground hover:text-red-500 transition-colors p-1"
+                                        title="Eliminar del historial"
+                                    >
+                                        {deleting === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                                    </button>
+                                )}
                             </div>
                         </div>
                         
@@ -186,7 +207,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                             <div className="grid grid-cols-2 gap-3 mt-4">
                                 <Button 
                                     variant="outline" 
-                                    className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-10 px-2 flex items-center justify-center gap-2"
+                                    className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-9 text-xs px-2 flex items-center justify-center gap-2"
                                     onClick={() => {
                                         if (confirm("¿Estás seguro de rechazar esta solicitud? Se notificará al cliente.")) {
                                             handleStatusUpdate(req.id, 'REJECTED');
@@ -194,19 +215,19 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                     }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3.5 w-3.5" />}
                                     <span className="truncate">Rechazar</span>
                                 </Button>
                                 <Button 
-                                    className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-2 font-semibold flex items-center justify-center gap-2"
+                                    className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 text-xs px-2 font-semibold flex items-center justify-center gap-2"
                                     onClick={() => {
                                         setSelectedRequest(req);
                                         setIsProposalDialogOpen(true);
                                     }}
                                     disabled={updating === req.id}
                                 >
-                                    {updating === req.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4" />}
-                                    <span className="truncate">Agendar Cita</span>
+                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Calendar className="h-3.5 w-3.5" />}
+                                    <span className="truncate">Agendar</span>
                                 </Button>
                             </div>
                         )}
@@ -230,14 +251,14 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                         {role === 'USER' && req.status === 'PROPOSED' && req.proposedDates && (
                             <div className="mt-4 animate-in fade-in slide-in-from-top-3">
                                 {/* Warning / Instruction */}
-                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 flex gap-3 text-amber-800 text-sm">
+                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 flex gap-3 text-amber-800 text-xs">
                                     <div className="shrink-0 mt-0.5">
-                                        <Clock className="h-5 w-5" />
+                                        <Clock className="h-4 w-4" />
                                     </div>
                                     <div>
                                         <p className="font-bold mb-1">Selecciona una fecha</p>
                                         <p className="text-amber-800/90 leading-relaxed">
-                                            Solo puedes elegir una opción. Al confirmar una fecha, las demás propuestas se desestimarán automáticamente.
+                                            Al confirmar una fecha, las demás propuestas se desestimarán.
                                         </p>
                                     </div>
                                 </div>
@@ -246,27 +267,27 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                     {JSON.parse(req.proposedDates).map((dateStr: string, idx: number) => {
                                         const date = new Date(dateStr);
                                         return (
-                                            <div key={idx} className="group relative bg-card hover:border-primary/50 transition-all duration-200 border rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
-                                                <div className="flex items-center gap-4 w-full sm:w-auto">
-                                                    <div className="bg-primary/10 text-primary h-12 w-12 rounded-full flex items-center justify-center shrink-0">
-                                                        <Calendar className="h-6 w-6" />
+                                            <div key={idx} className="group relative bg-card hover:border-primary/50 transition-all duration-200 border rounded-2xl p-3 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3">
+                                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                                    <div className="bg-primary/10 text-primary h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                                                        <Calendar className="h-5 w-5" />
                                                     </div>
                                                     <div className="flex flex-col">
-                                                        <span className="font-bold text-lg capitalize text-foreground">
+                                                        <span className="font-bold text-sm capitalize text-foreground">
                                                             {date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' })}
                                                         </span>
-                                                        <span className="text-muted-foreground font-medium">
+                                                        <span className="text-muted-foreground text-xs font-medium">
                                                             {date.toLocaleDateString('es-MX', { month: 'long' })} • {date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
                                                         </span>
                                                     </div>
                                                 </div>
                                                 
                                                 <Button 
-                                                    className="h-9 px-6 w-auto rounded-full bg-blue-600 text-white hover:bg-blue-700 font-medium text-sm shadow-sm hover:scale-105 transition-all"
+                                                    className="h-8 px-4 w-auto rounded-full bg-blue-600 text-white hover:bg-blue-700 font-medium text-xs shadow-sm hover:scale-105 transition-all"
                                                     onClick={() => handleStatusUpdate(req.id, 'SCHEDULED', { scheduledDate: dateStr })}
                                                     disabled={updating === req.id}
                                                 >
-                                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3.5 w-3.5 mr-2" />}
+                                                    {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3 w-3 mr-2" />}
                                                     Confirmar
                                                 </Button>
                                             </div>
@@ -278,7 +299,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 <div className="mt-4 flex justify-center">
                                     <Button 
                                         variant="ghost" 
-                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 text-sm gap-2"
+                                        className="text-red-500 hover:text-red-700 hover:bg-red-50 text-xs gap-2 h-8"
                                         onClick={() => {
                                             if (confirm("¿Estás seguro de rechazar la propuesta? Esto cancelará la solicitud.")) {
                                                 handleStatusUpdate(req.id, 'REJECTED');
@@ -286,7 +307,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                         }}
                                         disabled={updating === req.id}
                                     >
-                                        <X className="h-4 w-4" />
+                                        <X className="h-3.5 w-3.5" />
                                         Rechazar Propuesta
                                     </Button>
                                 </div>
@@ -307,7 +328,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                         <DialogHeader>
                             <DialogTitle className="text-center text-xl font-bold">Proponer Fechas</DialogTitle>
                             <DialogDescription className="text-center text-muted-foreground">
-                                Selecciona 1 o 2 opciones de fechas y horas disponibles para realizar el servicio.
+                                Selecciona 1 o 2 opciones de fechas y horas disponibles.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-6 py-4">

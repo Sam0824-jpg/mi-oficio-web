@@ -228,13 +228,23 @@ export default function ProfilePage() {
                 )}
                 
                 {/* 3. AGENDA (Owner Only) */}
-                {user?.role === 'OWNER' && oficios.length > 0 && (
+                {user?.role === 'OWNER' && oficios.length > 0 ? (
                     <Button 
                         variant="outline" 
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
                         onClick={() => setProfileSelectionType('AGENDA')}
                     >
                         <Calendar className="h-4 w-4" /> Agenda
+                    </Button>
+                ) : (
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        asChild
+                    >
+                        <Link href="/agenda">
+                            <Calendar className="h-4 w-4" /> Agenda
+                        </Link>
                     </Button>
                 )}
 
