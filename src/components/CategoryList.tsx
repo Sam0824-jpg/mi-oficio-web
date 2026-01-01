@@ -199,7 +199,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <input
               type="text"
               placeholder="Buscar una categoría, profesional o servicio..."
-              className="w-full pl-12 pr-4 h-14 bg-gray-50 border border-gray-200 text-lg rounded-2xl shadow-sm hover:border-gray-300 focus:bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black/10 transition-all placeholder:text-muted-foreground/60"
+              className="w-full pl-12 pr-4 h-14 bg-secondary/50 border border-border text-lg rounded-2xl shadow-sm hover:border-primary/50 focus:bg-background focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/60"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -408,11 +408,11 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
                                                     oficioName={oficio.titulo}
-                                                    className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
+                                                    className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold h-10 shadow-none border border-transparent" 
                                                 />
                                             </div>
                                             <div className="flex-1">
-                                                <Button variant="outline" asChild className="w-full rounded-full border-border/60 hover:bg-secondary/10 h-10 font-semibold shadow-sm">
+                                                <Button variant="secondary" asChild className="w-full rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 font-semibold shadow-sm border border-transparent">
                                                     <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                                 </Button>
                                             </div>

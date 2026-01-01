@@ -178,7 +178,7 @@ export default function SearchResultsPage() {
                             }}
                             onFocus={() => setShowDropdown(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
-                            className="pl-12 h-14 bg-gray-50 border border-gray-200 text-lg rounded-2xl shadow-sm hover:border-gray-300 focus-visible:bg-white focus-visible:border-black focus-visible:ring-1 focus-visible:ring-black/10 placeholder:text-muted-foreground/60 w-full transition-all"
+                            className="pl-12 h-14 bg-secondary/50 border border-border text-lg rounded-2xl shadow-sm hover:border-primary/50 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-muted-foreground/60 w-full transition-all"
                         />
                         
                         {/* Live Search Dropdown */}
@@ -304,11 +304,11 @@ export default function SearchResultsPage() {
                                     <RequestServiceButton 
                                         oficioId={oficio.id} 
                                         oficioName={oficio.titulo}
-                                        className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
+                                        className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold h-10 shadow-none border border-transparent" 
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <Button variant="outline" asChild className="w-full rounded-full border-border/60 hover:bg-secondary/10 h-10 font-semibold shadow-sm">
+                                    <Button variant="secondary" asChild className="w-full rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 font-semibold shadow-sm border border-transparent">
                                         <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                     </Button>
                                 </div>
