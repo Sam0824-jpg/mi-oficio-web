@@ -89,7 +89,7 @@ export default function MercadoPage() {
                     setCanPublish(true); // Allow opening dialog to see requirements/select
 
                     // Default selection: Try to find a Mercado profile first
-                    const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => c.slug === "mercado"));
+                    const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
                     if (mercadoProfile) {
                         setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
                     } else {
@@ -106,11 +106,11 @@ export default function MercadoPage() {
     // Helper to check if current selection is valid
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
-        return selected?.categories?.some((c: any) => c.slug === "mercado");
+        return selected?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
     };
     
     // Check if user has ANY Mercado profile
-    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => c.slug === "mercado"));
+    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
 
     const handlePublish = async () => {
         if (!newItem.name || !newItem.price || !newItem.oficioId) return;
@@ -173,7 +173,7 @@ export default function MercadoPage() {
                                     <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
                                         <p className="font-semibold">⚠️ Perfil Requerido</p>
                                         <p className="text-sm mt-1">
-                                            Para publicar en esta sección, necesitas tener un perfil con la categoría <strong>"Compra / Venta en general"</strong>.
+                                            Para publicar en esta sección, necesitas tener un perfil de tipo <strong>"Mi Mercadito"</strong>.
                                         </p>
                                     </div>
                                     <Button onClick={() => router.push('/profile')} variant="outline">
@@ -194,7 +194,7 @@ export default function MercadoPage() {
                                     {/* Warning for INVALID Profile Selection */}
                                         {!isSelectionValid() && (
                                             <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
-                                                ⛔ <strong>Perfil no permitido:</strong> Este perfil NO tiene la categoría de Mercado. Selecciona un perfil de "Compra / Venta en general" o crea uno nuevo.
+                                                ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
                                             </div>
                                         )}
                                     
