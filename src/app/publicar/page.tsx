@@ -45,8 +45,15 @@ export default function PublicarPage() {
             .then(data => {
                 if (data.oficios && data.oficios.length > 0) {
                     setOficios(data.oficios);
-                    // Default to first profile if not set
-                    setFormData(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
+                    // Default to first NON-Mercadito profile if possible
+                    const validProfile = data.oficios.find((o: any) => !o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
+                    
+                    if (validProfile) {
+                        setFormData(prev => ({ ...prev, oficioId: validProfile.id.toString() }));
+                    } else {
+                        // If only Mercadito profiles exist, select first one but UI will block
+                        setFormData(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
+                    }
                 }
             })
             .catch(err => console.error("Error fetching profiles:", err));
@@ -121,9 +128,9 @@ export default function PublicarPage() {
             )}
             
             {/* Warning for Mercado Profiles */}
-            {oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado') && (
+            {oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)) && (
                 <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm mt-3">
-                    ⚠️ <strong>Acción no permitida:</strong> Este perfil es de "Compra / Venta en general" y solo puede publicar en la sección de Mercado. Por favor selecciona otro perfil para publicar en el inicio.
+                    ⚠️ <strong>Acción no permitida:</strong> Este perfil es de tipo "Mi Mercadito" y solo puede publicar en la sección de Mercado. Por favor selecciona otro perfil para publicar en el inicio.
                 </div>
             )}
 
@@ -165,7 +172,7 @@ export default function PublicarPage() {
 
             <Button 
                 className="w-full" 
-                disabled={isLoading || isImageUploading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => c.slug === 'mercado')}
+                disabled={isLoading || isImageUploading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug))}
             >
               {isLoading || isImageUploading ? (
                 <>

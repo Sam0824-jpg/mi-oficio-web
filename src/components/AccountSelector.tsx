@@ -42,11 +42,11 @@ export function AccountSelector({
     if (!isMercadoMode) {
         // In "Publicar" (Main Feed), Market accounts are NOT allowed (per original logic)
         // Original logic: "Este perfil es de Compra/Venta... selecciona otro"
-        const isMarket = account.categories?.some((c: any) => c.slug === "mercado");
+        const isMarket = account.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
         return !isMarket;
     } else {
         // In "Mi Mercado", ONLY Market accounts are allowed
-        const isMarket = account.categories?.some((c: any) => c.slug === "mercado");
+        const isMarket = account.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
         return !!isMarket;
     }
   };
@@ -68,7 +68,7 @@ export function AccountSelector({
           role="combobox"
           aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full justify-between rounded-xl h-auto py-3 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="w-full justify-between rounded-full h-auto py-3 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {selectedAccount ? (
             <div className="flex items-center gap-3 overflow-hidden">
