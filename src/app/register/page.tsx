@@ -75,6 +75,7 @@ export default function RegisterPage() {
     facebook: "",
     instagram: "",
     telefono: "",
+    whatsapp: "",
     descripcion: "",
     logo: "",
     lat: "",
@@ -625,15 +626,26 @@ export default function RegisterPage() {
                   required
                 />
               </div>
-              <div className="space-y-2">
-                <label htmlFor="telefono" className="text-sm font-medium leading-none">Número telefónico</label>
-                <Input 
-                  id="telefono" 
-                  placeholder="555-123-4567" 
-                  value={oficioData.telefono}
-                  onChange={handleOficioChange}
-                  required
-                />
+              <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="telefono" className="text-sm font-medium leading-none">Número telefónico</label>
+                    <Input 
+                      id="telefono" 
+                      placeholder="555-123-4567" 
+                      value={oficioData.telefono}
+                      onChange={handleOficioChange}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="whatsapp" className="text-sm font-medium leading-none">WhatsApp (Opcional)</label>
+                    <Input 
+                      id="whatsapp" 
+                      placeholder="Número o Link" 
+                      value={oficioData.whatsapp}
+                      onChange={handleOficioChange}
+                    />
+                  </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

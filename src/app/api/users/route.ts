@@ -127,6 +127,7 @@ export async function POST(req: Request) {
             googleMapsUrl: oficioData.googleMapsUrl, // NEW FIELD
             facebook: oficioData.facebook,
             instagram: oficioData.instagram,
+            whatsapp: oficioData.whatsapp,
             logo: oficioData.logo,
             latitud: lat,
             longitud: lng,
