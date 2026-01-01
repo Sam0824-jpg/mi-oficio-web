@@ -485,14 +485,14 @@ export default function ProfilePage() {
                 {/* MESSAGES OPTIONS */}
                 {profileSelectionType === 'MESSAGES' && (
                     <>
-                        <Button variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                             <Link href="/messages">
                                 <User className="h-5 w-5 text-muted-foreground" /> 
                                 <span className="flex-1 text-left">Perfil Personal</span>
                             </Link>
                         </Button>
                         {oficios.map(oficio => (
-                             <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                             <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                 <Link href={`/messages?oficioId=${oficio.id}`}>
                                     <Briefcase className="h-5 w-5 text-muted-foreground" />
                                     <span className="flex-1 text-left">{oficio.titulo}</span>
@@ -505,7 +505,7 @@ export default function ProfilePage() {
                 {/* REQUESTS OPTIONS */}
                 {profileSelectionType === 'REQUESTS' && (
                     <>
-                        <Button variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
                             setIsRequestsClientView(true);
                             setSelectedRequestOficioId(undefined);
                             setIsRequestsOpen(true);
@@ -517,7 +517,7 @@ export default function ProfilePage() {
                         </Button>
                         <div className="h-px bg-border my-1" />
                         {oficios.map(oficio => (
-                             <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                             <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
                                 setIsRequestsClientView(false);
                                 setSelectedRequestOficioId(oficio.id);
                                 setIsRequestsOpen(true);
@@ -533,7 +533,7 @@ export default function ProfilePage() {
                 {/* AGENDA OPTIONS */}
                 {profileSelectionType === 'AGENDA' && (
                     <>
-                        <Button variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                             <Link href="/agenda">
                                 <Calendar className="h-5 w-5 text-muted-foreground" />
                                 <span className="flex-1 text-left">Ver Agenda Completa (Personal y Negocios)</span>
@@ -541,7 +541,7 @@ export default function ProfilePage() {
                         </Button>
                         <div className="h-px bg-border my-1" />
                         {oficios.map(oficio => (
-                            <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                            <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                <Link href={`/agenda?oficioId=${oficio.id}`}>
                                    <Briefcase className="h-5 w-5 text-muted-foreground" />
                                    <span className="flex-1 text-left">{oficio.titulo}</span>
@@ -554,7 +554,7 @@ export default function ProfilePage() {
                 {/* JOBS OPTIONS */}
                 {profileSelectionType === 'JOBS' && (
                     oficios.map(oficio => (
-                        <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" onClick={() => {
+                        <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
                             setSelectedJobOficioId(oficio.id);
                             setIsJobsOpen(true);
                             setProfileSelectionType(null);
