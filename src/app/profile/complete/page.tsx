@@ -168,7 +168,8 @@ export default function CompleteProfilePage() {
             const payload = { ...oficioData, catalogItems };
             
             if (isMercadito) {
-                if (payload.categorySlugs.length === 0) {
+                // Ensure mi-mercadito tag is present without removing user selections
+                if (!payload.categorySlugs.includes("mi-mercadito")) {
                     payload.categorySlugs.push("mi-mercadito");
                 }
             } else {
@@ -312,43 +313,42 @@ export default function CompleteProfilePage() {
                         </div>
 
                         {/* Categorías (Hide if Mercadito) */}
-                        {!isMercadito && (
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">Categorías (Máx 3)</label>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                    {availableGroups.map(group => (
-                                        <div key={group}>
-                                            <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
-                                            <div className="space-y-1">
-                                                {categories.filter(c => c.group === group).map(cat => (
-                                                    <div key={cat.id} className="flex items-center space-x-2">
-                                                        <input 
-                                                            type="checkbox" 
-                                                            checked={oficioData.categorySlugs.includes(cat.slug)}
-                                                            onChange={() => toggleCategory(cat.slug)}
-                                                            className="rounded border-gray-300 text-primary focus:ring-primary"
-                                                        />
-                                                        <span className="text-sm">{cat.name}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
+                        {/* Categorías */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">{isMercadito ? "Categorías de Productos (Máx 3)" : "Categorías (Máx 3)"}</label>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
+                                {availableGroups.map(group => (
+                                    <div key={group}>
+                                        <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
+                                        <div className="space-y-1">
+                                            {categories.filter(c => c.group === group).map(cat => (
+                                                <div key={cat.id} className="flex items-center space-x-2">
+                                                    <input 
+                                                        type="checkbox" 
+                                                        checked={oficioData.categorySlugs.includes(cat.slug)}
+                                                        onChange={() => toggleCategory(cat.slug)}
+                                                        className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                    />
+                                                    <span className="text-sm">{cat.name}</span>
+                                                </div>
+                                            ))}
                                         </div>
-                                    ))}
-                                </div>
-                                
-                                <div className="pt-2">
-                                    <Button 
-                                        type="button" 
-                                        variant="ghost" 
-                                        size="sm" 
-                                        className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
-                                        onClick={() => setShowCustomCategoryModal(true)}
-                                    >
-                                        <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
-                                    </Button>
-                                </div>
+                                    </div>
+                                ))}
                             </div>
-                        )}
+                            
+                            <div className="pt-2">
+                                <Button 
+                                    type="button" 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
+                                    onClick={() => setShowCustomCategoryModal(true)}
+                                >
+                                    <Plus className="h-4 w-4" /> {isMercadito ? "¿No encuentras tu producto? Agrégalo" : "¿No encuentras tu servicio? Agrégalo aquí"}
+                                </Button>
+                            </div>
+                        </div>
 
                         {/* Datos Básicos */}
                         <div className="grid gap-4 md:grid-cols-2">

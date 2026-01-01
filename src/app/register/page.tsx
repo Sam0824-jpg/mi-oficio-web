@@ -267,8 +267,9 @@ export default function RegisterPage() {
 
         // Logic for Mercadito: Auto-assign "Ventas" (or similar)
         if (isMercadito) {
-             if (currentSlugs.length === 0) {
-                 currentSlugs.push("mi-mercadito"); 
+             // Ensure mi-mercadito tag is present without removing user selections
+             if (!currentSlugs.includes("mi-mercadito")) {
+                 currentSlugs.push("mi-mercadito");
              }
         } else {
             // Normal Professional Logic
@@ -485,14 +486,13 @@ export default function RegisterPage() {
           {step === 3 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               
-              {!isMercadito && (
                   <div className="space-y-2">
-                    <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona tus servicios</label>
+                    <label htmlFor="categorySelect" className="text-sm font-medium leading-none">{isMercadito ? "Selecciona tus productos" : "Selecciona tus servicios"}</label>
                     <div className="relative">
                         <div className="relative">
                             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder="Buscar oficio (ej. Plomero, Electricista)..."
+                                placeholder={isMercadito ? "Buscar producto (ej. Ropa, Comida)..." : "Buscar oficio (ej. Plomero, Electricista)..."}
                                 value={searchTerm}
                                 onChange={handleSearchChange}
                                 onFocus={() => setIsDropdownOpen(true)}
@@ -551,11 +551,10 @@ export default function RegisterPage() {
                         })}
                     </div>
                   </div>
-              )}
               
-               {isAddingNewCategory && !isMercadito && (
+               {isAddingNewCategory && (
                  <div className="p-4 border rounded-xl bg-secondary/10 space-y-3 animate-in fade-in slide-in-from-top-2">
-                     <h4 className="font-medium text-sm">Nuevo Servicio</h4>
+                     <h4 className="font-medium text-sm">{isMercadito ? "Nuevo Producto" : "Nuevo Servicio"}</h4>
                         <div className="space-y-2">
                             <label className="text-xs font-medium">Sección / Grupo</label>
                             <select
@@ -571,9 +570,9 @@ export default function RegisterPage() {
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-xs font-medium">Nombre del Servicio</label>
+                            <label className="text-xs font-medium">{isMercadito ? "Nombre del Producto" : "Nombre del Servicio"}</label>
                             <Input 
-                                placeholder="Ej. Técnico en Drones"
+                                placeholder={isMercadito ? "Ej. Ropa Deportiva" : "Ej. Técnico en Drones"}
                                 value={newCategoryName}
                                 onChange={(e) => setNewCategoryName(e.target.value)}
                                 required
