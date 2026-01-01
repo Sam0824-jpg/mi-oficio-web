@@ -40,7 +40,14 @@ export async function POST(req: Request) {
     });
 
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
-    if (user.role !== "OWNER") return NextResponse.json({ error: "Rol incorrecto" }, { status: 403 });
+    
+    // Auto-upgrade user to OWNER if they are adding their first oficio
+    if (user.role === "USER") {
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { role: "OWNER" }
+        });
+    }
     // if (user.oficios.length > 0) return NextResponse.json({ error: "Ya tienes un oficio registrado" }, { status: 409 });
 
     let finalLat = lat ? parseFloat(lat) : null;
