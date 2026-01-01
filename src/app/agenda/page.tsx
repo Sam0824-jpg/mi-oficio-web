@@ -46,22 +46,35 @@ export default function AgendaPage() {
                 try {
                     setLoading(true);
                     
-                    const roleParam = userRole === 'OWNER' ? 'owner' : 'user';
-                    
-                    // Build query params
-                    const queryParams = new URLSearchParams({ role: roleParam });
-                    if (oficioId) {
-                        queryParams.append('oficioId', oficioId);
+                    let combinedServices: any[] = [];
+
+                    // 1. Fetch "Sent Requests" (Personal/Client side) - ALWAYS fetch this
+                    const queryParamsUser = new URLSearchParams({ role: 'user' });
+                    const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
+                    if (resUser.ok) {
+                        const dataUser = await resUser.json();
+                        combinedServices = [...combinedServices, ...dataUser];
+                    }
+
+                    // 2. Fetch "Received Requests" (Owner/Provider side) - ONLY if OWNER
+                    if (userRole === 'OWNER') {
+                         const queryParamsOwner = new URLSearchParams({ role: 'owner' });
+                         if (oficioId) queryParamsOwner.append('oficioId', oficioId);
+                         
+                         const resOwner = await fetch(`/api/requests?${queryParamsOwner.toString()}`);
+                         if (resOwner.ok) {
+                             const dataOwner = await resOwner.json();
+                             // Remove duplicates if any (unlikely unless self-hiring, but good practice)
+                             const existingIds = new Set(combinedServices.map(s => s.id));
+                             const uniqueOwnerData = dataOwner.filter((s: any) => !existingIds.has(s.id));
+                             combinedServices = [...combinedServices, ...uniqueOwnerData];
+                         }
                     }
                     
-                    // We fetch all requests but filter for those with dates
-                    const res = await fetch(`/api/requests?${queryParams.toString()}`);
-                    if (res.ok) {
-                        const data = await res.json();
-                        // Filter for only scheduled items
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        setServices(data.filter((s: any) => s.scheduledDate && s.status === 'SCHEDULED')); 
-                    }
+                    // Filter for only scheduled items
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    setServices(combinedServices.filter((s: any) => s.scheduledDate && s.status === 'SCHEDULED')); 
+
                 } catch (error) {
                     console.error("Error loading agenda:", error);
                 } finally {
@@ -71,6 +84,23 @@ export default function AgendaPage() {
             fetchAgenda();
         }
     }, [status, router, session, oficioId]);
+
+    // ... (view logic remains same up to rendering)
+
+    // Helper to determine view context
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const getServiceContext = (service: any) => {
+        const myUserId = parseInt((session?.user as any)?.id || "0");
+        const isClient = service.clientId === myUserId; // I am the client
+        // If I am NOT the client, I must be the provider (owner)
+
+        return {
+            isClient,
+            title: isClient ? service.oficio.titulo : service.client.name,
+            subtitle: isClient ? service.oficio.titulo : service.client.email, // Or description?
+            icon: isClient ? Briefcase : User
+        };
+    };
 
     // Timeline / Month Carousel View
     const renderWeekView = () => {
@@ -274,52 +304,59 @@ export default function AgendaPage() {
 
                                         {displayedServices.map((service, idx) => (
                                             <div key={service.id} className="relative pl-10 group">
-                                                {/* Timestamp Bubble */}
-                                                <div className="absolute left-0 top-0 h-16 flex flex-col items-center">
-                                                     <div className="z-10 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm mb-1">
-                                                        {/* Force Local Time Display by stripping Z to treat as local-relative ISO */}
-                                                        {format(new Date(service.scheduledDate.endsWith('Z') ? service.scheduledDate.slice(0, -1) : service.scheduledDate), 'hh:mm a')}
-                                                     </div>
-                                                     {viewMode === 'MONTH' && (
-                                                         <div className="z-10 text-[9px] text-muted-foreground font-bold mb-1">
-                                                             {format(new Date(service.scheduledDate), 'dd/MM')}
-                                                         </div>
-                                                     )}
-                                                     <div className="w-2.5 h-2.5 rounded-full border-2 border-primary bg-background z-10 group-hover:bg-primary transition-colors" />
-                                                </div>
+                                                {(() => {
+                                                    const { isClient, title, subtitle, icon: Icon } = getServiceContext(service);
+                                                    return (
+                                                        <>
+                                                        {/* Timestamp Bubble */}
+                                                        <div className="absolute left-0 top-0 h-16 flex flex-col items-center">
+                                                             <div className="z-10 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm mb-1">
+                                                                {/* Force Local Time Display */}
+                                                                {format(new Date(service.scheduledDate.endsWith('Z') ? service.scheduledDate.slice(0, -1) : service.scheduledDate), 'hh:mm a')}
+                                                             </div>
+                                                             {viewMode === 'MONTH' && (
+                                                                 <div className="z-10 text-[9px] text-muted-foreground font-bold mb-1">
+                                                                     {format(new Date(service.scheduledDate), 'dd/MM')}
+                                                                 </div>
+                                                             )}
+                                                             <div className="w-2.5 h-2.5 rounded-full border-2 border-primary bg-background z-10 group-hover:bg-primary transition-colors" />
+                                                        </div>
 
-                                                {/* Card */}
-                                                <div className="bg-card border rounded-2xl p-4 shadow-sm hover:shadow-md transition-all hover:border-primary/30 group-hover:-translate-y-0.5">
-                                                    <div className="flex justify-between items-start mb-2">
-                                                        <div className="flex flex-col">
-                                                            {/* Show Date in Title if Month View */}
-                                                            {viewMode === 'MONTH' && (
-                                                                <span className="text-[10px] font-bold text-primary mb-0.5 uppercase">
-                                                                    {format(new Date(service.scheduledDate), 'EEEE d', { locale: es })}
+                                                        {/* Card */}
+                                                        <div className="bg-card border rounded-2xl p-4 shadow-sm hover:shadow-md transition-all hover:border-primary/30 group-hover:-translate-y-0.5">
+                                                            <div className="flex justify-between items-start mb-2">
+                                                                <div className="flex flex-col">
+                                                                    {/* Show Date in Title if Month View */}
+                                                                    {viewMode === 'MONTH' && (
+                                                                        <span className="text-[10px] font-bold text-primary mb-0.5 uppercase">
+                                                                            {format(new Date(service.scheduledDate), 'EEEE d', { locale: es })}
+                                                                        </span>
+                                                                    )}
+                                                                    <h4 className="font-bold text-sm text-foreground line-clamp-1">
+                                                                        {title}
+                                                                    </h4>
+                                                                </div>
+                                                                <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
+                                                                    CONFIRMADO
                                                                 </span>
-                                                            )}
-                                                            <h4 className="font-bold text-sm text-foreground line-clamp-1">
-                                                                {userRole === 'OWNER' ? service.client.name : service.oficio.titulo}
-                                                            </h4>
+                                                            </div>
+                                                            
+                                                            <div className="space-y-2">
+                                                                <div className="flex items-start gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
+                                                                    <Icon className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                                                                    <span className="truncate">
+                                                                        {subtitle}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="flex items-start gap-2 text-xs text-secondary-foreground italic">
+                                                                    <Clock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
+                                                                    <span className="line-clamp-2">"{service.description}"</span>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                        <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
-                                                            CONFIRMADO
-                                                        </span>
-                                                    </div>
-                                                    
-                                                    <div className="space-y-2">
-                                                        <div className="flex items-start gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
-                                                            {userRole === 'OWNER' ? <User className="h-3.5 w-3.5 shrink-0 mt-0.5" /> : <Briefcase className="h-3.5 w-3.5 shrink-0 mt-0.5" />}
-                                                            <span className="truncate">
-                                                                {userRole === 'OWNER' ? service.client.email : service.oficio.titulo}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-start gap-2 text-xs text-secondary-foreground italic">
-                                                            <Clock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
-                                                            <span className="line-clamp-2">"{service.description}"</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
                                         ))}
                                     </div>

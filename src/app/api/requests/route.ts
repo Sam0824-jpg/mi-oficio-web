@@ -114,7 +114,7 @@ export async function GET(request: Request) {
         const requests = await prisma.serviceRequest.findMany({
             where: whereClause,
             include: {
-                oficio: { select: { titulo: true } },
+                oficio: { select: { titulo: true, ownerId: true } },
                 client: { select: { name: true, email: true } }
             },
             orderBy: { createdAt: 'desc' }
