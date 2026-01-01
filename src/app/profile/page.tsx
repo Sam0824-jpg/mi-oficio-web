@@ -295,7 +295,7 @@ export default function ProfilePage() {
           <div className="space-y-1">
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
             <div className="inline-flex items-center px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-sm font-medium">
-              {user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
+              {isMercaditoUser ? 'Mi Mercadito' : user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
             </div>
           </div>
           <div className="space-y-1">
