@@ -403,7 +403,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                             </div>
                                         </div>
                                         
-                                        <div className="p-6 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
+                                        <div className="p-6 pt-0 mt-auto flex justify-between items-center gap-4 border-t border-border/10 bg-transparent">
                                             <div className="flex-1">
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
@@ -412,7 +412,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                 />
                                             </div>
                                             <div className="flex-1">
-                                                <Button variant="secondary" asChild className="w-full rounded-full bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
+                                                <Button variant="outline" asChild className="w-full rounded-full border-border/60 hover:bg-secondary/10 h-10 font-semibold shadow-sm">
                                                     <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                                 </Button>
                                             </div>

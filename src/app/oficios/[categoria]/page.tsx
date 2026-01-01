@@ -283,7 +283,7 @@ export default function SearchResultsPage() {
                                     )}
                                 </div>
                             </CardContent>
-                            <CardFooter className="flex justify-between items-center p-6 border-t border-border/10 bg-transparent gap-3">
+                            <CardFooter className="flex justify-between items-center p-6 border-t border-border/10 bg-transparent gap-4">
                                 <div className="flex-1">
                                     <RequestServiceButton 
                                         oficioId={oficio.id} 
@@ -292,7 +292,7 @@ export default function SearchResultsPage() {
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <Button variant="secondary" asChild className="w-full rounded-full bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
+                                    <Button variant="outline" asChild className="w-full rounded-full border-border/60 hover:bg-secondary/10 h-10 font-semibold shadow-sm">
                                         <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                     </Button>
                                 </div>
