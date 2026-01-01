@@ -51,13 +51,29 @@ export default function SearchResultsPage() {
     const [showMap, setShowMap] = useState(false);
 
     useEffect(() => {
+        // Try to load from storage first
+        try {
+            const saved = sessionStorage.getItem('userLocation');
+            if (saved) {
+                setUserLocation(JSON.parse(saved));
+            }
+        } catch (e) {
+            console.error("Error reading location from storage", e);
+        }
+
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
-                    setUserLocation({
+                    const loc = {
                         lat: position.coords.latitude,
                         lng: position.coords.longitude,
-                    });
+                    };
+                    setUserLocation(loc);
+                    try {
+                        sessionStorage.setItem('userLocation', JSON.stringify(loc));
+                    } catch (e) {
+                        console.error("Error saving location", e);
+                    }
                 },
                 (error) => {
                     console.error("Fallo al obtener ubicación:", error);
