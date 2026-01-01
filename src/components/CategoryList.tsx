@@ -205,7 +205,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             />
           </div>
           <Button 
-            className="w-full rounded-full h-12 text-lg font-bold bg-white text-black hover:bg-white/90 shadow-md"
+            className="w-full rounded-full h-12 text-lg font-bold bg-black text-white hover:bg-black/90 shadow-md"
             onClick={() => {}} 
           >
             Buscar
@@ -411,9 +411,11 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                     className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
                                                 />
                                             </div>
-                                            <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
-                                                <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
-                                            </Button>
+                                            <div className="flex-1">
+                                                <Button variant="secondary" asChild className="w-full rounded-full bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
+                                                    <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
+                                                </Button>
+                                            </div>
                                         </div>
                                     </Card>
                                 ))}

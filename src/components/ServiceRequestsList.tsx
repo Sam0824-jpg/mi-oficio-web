@@ -172,15 +172,15 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                             </div>
 
                             <div className="flex flex-col items-end gap-2">
-                                <div className={`px-2 py-[2px] rounded-full text-[10px] font-bold border uppercase tracking-wide ${
-                                    req.status === 'SCHEDULED' || req.status === 'ACCEPTED' ? 'bg-green-100 text-green-700 border-green-200' :
-                                    req.status === 'REJECTED' ? 'bg-red-100 text-red-700 border-red-200' :
-                                    req.status === 'PROPOSED' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                                    'bg-yellow-100 text-yellow-700 border-yellow-200'
+                                <div className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wide shrink-0 ${
+                                    req.status === 'SCHEDULED' || req.status === 'ACCEPTED' ? 'bg-green-50 text-green-700 border-green-200' :
+                                    req.status === 'REJECTED' ? 'bg-red-50 text-red-700 border-red-200' :
+                                    req.status === 'PROPOSED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                    'bg-yellow-50 text-yellow-700 border-yellow-200'
                                 }`}>
                                     {req.status === 'SCHEDULED' ? 'AGENDADO' :
                                      req.status === 'ACCEPTED' ? 'ACEPTADO' :
-                                     req.status === 'PROPOSED' ? 'PROPUESTA RECIBIDA' :
+                                     req.status === 'PROPOSED' ? 'PROPUESTA' :
                                      req.status === 'REJECTED' ? 'RECHAZADO' : 'PENDIENTE'}
                                 </div>
 
