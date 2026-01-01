@@ -199,7 +199,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <input
               type="text"
               placeholder="Buscar una categoría, profesional o servicio..."
-              className="w-full pl-12 pr-4 h-14 bg-secondary/30 border border-border/20 text-lg rounded-2xl shadow-none focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all placeholder:text-muted-foreground/60"
+              className="w-full pl-12 pr-4 h-14 bg-gray-50 border border-gray-200 text-lg rounded-2xl shadow-sm hover:border-gray-300 focus:bg-white focus:outline-none focus:border-black focus:ring-1 focus:ring-black/10 transition-all placeholder:text-muted-foreground/60"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

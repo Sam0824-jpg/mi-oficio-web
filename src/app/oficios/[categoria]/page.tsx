@@ -162,7 +162,7 @@ export default function SearchResultsPage() {
                             }}
                             onFocus={() => setShowDropdown(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
-                            className="pl-12 h-14 bg-background/5 border-border/20 text-lg rounded-2xl shadow-none focus-visible:ring-1 focus-visible:ring-white/20 placeholder:text-muted-foreground/60 w-full"
+                            className="pl-12 h-14 bg-gray-50 border border-gray-200 text-lg rounded-2xl shadow-sm hover:border-gray-300 focus-visible:bg-white focus-visible:border-black focus-visible:ring-1 focus-visible:ring-black/10 placeholder:text-muted-foreground/60 w-full transition-all"
                         />
                         
                         {/* Live Search Dropdown */}
