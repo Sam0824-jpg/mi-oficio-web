@@ -178,7 +178,7 @@ export default function SearchResultsPage() {
                             }}
                             onFocus={() => setShowDropdown(true)}
                             onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
-                            className="pl-12 h-14 bg-secondary/50 border border-border text-lg rounded-2xl shadow-sm hover:border-primary/50 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-muted-foreground/60 w-full transition-all"
+                            className="pl-12 h-14 bg-secondary/40 border border-border text-lg rounded-full shadow-sm hover:border-primary/50 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-muted-foreground/60 w-full transition-all"
                         />
                         
                         {/* Live Search Dropdown */}
@@ -209,7 +209,7 @@ export default function SearchResultsPage() {
                     </div>
 
                     {/* Search Button */}
-                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-black text-white hover:bg-black/90 shadow-md">
+                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-md">
                         Buscar
                     </Button>
                 </div>
