@@ -54,7 +54,7 @@ export default function Home() {
         fetch('/api/users/me')
             .then(res => res.json())
             .then(data => {
-                if (data.oficios && data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
+                if (data.oficios && data.oficios.length > 0 && data.oficios.every((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
                     setIsMercaditoUser(true);
                 }
             })

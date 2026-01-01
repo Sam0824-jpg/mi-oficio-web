@@ -102,7 +102,7 @@ export default function ProfilePage() {
   
   const oficio = oficios.find(o => o.id === selectedOficioId) || null;
   
-  const isMercaditoUser = oficios.some(o => o.categories.some(c => c.slug === 'mi-mercadito'));
+  const isMercaditoUser = oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito'));
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
