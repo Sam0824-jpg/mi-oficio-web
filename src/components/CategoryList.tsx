@@ -403,7 +403,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                             </div>
                                         </div>
                                         
-                                        <div className="pl-6 pr-12 pb-6 pt-0 mt-auto flex justify-between items-center gap-4 border-t border-border/10 bg-transparent">
+                                        <div className="pl-6 pr-16 pb-6 pt-0 mt-auto flex justify-between items-center gap-4 border-t border-border/10 bg-transparent">
                                             <div className="flex-1">
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
