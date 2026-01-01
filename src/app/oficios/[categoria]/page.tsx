@@ -193,7 +193,7 @@ export default function SearchResultsPage() {
                     </div>
 
                     {/* Search Button */}
-                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-white text-black hover:bg-white/90 shadow-md">
+                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-black text-white hover:bg-black/90 shadow-md">
                         Buscar
                     </Button>
                 </div>
@@ -208,12 +208,12 @@ export default function SearchResultsPage() {
                         }}
                         className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                             isNear 
-                                ? 'bg-background border-primary text-white' 
+                                ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                         } flex items-center gap-2`}
                     >
                         <MapPin className="h-4 w-4" /> Más Cerca
-                    </button>
+                    </Button>
 
                     {[
                         { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
@@ -225,7 +225,7 @@ export default function SearchResultsPage() {
                             onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
                             className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                                 sort === filter.id 
-                                    ? 'bg-background border-primary text-white' 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                     : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                             } flex items-center gap-2`}
                         >
@@ -239,7 +239,7 @@ export default function SearchResultsPage() {
                         onClick={() => setIsOpen(!isOpen)}
                         className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
                             isOpen 
-                                ? 'bg-background border-green-500 text-white' 
+                                ? 'bg-green-600 text-white border-green-600 shadow-md' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                         }`}
                     >
@@ -291,9 +291,11 @@ export default function SearchResultsPage() {
                                         className="w-full rounded-full bg-black text-white hover:bg-black/90 font-bold h-10 shadow-none border border-transparent" 
                                     />
                                 </div>
-                                <Button variant="secondary" asChild className="rounded-full px-6 bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
-                                    <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
-                                </Button>
+                                <div className="flex-1">
+                                    <Button variant="secondary" asChild className="w-full rounded-full bg-secondary/80 text-secondary-foreground hover:bg-secondary h-10 font-semibold border border-transparent">
+                                        <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
+                                    </Button>
+                                </div>
                             </CardFooter>
                         </Card>
                     ))}
