@@ -114,10 +114,10 @@ export default function Home() {
         <div className="container px-4 md:px-6 mx-auto text-center">
           <div className="max-w-3xl mx-auto space-y-6">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-500">
-              Encuentra el <span className="text-primary">experto</span> que necesitas en tu ciudad
+              Encuentra al <span className="text-primary">experto</span> que necesitas cerca de ti
             </h1>
             <p className="text-xl text-muted-foreground md:px-10 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
-              Conectamos a profesionales calificados con personas que buscan soluciones rápidas y confiables.
+              Conectamos a profesionales con personas que buscan soluciones rápidas y confiables.
             </p>
             
 
@@ -152,7 +152,7 @@ export default function Home() {
                                   <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
                                   <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
                                   <Button size="sm" variant="secondary" className="rounded-full font-bold text-blue-900" asChild>
-                                      <Link href="/register">Registrarme como Profesional</Link>
+                                      <Link href="/register">Registrarme como Profesional o Mi Mercadito</Link>
                                   </Button>
                               </div>
                           </div>
