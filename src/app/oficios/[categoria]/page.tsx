@@ -213,7 +213,7 @@ export default function SearchResultsPage() {
                         } flex items-center gap-2`}
                     >
                         <MapPin className="h-4 w-4" /> Más Cerca
-                    </Button>
+                    </button>
 
                     {[
                         { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
