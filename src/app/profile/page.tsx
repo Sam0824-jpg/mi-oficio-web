@@ -532,14 +532,23 @@ export default function ProfilePage() {
 
                 {/* AGENDA OPTIONS */}
                 {profileSelectionType === 'AGENDA' && (
-                    oficios.map(oficio => (
-                        <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
-                           <Link href={`/agenda?oficioId=${oficio.id}`}>
-                               <Briefcase className="h-5 w-5 text-muted-foreground" />
-                               <span className="flex-1 text-left">{oficio.titulo}</span>
-                           </Link>
-                       </Button>
-                   ))
+                    <>
+                        <Button variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                            <Link href="/agenda">
+                                <Calendar className="h-5 w-5 text-muted-foreground" />
+                                <span className="flex-1 text-left">Ver Agenda Completa (Personal y Negocios)</span>
+                            </Link>
+                        </Button>
+                        <div className="h-px bg-border my-1" />
+                        {oficios.map(oficio => (
+                            <Button key={oficio.id} variant="outline" className="justify-start gap-3 h-12" asChild onClick={() => setProfileSelectionType(null)}>
+                               <Link href={`/agenda?oficioId=${oficio.id}`}>
+                                   <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                   <span className="flex-1 text-left">{oficio.titulo}</span>
+                               </Link>
+                           </Button>
+                       ))}
+                   </>
                 )}
 
                 {/* JOBS OPTIONS */}
