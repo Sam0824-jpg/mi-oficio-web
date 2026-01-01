@@ -9,7 +9,7 @@ import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Briefcase, ArrowLeft, Loader2, MapPin, Upload, X, Search, Check } from "lucide-react";
+import { User, Briefcase, ArrowLeft, Loader2, MapPin, Upload, X, Search, Check, Store } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,8 +38,10 @@ export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
+  const [isMercadito, setIsMercadito] = useState(false); // NEW STATE
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
   const [categories, setCategories] = useState<Category[]>([]);
   const [showMapModal, setShowMapModal] = useState(false);
   
@@ -164,8 +166,14 @@ export default function RegisterPage() {
     setIsAddingNewCategory(false);
   };
 
-  const handleRoleSelect = (selectedRole: "USER" | "OWNER") => {
-    setRole(selectedRole);
+  const handleRoleSelect = (selectedRole: "USER" | "OWNER" | "MERCADITO") => {
+    if (selectedRole === "MERCADITO") {
+        setRole("OWNER");
+        setIsMercadito(true);
+    } else {
+        setRole(selectedRole);
+        setIsMercadito(false);
+    }
     setStep(2);
     setError(null);
   };
@@ -254,35 +262,41 @@ export default function RegisterPage() {
         role
       };
 
-      let finalCategorySlug = oficioData.categorySlug;
-
       if (role === "OWNER") {
         let currentSlugs = [...oficioData.categorySlugs];
 
-        if (isAddingNewCategory) {
-            if (!newCategoryName || !newCategoryGroup) {
-                throw new Error("Por favor completa los datos del nuevo oficio");
+        // Logic for Mercadito: Auto-assign "Ventas" (or similar)
+        if (isMercadito) {
+             if (currentSlugs.length === 0) {
+                 currentSlugs.push("mi-mercadito"); 
+             }
+        } else {
+            // Normal Professional Logic
+            if (isAddingNewCategory) {
+                if (!newCategoryName || !newCategoryGroup) {
+                    throw new Error("Por favor completa los datos del nuevo oficio");
+                }
+                const catRes = await fetch("/api/categories", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
+                });
+                
+                if (!catRes.ok) throw new Error("Error al crear la categoría");
+                
+                const newCat = await catRes.json();
+                currentSlugs.push(newCat.slug);
             }
-            // Create new category
-            const catRes = await fetch("/api/categories", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
-            });
-            
-            if (!catRes.ok) throw new Error("Error al crear la categoría");
-            
-            const newCat = await catRes.json();
-            currentSlugs.push(newCat.slug);
-        }
 
-        if (currentSlugs.length === 0) {
-            throw new Error("Debes seleccionar al menos un servicio.");
+            if (currentSlugs.length === 0) {
+                throw new Error("Debes seleccionar al menos un servicio.");
+            }
         }
 
         payload.oficioData = {
             ...oficioData,
-            categorySlugs: currentSlugs
+            categorySlugs: currentSlugs,
+            isMercadito // Optional
         };
       }
 
@@ -300,7 +314,7 @@ export default function RegisterPage() {
         throw new Error(data.error || "Error al registrarse");
       }
 
-      // Auto-login after registration
+      // Auto-login
       const loginRes = await signIn("credentials", {
         redirect: false,
         email: formData.email,
@@ -308,10 +322,8 @@ export default function RegisterPage() {
       });
 
       if (loginRes?.ok && !loginRes.error) {
-        // Redirect to profile
         window.location.href = '/profile';
       } else {
-        // Fallback if auto-login fails
         router.push("/login?registered=true");
       }
 
@@ -344,7 +356,7 @@ export default function RegisterPage() {
           <CardDescription className="text-center">
             {step === 1 && "Selecciona cómo quieres usar FyNe"}
             {step === 2 && "Ingresa tus datos personales"}
-            {step === 3 && "Cuéntanos sobre tu negocio"}
+            {step === 3 && (isMercadito ? "Configura tu Mercadito" : "Cuéntanos sobre tu negocio")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -379,6 +391,19 @@ export default function RegisterPage() {
                 <h3 className="font-bold text-lg">Profesional</h3>
                 <p className="text-sm text-muted-foreground text-center mt-1">
                   Ofrezco mis servicios
+                </p>
+              </button>
+
+              <button
+                onClick={() => handleRoleSelect("MERCADITO")}
+                className="flex flex-col items-center justify-center p-6 border-2 rounded-3xl hover:border-primary hover:bg-secondary/50 transition-all duration-200 group"
+              >
+                <div className="p-4 rounded-full bg-secondary text-primary mb-4 group-hover:scale-110 transition-transform">
+                  <Store className="h-8 w-8" />
+                </div>
+                <h3 className="font-bold text-lg">Mi Mercadito</h3>
+                <p className="text-sm text-muted-foreground text-center mt-1">
+                  Vende tus productos
                 </p>
               </button>
             </div>
@@ -420,7 +445,7 @@ export default function RegisterPage() {
               <Button className="w-full" disabled={isLoading}>
                 {role === "OWNER" ? "Siguiente" : (isLoading ? "Registrando..." : "Registrarse")}
               </Button>
-
+              
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -438,16 +463,8 @@ export default function RegisterPage() {
                     variant="outline" 
                     className="w-full bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 font-medium flex items-center justify-center gap-2"
                     onClick={() => {
-                        // Set cookies for registration mode
                         document.cookie = "auth_mode=register; path=/; max-age=3600";
                         document.cookie = `registration_role=${role}; path=/; max-age=3600`;
-                        // Import signIn dynamically or use window.location if needed, 
-                        // but since we are in a client component we can import it at the top.
-                        // However, to avoid adding imports in this replace block if not present, 
-                        // let's use the standard next-auth client import if available or just redirect.
-                        // Actually, I need to make sure `signIn` is imported. 
-                        // It is NOT imported in the original file. I will add the import in a separate step or use a full file replace if needed.
-                        // For now, let's assume I'll add the import.
                         import("next-auth/react").then(({ signIn }) => {
                             signIn("google", { callbackUrl: "/profile" });
                         });
@@ -461,125 +478,109 @@ export default function RegisterPage() {
                     </svg>
                     Google
                 </Button>
-                {/* <Button 
-                    type="button"
-                    className="w-full bg-[#1877F2] text-white hover:bg-[#1877F2]/90"
-                    onClick={() => {
-                        document.cookie = "auth_mode=register; path=/; max-age=3600";
-                        document.cookie = `registration_role=${role}; path=/; max-age=3600`;
-                        import("next-auth/react").then(({ signIn }) => {
-                            signIn("facebook", { callbackUrl: "/profile" });
-                        });
-                    }}
-                >
-                    <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="facebook" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                        <path fill="currentColor" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"></path>
-                    </svg>
-                    Facebook
-                </Button> */}
               </div>
             </form>
           )}
 
           {step === 3 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona tus servicios</label>
-                
-                <div className="relative">
+              
+              {!isMercadito && (
+                  <div className="space-y-2">
+                    <label htmlFor="categorySelect" className="text-sm font-medium leading-none">Selecciona tus servicios</label>
                     <div className="relative">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Buscar oficio (ej. Plomero, Electricista)..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            onFocus={() => setIsDropdownOpen(true)}
-                            className="pl-9"
-                        />
-                    </div>
-
-                    {isDropdownOpen && (
-                        <div className="absolute z-10 w-full mt-1 bg-popover text-popover-foreground shadow-md rounded-md border max-h-[200px] overflow-auto">
-                            {filteredCategories.length > 0 ? (
-                                filteredCategories.map((cat) => (
-                                    <div 
-                                        key={cat.id} 
-                                        className="px-4 py-2 hover:bg-accent hover:text-accent-foreground cursor-pointer flex items-center justify-between"
-                                        onClick={() => selectCategory(cat)}
-                                    >
-                                        <span>{cat.name}</span>
-                                        {oficioData.categorySlugs.includes(cat.slug) && <Check className="h-4 w-4 opacity-50" />}
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="px-4 py-2 text-sm text-muted-foreground">No se encontraron resultados</div>
-                            )}
-                            
-                            {searchTerm.trim() && !categories.some(c => c.name.toLowerCase() === searchTerm.toLowerCase()) && (
-                                <div 
-                                    className="px-4 py-2 bg-primary/5 hover:bg-primary/10 cursor-pointer text-primary font-medium border-t flex items-center gap-2"
-                                    onClick={checkSimilarityAndAdd}
-                                >
-                                    <span>+ Agregar "{searchTerm}"</span>
-                                </div>
-                            )}
+                        <div className="relative">
+                            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                placeholder="Buscar oficio (ej. Plomero, Electricista)..."
+                                value={searchTerm}
+                                onChange={handleSearchChange}
+                                onFocus={() => setIsDropdownOpen(true)}
+                                className="pl-9"
+                            />
                         </div>
-                    )}
-                </div>
-                
-                {/* Overlay to close dropdown when clicking outside */}
-                {isDropdownOpen && (
-                    <div className="fixed inset-0 z-0" onClick={() => setIsDropdownOpen(false)} />
-                )}
 
-                {/* Selected Categories List */}
-                <div className="flex flex-wrap gap-2 mt-2">
-                    {oficioData.categorySlugs.map(slug => {
-                        const cat = categories.find(c => c.slug === slug);
-                        return (
-                            <div key={slug} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-2">
-                                <span>{cat ? cat.name : slug}</span>
-                                <button 
-                                    type="button" 
-                                    onClick={() => removeCategory(slug)}
-                                    className="hover:text-red-500"
-                                >
-                                    <X className="h-3 w-3" />
-                                </button>
+                        {isDropdownOpen && (
+                            <div className="absolute z-10 w-full mt-1 bg-popover text-popover-foreground shadow-md rounded-md border max-h-[200px] overflow-auto">
+                                {filteredCategories.length > 0 ? (
+                                    filteredCategories.map((cat) => (
+                                        <div 
+                                            key={cat.id} 
+                                            className="px-4 py-2 hover:bg-accent hover:text-accent-foreground cursor-pointer flex items-center justify-between"
+                                            onClick={() => selectCategory(cat)}
+                                        >
+                                            <span>{cat.name}</span>
+                                            {oficioData.categorySlugs.includes(cat.slug) && <Check className="h-4 w-4 opacity-50" />}
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="px-4 py-2 text-sm text-muted-foreground">No se encontraron resultados</div>
+                                )}
+                                
+                                {searchTerm.trim() && !categories.some(c => c.name.toLowerCase() === searchTerm.toLowerCase()) && (
+                                    <div 
+                                        className="px-4 py-2 bg-primary/5 hover:bg-primary/10 cursor-pointer text-primary font-medium border-t flex items-center gap-2"
+                                        onClick={checkSimilarityAndAdd}
+                                    >
+                                        <span>+ Agregar "{searchTerm}"</span>
+                                    </div>
+                                )}
                             </div>
-                        );
-                    })}
-                </div>
-              </div>
+                        )}
+                    </div>
+                    
+                     {isDropdownOpen && (
+                        <div className="fixed inset-0 z-0" onClick={() => setIsDropdownOpen(false)} />
+                    )}
 
-              {isAddingNewCategory && (
-                <div className="p-4 border rounded-xl bg-secondary/10 space-y-3 animate-in fade-in slide-in-from-top-2">
-                    <h4 className="font-medium text-sm">Nuevo Servicio</h4>
-                    <div className="space-y-2">
-                        <label className="text-xs font-medium">Sección / Grupo</label>
-                        <select
-                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                            value={newCategoryGroup}
-                            onChange={(e) => setNewCategoryGroup(e.target.value)}
-                            required
-                        >
-                            <option value="">Selecciona una sección</option>
-                            {availableGroups.map(g => (
-                                <option key={g} value={g}>{g}</option>
-                            ))}
-                        </select>
+                     <div className="flex flex-wrap gap-2 mt-2">
+                        {oficioData.categorySlugs.map(slug => {
+                            const cat = categories.find(c => c.slug === slug);
+                            return (
+                                <div key={slug} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm flex items-center gap-2">
+                                    <span>{cat ? cat.name : slug}</span>
+                                    <button 
+                                        type="button" 
+                                        onClick={() => removeCategory(slug)}
+                                        className="hover:text-red-500"
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                </div>
+                            );
+                        })}
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-xs font-medium">Nombre del Servicio</label>
-                        <Input 
-                            placeholder="Ej. Técnico en Drones"
-                            value={newCategoryName}
-                            onChange={(e) => setNewCategoryName(e.target.value)}
-                            required
-                        />
-                    </div>
-                </div>
+                  </div>
               )}
+              
+               {isAddingNewCategory && !isMercadito && (
+                 <div className="p-4 border rounded-xl bg-secondary/10 space-y-3 animate-in fade-in slide-in-from-top-2">
+                     <h4 className="font-medium text-sm">Nuevo Servicio</h4>
+                        <div className="space-y-2">
+                            <label className="text-xs font-medium">Sección / Grupo</label>
+                            <select
+                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                value={newCategoryGroup}
+                                onChange={(e) => setNewCategoryGroup(e.target.value)}
+                                required
+                            >
+                                <option value="">Selecciona una sección</option>
+                                {availableGroups.map(g => (
+                                    <option key={g} value={g}>{g}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-medium">Nombre del Servicio</label>
+                            <Input 
+                                placeholder="Ej. Técnico en Drones"
+                                value={newCategoryName}
+                                onChange={(e) => setNewCategoryName(e.target.value)}
+                                required
+                            />
+                        </div>
+                 </div>
+               )}
 
 
               <div className="space-y-2">
@@ -614,10 +615,12 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="titulo" className="text-sm font-medium leading-none">Nombre de la empresa</label>
+                <label htmlFor="titulo" className="text-sm font-medium leading-none">
+                    {isMercadito ? "Nombre de tu Puesto / Tienda" : "Nombre de la empresa"}
+                </label>
                 <Input 
                   id="titulo" 
-                  placeholder="Ej. Carpintería Juan" 
+                  placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Carpintería Juan"}
                   value={oficioData.titulo}
                   onChange={handleOficioChange}
                   required
@@ -656,11 +659,11 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="descripcion" className="text-sm font-medium leading-none">Descripción del Negocio (Opcional)</label>
+                <label htmlFor="descripcion" className="text-sm font-medium leading-none">Descripción (Opcional)</label>
                 <textarea 
                   id="descripcion" 
                   className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  placeholder="Describe tus servicios, experiencia, horarios, etc."
+                  placeholder={isMercadito ? "Vendo ropa..." : "Describe tus servicios, experiencia, horarios, etc."}
                   value={oficioData.descripcion}
                   onChange={handleOficioChange}
                 />
@@ -721,7 +724,6 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              {/* Horario de Atención */}
               <div className="pt-2">
                 <SchedulePicker 
                   value={oficioData.schedule as unknown as Schedule}
@@ -729,7 +731,6 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {/* Ubicación (New Component) */}
               <div className="space-y-3 border-t pt-4">
                 <LocationSection 
                     lat={oficioData.lat} 

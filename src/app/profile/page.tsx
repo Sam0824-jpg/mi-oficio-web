@@ -101,6 +101,8 @@ export default function ProfilePage() {
   const [selectedOficioId, setSelectedOficioId] = useState<number | null>(null);
   
   const oficio = oficios.find(o => o.id === selectedOficioId) || null;
+  
+  const isMercaditoUser = oficios.some(o => o.categories.some(c => c.slug === 'mi-mercadito'));
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -249,7 +251,7 @@ export default function ProfilePage() {
                 )}
 
                 {/* 4. EMPLEOS PUBLICADOS (Owner Only) */}
-                {user?.role === 'OWNER' && oficios.length > 0 && (
+                {user?.role === 'OWNER' && oficios.length > 0 && !isMercaditoUser && (
                     <Button 
                         variant="outline" 
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
@@ -311,7 +313,7 @@ export default function ProfilePage() {
 
       {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
-      {user?.role === 'OWNER' && (
+      {user?.role === 'OWNER' && !isMercaditoUser && (
         <div className="flex justify-start">
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
                 <Link href="/profile/complete">

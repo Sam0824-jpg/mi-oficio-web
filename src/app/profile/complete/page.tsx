@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -30,7 +30,10 @@ export default function CompleteProfilePage() {
     const [isLoading, setIsLoading] = useState(false);
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
-    const [showMapModal, setShowMapModal] = useState(false);
+    
+    // Step 0: Type Selection (Professional vs Mercadito)
+    const [step, setStep] = useState<0 | 1>(0);
+    const [isMercadito, setIsMercadito] = useState(false);
 
     // Custom Category State
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
@@ -147,15 +150,39 @@ export default function CompleteProfilePage() {
         }
     };
 
+    const handleTypeSelect = (type: 'PROFESSIONAL' | 'MERCADITO') => {
+        if (type === 'MERCADITO') {
+            setIsMercadito(true);
+        } else {
+            setIsMercadito(false);
+        }
+        setStep(1);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
         try {
+            // Auto-assign category for Mercadito
+            const payload = { ...oficioData, catalogItems };
+            
+            if (isMercadito) {
+                if (payload.categorySlugs.length === 0) {
+                    payload.categorySlugs.push("mi-mercadito");
+                }
+            } else {
+                if (payload.categorySlugs.length === 0) {
+                    alert("Selecciona al menos una categoría");
+                    setIsLoading(false);
+                    return;
+                }
+            }
+
             const res = await fetch("/api/oficios", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...oficioData, catalogItems })
+                body: JSON.stringify(payload)
             });
 
             if (res.ok) {
@@ -177,8 +204,6 @@ export default function CompleteProfilePage() {
         setOficioData(prev => {
             const current = prev.categorySlugs;
             
-
-
             if (current.includes(slug)) {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
@@ -204,26 +229,78 @@ export default function CompleteProfilePage() {
 
     if (status === "loading") return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
 
+    if (step === 0) {
+        return (
+            <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
+                <Card className="w-full max-w-md rounded-3xl shadow-lg border-muted/60">
+                    <CardHeader>
+                        <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="absolute left-4 top-4" 
+                            onClick={() => router.back()}
+                        >
+                            <ArrowLeft className="h-4 w-4 mr-2" />
+                            Volver
+                        </Button>
+                        <CardTitle className="text-2xl font-bold text-center pt-4">Nuevo Perfil</CardTitle>
+                        <CardDescription className="text-center">
+                            ¿Qué tipo de perfil deseas agregar?
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <button
+                            onClick={() => handleTypeSelect("PROFESSIONAL")}
+                            className="flex flex-col items-center justify-center p-6 border-2 rounded-3xl hover:border-primary hover:bg-secondary/50 transition-all duration-200 group"
+                        >
+                            <div className="p-4 rounded-full bg-secondary text-primary mb-4 group-hover:scale-110 transition-transform">
+                                <Briefcase className="h-8 w-8" />
+                            </div>
+                            <h3 className="font-bold text-lg">Profesional</h3>
+                            <p className="text-sm text-muted-foreground text-center mt-1">
+                                Ofrezco servicios (Plomería, Abogado, etc.)
+                            </p>
+                        </button>
+
+                        <button
+                            onClick={() => handleTypeSelect("MERCADITO")}
+                            className="flex flex-col items-center justify-center p-6 border-2 rounded-3xl hover:border-primary hover:bg-secondary/50 transition-all duration-200 group"
+                        >
+                            <div className="p-4 rounded-full bg-secondary text-primary mb-4 group-hover:scale-110 transition-transform">
+                                <Store className="h-8 w-8" />
+                            </div>
+                            <h3 className="font-bold text-lg">Mi Mercadito</h3>
+                            <p className="text-sm text-muted-foreground text-center mt-1">
+                                Vendo productos (Ropa, Comida, etc.)
+                            </p>
+                        </button>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
+
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-            <Button variant="ghost" className="mb-4" onClick={() => router.back()}>
+            <Button variant="ghost" className="mb-4" onClick={() => setStep(0)}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Volver
             </Button>
             
             <Card className="rounded-3xl shadow-lg border-muted/60">
                 <CardHeader>
                     <CardTitle className="text-2xl flex items-center gap-2">
-                        <Briefcase className="h-6 w-6 text-primary" /> Completar Perfil Profesional
+                        {isMercadito ? <Store className="h-6 w-6 text-primary" /> : <Briefcase className="h-6 w-6 text-primary" />}
+                        {isMercadito ? "Configurar Mi Mercadito" : "Completar Perfil Profesional"}
                     </CardTitle>
                     <CardDescription>
-                        Ingresa los datos de tu negocio para que los clientes puedan encontrarte.
+                        {isMercadito ? "Ingresa los datos de tu tienda o puesto." : "Ingresa los datos de tu negocio para que los clientes puedan encontrarte."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Logo Upload */}
                         <div className="flex flex-col items-center space-y-4 mb-6">
-                            <Label className="text-base font-medium">Logo del Negocio</Label>
+                            <Label className="text-base font-medium">{isMercadito ? "Foto de Perfil / Logo" : "Logo del Negocio"}</Label>
                             <div className="w-32 h-32">
                                 <ImageUpload 
                                     value={oficioData.logo}
@@ -234,51 +311,54 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* Categorías */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Categorías (Máx 3)</label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                {availableGroups.map(group => (
-                                    <div key={group}>
-                                        <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
-                                        <div className="space-y-1">
-                                            {categories.filter(c => c.group === group).map(cat => (
-                                                <div key={cat.id} className="flex items-center space-x-2">
-                                                    <input 
-                                                        type="checkbox" 
-                                                        checked={oficioData.categorySlugs.includes(cat.slug)}
-                                                        onChange={() => toggleCategory(cat.slug)}
-                                                        className="rounded border-gray-300 text-primary focus:ring-primary"
-                                                    />
-                                                    <span className="text-sm">{cat.name}</span>
-                                                </div>
-                                            ))}
+                        {/* Categorías (Hide if Mercadito) */}
+                        {!isMercadito && (
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Categorías (Máx 3)</label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
+                                    {availableGroups.map(group => (
+                                        <div key={group}>
+                                            <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
+                                            <div className="space-y-1">
+                                                {categories.filter(c => c.group === group).map(cat => (
+                                                    <div key={cat.id} className="flex items-center space-x-2">
+                                                        <input 
+                                                            type="checkbox" 
+                                                            checked={oficioData.categorySlugs.includes(cat.slug)}
+                                                            onChange={() => toggleCategory(cat.slug)}
+                                                            className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                        />
+                                                        <span className="text-sm">{cat.name}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
+                                
+                                <div className="pt-2">
+                                    <Button 
+                                        type="button" 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
+                                        onClick={() => setShowCustomCategoryModal(true)}
+                                    >
+                                        <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
+                                    </Button>
+                                </div>
                             </div>
-                            
-                            {/* Custom Category Feature */}
-                            <div className="pt-2">
-                                <Button 
-                                    type="button" 
-                                    variant="ghost" 
-                                    size="sm" 
-                                    className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
-                                    onClick={() => setShowCustomCategoryModal(true)}
-                                >
-                                    <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
-                                </Button>
-                            </div>
-                        </div>
+                        )}
 
                         {/* Datos Básicos */}
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="space-y-2">
-                                <label className="text-sm font-medium">Nombre del Negocio / Título</label>
+                                <label className="text-sm font-medium">
+                                    {isMercadito ? "Nombre de tu Puesto / Tienda" : "Nombre del Negocio / Título"}
+                                </label>
                                 <Input 
                                     required 
-                                    placeholder="Ej. Plomería Express"
+                                    placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
                                     value={oficioData.titulo}
                                     onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
                                 />
@@ -297,7 +377,7 @@ export default function CompleteProfilePage() {
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Descripción</label>
                             <Input 
-                                placeholder="Describe tus servicios..."
+                                placeholder={isMercadito ? "Vendo ropa y accesorios..." : "Describe tus servicios..."}
                                 value={oficioData.descripcion}
                                 onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
                             />
@@ -335,7 +415,7 @@ export default function CompleteProfilePage() {
                                 onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, servicioDomicilio: checked }))}
                             />
                             <Label htmlFor="servicio-domicilio" className="flex items-center gap-2 cursor-pointer">
-                                <Home className="h-4 w-4" /> Ofrezco Servicio a Domicilio
+                                <Home className="h-4 w-4" /> {isMercadito ? "Hago entregas a domicilio" : "Ofrezco Servicio a Domicilio"}
                             </Label>
                         </div>
 
@@ -368,7 +448,7 @@ export default function CompleteProfilePage() {
                             />
                         </div>
 
-                        {/* Modal Custom Category */}
+                        {/* Modal Custom Category (Only if NOT Mercadito) */}
                         {showCustomCategoryModal && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                                 <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">

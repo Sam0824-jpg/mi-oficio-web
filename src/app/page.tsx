@@ -38,6 +38,7 @@ export default function Home() {
   
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isOwner = (session?.user as any)?.role === 'OWNER';
+  const [isMercaditoUser, setIsMercaditoUser] = useState(false);
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
@@ -49,6 +50,17 @@ export default function Home() {
 
 
   useEffect(() => {
+    if (session) {
+        fetch('/api/users/me')
+            .then(res => res.json())
+            .then(data => {
+                if (data.oficios && data.oficios.some((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
+                    setIsMercaditoUser(true);
+                }
+            })
+            .catch(err => console.error("Error fetching user data", err));
+    }
+
     // Fetch posts
     fetch('/api/posts')
       .then(res => res.json())
@@ -60,7 +72,7 @@ export default function Home() {
         console.error("Error fetching posts:", err);
         setLoading(false);
       });
-  }, []);
+  }, [session]);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -89,7 +101,7 @@ export default function Home() {
         )}
 
         {/* Botón Publicar para Profesionales */}
-        {isOwner && (
+        {isOwner && !isMercaditoUser && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
                 <Button className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300">
                     <Link href="/publicar" className="flex items-center gap-2">
