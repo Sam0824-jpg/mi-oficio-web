@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,9 @@ interface ScheduledService {
 
 export default function AgendaPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const oficioId = searchParams.get('oficioId');
+    
     const [services, setServices] = useState<ScheduledService[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedDate, setSelectedDate] = useState(new Date());
@@ -45,8 +48,14 @@ export default function AgendaPage() {
                     
                     const roleParam = userRole === 'OWNER' ? 'owner' : 'user';
                     
+                    // Build query params
+                    const queryParams = new URLSearchParams({ role: roleParam });
+                    if (oficioId) {
+                        queryParams.append('oficioId', oficioId);
+                    }
+                    
                     // We fetch all requests but filter for those with dates
-                    const res = await fetch(`/api/requests?role=${roleParam}`);
+                    const res = await fetch(`/api/requests?${queryParams.toString()}`);
                     if (res.ok) {
                         const data = await res.json();
                         // Filter for only scheduled items
@@ -61,7 +70,7 @@ export default function AgendaPage() {
             };
             fetchAgenda();
         }
-    }, [status, router, session]);
+    }, [status, router, session, oficioId]);
 
     // Timeline / Month Carousel View
     const renderWeekView = () => {
