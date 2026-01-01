@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -262,12 +262,12 @@ export default function CompleteProfilePage() {
                             <div className="pt-2">
                                 <Button 
                                     type="button" 
-                                    variant="outline" 
+                                    variant="ghost" 
                                     size="sm" 
-                                    className="w-full border-dashed"
+                                    className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
                                     onClick={() => setShowCustomCategoryModal(true)}
                                 >
-                                    + ¿No encuentras tu servicio? Agrégalo aquí
+                                    <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
                                 </Button>
                             </div>
                         </div>

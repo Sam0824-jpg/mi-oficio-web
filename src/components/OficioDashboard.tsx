@@ -607,37 +607,25 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     <span className="text-sm font-medium">{oficio.telefono}</span>
                                 </Link>
                             )}
-                            {oficio.facebook ? (
+                            {oficio.facebook && (
                                 <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
                                     <Facebook className="h-4 w-4 text-blue-600" />
                                     <span className="text-sm font-medium">Facebook</span>
                                 </Link>
-                            ) : (
-                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
-                                    <Facebook className="h-4 w-4" /> <span className="text-sm">No conectado</span>
-                                </span>
                             )}
                             
-                            {oficio.instagram ? (
+                            {oficio.instagram && (
                                 <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300">
                                     <Instagram className="h-4 w-4 text-pink-600" />
                                     <span className="text-sm font-medium">Instagram</span>
                                 </Link>
-                            ) : (
-                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
-                                    <Instagram className="h-4 w-4" /> <span className="text-sm">No conectado</span>
-                                </span>
                             )}
                             
-                            {oficio.whatsapp ? (
+                            {oficio.whatsapp && (
                                 <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300">
                                     <MessageCircle className="h-4 w-4 text-green-600" />
                                     <span className="text-sm font-medium">WhatsApp</span>
                                 </Link>
-                            ) : (
-                                <span className="flex items-center gap-2 px-4 py-2 rounded-full border border-dashed border-muted text-muted-foreground opacity-50 cursor-not-allowed">
-                                    <MessageCircle className="h-4 w-4" /> <span className="text-sm">No conectado</span>
-                                </span>
                             )}
                         </div>
                     </div>
