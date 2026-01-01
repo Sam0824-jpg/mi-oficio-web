@@ -48,12 +48,14 @@ export default function AgendaPage() {
                     
                     let combinedServices: any[] = [];
 
-                    // 1. Fetch "Sent Requests" (Personal/Client side) - ALWAYS fetch this
-                    const queryParamsUser = new URLSearchParams({ role: 'user' });
-                    const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
-                    if (resUser.ok) {
-                        const dataUser = await resUser.json();
-                        combinedServices = [...combinedServices, ...dataUser];
+                    // 1. Fetch "Sent Requests" (Personal/Client side) - ONLY if Global/Unified view (no oficioId)
+                    if (!oficioId) {
+                        const queryParamsUser = new URLSearchParams({ role: 'user' });
+                        const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
+                        if (resUser.ok) {
+                            const dataUser = await resUser.json();
+                            combinedServices = [...combinedServices, ...dataUser];
+                        }
                     }
 
                     // 2. Fetch "Received Requests" (Owner/Provider side) - ONLY if OWNER

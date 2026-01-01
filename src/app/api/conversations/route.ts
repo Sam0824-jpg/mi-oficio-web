@@ -9,22 +9,32 @@ const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
 import { getCurrentUserId } from "@/lib/auth";
 
 // GET: List all conversations for the current user
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const { searchParams } = new URL(req.url);
+    const oficioIdParam = searchParams.get("oficioId");
+
     const prisma = getPrisma();
 
-    const conversations = await prisma.conversation.findMany({
-      where: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = {
         OR: [
           { participant1Id: userId },
           { participant2Id: userId }
         ]
-      },
+    };
+
+    if (oficioIdParam) {
+        where.oficioId = parseInt(oficioIdParam);
+    }
+
+    const conversations = await prisma.conversation.findMany({
+      where,
       include: {
         participant1: {
           select: { 
@@ -110,15 +120,11 @@ export async function POST(req: Request) {
     console.log("DEBUG POST /conversations - userId:", userId);
     
     if (!userId) {
-      // Debugging why auth fails
-      const headers = Object.fromEntries(req.headers);
-      console.log("DEBUG POST /conversations - Headers:", JSON.stringify(headers, null, 2));
-      // We can't easily log the session here without importing auth(), but getCurrentUserId uses it.
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await req.json();
-    const { targetUserId } = body;
+    const { targetUserId, oficioId } = body;
 
     if (!targetUserId) {
       return NextResponse.json({ error: "Target user ID required" }, { status: 400 });
@@ -133,14 +139,15 @@ export async function POST(req: Request) {
     // Ensure consistent ordering for unique constraint (p1 < p2)
     const p1 = userId < targetUserId ? userId : targetUserId;
     const p2 = userId < targetUserId ? targetUserId : userId;
+    
+    const targetOficioId = oficioId ? parseInt(oficioId) : null;
 
-    // Check if exists
-    let conversation = await prisma.conversation.findUnique({
+    // Check if exists using findFirst (to handle composite with null gracefully)
+    let conversation = await prisma.conversation.findFirst({
       where: {
-        participant1Id_participant2Id: {
           participant1Id: p1,
-          participant2Id: p2
-        }
+          participant2Id: p2,
+          oficioId: targetOficioId
       }
     });
 
@@ -148,7 +155,8 @@ export async function POST(req: Request) {
       conversation = await prisma.conversation.create({
         data: {
           participant1Id: p1,
-          participant2Id: p2
+          participant2Id: p2,
+          oficioId: targetOficioId
         }
       });
     }

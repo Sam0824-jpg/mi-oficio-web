@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChatList, Conversation } from "@/components/ChatList";
 import { ChatWindow } from "@/components/ChatWindow";
 import { Loader2 } from "lucide-react";
@@ -10,6 +10,9 @@ import { useSession } from "next-auth/react";
 
 export default function MessagesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const oficioId = searchParams.get('oficioId');
+  
   const { data: session, status } = useSession();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -25,7 +28,8 @@ export default function MessagesPage() {
 
     const fetchConversations = async () => {
       try {
-        const res = await fetch("/api/conversations");
+        const query = oficioId ? `?oficioId=${oficioId}` : '';
+        const res = await fetch(`/api/conversations${query}`);
         if (res.ok) {
           const data = await res.json();
           setConversations(data);
@@ -38,7 +42,7 @@ export default function MessagesPage() {
     };
 
     fetchConversations();
-  }, [status, router]);
+  }, [status, router, oficioId]);
 
   if (loading) {
     return (
