@@ -449,24 +449,20 @@ export default function MercadoPage() {
                                     </div>
                                 )}
                                 
-                                <div className="absolute top-2 left-2 flex gap-1">
+                                <div className="absolute bottom-2 left-2 flex gap-1 max-w-[70%]">
                                     {item.condition && (
-                                        <Badge variant="secondary" className="backdrop-blur-md bg-white/80 dark:bg-black/60 shadow-sm">
+                                        <Badge variant="secondary" className="backdrop-blur-md bg-white/80 dark:bg-black/60 shadow-sm truncate">
                                             {item.condition}
                                         </Badge>
                                     )}
                                 </div>
 
                                 <div className="absolute bottom-2 right-2 flex gap-1 justify-end flex-wrap">
-                                     {item.status === 'SOLD' ? (
-                                        <Badge variant="destructive" className="shadow-sm">Vendido</Badge>
-                                     ) : (
-                                        item.price !== null && (
-                                            <div className="bg-background/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold shadow-sm">
-                                                ${item.price.toLocaleString()}
-                                            </div>
-                                        )
-                                     )}
+                                    {item.price !== null && (
+                                        <div className="bg-background/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold shadow-sm">
+                                            ${item.price.toLocaleString()}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                             <CardHeader className="p-4 pb-2">
