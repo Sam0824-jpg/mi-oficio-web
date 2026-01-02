@@ -116,7 +116,7 @@ export default function ImageUpload({
               <img
                 className="w-full h-full object-contain"
                 alt="Image"
-                src={optimizeImage(url, 200)}
+                src={url}
                 referrerPolicy="no-referrer"
               />
             </div>
