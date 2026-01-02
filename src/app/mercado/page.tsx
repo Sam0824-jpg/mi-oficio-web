@@ -407,17 +407,27 @@ export default function MercadoPage() {
                                                 <MoreVertical className="h-4 w-4" />
                                             </Button>
                                         </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => handleToggleStatus(item)}>
+                                        <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                            <DropdownMenuItem 
+                                                onClick={() => handleToggleStatus(item)}
+                                                className={`mb-2 p-2.5 rounded-lg cursor-pointer font-medium transition-colors ${
+                                                    item.status === 'SOLD' 
+                                                        ? 'bg-green-50 text-green-700 focus:bg-green-100 focus:text-green-800 dark:bg-green-900/30 dark:text-green-300 dark:focus:bg-green-900/50' 
+                                                        : 'bg-amber-50 text-amber-700 focus:bg-amber-100 focus:text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 dark:focus:bg-amber-900/50'
+                                                }`}
+                                            >
                                                 {item.status === 'SOLD' 
                                                     ? <><CheckCircle2 className="mr-2 h-4 w-4" /> Marcar Disponible</> 
-                                                    : <><XCircle className="mr-2 h-4 w-4" /> Marcar Vendido</>
+                                                    : <><Tag className="mr-2 h-4 w-4" /> Marcar Vendido</>
                                                 }
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleEditItem(item)}>
-                                                <Pencil className="mr-2 h-4 w-4" /> Editar
+                                            <DropdownMenuItem onClick={() => handleEditItem(item)} className="p-2.5 cursor-pointer rounded-lg mb-1">
+                                                <Pencil className="mr-2 h-4 w-4 text-muted-foreground mr-2" /> Editar Publicación
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleDeleteItem(item.id)} className="text-red-600 focus:text-red-600">
+                                            <DropdownMenuItem 
+                                                onClick={() => handleDeleteItem(item.id)} 
+                                                className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
+                                            >
                                                 <Trash className="mr-2 h-4 w-4" /> Eliminar
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
@@ -473,11 +483,19 @@ export default function MercadoPage() {
                                     {item.description || "Sin descripción"}
                                 </p>
                                 <div 
-                                    className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg cursor-pointer hover:bg-secondary/50 transition-colors" 
+                                    className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit" 
                                     onClick={() => router.push(`/profile/${item.oficio.id}`)}
                                 >
-                                    <User className="h-3 w-3" />
-                                    <span className="truncate font-medium hover:underline">{item.oficio.titulo}</span>
+                                    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
+                                        {item.oficio.owner.image ? (
+                                            <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
+                                        ) : (
+                                            <User className="h-3 w-3 text-primary/70" />
+                                        )}
+                                    </div>
+                                    <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
+                                        {item.oficio.titulo}
+                                    </span>
                                 </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5">
