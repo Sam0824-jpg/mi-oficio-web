@@ -507,7 +507,7 @@ export default function MercadoPage() {
                                 </p>
                                 <div 
                                     className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit" 
-                                    onClick={() => router.push(`/profile/${item.oficio.id}`)}
+                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
                                 >
                                     <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
                                         {item.oficio.owner.image ? (
