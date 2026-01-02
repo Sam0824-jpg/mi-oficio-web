@@ -184,6 +184,8 @@ model CatalogItem {
   
   condition   String?   // New, Like New, Used, Old
   status      String    @default("AVAILABLE") // AVAILABLE, SOLD
+  batchId     String?   // ID for grouping multiple items
+
   
   savedBy     SavedCatalogItem[]
 }

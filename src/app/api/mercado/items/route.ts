@@ -64,10 +64,21 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { name, description, price, imageUrl, oficioId, condition } = body;
+    // Support both single item (legacy/simple) and multiple items array
+    const { items, oficioId } = body; 
+    
+    // Normalize to array
+    const itemsToCreate = items ? items : [body];
+    
+    if (itemsToCreate.length === 0) {
+        return NextResponse.json({ error: "No se enviaron artículos" }, { status: 400 });
+    }
 
-    if (!name) {
-      return NextResponse.json({ error: "El nombre es requerido" }, { status: 400 });
+    // Use oficioId from body (if multiple) or first item (if single fallback)
+    const targetOficioId = oficioId || itemsToCreate[0].oficioId;
+
+    if (!targetOficioId) {
+        return NextResponse.json({ error: "Oficio Id requerido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -77,7 +88,7 @@ export async function POST(req: Request) {
         where: { email: session.user.email },
         include: {
             oficios: {
-                where: { id: oficioId }, // Only fetch the selected one
+                where: { id: parseInt(String(targetOficioId)) }, // Only fetch the selected one
                 include: {
                     categories: true
                 }
@@ -97,25 +108,33 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Este perfil no tiene permiso para publicar en Mercado" }, { status: 403 });
     }
 
-    // 3. Create Item
-    const newItem = await prisma.catalogItem.create({
-        data: {
-            oficioId: oficio.id,
-            name,
-            description: description || "",
-            // @ts-ignore
-            price: price ? parseFloat(price) : null,
-            imageUrl,
-            condition,
-            isProduct: true,
-            status: "AVAILABLE"
-        }
-    });
+    // 3. Create Items
+    // If multiple, generate a batchId
+    const batchId = itemsToCreate.length > 1 ? crypto.randomUUID() : null;
 
-    return NextResponse.json(newItem);
+    // Use transaction to ensure all are created
+    // @ts-ignore
+    const created = await prisma.$transaction(itemsToCreate.map((item: any) => {
+        return prisma.catalogItem.create({
+            data: {
+                oficioId: oficio.id,
+                name: item.name,
+                description: item.description || "",
+                // @ts-ignore
+                price: item.price ? parseFloat(item.price) : null,
+                imageUrl: item.imageUrl,
+                condition: item.condition,
+                isProduct: true,
+                status: "AVAILABLE",
+                batchId: batchId
+            }
+        });
+    }));
+
+    return NextResponse.json(created);
 
   } catch (error) {
-    console.error("Error creating market item:", error);
+    console.error("Error creating market item(s):", error);
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
   }
 }

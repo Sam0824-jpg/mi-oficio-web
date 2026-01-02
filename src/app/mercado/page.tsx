@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X } from "lucide-react";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X, ChevronDown, ChevronUp, Layers } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { AccountSelector } from "@/components/AccountSelector";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface MarketItem {
     id: number;
@@ -26,6 +27,7 @@ interface MarketItem {
     imageUrl: string | null;
     condition: string | null;
     status: string; // AVAILABLE, SOLD
+    batchId?: string | null;
     oficio: {
         id: number;
         titulo: string;
@@ -51,6 +53,9 @@ export default function MercadoPage() {
     // Publish / Edit Form State
     const [isPublishing, setIsPublishing] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [publishType, setPublishType] = useState<'single' | 'multiple' | null>(null);
+    const [multipleItems, setMultipleItems] = useState<any[]>([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+    
     const [newItem, setNewItem] = useState({
         name: "",
         description: "",
@@ -111,6 +116,23 @@ export default function MercadoPage() {
             console.error("Error checking permission:", error);
         }
     };
+
+    const groupedDisplayItems = useMemo(() => {
+        const displayList: (MarketItem & { batchItems?: MarketItem[] })[] = [];
+        const processedBatches = new Set<string>();
+
+        items.forEach(item => {
+            if (item.batchId) {
+                if (processedBatches.has(item.batchId)) return;
+                processedBatches.add(item.batchId);
+                const batch = items.filter(i => i.batchId === item.batchId);
+                displayList.push({ ...item, batchItems: batch }); 
+            } else {
+                displayList.push(item);
+            }
+        });
+        return displayList;
+    }, [items]);
     
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
@@ -201,22 +223,39 @@ export default function MercadoPage() {
     };
 
     const handlePublish = async () => {
-        if (!newItem.name || !newItem.oficioId) return;
+        // Validation
+        if (publishType === 'multiple') {
+             const hasValid = multipleItems.some(i => i.name);
+             if (!hasValid || !newItem.oficioId) return;
+        } else {
+            if (!newItem.name || !newItem.oficioId) return;
+        }
         
         setIsPublishing(true);
         try {
             const url = editingId ? `/api/mercado/items/${editingId}` : "/api/mercado/items";
             const method = editingId ? "PUT" : "POST";
 
+            let payload: any;
+            if (publishType === 'multiple' && !editingId) {
+                payload = {
+                    items: multipleItems.filter(i => i.name).map(i => ({
+                        ...i,
+                        oficioId: parseInt(newItem.oficioId)
+                    })),
+                    oficioId: parseInt(newItem.oficioId)
+                };
+            } else {
+                payload = {
+                    ...newItem,
+                    oficioId: parseInt(newItem.oficioId),
+                };
+            }
+
             const res = await fetch(url, {
                 method: method,
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    ...newItem,
-                    oficioId: parseInt(newItem.oficioId),
-                    // If editing, status might be preserved or updated via specific UX? 
-                    // For now, form doesn't edit status explicitly, but we pass other fields.
-                })
+                body: JSON.stringify(payload)
             });
 
             if (res.ok) {
@@ -229,6 +268,10 @@ export default function MercadoPage() {
                     condition: "Nuevo", 
                     oficioId: prev.oficioId 
                 }));
+                // Reset Multiple State
+                setPublishType(null);
+                setMultipleItems([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+                
                 setEditingId(null);
                 fetchItems(); 
             } else {
@@ -245,16 +288,20 @@ export default function MercadoPage() {
     const handleDialogChange = (open: boolean) => {
         setPublishOpen(open);
         if (!open) {
-            // Reset editing state just in case, or keep form? 
-            // Better to reset if cancelled
-            if (!isPublishing) {
-                 setTimeout(() => {
-                     setEditingId(null);
-                     setNewItem(prev => ({ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo", oficioId: prev.oficioId }));
-                 }, 300);
-            }
+            setEditingId(null);
+            setPublishType(null);
+            setMultipleItems([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+            setNewItem({
+                name: "",
+                description: "",
+                price: "",
+                imageUrl: "",
+                condition: "Nuevo",
+                oficioId: newItem.oficioId // Keep context
+            });
         }
     };
+
 
     if (status === "loading" || loading) {
         return <div className="flex justify-center items-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -320,55 +367,213 @@ export default function MercadoPage() {
                             ) : (
                                 <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
                                     
-                                    <AccountSelector 
-                                        accounts={oficioList}
-                                        selectedId={newItem.oficioId}
-                                        onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
-                                        isMercadoMode={true}
-                                    />
-                                    
-                                    {!isSelectionValid() && (
-                                        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
-                                            ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
+                                    {/* 1. SELECTION SCREEN */}
+                                    {!editingId && !publishType && (
+                                        <div className="py-2 space-y-6 animate-in slide-in-from-bottom-4 duration-300">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div 
+                                                    className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                    onClick={() => setPublishType('single')}
+                                                >
+                                                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                                        <Tag className="h-6 w-6 text-primary" />
+                                                    </div>
+                                                    <div className="text-center">
+                                                        <h3 className="font-bold text-foreground">Simple</h3>
+                                                        <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Un solo producto (lo clásico).</p>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div 
+                                                    className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                    onClick={() => setPublishType('multiple')}
+                                                >
+                                                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                                        <Layers className="h-6 w-6 text-primary" />
+                                                    </div>
+                                                    <div className="text-center">
+                                                        <h3 className="font-bold text-foreground">Múltiple</h3>
+                                                        <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Varios productos agrupados.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p className="text-center text-xs text-muted-foreground px-4">
+                                                Elige si deseas publicar un único artículo o un lote de varios artículos en una sola tarjeta.
+                                            </p>
                                         </div>
                                     )}
-                                    
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Nombre del Artículo</label>
-                                        <Input 
-                                            placeholder="Ej. Taladro Industrial" 
-                                            value={newItem.name}
-                                            onChange={e => setNewItem({...newItem, name: e.target.value})}
-                                            disabled={!isSelectionValid()}
-                                        />
-                                    </div>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-medium">Condición</label>
-                                            <Select 
-                                                value={newItem.condition} 
-                                                onValueChange={val => setNewItem({...newItem, condition: val})}
-                                                disabled={!isSelectionValid()}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Condición" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="Nuevo">Nuevo</SelectItem>
-                                                    <SelectItem value="Seminuevo">Seminuevo</SelectItem>
-                                                    <SelectItem value="Usado">Usado</SelectItem>
-                                                    <SelectItem value="Viejo">Viejo</SelectItem>
-                                                </SelectContent>
-                                            </Select>
+                                    {/* 2. MULTIPLE FORM */}
+                                    {!editingId && publishType === 'multiple' && (
+                                        <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
+                                             <div className="flex items-center justify-between border-b pb-2">
+                                                 <div className="flex items-center gap-2">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
+                                                    <h3 className="font-semibold text-sm">Nueva Publicación Múltiple</h3>
+                                                 </div>
+                                                 <Badge variant="outline" className="text-[10px]">{multipleItems.length} Artículos</Badge>
+                                             </div>
+                                             
+                                              <AccountSelector 
+                                                accounts={oficioList}
+                                                selectedId={newItem.oficioId}
+                                                onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
+                                                isMercadoMode={true}
+                                            />
+
+                                             <div className="space-y-4">
+                                                {multipleItems.map((item, idx) => (
+                                                    <div key={idx} className="border rounded-lg p-3 space-y-3 bg-secondary/5 shadow-sm relative group">
+                                                        <div className="absolute top-2 right-2 flex gap-1">
+                                                            {multipleItems.length > 1 && (
+                                                                <Button size="icon" variant="ghost" className="h-6 w-6 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
+                                                                    const newItems = [...multipleItems];
+                                                                    newItems.splice(idx, 1);
+                                                                    setMultipleItems(newItems);
+                                                                }}><Trash className="h-3 w-3"/></Button>
+                                                            )}
+                                                        </div>
+                                                        <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Artículo #{idx + 1}</div>
+                                                        
+                                                        <div className="flex gap-3">
+                                                            <div className="w-20 shrink-0">
+                                                                <ImageUpload 
+                                                                    value={item.imageUrl ? [item.imageUrl] : []} 
+                                                                    onChange={(urls) => {
+                                                                        const newItems = [...multipleItems];
+                                                                        newItems[idx].imageUrl = typeof urls === 'string' ? urls : urls[0];
+                                                                        setMultipleItems(newItems);
+                                                                    }} 
+                                                                    onRemove={() => {
+                                                                        const newItems = [...multipleItems];
+                                                                        newItems[idx].imageUrl = "";
+                                                                        setMultipleItems(newItems);
+                                                                    }}
+                                                                    maxFiles={1}
+                                                                />
+                                                            </div>
+                                                            <div className="flex-1 space-y-2">
+                                                                <Input 
+                                                                    placeholder="Nombre del producto" 
+                                                                    className="h-8 text-sm font-semibold"
+                                                                    value={item.name} 
+                                                                    onChange={e => {
+                                                                        const newItems = [...multipleItems];
+                                                                        newItems[idx].name = e.target.value;
+                                                                        setMultipleItems(newItems);
+                                                                }} />
+                                                                <div className="flex gap-2">
+                                                                     <div className="relative flex-1">
+                                                                        <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                                                                        <Input 
+                                                                            type="number" 
+                                                                            placeholder="Precio" 
+                                                                            className="pl-6 h-8 text-sm"
+                                                                            value={item.price} 
+                                                                            onChange={e => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].price = e.target.value;
+                                                                                setMultipleItems(newItems);
+                                                                        }} />
+                                                                     </div>
+                                                                     <Select 
+                                                                        value={item.condition} 
+                                                                        onValueChange={val => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].condition = val;
+                                                                                setMultipleItems(newItems);
+                                                                        }}
+                                                                    >
+                                                                        <SelectTrigger className="h-8 w-[100px] text-xs">
+                                                                            <SelectValue placeholder="Est." />
+                                                                        </SelectTrigger>
+                                                                        <SelectContent>
+                                                                            <SelectItem value="Nuevo">Nuevo</SelectItem>
+                                                                            <SelectItem value="Seminuevo">Seminuevo</SelectItem>
+                                                                            <SelectItem value="Usado">Usado</SelectItem>
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                         <Textarea 
+                                                            placeholder="Descripción (opcional)" 
+                                                            className="h-12 min-h-[48px] text-xs resize-none" 
+                                                            value={item.description} 
+                                                            onChange={e => {
+                                                                const newItems = [...multipleItems];
+                                                                newItems[idx].description = e.target.value;
+                                                                setMultipleItems(newItems);
+                                                        }} />
+                                                    </div>
+                                                ))}
+                                             </div>
+                                             
+                                             <Button variant="outline" className="w-full border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", price: "", condition: "Nuevo", imageUrl: "" }])}>
+                                                 <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
+                                             </Button>
                                         </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-medium">Precio (Opcional)</label>
-                                            <div className="relative">
-                                                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    )}
+
+                                    {/* 3. SINGLE FORM (Legacy) */}
+                                    {((publishType === 'single') || editingId) && (
+                                        <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
+                                            {!editingId && (
+                                                 <div className="flex items-center gap-2 mb-2">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
+                                                    <h3 className="font-semibold text-sm">Nueva Publicación Simple</h3>
+                                                 </div>
+                                            )}
+                                            
+                                            <AccountSelector 
+                                                accounts={oficioList}
+                                                selectedId={newItem.oficioId}
+                                                onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
+                                                isMercadoMode={true}
+                                            />
+                                            
+                                            {!isSelectionValid() && (
+                                                <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
+                                                    ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
+                                                </div>
+                                            )}
+                                            
+                                            <div className="space-y-2">
+                                                <label className="text-sm font-medium">Nombre del Artículo</label>
                                                 <Input 
-                                                    type="number" 
-                                                    placeholder="0.00" 
+                                                    placeholder="Ej. Taladro Industrial" 
+                                                    value={newItem.name}
+                                                    onChange={e => setNewItem({...newItem, name: e.target.value})}
+                                                    disabled={!isSelectionValid()}
+                                                />
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium">Condición</label>
+                                                    <Select 
+                                                        value={newItem.condition || "Nuevo"} 
+                                                        onValueChange={val => setNewItem({...newItem, condition: val})}
+                                                        disabled={!isSelectionValid()}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Condición" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="Nuevo">Nuevo</SelectItem>
+                                                            <SelectItem value="Seminuevo">Seminuevo</SelectItem>
+                                                            <SelectItem value="Usado">Usado</SelectItem>
+                                                            <SelectItem value="Viejo">Viejo</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium">Precio (Opcional)</label>
+                                                    <div className="relative">
+                                                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                        <Input 
+                                                            type="number" 
+                                                            placeholder="0.00" 
                                                     className="pl-9"
                                                     value={newItem.price}
                                                     onChange={e => setNewItem({...newItem, price: e.target.value})}
@@ -406,6 +611,8 @@ export default function MercadoPage() {
                                     </Button>
                                 </div>
                             )}
+                                </div>
+                            )}
                         </DialogContent>
                     </Dialog>
                 )}
@@ -418,7 +625,68 @@ export default function MercadoPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {items.map((item) => (
+                    {groupedDisplayItems.map((item) => {
+                        if (item.batchItems) {
+                             return (
+                                <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-2 ring-primary/5">
+                                     <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
+                                        <div className="grid grid-cols-2 h-full w-full">
+                                            {item.batchItems.slice(0, 4).map((sub, i) => (
+                                                <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
+                                            ))}
+                                        </div>
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[2px] transition-opacity hover:bg-black/50">
+                                            <div className="text-white text-center p-4">
+                                                <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto">
+                                                    <Layers className="h-8 w-8 text-white" />
+                                                </div>
+                                                <span className="font-bold text-xl block drop-shadow-md">{item.batchItems.length} Artículos</span>
+                                                <div className="mt-2 text-xs font-medium bg-secondary/80 text-secondary-foreground px-2 py-1 rounded shadow-sm inline-block">
+                                                    Ver Colección
+                                                </div>
+                                            </div>
+                                        </div>
+                                     </div>
+                                     <CardContent className="p-0">
+                                        <Accordion type="single" collapsible className="w-full">
+                                            <AccordionItem value="items" className="border-none">
+                                                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-muted/50 transition-colors">
+                                                    <div className="flex flex-col items-start text-left w-full pr-2">
+                                                        <h3 className="font-bold text-base leading-tight">Lote de Variedades</h3>
+                                                        <div className="flex items-center gap-2 mt-1 w-full justify-between">
+                                                            <p className="text-xs text-muted-foreground truncate">{item.oficio.titulo}</p>
+                                                            <Badge variant="outline" className="text-[10px] h-5">{item.batchItems.length}</Badge>
+                                                        </div>
+                                                    </div>
+                                                </AccordionTrigger>
+                                                <AccordionContent className="px-4 pb-4">
+                                                    <div className="space-y-3 pt-2 max-h-[300px] overflow-y-auto pr-1">
+                                                        {item.batchItems.map((sub, i) => (
+                                                            <div key={i} className="flex gap-3 items-center border-b border-border/40 pb-3 last:border-0 last:pb-0 group/item">
+                                                                <img src={sub.imageUrl || "/placeholder.svg"} className="h-12 w-12 rounded-lg object-cover bg-secondary/20" />
+                                                                <div className="flex-1 min-w-0">
+                                                                    <p className="text-sm font-semibold truncate group-hover/item:text-primary transition-colors">{sub.name}</p>
+                                                                    <div className="flex items-center gap-2 mt-0.5">
+                                                                        {sub.price && <span className="text-xs font-bold text-foreground">${sub.price}</span>}
+                                                                        <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 bg-secondary rounded-sm">{sub.condition}</span>
+                                                                    </div>
+                                                                </div>
+                                                                <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full" onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleMessage(sub);
+                                                                }}><MessageCircle className="h-4 w-4" /></Button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        </Accordion>
+                                     </CardContent>
+                                </Card>
+                             );
+                        }
+                        
+                        return (
                         <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-all border-border/40 rounded-2xl flex flex-col h-full bg-card relative">
                              {/* OWNER MENU */}
                              {session?.user?.email === item.oficio.owner.email && (
@@ -551,7 +819,7 @@ export default function MercadoPage() {
                                 </div>
                             </CardFooter>
                         </Card>
-                    ))}
+                    )})}
                 </div>
             )}
         </div>
