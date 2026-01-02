@@ -3,64 +3,105 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { 
+    Loader2, 
+    Plus, 
+    Trash, 
+    MessageCircle, 
+    MapPin, 
+    Search,
+    ShoppingBag, 
+    Tag,
+    X, 
+    MoreVertical, 
+    Pencil, 
+    CheckCircle2, 
+    DollarSign,
+    Layers,
+    XCircle,
+    User
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X, ChevronDown, ChevronUp, Layers, Search } from "lucide-react";
+
 import ImageUpload from "@/components/ImageUpload";
-import { optimizeImage } from "@/lib/utils";
+import { AccountSelector } from "@/components/AccountSelector";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
-import { AccountSelector } from "@/components/AccountSelector";
-import { Badge } from "@/components/ui/badge";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-// Helper for smart search
-const normalizeText = (text: string) => {
-    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-};
-
+// Initial items (empty, fetched from API)
 interface MarketItem {
     id: number;
     name: string;
-    description: string | null;
+    description: string;
     price: number | null;
     imageUrl: string | null;
     condition: string | null;
     status: string; // AVAILABLE, SOLD
+    createdAt: string;
     batchId?: string | null;
     oficio: {
         id: number;
         titulo: string;
-        telefono: string | null;
         direccionText: string | null;
         owner: {
-            id: number;
+            id: string;
             name: string;
             email: string;
-            image?: string | null;
-        }
+            image: string | null;
+        };
     };
-    savedBy?: { userId: number }[];
+    savedBy?: any[]; // For check if liked
 }
+
+// Helper to normalize strings for search (remove accents, lowercase)
+const normalizeText = (text: string) => {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+};
 
 export default function MercadoPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
+
     const [items, setItems] = useState<MarketItem[]>([]);
     const [loading, setLoading] = useState(true);
-    const [canPublish, setCanPublish] = useState(false);
     
-    // Search State
+    // Publish State
+    const [publishOpen, setPublishOpen] = useState(false);
+    const [isPublishing, setIsPublishing] = useState(false);
+    const [canPublish, setCanPublish] = useState(false);
+    const [oficioList, setOficioList] = useState<any[]>([]);
+
+    // Form State
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [publishType, setPublishType] = useState<'single' | 'multiple' | null>(null);
+
+    const [newItem, setNewItem] = useState({
+        name: "",
+        description: "",
+        price: "",
+        imageUrl: "",
+        condition: "Nuevo", 
+        oficioId: ""
+    });
+
+    const [multipleItems, setMultipleItems] = useState<any[]>([
+        { name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }
+    ]);
+    
+    // View State
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+    // Filter State
     const [searchTerm, setSearchTerm] = useState("");
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
-    
-    // Publish / Edit Form State
-    const [isPublishing, setIsPublishing] = useState(false);
     
     // Load recent searches
     useEffect(() => {
@@ -89,13 +130,12 @@ export default function MercadoPage() {
 
         return () => clearTimeout(timer);
     }, [searchTerm]);
-    
+
     const recommendedItems = useMemo(() => {
         // Only show if NOT searching
         if (searchTerm.length > 0 || recentSearches.length === 0) return [];
         
         // Find items matching any recent search term
-        // We can reuse items list since it contains everything
         const recs: MarketItem[] = [];
         const seenIds = new Set<number>();
         
@@ -113,33 +153,16 @@ export default function MercadoPage() {
         
         return recs.slice(0, 6); // Limit to top 6
     }, [items, recentSearches, searchTerm]);
-    const [editingId, setEditingId] = useState<number | null>(null);
-    const [publishType, setPublishType] = useState<'single' | 'multiple' | null>(null);
-    const [multipleItems, setMultipleItems] = useState<any[]>([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
-    
-    const [newItem, setNewItem] = useState({
-        name: "",
-        description: "",
-        price: "",
-        imageUrl: "",
-        condition: "Nuevo",
-        oficioId: ""
-    });
-    const [publishOpen, setPublishOpen] = useState(false);
-    const [selectedImage, setSelectedImage] = useState<string | null>(null);
-    const [oficioList, setOficioList] = useState<any[]>([]);
 
     useEffect(() => {
-        if (status === "unauthenticated") {
-            router.push("/login");
-            return;
-        }
+        fetchItems();
+    }, []);
 
-        if (status === "authenticated") {
-            fetchItems();
+    useEffect(() => {
+        if (session?.user?.email) {
             checkPermission();
         }
-    }, [status, router]);
+    }, [session]);
 
     const fetchItems = async () => {
         try {
@@ -149,7 +172,7 @@ export default function MercadoPage() {
                 setItems(data);
             }
         } catch (error) {
-            console.error("Error fetching items:", error);
+            console.error("Error fetching market items:", error);
         } finally {
             setLoading(false);
         }
@@ -157,7 +180,7 @@ export default function MercadoPage() {
 
     const checkPermission = async () => {
         try {
-            const res = await fetch("/api/users/me");
+            const res = await fetch("/api/users/me"); // Get detailed profile
             if (res.ok) {
                 const data = await res.json();
                 if (data.oficios && data.oficios.length > 0) {
@@ -415,8 +438,288 @@ export default function MercadoPage() {
                     <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
                         <ShoppingBag className="h-8 w-8 text-primary" /> Mi Mercado
                     </h1>
+                    
+                    {canPublish && (
+                        <div className="my-3">
+                            <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
+                                <DialogTrigger asChild>
+                                    <Button className="rounded-full gap-2 shadow-lg h-8 text-xs px-4" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
+                                        <Plus className="h-4 w-4" /> Publicar Artículo
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-[500px]">
+                                    <DialogHeader>
+                                        <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
+                                    </DialogHeader>
+                                    
+                                    {!hasAnyMercadoProfile ? (
+                                        <div className="py-6 text-center space-y-4">
+                                            <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
+                                                <p className="font-semibold">⚠️ Perfil Requerido</p>
+                                                <p className="text-sm mt-1">
+                                                    Para publicar en esta sección, necesitas tener un perfil de tipo <strong>"Mi Mercadito"</strong>.
+                                                </p>
+                                            </div>
+                                            <Button onClick={() => router.push('/profile')} variant="outline">
+                                                Gestionar mis Perfiles
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
+                                            
+                                            {/* 1. SELECTION SCREEN */}
+                                            {!editingId && !publishType && (
+                                                <div className="py-2 space-y-6 animate-in slide-in-from-bottom-4 duration-300">
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div 
+                                                            className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                            onClick={() => setPublishType('single')}
+                                                        >
+                                                            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                                                <Tag className="h-6 w-6 text-primary" />
+                                                            </div>
+                                                            <div className="text-center">
+                                                                <h3 className="font-bold text-foreground">Simple</h3>
+                                                                <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Un solo producto (lo clásico).</p>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div 
+                                                            className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                            onClick={() => setPublishType('multiple')}
+                                                        >
+                                                            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                                                <Layers className="h-6 w-6 text-primary" />
+                                                            </div>
+                                                            <div className="text-center">
+                                                                <h3 className="font-bold text-foreground">Múltiple</h3>
+                                                                <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Varios productos agrupados.</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <p className="text-center text-xs text-muted-foreground px-4">
+                                                        Elige si deseas publicar un único artículo o un lote de varios artículos en una sola tarjeta.
+                                                    </p>
+                                                </div>
+                                            )}
+    
+                                            {/* 2. MULTIPLE FORM */}
+                                            {!editingId && publishType === 'multiple' && (
+                                                <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
+                                                     <div className="flex items-center justify-between border-b pb-2">
+                                                         <div className="flex items-center gap-2">
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
+                                                            <h3 className="font-semibold text-sm">Nueva Publicación Múltiple</h3>
+                                                         </div>
+                                                         <Badge variant="outline" className="text-[10px]">{multipleItems.length} Artículos</Badge>
+                                                     </div>
+                                                     
+                                                      <AccountSelector 
+                                                        accounts={oficioList}
+                                                        selectedId={newItem.oficioId}
+                                                        onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
+                                                        isMercadoMode={true}
+                                                    />
+    
+                                                     <div className="space-y-4">
+                                                        {multipleItems.map((item, idx) => (
+                                                            <div key={idx} className="border rounded-lg p-3 space-y-3 bg-secondary/5 shadow-sm relative group">
+                                                                <div className="absolute top-2 right-2 flex gap-1">
+                                                                    {multipleItems.length > 1 && (
+                                                                        <Button size="icon" variant="ghost" className="h-6 w-6 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
+                                                                            const newItems = [...multipleItems];
+                                                                            newItems.splice(idx, 1);
+                                                                            setMultipleItems(newItems);
+                                                                        }}><Trash className="h-3 w-3"/></Button>
+                                                                    )}
+                                                                </div>
+                                                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Artículo #{idx + 1}</div>
+                                                                
+                                                                <div className="flex gap-3">
+                                                                    <div className="w-20 shrink-0">
+                                                                        <ImageUpload 
+                                                                            value={item.imageUrl ? [item.imageUrl] : []} 
+                                                                            onChange={(urls) => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].imageUrl = typeof urls === 'string' ? urls : urls[0];
+                                                                                setMultipleItems(newItems);
+                                                                            }} 
+                                                                            onRemove={() => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].imageUrl = "";
+                                                                                setMultipleItems(newItems);
+                                                                            }}
+                                                                            maxFiles={1}
+                                                                        />
+                                                                    </div>
+                                                                    <div className="flex-1 space-y-2">
+                                                                        <Input 
+                                                                            placeholder="Nombre del producto" 
+                                                                            className="h-8 text-sm font-semibold"
+                                                                            value={item.name} 
+                                                                            onChange={e => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].name = e.target.value;
+                                                                                setMultipleItems(newItems);
+                                                                        }} />
+                                                                        <div className="flex gap-2">
+                                                                             <div className="relative flex-1">
+                                                                                <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                                                                                <Input 
+                                                                                    type="number" 
+                                                                                    placeholder="Precio" 
+                                                                                    className="pl-6 h-8 text-sm"
+                                                                                    value={item.price} 
+                                                                                    onChange={e => {
+                                                                                        const newItems = [...multipleItems];
+                                                                                        newItems[idx].price = e.target.value;
+                                                                                        setMultipleItems(newItems);
+                                                                                }} />
+                                                                             </div>
+                                                                             <Select 
+                                                                                value={item.condition} 
+                                                                                onValueChange={val => {
+                                                                                        const newItems = [...multipleItems];
+                                                                                        newItems[idx].condition = val;
+                                                                                        setMultipleItems(newItems);
+                                                                                }}
+                                                                            >
+                                                                                <SelectTrigger className="h-8 w-[100px] text-xs">
+                                                                                    <SelectValue placeholder="Est." />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value="Nuevo">Nuevo</SelectItem>
+                                                                                    <SelectItem value="Seminuevo">Seminuevo</SelectItem>
+                                                                                    <SelectItem value="Usado">Usado</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                 <Textarea 
+                                                                    placeholder="Descripción (opcional)" 
+                                                                    className="h-12 min-h-[48px] text-xs resize-none" 
+                                                                    value={item.description} 
+                                                                    onChange={e => {
+                                                                        const newItems = [...multipleItems];
+                                                                        newItems[idx].description = e.target.value;
+                                                                        setMultipleItems(newItems);
+                                                                }} />
+                                                            </div>
+                                                        ))}
+                                                     </div>
+                                                     
+                                                     <Button variant="outline" className="w-full border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", price: "", condition: "Nuevo", imageUrl: "" }])}>
+                                                         <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
+                                                     </Button>
+                                                </div>
+                                            )}
+    
+                                            {/* 3. SINGLE FORM (Legacy) */}
+                                            {((publishType === 'single') || editingId) && (
+                                                <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
+                                                    {!editingId && (
+                                                         <div className="flex items-center gap-2 mb-2">
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
+                                                            <h3 className="font-semibold text-sm">Nueva Publicación Simple</h3>
+                                                         </div>
+                                                    )}
+                                                    
+                                                    <AccountSelector 
+                                                        accounts={oficioList}
+                                                        selectedId={newItem.oficioId}
+                                                        onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
+                                                        isMercadoMode={true}
+                                                    />
+                                                    
+                                                    {!isSelectionValid() && (
+                                                        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
+                                                            ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
+                                                        </div>
+                                                    )}
+                                                    
+                                                    <div className="space-y-2">
+                                                        <label className="text-sm font-medium">Nombre del Artículo</label>
+                                                        <Input 
+                                                            placeholder="Ej. Taladro Industrial" 
+                                                            value={newItem.name}
+                                                            onChange={e => setNewItem({...newItem, name: e.target.value})}
+                                                            disabled={!isSelectionValid()}
+                                                        />
+                                                    </div>
+    
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="space-y-2">
+                                                            <label className="text-sm font-medium">Condición</label>
+                                                            <Select 
+                                                                value={newItem.condition || "Nuevo"} 
+                                                                onValueChange={val => setNewItem({...newItem, condition: val})}
+                                                                disabled={!isSelectionValid()}
+                                                            >
+                                                                <SelectTrigger>
+                                                                    <SelectValue placeholder="Condición" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectItem value="Nuevo">Nuevo</SelectItem>
+                                                                    <SelectItem value="Seminuevo">Seminuevo</SelectItem>
+                                                                    <SelectItem value="Usado">Usado</SelectItem>
+                                                                    <SelectItem value="Viejo">Viejo</SelectItem>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <label className="text-sm font-medium">Precio (Opcional)</label>
+                                                            <div className="relative">
+                                                                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                                <Input 
+                                                                    type="number" 
+                                                                    placeholder="0.00" 
+                                                                    className="pl-9"
+                                                                    value={newItem.price}
+                                                                    onChange={e => setNewItem({...newItem, price: e.target.value})}
+                                                                    disabled={!isSelectionValid()}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+    
+                                                    <div className="space-y-2">
+                                                        <label className="text-sm font-medium">Descripción</label>
+                                                        <Textarea 
+                                                            placeholder="Detalles del estado, características, etc." 
+                                                            value={newItem.description}
+                                                            onChange={e => setNewItem({...newItem, description: e.target.value})}
+                                                            disabled={!isSelectionValid()}
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-sm font-medium">Foto del Artículo</label>
+                                                        <ImageUpload 
+                                                            value={newItem.imageUrl ? [newItem.imageUrl] : []}
+                                                            onChange={(res) => {
+                                                                const url = Array.isArray(res) ? res[0] : res;
+                                                                setNewItem({...newItem, imageUrl: url || ""});
+                                                            }}
+                                                            onRemove={() => setNewItem({...newItem, imageUrl: ""})}
+                                                            maxFiles={1}
+                                                            className="w-full aspect-[4/5] rounded-xl object-cover"
+                                                        />
+                                                    </div>
+                                                    <Button onClick={handlePublish} disabled={isPublishing || !isSelectionValid()} className="w-full rounded-full">
+                                                        {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                                        {editingId ? "Guardar Cambios" : "Publicar Ahora"}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </DialogContent>
+                            </Dialog>
+                        </div>
+                    )}
+                    
                     <p className="text-muted-foreground mt-1">
-                        Compra y venta de artículos por profesionales verificados.
+                        Compra y venta de artículos por profesionales.
                     </p>
                 </div>
 
@@ -465,283 +768,6 @@ export default function MercadoPage() {
                             ))}
                         </div>
                     </div>
-                )}
-
-                {canPublish && (
-                    <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
-                        <DialogTrigger asChild>
-                            <Button className="rounded-full gap-2 shadow-lg" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
-                                <Plus className="h-4 w-4" /> Publicar Artículo
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="sm:max-w-[500px]">
-                            <DialogHeader>
-                                <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
-                            </DialogHeader>
-                            
-                            {!hasAnyMercadoProfile ? (
-                                <div className="py-6 text-center space-y-4">
-                                    <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
-                                        <p className="font-semibold">⚠️ Perfil Requerido</p>
-                                        <p className="text-sm mt-1">
-                                            Para publicar en esta sección, necesitas tener un perfil de tipo <strong>"Mi Mercadito"</strong>.
-                                        </p>
-                                    </div>
-                                    <Button onClick={() => router.push('/profile')} variant="outline">
-                                        Gestionar mis Perfiles
-                                    </Button>
-                                </div>
-                            ) : (
-                                <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
-                                    
-                                    {/* 1. SELECTION SCREEN */}
-                                    {!editingId && !publishType && (
-                                        <div className="py-2 space-y-6 animate-in slide-in-from-bottom-4 duration-300">
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div 
-                                                    className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
-                                                    onClick={() => setPublishType('single')}
-                                                >
-                                                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                                                        <Tag className="h-6 w-6 text-primary" />
-                                                    </div>
-                                                    <div className="text-center">
-                                                        <h3 className="font-bold text-foreground">Simple</h3>
-                                                        <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Un solo producto (lo clásico).</p>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div 
-                                                    className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
-                                                    onClick={() => setPublishType('multiple')}
-                                                >
-                                                    <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                                                        <Layers className="h-6 w-6 text-primary" />
-                                                    </div>
-                                                    <div className="text-center">
-                                                        <h3 className="font-bold text-foreground">Múltiple</h3>
-                                                        <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Varios productos agrupados.</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <p className="text-center text-xs text-muted-foreground px-4">
-                                                Elige si deseas publicar un único artículo o un lote de varios artículos en una sola tarjeta.
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {/* 2. MULTIPLE FORM */}
-                                    {!editingId && publishType === 'multiple' && (
-                                        <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
-                                             <div className="flex items-center justify-between border-b pb-2">
-                                                 <div className="flex items-center gap-2">
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
-                                                    <h3 className="font-semibold text-sm">Nueva Publicación Múltiple</h3>
-                                                 </div>
-                                                 <Badge variant="outline" className="text-[10px]">{multipleItems.length} Artículos</Badge>
-                                             </div>
-                                             
-                                              <AccountSelector 
-                                                accounts={oficioList}
-                                                selectedId={newItem.oficioId}
-                                                onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
-                                                isMercadoMode={true}
-                                            />
-
-                                             <div className="space-y-4">
-                                                {multipleItems.map((item, idx) => (
-                                                    <div key={idx} className="border rounded-lg p-3 space-y-3 bg-secondary/5 shadow-sm relative group">
-                                                        <div className="absolute top-2 right-2 flex gap-1">
-                                                            {multipleItems.length > 1 && (
-                                                                <Button size="icon" variant="ghost" className="h-6 w-6 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
-                                                                    const newItems = [...multipleItems];
-                                                                    newItems.splice(idx, 1);
-                                                                    setMultipleItems(newItems);
-                                                                }}><Trash className="h-3 w-3"/></Button>
-                                                            )}
-                                                        </div>
-                                                        <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Artículo #{idx + 1}</div>
-                                                        
-                                                        <div className="flex gap-3">
-                                                            <div className="w-20 shrink-0">
-                                                                <ImageUpload 
-                                                                    value={item.imageUrl ? [item.imageUrl] : []} 
-                                                                    onChange={(urls) => {
-                                                                        const newItems = [...multipleItems];
-                                                                        newItems[idx].imageUrl = typeof urls === 'string' ? urls : urls[0];
-                                                                        setMultipleItems(newItems);
-                                                                    }} 
-                                                                    onRemove={() => {
-                                                                        const newItems = [...multipleItems];
-                                                                        newItems[idx].imageUrl = "";
-                                                                        setMultipleItems(newItems);
-                                                                    }}
-                                                                    maxFiles={1}
-                                                                />
-                                                            </div>
-                                                            <div className="flex-1 space-y-2">
-                                                                <Input 
-                                                                    placeholder="Nombre del producto" 
-                                                                    className="h-8 text-sm font-semibold"
-                                                                    value={item.name} 
-                                                                    onChange={e => {
-                                                                        const newItems = [...multipleItems];
-                                                                        newItems[idx].name = e.target.value;
-                                                                        setMultipleItems(newItems);
-                                                                }} />
-                                                                <div className="flex gap-2">
-                                                                     <div className="relative flex-1">
-                                                                        <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-                                                                        <Input 
-                                                                            type="number" 
-                                                                            placeholder="Precio" 
-                                                                            className="pl-6 h-8 text-sm"
-                                                                            value={item.price} 
-                                                                            onChange={e => {
-                                                                                const newItems = [...multipleItems];
-                                                                                newItems[idx].price = e.target.value;
-                                                                                setMultipleItems(newItems);
-                                                                        }} />
-                                                                     </div>
-                                                                     <Select 
-                                                                        value={item.condition} 
-                                                                        onValueChange={val => {
-                                                                                const newItems = [...multipleItems];
-                                                                                newItems[idx].condition = val;
-                                                                                setMultipleItems(newItems);
-                                                                        }}
-                                                                    >
-                                                                        <SelectTrigger className="h-8 w-[100px] text-xs">
-                                                                            <SelectValue placeholder="Est." />
-                                                                        </SelectTrigger>
-                                                                        <SelectContent>
-                                                                            <SelectItem value="Nuevo">Nuevo</SelectItem>
-                                                                            <SelectItem value="Seminuevo">Seminuevo</SelectItem>
-                                                                            <SelectItem value="Usado">Usado</SelectItem>
-                                                                        </SelectContent>
-                                                                    </Select>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                         <Textarea 
-                                                            placeholder="Descripción (opcional)" 
-                                                            className="h-12 min-h-[48px] text-xs resize-none" 
-                                                            value={item.description} 
-                                                            onChange={e => {
-                                                                const newItems = [...multipleItems];
-                                                                newItems[idx].description = e.target.value;
-                                                                setMultipleItems(newItems);
-                                                        }} />
-                                                    </div>
-                                                ))}
-                                             </div>
-                                             
-                                             <Button variant="outline" className="w-full border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", price: "", condition: "Nuevo", imageUrl: "" }])}>
-                                                 <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
-                                             </Button>
-                                        </div>
-                                    )}
-
-                                    {/* 3. SINGLE FORM (Legacy) */}
-                                    {((publishType === 'single') || editingId) && (
-                                        <div className="space-y-4 animate-in slide-in-from-right-4 duration-300">
-                                            {!editingId && (
-                                                 <div className="flex items-center gap-2 mb-2">
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 -ml-2" onClick={() => setPublishType(null)}><XCircle className="h-5 w-5"/></Button>
-                                                    <h3 className="font-semibold text-sm">Nueva Publicación Simple</h3>
-                                                 </div>
-                                            )}
-                                            
-                                            <AccountSelector 
-                                                accounts={oficioList}
-                                                selectedId={newItem.oficioId}
-                                                onSelect={(id) => setNewItem(prev => ({ ...prev, oficioId: id }))}
-                                                isMercadoMode={true}
-                                            />
-                                            
-                                            {!isSelectionValid() && (
-                                                <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
-                                                    ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
-                                                </div>
-                                            )}
-                                            
-                                            <div className="space-y-2">
-                                                <label className="text-sm font-medium">Nombre del Artículo</label>
-                                                <Input 
-                                                    placeholder="Ej. Taladro Industrial" 
-                                                    value={newItem.name}
-                                                    onChange={e => setNewItem({...newItem, name: e.target.value})}
-                                                    disabled={!isSelectionValid()}
-                                                />
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div className="space-y-2">
-                                                    <label className="text-sm font-medium">Condición</label>
-                                                    <Select 
-                                                        value={newItem.condition || "Nuevo"} 
-                                                        onValueChange={val => setNewItem({...newItem, condition: val})}
-                                                        disabled={!isSelectionValid()}
-                                                    >
-                                                        <SelectTrigger>
-                                                            <SelectValue placeholder="Condición" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectItem value="Nuevo">Nuevo</SelectItem>
-                                                            <SelectItem value="Seminuevo">Seminuevo</SelectItem>
-                                                            <SelectItem value="Usado">Usado</SelectItem>
-                                                            <SelectItem value="Viejo">Viejo</SelectItem>
-                                                        </SelectContent>
-                                                    </Select>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <label className="text-sm font-medium">Precio (Opcional)</label>
-                                                    <div className="relative">
-                                                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                                        <Input 
-                                                            type="number" 
-                                                            placeholder="0.00" 
-                                                    className="pl-9"
-                                                    value={newItem.price}
-                                                    onChange={e => setNewItem({...newItem, price: e.target.value})}
-                                                    disabled={!isSelectionValid()}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Descripción</label>
-                                        <Textarea 
-                                            placeholder="Detalles del estado, características, etc." 
-                                            value={newItem.description}
-                                            onChange={e => setNewItem({...newItem, description: e.target.value})}
-                                            disabled={!isSelectionValid()}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Foto del Artículo</label>
-                                        <ImageUpload 
-                                            value={newItem.imageUrl ? [newItem.imageUrl] : []}
-                                            onChange={(res) => {
-                                                const url = Array.isArray(res) ? res[0] : res;
-                                                setNewItem({...newItem, imageUrl: url || ""});
-                                            }}
-                                            onRemove={() => setNewItem({...newItem, imageUrl: ""})}
-                                            maxFiles={1}
-                                            className="w-full aspect-[4/5] rounded-xl object-cover"
-                                        />
-                                    </div>
-                                    <Button onClick={handlePublish} disabled={isPublishing || !isSelectionValid()} className="w-full rounded-full">
-                                        {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                                        {editingId ? "Guardar Cambios" : "Publicar Ahora"}
-                                    </Button>
-                                </div>
-                            )}
-                                </div>
-                            )}
-                        </DialogContent>
-                    </Dialog>
                 )}
             </div>
 
