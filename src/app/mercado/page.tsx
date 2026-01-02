@@ -426,6 +426,13 @@ export default function MercadoPage() {
                             )}
 
                             <div className="aspect-[4/5] bg-secondary/20 relative overflow-hidden">
+                                <div className="absolute top-2 left-2 z-10">
+                                    {item.status === 'SOLD' ? (
+                                        <Badge variant="destructive" className="font-bold shadow-md">VENDIDO</Badge>
+                                    ) : (
+                                        <Badge variant="secondary" className="bg-green-500/90 text-white hover:bg-green-600 font-bold shadow-md backdrop-blur-sm">DISPONIBLE</Badge>
+                                    )}
+                                </div>
                                 {item.imageUrl ? (
                                     <img 
                                         src={item.imageUrl} 
