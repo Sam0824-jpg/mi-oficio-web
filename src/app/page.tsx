@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus } from "lucide-react";
+import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
@@ -38,6 +39,7 @@ export default function Home() {
   
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const isOwner = (session?.user as any)?.role === 'OWNER';
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
 
   const handlePostDeleted = (deletedPostId: number) => {
@@ -76,6 +78,26 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
+      {/* Image Viewer Dialog */}
+      <Dialog open={!!selectedImage} onOpenChange={(open) => !open && setSelectedImage(null)}>
+        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/90 border-none justify-center items-center flex sm:max-w-[90vw] sm:max-h-[90vh]">
+            <div className="relative w-full h-full flex items-center justify-center p-4">
+                    {selectedImage && (
+                        <img 
+                        src={selectedImage} 
+                        alt="Full View" 
+                        className="max-w-full max-h-[85vh] object-contain rounded-md"
+                    />
+                    )}
+                <button 
+                    className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors z-50"
+                    onClick={() => setSelectedImage(null)}
+                >
+                    <X className="h-6 w-6" />
+                </button>
+            </div>
+        </DialogContent>
+      </Dialog>
       {/* HERO SECTION */}
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
@@ -225,8 +247,9 @@ export default function Home() {
                           <img 
                             src={post.imageUrl} 
                             alt="Publicidad" 
-                            className="w-full h-auto object-cover max-h-[500px]"
-                            referrerPolicy="no-referrer" 
+                            className="w-full h-auto object-cover max-h-[500px] cursor-zoom-in"
+                            referrerPolicy="no-referrer"
+                            onClick={() => setSelectedImage(post.imageUrl || null)}
                           />
                         </div>
                       )}

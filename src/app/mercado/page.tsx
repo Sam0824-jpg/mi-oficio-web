@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle } from "lucide-react";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
@@ -60,6 +60,7 @@ export default function MercadoPage() {
         oficioId: ""
     });
     const [publishOpen, setPublishOpen] = useState(false);
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [oficioList, setOficioList] = useState<any[]>([]);
 
     useEffect(() => {
@@ -261,6 +262,27 @@ export default function MercadoPage() {
 
     return (
         <div className="container mx-auto p-4 md:p-8 min-h-screen">
+             {/* Image Viewer Dialog */}
+            <Dialog open={!!selectedImage} onOpenChange={(open) => !open && setSelectedImage(null)}>
+                <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/90 border-none justify-center items-center flex sm:max-w-[90vw] sm:max-h-[90vh]">
+                    <div className="relative w-full h-full flex items-center justify-center p-4">
+                         {selectedImage && (
+                             <img 
+                                src={selectedImage} 
+                                alt="Full View" 
+                                className="max-w-full max-h-[85vh] object-contain rounded-md"
+                            />
+                         )}
+                        <button 
+                            className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors z-50"
+                            onClick={() => setSelectedImage(null)}
+                        >
+                            <X className="h-6 w-6" />
+                        </button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
@@ -447,7 +469,8 @@ export default function MercadoPage() {
                                     <img 
                                         src={item.imageUrl} 
                                         alt={item.name}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-zoom-in"
+                                        onClick={() => setSelectedImage(item.imageUrl)}
                                         onError={(e) => {
                                             e.currentTarget.src = "/placeholder.svg"; 
                                             e.currentTarget.style.opacity = "0.5";
