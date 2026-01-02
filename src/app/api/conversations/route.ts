@@ -36,17 +36,16 @@ export async function GET(req: Request) {
     const conversations = await prisma.conversation.findMany({
       where,
       include: {
+        oficio: {
+            select: { titulo: true, logo: true }
+        },
         participant1: {
           select: { 
             id: true, 
             name: true, 
             email: true, 
             image: true, 
-            role: true,
-            oficios: {
-                select: { titulo: true, logo: true },
-                take: 1
-            }
+            role: true
           }
         },
         participant2: {
@@ -55,11 +54,7 @@ export async function GET(req: Request) {
             name: true, 
             email: true, 
             image: true, 
-            role: true,
-            oficios: {
-                select: { titulo: true, logo: true },
-                take: 1
-            }
+            role: true
           }
         },
         messages: {
@@ -81,16 +76,14 @@ export async function GET(req: Request) {
         // Filter out if otherUser is null (e.g. deleted user)
         if (!otherUser) return null;
 
-        // Use business profile if they are an OWNER and have an oficio
+        // Default to user name/image
         let displayName = otherUser.name;
         let displayImage = otherUser.image;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if (otherUser.role === 'OWNER' && (otherUser as any).oficios && (otherUser as any).oficios.length > 0) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const oficio = (otherUser as any).oficios[0];
-            displayName = oficio.titulo;
-            displayImage = oficio.logo || otherUser.image;
+        // If conversation is linked to a specific Oficio, use that branding
+        if (conv.oficio) {
+            displayName = conv.oficio.titulo;
+            displayImage = conv.oficio.logo || otherUser.image;
         }
 
         return {
