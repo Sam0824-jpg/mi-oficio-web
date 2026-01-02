@@ -130,6 +130,29 @@ export default function MercadoPage() {
         setPublishOpen(true);
     };
 
+    const handleToggleStatus = async (item: MarketItem) => {
+        const newStatus = item.status === "SOLD" ? "AVAILABLE" : "SOLD";
+        const label = newStatus === "SOLD" ? "Vendido" : "Disponible";
+        
+        if (!confirm(`¿Marcar este artículo como ${label}?`)) return;
+
+        try {
+            const res = await fetch(`/api/mercado/items/${item.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (res.ok) {
+                fetchItems();
+            } else {
+                alert("Error al actualizar estado.");
+            }
+        } catch (error) {
+            console.error("Error updating status:", error);
+        }
+    };
+
     const handleDeleteItem = async (id: number) => {
         if (!confirm("¿Estás seguro de que deseas eliminar este artículo?")) return;
         
@@ -354,6 +377,12 @@ export default function MercadoPage() {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onClick={() => handleToggleStatus(item)}>
+                                                {item.status === 'SOLD' 
+                                                    ? <><CheckCircle2 className="mr-2 h-4 w-4" /> Marcar Disponible</> 
+                                                    : <><XCircle className="mr-2 h-4 w-4" /> Marcar Vendido</>
+                                                }
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => handleEditItem(item)}>
                                                 <Pencil className="mr-2 h-4 w-4" /> Editar
                                             </DropdownMenuItem>
