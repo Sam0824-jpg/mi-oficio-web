@@ -57,9 +57,62 @@ export default function MercadoPage() {
     
     // Search State
     const [searchTerm, setSearchTerm] = useState("");
+    const [recentSearches, setRecentSearches] = useState<string[]>([]);
     
     // Publish / Edit Form State
     const [isPublishing, setIsPublishing] = useState(false);
+    
+    // Load recent searches
+    useEffect(() => {
+        const stored = localStorage.getItem('mercado_recent_searches');
+        if (stored) {
+            try {
+                setRecentSearches(JSON.parse(stored));
+            } catch (e) { console.error("Failed to parse recent searches", e); }
+        }
+    }, []);
+
+    // Save recent searches (Debounced)
+    useEffect(() => {
+        if (!searchTerm || searchTerm.length < 3) return;
+        
+        const timer = setTimeout(() => {
+            setRecentSearches(prev => {
+                const term = normalizeText(searchTerm);
+                // Remove if exists then add to top
+                const filtered = prev.filter(t => t !== term);
+                const updated = [term, ...filtered].slice(0, 8); // Keep last 8
+                localStorage.setItem('mercado_recent_searches', JSON.stringify(updated));
+                return updated;
+            });
+        }, 2000); // 2 seconds debounce
+
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+    
+    const recommendedItems = useMemo(() => {
+        // Only show if NOT searching
+        if (searchTerm.length > 0 || recentSearches.length === 0) return [];
+        
+        // Find items matching any recent search term
+        // We can reuse items list since it contains everything
+        const recs: MarketItem[] = [];
+        const seenIds = new Set<number>();
+        
+        items.forEach(item => {
+            if (seenIds.has(item.id)) return;
+            // Check if name matches any recent valid term
+            const normName = normalizeText(item.name);
+            const isMatch = recentSearches.some(term => normName.includes(term));
+            
+            if (isMatch) {
+                recs.push(item);
+                seenIds.add(item.id);
+            }
+        });
+        
+        return recs.slice(0, 6); // Limit to top 6
+    }, [items, recentSearches, searchTerm]);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [publishType, setPublishType] = useState<'single' | 'multiple' | null>(null);
     const [multipleItems, setMultipleItems] = useState<any[]>([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
@@ -378,6 +431,41 @@ export default function MercadoPage() {
                         />
                     </div>
                 </div>
+
+                {/* Recommendations Section */}
+                {recommendedItems.length > 0 && (
+                    <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div className="flex items-center gap-2 mb-3 px-1">
+                            <Tag className="h-4 w-4 text-primary" />
+                            <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
+                        </div>
+                        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x">
+                            {recommendedItems.map((item) => (
+                                <div 
+                                    key={item.id} 
+                                    className="min-w-[160px] w-[160px] snap-center bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
+                                >
+                                    <div className="aspect-[4/5] relative bg-secondary/10">
+                                        <img 
+                                            src={item.imageUrl || "/placeholder.svg"} 
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                        />
+                                        {item.price && (
+                                            <div className="absolute bottom-1 right-1 bg-black/60 backdrop-blur text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
+                                                ${item.price}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="p-2">
+                                        <p className="font-semibold text-xs truncate">{item.name}</p>
+                                        <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.oficio.titulo}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {canPublish && (
                     <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
