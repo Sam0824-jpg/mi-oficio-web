@@ -207,7 +207,7 @@ export default function MercadoPage() {
                                     </Button>
                                 </div>
                             ) : (
-                                <div className="space-y-4 py-4">
+                                <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
                                     
                                     {/* Profile Selection */}
                                     <AccountSelector 
