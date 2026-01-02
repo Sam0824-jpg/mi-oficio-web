@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X, ChevronDown, ChevronUp, Layers } from "lucide-react";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle, X, ChevronDown, ChevronUp, Layers, Search } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
@@ -18,6 +18,11 @@ import { PostLikeButton } from "@/components/PostLikeButton";
 import { AccountSelector } from "@/components/AccountSelector";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+// Helper for smart search
+const normalizeText = (text: string) => {
+    return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+};
 
 interface MarketItem {
     id: number;
@@ -49,6 +54,9 @@ export default function MercadoPage() {
     const [items, setItems] = useState<MarketItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [canPublish, setCanPublish] = useState(false);
+    
+    // Search State
+    const [searchTerm, setSearchTerm] = useState("");
     
     // Publish / Edit Form State
     const [isPublishing, setIsPublishing] = useState(false);
@@ -120,19 +128,38 @@ export default function MercadoPage() {
     const groupedDisplayItems = useMemo(() => {
         const displayList: (MarketItem & { batchItems?: MarketItem[] })[] = [];
         const processedBatches = new Set<string>();
+        
+        const term = normalizeText(searchTerm);
 
         items.forEach(item => {
+            // Smart Search Filter
+            // Check if Main item matches
+            let match = normalizeText(item.name).includes(term);
+            
+            // If main item doesn't match but is part of batch, check siblings later? 
+            // Better: Group first, then filter the resulting groups/items.
+            
             if (item.batchId) {
                 if (processedBatches.has(item.batchId)) return;
                 processedBatches.add(item.batchId);
                 const batch = items.filter(i => i.batchId === item.batchId);
-                displayList.push({ ...item, batchItems: batch }); 
+                
+                // For batch, match if ANY item in batch matches
+                if (!match) {
+                     match = batch.some(b => normalizeText(b.name).includes(term));
+                }
+                
+                if (match) {
+                    displayList.push({ ...item, batchItems: batch }); 
+                }
             } else {
-                displayList.push(item);
+                if (match) {
+                    displayList.push(item);
+                }
             }
         });
         return displayList;
-    }, [items]);
+    }, [items, searchTerm]);
     
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
@@ -338,6 +365,18 @@ export default function MercadoPage() {
                     <p className="text-muted-foreground mt-1">
                         Compra y venta de artículos por profesionales verificados.
                     </p>
+                </div>
+
+                <div className="flex flex-1 max-w-md w-full md:mx-4">
+                    <div className="relative w-full">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Buscar productos..." 
+                            className="pl-9 w-full bg-background/50 border-border/50 focus:bg-background transition-colors"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
                 </div>
 
                 {canPublish && (
