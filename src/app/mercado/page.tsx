@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
@@ -45,8 +46,9 @@ export default function MercadoPage() {
     const [loading, setLoading] = useState(true);
     const [canPublish, setCanPublish] = useState(false);
     
-    // Publish Form State
+    // Publish / Edit Form State
     const [isPublishing, setIsPublishing] = useState(false);
+    const [editingId, setEditingId] = useState<number | null>(null);
     const [newItem, setNewItem] = useState({
         name: "",
         description: "",
@@ -93,12 +95,11 @@ export default function MercadoPage() {
                     setOficioList(data.oficios);
                     setCanPublish(true);
 
-                    // Default selection: Try to find a Mercado profile first
+                    // Default selection logic handled in UI based on validation
                     const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
-                    if (mercadoProfile) {
+                     if (mercadoProfile) {
                         setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
                     } else {
-                        // Default to first available, but UI will block it
                         setNewItem(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
                     }
                 }
@@ -108,7 +109,6 @@ export default function MercadoPage() {
         }
     };
     
-    // Helper to check if current selection is valid
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
         return selected?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
@@ -117,24 +117,55 @@ export default function MercadoPage() {
     // Check if user has ANY Mercado profile
     const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
 
+    const handleEditItem = (item: MarketItem) => {
+        setNewItem({
+            name: item.name,
+            description: item.description || "",
+            price: item.price !== null ? item.price.toString() : "",
+            imageUrl: item.imageUrl || "",
+            condition: item.condition || "Nuevo",
+            oficioId: item.oficio.id.toString()
+        });
+        setEditingId(item.id);
+        setPublishOpen(true);
+    };
+
+    const handleDeleteItem = async (id: number) => {
+        if (!confirm("¿Estás seguro de que deseas eliminar este artículo?")) return;
+        
+        try {
+            const res = await fetch(`/api/mercado/items/${id}`, { method: "DELETE" });
+            if (res.ok) {
+                fetchItems(); // Refresh
+            } else {
+                alert("Error al eliminar.");
+            }
+        } catch (error) {
+            console.error("Error deleting:", error);
+        }
+    };
+
     const handlePublish = async () => {
-        // Price is optional, so check name and oficioId
         if (!newItem.name || !newItem.oficioId) return;
         
         setIsPublishing(true);
         try {
-            const res = await fetch("/api/mercado/items", { // Using the correct endpoint
-                method: "POST",
+            const url = editingId ? `/api/mercado/items/${editingId}` : "/api/mercado/items";
+            const method = editingId ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method: method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...newItem,
-                    oficioId: parseInt(newItem.oficioId)
+                    oficioId: parseInt(newItem.oficioId),
+                    // If editing, status might be preserved or updated via specific UX? 
+                    // For now, form doesn't edit status explicitly, but we pass other fields.
                 })
             });
 
             if (res.ok) {
                 setPublishOpen(false);
-                // Reset form
                 setNewItem(prev => ({ 
                     name: "", 
                     description: "", 
@@ -143,7 +174,8 @@ export default function MercadoPage() {
                     condition: "Nuevo", 
                     oficioId: prev.oficioId 
                 }));
-                fetchItems(); // Refresh list
+                setEditingId(null);
+                fetchItems(); 
             } else {
                 const err = await res.json();
                 alert(err.error || "Error al publicar.");
@@ -155,15 +187,18 @@ export default function MercadoPage() {
         }
     };
 
-    const handleStatusToggle = async (itemId: number, currentStatus: string) => {
-        // Optimistic update? Or wait? 
-        // For now, let's just log or alert, as API isn't built yet.
-        // I will implement API after this if needed, or assume it's a requested feature.
-        // User requested: "Boton de Disponible / Vendido".
-        // I will add the UI logic here assuming /api/mercado/items/status exists or construct it.
-        // I'll skip implementing the API call until I confirm the endpoint structure, 
-        // but I will put the button in the UI.
-        alert("Función de cambiar estado en desarrollo.");
+    const handleDialogChange = (open: boolean) => {
+        setPublishOpen(open);
+        if (!open) {
+            // Reset editing state just in case, or keep form? 
+            // Better to reset if cancelled
+            if (!isPublishing) {
+                 setTimeout(() => {
+                     setEditingId(null);
+                     setNewItem(prev => ({ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo", oficioId: prev.oficioId }));
+                 }, 300);
+            }
+        }
     };
 
     if (status === "loading" || loading) {
@@ -183,15 +218,15 @@ export default function MercadoPage() {
                 </div>
 
                 {canPublish && (
-                    <Dialog open={publishOpen} onOpenChange={setPublishOpen}>
+                    <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
                         <DialogTrigger asChild>
-                            <Button className="rounded-full gap-2 shadow-lg">
+                            <Button className="rounded-full gap-2 shadow-lg" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
                                 <Plus className="h-4 w-4" /> Publicar Artículo
                             </Button>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[500px]">
                             <DialogHeader>
-                                <DialogTitle>Publicar en Mi Mercado</DialogTitle>
+                                <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
                             </DialogHeader>
                             
                             {!hasAnyMercadoProfile ? (
@@ -209,7 +244,6 @@ export default function MercadoPage() {
                             ) : (
                                 <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
                                     
-                                    {/* Profile Selection */}
                                     <AccountSelector 
                                         accounts={oficioList}
                                         selectedId={newItem.oficioId}
@@ -217,7 +251,6 @@ export default function MercadoPage() {
                                         isMercadoMode={true}
                                     />
                                     
-                                    {/* Warning for INVALID Profile Selection */}
                                     {!isSelectionValid() && (
                                         <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-xs mt-2">
                                             ⛔ <strong>Perfil no permitido:</strong> Este perfil no es de tipo Mercadito. Selecciona tu perfil de "Mi Mercadito" para publicar.
@@ -290,7 +323,7 @@ export default function MercadoPage() {
                                     </div>
                                     <Button onClick={handlePublish} disabled={isPublishing || !isSelectionValid()} className="w-full rounded-full">
                                         {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                                        Publicar Ahora
+                                        {editingId ? "Guardar Cambios" : "Publicar Ahora"}
                                     </Button>
                                 </div>
                             )}
@@ -307,16 +340,36 @@ export default function MercadoPage() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {items.map((item) => (
-                        <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-all border-border/40 rounded-2xl flex flex-col h-full bg-card">
+                        <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-all border-border/40 rounded-2xl flex flex-col h-full bg-card relative">
+                             {/* OWNER MENU */}
+                             {session?.user?.email === item.oficio.owner.email && (
+                                <div className="absolute top-2 right-2 z-10 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                                <MoreVertical className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onClick={() => handleEditItem(item)}>
+                                                <Pencil className="mr-2 h-4 w-4" /> Editar
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleDeleteItem(item.id)} className="text-red-600 focus:text-red-600">
+                                                <Trash className="mr-2 h-4 w-4" /> Eliminar
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            )}
+
                             <div className="aspect-square bg-secondary/20 relative overflow-hidden">
                                 {item.imageUrl ? (
                                     <img 
-                                        src={item.imageUrl} // Ensure raw URL is used
+                                        src={item.imageUrl} 
                                         alt={item.name}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         onError={(e) => {
-                                            // Fallback if image fails
-                                            e.currentTarget.src = "/placeholder.svg"; // Or hide
+                                            e.currentTarget.src = "/placeholder.svg"; 
                                             e.currentTarget.style.opacity = "0.5";
                                         }}
                                     />
@@ -334,18 +387,16 @@ export default function MercadoPage() {
                                     )}
                                 </div>
 
-                                <div className="absolute top-2 right-2">
-                                     {/* Owner Actions (if user is owner) - Placeholder logic */}
-                                     {/* We don't have user ID easily here without comparing, let's assume we can add logic later. Use visual indicator for now */}
-                                    {item.status === 'SOLD' ? (
+                                <div className="absolute bottom-2 right-2 flex gap-1 justify-end flex-wrap">
+                                     {item.status === 'SOLD' ? (
                                         <Badge variant="destructive" className="shadow-sm">Vendido</Badge>
-                                    ) : (
+                                     ) : (
                                         item.price !== null && (
                                             <div className="bg-background/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold shadow-sm">
                                                 ${item.price.toLocaleString()}
                                             </div>
                                         )
-                                    )}
+                                     )}
                                 </div>
                             </div>
                             <CardHeader className="p-4 pb-2">
