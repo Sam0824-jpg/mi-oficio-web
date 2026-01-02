@@ -16,7 +16,7 @@ export async function GET(req: Request) {
         oficio: {
           categories: {
             some: {
-              name: "Compra / Venta en general"
+              slug: { in: ["mi-mercadito", "mercado"] }
             }
           }
         }
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     const oficio = user.oficios[0];
 
     // 2. Verify Trade
-    const hasTrade = oficio.categories.some(cat => cat.slug === "mercado" || cat.name === "Compra / Venta en general");
+    const hasTrade = oficio.categories.some(cat => ["mi-mercadito", "mercado"].includes(cat.slug));
     if (!hasTrade) {
         return NextResponse.json({ error: "Este perfil no tiene permiso para publicar en Mercado" }, { status: 403 });
     }
