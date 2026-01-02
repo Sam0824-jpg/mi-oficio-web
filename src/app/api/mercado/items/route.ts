@@ -24,13 +24,16 @@ export async function GET(req: Request) {
       include: {
         oficio: {
           select: {
+            id: true,
             titulo: true,
             telefono: true,
             direccionText: true,
             owner: {
                 select: {
+                    id: true,
                     name: true,
-                    email: true
+                    email: true,
+                    image: true
                 }
             }
           }
@@ -100,6 +103,7 @@ export async function POST(req: Request) {
             oficioId: oficio.id,
             name,
             description: description || "",
+            // @ts-ignore
             price: price ? parseFloat(price) : null,
             imageUrl,
             condition,

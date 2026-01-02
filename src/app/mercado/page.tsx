@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash } from "lucide-react";
+import { ShoppingBag, Plus, Phone, MapPin, User, Loader2, DollarSign, Tag, CheckCircle2, XCircle, MoreVertical, Pencil, Trash, MessageCircle } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
@@ -32,8 +32,10 @@ interface MarketItem {
         telefono: string | null;
         direccionText: string | null;
         owner: {
+            id: number;
             name: string;
             email: string;
+            image?: string | null;
         }
     };
     savedBy?: { userId: number }[];
@@ -165,6 +167,35 @@ export default function MercadoPage() {
             }
         } catch (error) {
             console.error("Error deleting:", error);
+        }
+    };
+
+    const handleMessage = async (item: MarketItem) => {
+        if (!session?.user?.email) {
+            router.push("/login");
+            return;
+        }
+
+        try {
+            // Create or get conversation
+            const res = await fetch("/api/conversations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    targetUserId: item.oficio.owner.id,
+                    oficioId: item.oficio.id
+                })
+            });
+
+            if (res.ok) {
+                // Redirecting to messages with context is safer.
+                router.push(`/messages?oficioId=${item.oficio.id}`);
+            } else {
+                console.error("Failed to start chat");
+                alert("Error al iniciar el chat.");
+            }
+        } catch (error) {
+            console.error("Error handling message:", error);
         }
     };
 
@@ -438,28 +469,35 @@ export default function MercadoPage() {
                                 <p className="text-sm text-muted-foreground line-clamp-2">
                                     {item.description || "Sin descripción"}
                                 </p>
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
+                                <div 
+                                    className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg cursor-pointer hover:bg-secondary/50 transition-colors" 
+                                    onClick={() => router.push(`/profile/${item.oficio.id}`)}
+                                >
                                     <User className="h-3 w-3" />
-                                    <span className="truncate font-medium">{item.oficio.titulo}</span>
+                                    <span className="truncate font-medium hover:underline">{item.oficio.titulo}</span>
                                 </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5">
                                 <div className="w-full pt-3 space-y-2">
-                                    {item.oficio.telefono && (
-                                        <div className="flex gap-2 w-full">
-                                            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-2" asChild>
-                                                <a href={`tel:${item.oficio.telefono}`}>
-                                                    <Phone className="h-3 w-3" /> Contactar
-                                                </a>
-                                            </Button>
-                                            <div onClick={(e) => e.stopPropagation()}>
-                                               <SubscribeButton oficioId={item.oficio.id} />
-                                            </div>
-                                            <div onClick={(e) => e.stopPropagation()}>
-                                                <PostLikeButton id={item.id} type="item" initialIsSaved={!!item.savedBy?.length} />
-                                            </div>
-                                        </div>
-                                    )}
+                                     <div className="flex gap-2 w-full">
+                                         <Button 
+                                            variant="default" 
+                                            size="sm" 
+                                            className="flex-1 h-8 text-xs gap-2 rounded-full shadow-sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleMessage(item);
+                                            }}
+                                         >
+                                             <MessageCircle className="h-3 w-3" /> Mensaje
+                                         </Button>
+                                         <div onClick={(e) => e.stopPropagation()}>
+                                            <SubscribeButton oficioId={item.oficio.id} />
+                                         </div>
+                                         <div onClick={(e) => e.stopPropagation()}>
+                                             <PostLikeButton id={item.id} type="item" initialIsSaved={!!item.savedBy?.length} />
+                                         </div>
+                                     </div>
                                     {item.oficio.direccionText && (
                                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground justify-center">
                                             <MapPin className="h-3 w-3" />
