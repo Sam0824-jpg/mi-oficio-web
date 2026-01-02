@@ -174,8 +174,8 @@ export async function GET(req: Request) {
 
             case 'price':
                 sortedOficios.sort((a, b) => {
-                    const minPriceA = a.catalog.reduce((min, item) => Math.min(min, item.price), Infinity);
-                    const minPriceB = b.catalog.reduce((min, item) => Math.min(min, item.price), Infinity);
+                    const minPriceA = a.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity);
+                    const minPriceB = b.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity);
                     return minPriceA - minPriceB;
                 });
                 break;
@@ -200,7 +200,7 @@ export async function GET(req: Request) {
                 distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
                 latitud: oficio.latitud,
                 longitud: oficio.longitud,
-                minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price), Infinity),
+                minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
                 isOpen: calculatedIsOpen, // Use dynamic calculation
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {

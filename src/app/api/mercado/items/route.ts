@@ -61,10 +61,10 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { name, description, price, imageUrl, oficioId } = body;
+    const { name, description, price, imageUrl, oficioId, condition } = body;
 
-    if (!name || !price) {
-      return NextResponse.json({ error: "Nombre y precio son requeridos" }, { status: 400 });
+    if (!name) {
+      return NextResponse.json({ error: "El nombre es requerido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -100,9 +100,11 @@ export async function POST(req: Request) {
             oficioId: oficio.id,
             name,
             description: description || "",
-            price: parseFloat(price),
+            price: price ? parseFloat(price) : null,
             imageUrl,
-            isProduct: true
+            condition,
+            isProduct: true,
+            status: "AVAILABLE"
         }
     });
 

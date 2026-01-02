@@ -178,9 +178,12 @@ model CatalogItem {
   
   name        String
   description String?
-  price       Float     // Para el filtro "Menor precio"
-  imageUrl    String?   // URL de la imagen del producto/servicio (Almacenada en S3/Cloudinary)
-  isProduct   Boolean   @default(false) // true para producto (ropa), false para servicio (plomería)
+  price       Float?    // Optional price
+  imageUrl    String?   // URL image
+  isProduct   Boolean   @default(false)
+  
+  condition   String?   // New, Like New, Used, Old
+  status      String    @default("AVAILABLE") // AVAILABLE, SOLD
   
   savedBy     SavedCatalogItem[]
 }
