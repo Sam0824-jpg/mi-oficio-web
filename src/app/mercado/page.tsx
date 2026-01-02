@@ -323,6 +323,7 @@ export default function MercadoPage() {
                                             maxFiles={1}
                                             className="w-full aspect-square md:aspect-video rounded-xl"
                                         />
+                                        <p className="text-[10px] text-muted-foreground break-all mt-1">Debug URL: {newItem.imageUrl || "None"}</p>
                                     </div>
                                     <Button onClick={handlePublish} disabled={isPublishing || !isSelectionValid()} className="w-full rounded-full">
                                         {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
