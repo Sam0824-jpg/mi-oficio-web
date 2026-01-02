@@ -315,7 +315,10 @@ export default function MercadoPage() {
                                         <label className="text-sm font-medium">Foto del Artículo</label>
                                         <ImageUpload 
                                             value={newItem.imageUrl ? [newItem.imageUrl] : []}
-                                            onChange={(urls) => setNewItem({...newItem, imageUrl: urls[0] || ""})}
+                                            onChange={(res) => {
+                                                const url = Array.isArray(res) ? res[0] : res;
+                                                setNewItem({...newItem, imageUrl: url || ""});
+                                            }}
                                             onRemove={() => setNewItem({...newItem, imageUrl: ""})}
                                             maxFiles={1}
                                             className="w-full aspect-square md:aspect-video rounded-xl"

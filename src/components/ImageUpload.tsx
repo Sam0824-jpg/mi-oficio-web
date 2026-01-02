@@ -117,6 +117,14 @@ export default function ImageUpload({
                 className="w-full h-full object-contain"
                 alt="Image"
                 src={url}
+                onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.parentElement?.classList.add('bg-red-100', 'flex', 'items-center', 'justify-center', 'p-2');
+                    const span = document.createElement('span');
+                    span.innerText = 'Error: ' + url;
+                    span.className = 'text-[10px] text-red-500 break-all';
+                    e.currentTarget.parentElement?.appendChild(span);
+                }}
               />
             </div>
           )
