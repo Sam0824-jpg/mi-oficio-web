@@ -439,16 +439,13 @@ export default function MercadoPage() {
                         <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
                             <ShoppingBag className="h-8 w-8 text-primary" /> Mi Mercadito
                         </h1>
-                        <p className="text-muted-foreground mt-1 ml-1 text-sm md:text-base">
-                             Compra y venta de artículos por profesionales.
-                        </p>
                     </div>
 
                     {canPublish && (
                         <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
                             <DialogTrigger asChild>
-                                <Button className="rounded-full gap-2 shadow-sm h-10 px-6 font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
-                                    <Plus className="h-5 w-5" /> Publicar Artículo
+                                <Button className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
+                                    <Plus className="h-4 w-4" /> Publicar Artículo
                                 </Button>
                             </DialogTrigger>
                             <DialogContent className="sm:max-w-[500px]">
