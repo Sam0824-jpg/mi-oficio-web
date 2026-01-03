@@ -93,7 +93,7 @@ export default function MercadoPage() {
     });
 
     const [multipleItems, setMultipleItems] = useState<any[]>([
-        { name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }
+        { name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }
     ]);
     
     // View State
@@ -373,7 +373,7 @@ export default function MercadoPage() {
                 }));
                 // Reset Multiple State
                 setPublishType(null);
-                setMultipleItems([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+                setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
                 
                 setEditingId(null);
                 fetchItems(); 
@@ -526,7 +526,7 @@ export default function MercadoPage() {
                                                         isMercadoMode={true}
                                                     />
     
-                                                     <div className="space-y-4">
+                                                    <div className="space-y-4">
                                                         {multipleItems.map((item, idx) => (
                                                             <div key={idx} className="bg-card border border-border/40 rounded-xl p-4 shadow-sm relative group space-y-3 hover:shadow-md transition-all">
                                                                 <div className="flex justify-between items-center border-b border-border/30 pb-2 mb-2">
@@ -550,9 +550,9 @@ export default function MercadoPage() {
                                                                     )}
                                                                 </div>
                                                                 
-                                                                <div className="grid grid-cols-[80px_1fr] gap-4">
+                                                                <div className="flex gap-4">
                                                                     {/* Left Column: Image */}
-                                                                    <div className="w-20">
+                                                                    <div className="w-24 shrink-0 flex flex-col justify-start">
                                                                         <ImageUpload 
                                                                             value={item.imageUrl ? [item.imageUrl] : []} 
                                                                             onChange={(urls) => {
@@ -566,12 +566,13 @@ export default function MercadoPage() {
                                                                                 setMultipleItems(newItems);
                                                                             }}
                                                                             maxFiles={1}
-                                                                            className="w-full h-20 rounded-lg object-cover border-border/50"
+                                                                            className="w-24 h-24 rounded-lg object-cover border-border/50 shadow-sm"
                                                                         />
+                                                                        <span className="text-[10px] text-muted-foreground text-center mt-1 w-full block">Imagen</span>
                                                                     </div>
 
                                                                     {/* Right Column: Inputs */}
-                                                                    <div className="space-y-3">
+                                                                    <div className="space-y-3 flex-1">
                                                                         <Input 
                                                                             placeholder="Nombre del producto" 
                                                                             className="h-9 text-sm font-semibold bg-secondary/5 border-border/50 focus:bg-background"
@@ -579,6 +580,17 @@ export default function MercadoPage() {
                                                                             onChange={e => {
                                                                                 const newItems = [...multipleItems];
                                                                                 newItems[idx].name = e.target.value;
+                                                                                setMultipleItems(newItems);
+                                                                            }} 
+                                                                        />
+
+                                                                        <Input 
+                                                                            placeholder="Marca (Opcional)" 
+                                                                            className="h-8 text-xs bg-secondary/5 border-border/50 focus:bg-background"
+                                                                            value={item.brand || ""} 
+                                                                            onChange={e => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].brand = e.target.value;
                                                                                 setMultipleItems(newItems);
                                                                             }} 
                                                                         />
@@ -612,6 +624,7 @@ export default function MercadoPage() {
                                                                                     <SelectItem value="Nuevo">Nuevo</SelectItem>
                                                                                     <SelectItem value="Seminuevo">Seminuevo</SelectItem>
                                                                                     <SelectItem value="Usado">Usado</SelectItem>
+                                                                                    <SelectItem value="Viejo">Viejo</SelectItem>
                                                                                 </SelectContent>
                                                                             </Select>
                                                                         </div>
@@ -631,9 +644,19 @@ export default function MercadoPage() {
                                                         ))}
                                                      </div>
                                                      
-                                                     <Button variant="outline" className="w-full border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", price: "", condition: "Nuevo", imageUrl: "" }])}>
-                                                         <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
-                                                     </Button>
+                                                     <div className="flex gap-2">
+                                                        <Button variant="outline" className="flex-1 border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}>
+                                                            <Plus className="h-4 w-4 mr-2" /> Agregar Otro
+                                                        </Button>
+                                                        <Button 
+                                                            className="flex-1 bg-primary text-primary-foreground font-bold shadow-md hover:shadow-lg transition-all"
+                                                            onClick={handlePublish}
+                                                            disabled={isPublishing || !newItem.oficioId || !multipleItems.some(i => i.name)}
+                                                        >
+                                                            {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                                                            Publicar Todo
+                                                        </Button>
+                                                     </div>
                                                 </div>
                                             )}
     

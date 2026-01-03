@@ -120,6 +120,7 @@ export async function POST(req: Request) {
                 oficioId: oficio.id,
                 name: item.name,
                 description: item.description || "",
+                brand: item.brand || null,
                 // @ts-ignore
                 price: item.price ? parseFloat(item.price) : null,
                 imageUrl: item.imageUrl,

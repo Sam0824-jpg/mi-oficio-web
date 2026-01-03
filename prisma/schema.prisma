@@ -178,6 +178,7 @@ model CatalogItem {
   
   name        String
   description String?
+  brand       String?   // Brand of the item
   price       Float?    // Optional price
   imageUrl    String?   // URL image
   isProduct   Boolean   @default(false)
