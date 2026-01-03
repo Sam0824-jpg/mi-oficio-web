@@ -44,6 +44,7 @@ interface MarketItem {
     price: number | null;
     imageUrl: string | null;
     condition: string | null;
+    brand?: string | null;
     status: string; // AVAILABLE, SOLD
     createdAt: string;
     batchId?: string | null;
@@ -833,60 +834,75 @@ export default function MercadoPage() {
                     {groupedDisplayItems.map((item) => {
                         if (item.batchItems) {
                              return (
-                                <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-2 ring-primary/5">
-                                     <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
-                                        <div className="grid grid-cols-2 h-full w-full">
-                                            {item.batchItems.slice(0, 4).map((sub, i) => (
-                                                <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
-                                            ))}
-                                        </div>
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[2px] transition-opacity hover:bg-black/50">
-                                            <div className="text-white text-center p-4">
-                                                <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto">
-                                                    <Layers className="h-8 w-8 text-white" />
-                                                </div>
-                                                <span className="font-bold text-xl block drop-shadow-md">{item.batchItems.length} Artículos</span>
-                                                <div className="mt-2 text-xs font-medium bg-secondary/80 text-secondary-foreground px-2 py-1 rounded shadow-sm inline-block">
-                                                    Ver Colección
-                                                </div>
-                                            </div>
-                                        </div>
-                                     </div>
-                                     <CardContent className="p-0">
-                                        <Accordion type="single" collapsible className="w-full">
-                                            <AccordionItem value="items" className="border-none">
-                                                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-muted/50 transition-colors">
-                                                    <div className="flex flex-col items-start text-left w-full pr-2">
-                                                        <h3 className="font-bold text-base leading-tight">Lote de Variedades</h3>
-                                                        <div className="flex items-center gap-2 mt-1 w-full justify-between">
-                                                            <p className="text-xs text-muted-foreground truncate">{item.oficio.titulo}</p>
-                                                            <Badge variant="outline" className="text-[10px] h-5">{item.batchItems.length}</Badge>
-                                                        </div>
-                                                    </div>
-                                                </AccordionTrigger>
-                                                <AccordionContent className="px-4 pb-4">
-                                                    <div className="space-y-3 pt-2 max-h-[300px] overflow-y-auto pr-1">
-                                                        {item.batchItems.map((sub, i) => (
-                                                            <div key={i} className="flex gap-3 items-center border-b border-border/40 pb-3 last:border-0 last:pb-0 group/item">
-                                                                <img src={sub.imageUrl || "/placeholder.svg"} className="h-12 w-12 rounded-lg object-cover bg-secondary/20" />
-                                                                <div className="flex-1 min-w-0">
-                                                                    <p className="text-sm font-semibold truncate group-hover/item:text-primary transition-colors">{sub.name}</p>
-                                                                    <div className="flex items-center gap-2 mt-0.5">
-                                                                        {sub.price && <span className="text-xs font-bold text-foreground">${sub.price}</span>}
-                                                                        <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 bg-secondary rounded-sm">{sub.condition}</span>
-                                                                    </div>
-                                                                </div>
-                                                                <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full" onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    handleMessage(sub);
-                                                                }}><MessageCircle className="h-4 w-4" /></Button>
-                                                            </div>
+                                <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-1 ring-border/20">
+                                     <Accordion type="single" collapsible className="w-full h-full flex flex-col">
+                                        <AccordionItem value="items" className="border-none flex-1 flex flex-col">
+                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch [&>svg]:hidden flex-1">
+                                                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10 w-full">
+                                                    <div className="grid grid-cols-2 h-full w-full">
+                                                        {item.batchItems.slice(0, 4).map((sub, i) => (
+                                                            <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
                                                         ))}
                                                     </div>
-                                                </AccordionContent>
-                                            </AccordionItem>
-                                        </Accordion>
-                                     </CardContent>
+                                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-opacity hover:bg-black/50 group-hover:backdrop-blur-[2px]">
+                                                        <div className="text-white text-center p-4">
+                                                            <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
+                                                                <Layers className="h-6 w-6 text-white" />
+                                                            </div>
+                                                            <span className="font-bold text-lg block drop-shadow-md">{item.batchItems.length} Artículos</span>
+                                                            <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
+                                                                Ver Colección
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                 </div>
+                                                 
+                                                 <div className="px-4 py-3 text-left w-full bg-card z-20 relative">
+                                                    <div className="flex flex-col w-full">
+                                                        <div className="flex justify-between items-center mb-1">
+                                                            <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
+                                                            <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems.length}</Badge>
+                                                        </div>
+                                                        <p className="text-xs text-muted-foreground truncate w-full">
+                                                            {item.batchItems.map(i => i.name).join(", ")}
+                                                        </p>
+                                                    </div>
+                                                 </div>
+                                            </AccordionTrigger>
+                                            
+                                            <AccordionContent className="px-0 pb-0 border-t border-border/20">
+                                                <div className="bg-secondary/5 px-4 pb-4 pt-2 space-y-3 max-h-[350px] overflow-y-auto">
+                                                    {item.batchItems.map((sub, i) => (
+                                                        <div 
+                                                            key={i} 
+                                                            className="flex gap-3 items-center border-b border-border/40 pb-3 last:border-0 last:pb-0 group/item cursor-pointer hover:bg-secondary/10 p-2 rounded-lg -mx-2 transition-colors"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                // Open detail view (Image Preview for now, or if user meant Dialog, I'll use Image Preview as 'Simple Publication' usually means just viewing it)
+                                                                if (sub.imageUrl) setSelectedImage(sub.imageUrl);
+                                                            }}
+                                                        >
+                                                            <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-secondary/20 shrink-0">
+                                                                <img src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover" />
+                                                            </div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <p className="text-sm font-semibold truncate group-hover/item:text-primary transition-colors">{sub.name}</p>
+                                                                <div className="flex items-center gap-2 mt-0.5">
+                                                                    {sub.price && <span className="text-xs font-bold text-foreground">${sub.price}</span>}
+                                                                    <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 bg-secondary rounded-sm uppercase tracking-tighter">{sub.condition}</span>
+                                                                </div>
+                                                                {sub.brand && <p className="text-[10px] text-muted-foreground truncate">{sub.brand}</p>}
+                                                            </div>
+                                                            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full shrink-0" onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleMessage(sub);
+                                                            }}><MessageCircle className="h-4 w-4" /></Button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                     </Accordion>
                                 </Card>
                              );
                         }
