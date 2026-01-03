@@ -856,17 +856,19 @@ export default function MercadoPage() {
 
                 {/* Recommendations Section */}
                 {recommendedItems.length > 0 && (
-                    <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
-                        <div className="flex items-center gap-2 mb-3 px-1">
+                    <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div className="flex items-center gap-2 mb-4">
                             <Tag className="h-4 w-4 text-primary" />
                             <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
                         </div>
-                        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x">
+                        
+                        {/* Carousel Container with Edge Bleed */}
+                        <div className="flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 md:-mx-8 md:px-8 scrollbar-hide snap-x snap-mandatory">
                             {recommendedItems.map((item) => (
                                 <div 
                                     key={item.id} 
-                                    className="min-w-[160px] w-[160px] snap-center bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group"
-                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
+                                    className="min-w-[200px] w-[200px] md:min-w-[240px] md:w-[240px] snap-start bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0"
+                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}?oficioId=${item.oficio.id}`)}
                                 >
                                     <div className="aspect-[4/5] relative bg-secondary/10">
                                         <img 
@@ -874,14 +876,17 @@ export default function MercadoPage() {
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />
                                         {item.price && (
-                                            <div className="absolute bottom-1 right-1 bg-black/60 backdrop-blur text-white text-[10px] px-1.5 py-0.5 rounded font-bold">
+                                            <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur text-white text-xs px-2 py-0.5 rounded-md font-bold shadow-sm">
                                                 ${item.price}
                                             </div>
                                         )}
                                     </div>
-                                    <div className="p-2">
-                                        <p className="font-semibold text-xs truncate">{item.name}</p>
-                                        <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.oficio.titulo}</p>
+                                    <div className="p-3">
+                                        <p className="font-semibold text-sm truncate">{item.name}</p>
+                                        <p className="text-xs text-muted-foreground truncate mt-1 flex items-center gap-1">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
+                                            {item.oficio.titulo}
+                                        </p>
                                     </div>
                                 </div>
                             ))}
