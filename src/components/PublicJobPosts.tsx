@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Briefcase, MapPin, Calendar, DollarSign } from "lucide-react";
+import { Briefcase, MapPin, Calendar, DollarSign, Bookmark } from "lucide-react";
 
 interface Vacante {
   id: number;
@@ -51,17 +51,51 @@ export function PublicJobPosts({ oficioId }: { oficioId: number }) {
     );
   }
 
+  const handleSave = async (vacanteId: number) => {
+      try {
+          const res = await fetch("/api/jobs/save", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ vacanteId }),
+          });
+          if (res.ok) {
+              const data = await res.json();
+              if (data.saved) {
+                  alert("Empleo guardado en tu lista."); 
+              } else {
+                  alert("Empleo eliminado de guardados.");
+              }
+              // Ideally update local state to reflect change icon
+          } else {
+              // Redirect to login if 401
+              if (res.status === 401) window.location.href = "/login";
+          }
+      } catch (error) {
+          console.error("Error saving job:", error);
+      }
+  };
+
   return (
     <div className="space-y-4">
       {vacantes.map((vacante) => (
         <Card key={vacante.id} className="overflow-hidden border-l-4 border-l-primary shadow-sm hover:shadow-md transition-all">
           <CardContent className="p-5">
             <div className="flex flex-col gap-3">
-               <div>
-                  <h4 className="font-bold text-lg text-primary">{vacante.titulo}</h4>
-                  <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                    <Calendar className="h-3 w-3" /> Publicado el {new Date(vacante.creadoEn).toLocaleDateString()}
-                  </p>
+               <div className="flex justify-between items-start">
+                  <div>
+                      <h4 className="font-bold text-lg text-primary">{vacante.titulo}</h4>
+                      <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                        <Calendar className="h-3 w-3" /> Publicado el {new Date(vacante.creadoEn).toLocaleDateString()}
+                      </p>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 text-muted-foreground hover:text-primary"
+                    onClick={() => handleSave(vacante.id)}
+                  >
+                    <Bookmark className="h-4 w-4" />
+                  </Button>
                </div>
                
                <p className="text-sm text-muted-foreground line-clamp-3">

@@ -62,6 +62,7 @@ model User {
   follows              Follow[]
   savedPosts           SavedPost[]
   savedItems           SavedCatalogItem[]
+  savedJobs            SavedVacante[]
   notifications        Notification[]
 }
 
@@ -265,6 +266,21 @@ model Vacante {
   oficioId      Int
   
   applications  JobApplication[]
+  savedBy       SavedVacante[]
+}
+ 
+model SavedVacante {
+  id        Int      @id @default(autoincrement())
+  
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  vacanteId Int
+  vacante   Vacante  @relation(fields: [vacanteId], references: [id])
+  
+  createdAt DateTime @default(now())
+
+  @@unique([userId, vacanteId])
 }
 
 model Post {

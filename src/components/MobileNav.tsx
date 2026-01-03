@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User, Search } from "lucide-react";
+import { Menu, LogOut, User, Search, Bookmark, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useSession, signOut } from "next-auth/react";
@@ -81,6 +82,32 @@ export function MobileNav() {
           <div className="border-t pt-4 space-y-4">
             {isLoggedIn && (
               <>
+                 {/* Saved Section Accordion */}
+                <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="item-1" className="border-none">
+                        <AccordionTrigger className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground hover:no-underline">
+                             <div className="flex items-center gap-2">
+                                <Bookmark className="h-4 w-4" /> Guardado
+                             </div>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                             <div className="flex flex-col pl-12 gap-2 text-sm text-muted-foreground">
+                                <Link href="/saved/posts" onClick={() => setOpen(false)} className="hover:text-foreground">Publicaciones</Link>
+                                <Link href="/saved/jobs" onClick={() => setOpen(false)} className="hover:text-foreground">Empleos</Link>
+                                <Link href="/saved/items" onClick={() => setOpen(false)} className="hover:text-foreground">Artículos</Link>
+                             </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+
+                <Link
+                  href="/following"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+                >
+                  <Users className="h-4 w-4" /> Mis Seguidos
+                </Link>
+
                 <Link
                   href="/profile"
                   onClick={() => setOpen(false)}
