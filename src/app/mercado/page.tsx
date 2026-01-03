@@ -869,7 +869,7 @@ export default function MercadoPage() {
                                 <div 
                                     key={item.id} 
                                     className="min-w-[200px] w-[200px] md:min-w-[240px] md:w-[240px] snap-start bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0"
-                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}?oficioId=${item.oficio.id}`)}
+                                    onClick={() => setSelectedItem(item)}
                                 >
                                     <div className="aspect-[4/5] relative bg-secondary/10">
                                         <img 
