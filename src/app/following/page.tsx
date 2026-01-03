@@ -48,7 +48,7 @@ export default async function FollowingPage() {
       ) : (
         <div className="space-y-3">
             {follows.map((follow) => (
-                <Link href={`/oficios/${follow.oficio.id}`} key={follow.id}>
+                <Link href={`/profile/${follow.oficio.ownerId}?oficioId=${follow.oficio.id}`} key={follow.id}>
                     <div className="flex items-center gap-4 p-3 border rounded-xl shadow-sm bg-card hover:bg-accent/50 transition-colors cursor-pointer">
                         <div className="h-12 w-12 rounded-full overflow-hidden bg-muted border">
                             {follow.oficio.logo ? (
