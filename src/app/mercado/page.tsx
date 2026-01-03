@@ -651,17 +651,17 @@ export default function MercadoPage() {
                                                      <div className="flex flex-col gap-3 pt-4">
                                                         <Button 
                                                             variant="outline" 
-                                                            className="w-full h-12 rounded-xl border-dashed border-2 border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all" 
+                                                            className="w-full h-10 rounded-full border-dashed border-2 border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all font-medium text-xs" 
                                                             onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}
                                                         >
-                                                            <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
+                                                            <Plus className="h-3.5 w-3.5 mr-2" /> Agregar Otro
                                                         </Button>
                                                         <Button 
-                                                            className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-bold text-base shadow-md hover:shadow-lg transition-all"
+                                                            className="w-full h-12 rounded-2xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-bold text-base shadow-lg hover:shadow-primary/25 hover:scale-[1.01] transition-all"
                                                             onClick={handlePublish}
                                                             disabled={isPublishing || !newItem.oficioId || !multipleItems.some(i => i.name)}
                                                         >
-                                                            {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
+                                                            {isPublishing ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
                                                             Publicar Todo ({multipleItems.length})
                                                         </Button>
                                                      </div>
