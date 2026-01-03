@@ -429,45 +429,59 @@ export default function MercadoPage() {
 
             {/* Detail View Dialog for Batch Items */}
             <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
-                <DialogContent className="max-w-md p-0 overflow-hidden bg-card border-none rounded-2xl">
+                <DialogContent className="sm:max-w-[360px] p-0 overflow-hidden bg-card border-none rounded-2xl shadow-2xl">
                     {selectedItem && (
                         <div className="flex flex-col">
-                            <div className="relative aspect-[4/5] bg-secondary/20">
+                            <div className="relative aspect-[4/3] bg-secondary/20 group">
                                 <img 
                                     src={selectedItem.imageUrl || "/placeholder.svg"} 
-                                    className="w-full h-full object-cover" 
+                                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" 
                                     alt={selectedItem.name} 
                                 />
                                 <div className="absolute top-2 left-2">
                                      {selectedItem.status === 'SOLD' ? (
-                                        <Badge variant="destructive" className="font-bold shadow-md">VENDIDO</Badge>
+                                        <Badge variant="destructive" className="font-bold shadow-sm h-5 text-[10px] px-2">VENDIDO</Badge>
                                     ) : (
-                                        <Badge variant="secondary" className="bg-green-500/90 text-white font-bold shadow-md backdrop-blur-sm">DISPONIBLE</Badge>
+                                        <Badge variant="secondary" className="bg-green-500/90 text-white font-bold shadow-sm backdrop-blur-sm h-5 text-[10px] px-2">DISPONIBLE</Badge>
                                     )}
                                 </div>
+                                <Button 
+                                    size="icon" 
+                                    variant="ghost" 
+                                    className="absolute top-2 right-2 h-7 w-7 bg-black/20 hover:bg-black/40 text-white rounded-full backdrop-blur-sm"
+                                    onClick={() => setSelectedItem(null)}
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
                             </div>
-                            <div className="p-5 space-y-4">
+                            <div className="p-4 space-y-3">
                                 <div>
-                                    <h2 className="text-xl font-bold leading-tight">{selectedItem.name}</h2>
-                                    {selectedItem.brand && <p className="text-sm text-muted-foreground mt-1">{selectedItem.brand}</p>}
+                                    <div className="flex justify-between items-start gap-2">
+                                        <h2 className="text-base font-bold leading-tight line-clamp-2">{selectedItem.name}</h2>
+                                        <div className="text-lg font-bold text-primary whitespace-nowrap">
+                                            ${selectedItem.price?.toLocaleString()}
+                                        </div>
+                                    </div>
+                                    {selectedItem.brand && <p className="text-xs text-muted-foreground mt-0.5">{selectedItem.brand}</p>}
                                 </div>
                                 
-                                <div className="flex items-center gap-3">
-                                    <div className="text-2xl font-bold text-primary">
-                                        ${selectedItem.price?.toLocaleString()}
-                                    </div>
-                                    <Badge variant="outline" className="text-xs uppercase">{selectedItem.condition}</Badge>
+                                <div className="flex items-center gap-2">
+                                    <Badge variant="outline" className="text-[10px] uppercase font-semibold h-5 px-1.5 border-primary/20 bg-primary/5 text-primary">
+                                        {selectedItem.condition}
+                                    </Badge>
                                 </div>
 
                                 {selectedItem.description && (
-                                    <div className="bg-secondary/10 p-3 rounded-xl text-sm text-muted-foreground leading-relaxed">
+                                    <div className="bg-secondary/10 p-2.5 rounded-lg text-xs text-muted-foreground leading-relaxed max-h-[100px] overflow-y-auto">
                                         {selectedItem.description}
                                     </div>
                                 )}
                                 
-                                <Button className="w-full rounded-full" onClick={() => handleMessage(selectedItem)}>
-                                    <MessageCircle className="mr-2 h-4 w-4" /> Enviar Mensaje
-                                </Button>
+                                <div className="pt-1">
+                                    <Button className="w-full rounded-xl h-9 text-xs font-semibold shadow-md" onClick={() => handleMessage(selectedItem)}>
+                                        <MessageCircle className="mr-2 h-3.5 w-3.5" /> Enviar Mensaje
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     )}
