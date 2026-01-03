@@ -863,12 +863,12 @@ export default function MercadoPage() {
                             <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
                         </div>
                         
-                        {/* Carousel Container with Edge Bleed */}
-                        <div className="flex gap-4 overflow-x-auto pb-6 -mx-4 px-4 md:-mx-8 md:px-8 scrollbar-hide snap-x snap-mandatory">
+                        {/* Carousel Container */}
+                        <div className="flex gap-4 overflow-x-auto pb-4 px-1 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
                             {recommendedItems.map((item) => (
                                 <div 
                                     key={item.id} 
-                                    className="min-w-[200px] w-[200px] md:min-w-[240px] md:w-[240px] snap-start bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0"
+                                    className="min-w-[180px] w-[180px] md:min-w-[220px] md:w-[220px] snap-start bg-card border border-border/40 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0"
                                     onClick={() => setSelectedItem(item)}
                                 >
                                     <div className="aspect-[4/5] relative bg-secondary/10">
