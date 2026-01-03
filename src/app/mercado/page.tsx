@@ -459,31 +459,38 @@ export default function MercadoPage() {
                                     <X className="h-4 w-4" />
                                 </Button>
                             </div>
-                            <div className="p-3 space-y-2.5">
-                                <div>
-                                    <div className="flex justify-between items-start gap-2">
-                                        <h2 className="text-base font-bold leading-tight line-clamp-2">{selectedItem.name}</h2>
-                                        <div className="text-lg font-bold text-primary whitespace-nowrap">
-                                            ${selectedItem.price?.toLocaleString()}
-                                        </div>
+                            <div className="p-3.5 flex flex-col gap-1.5">
+                                {/* Title and Price */}
+                                <div className="flex justify-between items-start gap-3">
+                                    <h2 className="text-base font-bold leading-snug text-foreground/90">{selectedItem.name}</h2>
+                                    <div className="text-base font-bold text-primary whitespace-nowrap leading-snug">
+                                        ${selectedItem.price?.toLocaleString()}
                                     </div>
-                                    {selectedItem.brand && <p className="text-xs text-muted-foreground mt-0.5">{selectedItem.brand}</p>}
                                 </div>
                                 
-                                <div className="flex items-center gap-2">
-                                    <Badge variant="outline" className="text-[10px] uppercase font-semibold h-5 px-1.5 border-primary/20 bg-primary/5 text-primary">
+                                {/* Brand and Condition Line */}
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground/80 -mt-0.5">
+                                    {selectedItem.brand && (
+                                        <>
+                                            <span className="font-medium">{selectedItem.brand}</span>
+                                            <span className="text-border">•</span>
+                                        </>
+                                    )}
+                                    <span className="uppercase text-[10px] font-semibold bg-secondary/50 px-1.5 py-0.5 rounded text-muted-foreground border border-border/20">
                                         {selectedItem.condition}
-                                    </Badge>
+                                    </span>
                                 </div>
 
+                                {/* Description */}
                                 {selectedItem.description && (
-                                    <div className="bg-secondary/10 p-2 rounded-lg text-xs text-muted-foreground leading-normal max-h-[80px] overflow-y-auto">
+                                    <div className="text-xs text-muted-foreground leading-relaxed mt-1">
                                         {selectedItem.description}
                                     </div>
                                 )}
                                 
-                                <div className="pt-0.5">
-                                    <Button className="w-full rounded-xl h-8 text-xs font-semibold shadow-md" onClick={() => handleMessage(selectedItem)}>
+                                {/* Action Button */}
+                                <div className="pt-2">
+                                    <Button className="w-full rounded-xl h-9 text-xs font-semibold shadow-sm bg-primary/90 hover:bg-primary" onClick={() => handleMessage(selectedItem)}>
                                         <MessageCircle className="mr-2 h-3.5 w-3.5" /> Enviar Mensaje
                                     </Button>
                                 </div>
