@@ -297,6 +297,18 @@ export default function MercadoPage() {
         }
     };
 
+    const handleDeleteBatch = async (items: MarketItem[]) => {
+        if (!confirm(`¿Estás seguro de que deseas eliminar toda la publicación (${items.length} artículos)?`)) return;
+        
+        try {
+            await Promise.all(items.map(i => fetch(`/api/mercado/items/${i.id}`, { method: "DELETE" })));
+            fetchItems();
+        } catch (error) {
+            console.error("Error deleting batch:", error);
+            alert("Error al eliminar algunos artículos.");
+        }
+    };
+
     const handleMessage = async (item: MarketItem) => {
         if (!session?.user?.email) {
             router.push("/login");
@@ -838,24 +850,45 @@ export default function MercadoPage() {
                                      <Accordion type="single" collapsible className="w-full h-full flex flex-col">
                                         <AccordionItem value="items" className="border-none flex-1 flex flex-col">
                                             <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch [&>svg]:hidden flex-1">
-                                                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10 w-full">
-                                                    <div className="grid grid-cols-2 h-full w-full">
-                                                        {item.batchItems.slice(0, 4).map((sub, i) => (
-                                                            <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
-                                                        ))}
-                                                    </div>
-                                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-opacity hover:bg-black/50 group-hover:backdrop-blur-[2px]">
-                                                        <div className="text-white text-center p-4">
-                                                            <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
-                                                                <Layers className="h-6 w-6 text-white" />
-                                                            </div>
-                                                            <span className="font-bold text-lg block drop-shadow-md">{item.batchItems.length} Artículos</span>
-                                                            <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
-                                                                Ver Colección
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                 </div>
+                                                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
+                                        {/* OWNER MENU for Batch */}
+                                        {session?.user?.email === item.oficio.owner.email && (
+                                            <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                                            <MoreVertical className="h-4 w-4" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                                        <DropdownMenuItem 
+                                                            onClick={() => handleDeleteBatch(item.batchItems!)} 
+                                                            className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
+                                                        >
+                                                            <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-2 h-full w-full">
+                                            {item.batchItems.slice(0, 4).map((sub, i) => (
+                                                <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
+                                            ))}
+                                        </div>
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-opacity hover:bg-black/50 group-hover:backdrop-blur-[2px]">
+                                            <div className="text-white text-center p-4">
+                                                <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
+                                                    <Layers className="h-6 w-6 text-white" />
+                                                </div>
+                                                <span className="font-bold text-lg block drop-shadow-md">{item.batchItems.length} Artículos</span>
+                                                <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
+                                                    Ver Colección
+                                                </div>
+                                            </div>
+                                        </div>
+                                     </div>
                                                  
                                                  <div className="px-4 py-3 text-left w-full bg-card z-20 relative">
                                                     <div className="flex flex-col w-full">
@@ -893,16 +926,66 @@ export default function MercadoPage() {
                                                                 </div>
                                                                 {sub.brand && <p className="text-[10px] text-muted-foreground truncate">{sub.brand}</p>}
                                                             </div>
-                                                            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full shrink-0" onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleMessage(sub);
-                                                            }}><MessageCircle className="h-4 w-4" /></Button>
+                                                            
+                                                            {/* Item Menu */}
+                                                            {session?.user?.email === item.oficio.owner.email && (
+                                                                <DropdownMenu>
+                                                                    <DropdownMenuTrigger asChild>
+                                                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                                            <MoreVertical className="h-3.5 w-3.5" />
+                                                                        </Button>
+                                                                    </DropdownMenuTrigger>
+                                                                    <DropdownMenuContent align="end" className="w-48 p-1 z-50">
+                                                                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleToggleStatus(sub); }}>
+                                                                            {sub.status === 'SOLD' ? 'Marcar Disponible' : 'Marcar Vendido'}
+                                                                        </DropdownMenuItem>
+                                                                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleEditItem(sub); }}>
+                                                                            Editar
+                                                                        </DropdownMenuItem>
+                                                                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDeleteItem(sub.id); }} className="text-red-600 focus:text-red-600">
+                                                                            Eliminar
+                                                                        </DropdownMenuItem>
+                                                                    </DropdownMenuContent>
+                                                                </DropdownMenu>
+                                                            )}
                                                         </div>
                                                     ))}
                                                 </div>
                                             </AccordionContent>
                                         </AccordionItem>
                                      </Accordion>
+                                     
+                                     {/* Footer with Profile & Message Button */}
+                                     <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5 z-20 relative">
+                                        <div className="w-full pt-3 space-y-2">
+                                            <div 
+                                                className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit mb-2" 
+                                                onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
+                                            >
+                                                <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
+                                                    {item.oficio.owner.image ? (
+                                                        <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
+                                                    ) : (
+                                                        <User className="h-3 w-3 text-primary/70" />
+                                                    )}
+                                                </div>
+                                                <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
+                                                    {item.oficio.titulo}
+                                                </span>
+                                            </div>
+                                            
+                                            <Button 
+                                                className="w-full rounded-full shadow-sm" 
+                                                size="sm"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleMessage(item); // Messages owner about the batch
+                                                }}
+                                            >
+                                                <MessageCircle className="mr-2 h-4 w-4" /> Mensaje
+                                            </Button>
+                                        </div>
+                                    </CardFooter>
                                 </Card>
                              );
                         }
