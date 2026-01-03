@@ -436,8 +436,8 @@ export default function MercadoPage() {
             <div className="flex flex-col md:flex-row justify-between items-end md:items-center mb-6 gap-4 border-b pb-4">
                 <div className="flex items-center justify-between w-full">
                     <div>
-                        <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
-                            <ShoppingBag className="h-8 w-8 text-primary" /> Mi Mercadito
+                        <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 whitespace-nowrap">
+                            <ShoppingBag className="h-6 w-6 text-primary" /> Mi Mercadito
                         </h1>
                     </div>
 
@@ -455,18 +455,21 @@ export default function MercadoPage() {
                                     
                                     {!hasAnyMercadoProfile ? (
                                         <div className="py-6 text-center space-y-4">
-                                            <div className="bg-red-50 text-red-600 p-4 rounded-xl border border-red-100">
-                                                <p className="font-semibold">⚠️ Perfil Requerido</p>
-                                                <p className="text-sm mt-1">
-                                                    Para publicar en esta sección, necesitas tener un perfil de tipo <strong>"Mi Mercadito"</strong>.
-                                                </p>
+                                            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                                <ShoppingBag className="h-8 w-8 text-red-600" />
                                             </div>
-                                            <Button onClick={() => router.push('/profile')} variant="outline">
-                                                Gestionar mis Perfiles
-                                            </Button>
+                                            <h3 className="font-semibold text-lg">No tienes un perfil de "Mi Mercadito"</h3>
+                                            <p className="text-muted-foreground text-sm max-w-[280px] mx-auto">
+                                                Para publicar artículos, necesitas un perfil profesional con la categoría "Mi Mercadito" o "Mercado".
+                                            </p>
+                                            <div className="pt-2">
+                                                <Button onClick={() => router.push('/profile/complete')} className="bg-primary text-white">
+                                                    Crear Perfil de Venta
+                                                </Button>
+                                            </div>
                                         </div>
                                     ) : (
-                                        <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto px-2">
+                                        <div className="max-h-[80vh] overflow-y-auto pr-1">
                                             
                                             {/* 1. SELECTION SCREEN */}
                                             {!editingId && !publishType && (
@@ -764,7 +767,7 @@ export default function MercadoPage() {
                     )}
                 </div>
 
-                <div className="flex flex-1 max-w-md w-full md:mx-4">
+                <div className="flex flex-1 max-w-md w-full md:mx-4 items-center gap-2">
                     <div className="relative w-full">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
@@ -774,6 +777,9 @@ export default function MercadoPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
+                    <Button size="icon" variant="default" className="shrink-0 h-9 w-9 shadow-sm" onClick={() => fetchItems()}>
+                        <Search className="h-4 w-4" />
+                    </Button>
                 </div>
 
                 {/* Recommendations Section */}
