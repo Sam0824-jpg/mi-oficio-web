@@ -12,7 +12,9 @@ interface ImageUploadProps {
   onRemove: (url: string) => void;
   disabled?: boolean;
   maxFiles?: number;
-  className?: string;
+  className?: string; // Applied to PREVIEW containers
+  buttonClassName?: string; // Applied to BUTTON trigger
+  layout?: "horizontal" | "vertical";
   onUploadStart?: () => void;
   onUploadEnd?: () => void;
 }
@@ -24,6 +26,8 @@ export default function ImageUpload({
   disabled,
   maxFiles = 1,
   className,
+  buttonClassName,
+  layout = "horizontal",
   onUploadStart,
   onUploadEnd
 }: ImageUploadProps) {
@@ -146,7 +150,7 @@ export default function ImageUpload({
                 disabled={disabled || isUploading}
                 variant="secondary"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full md:w-auto"
+                className={cn("w-full md:w-auto", buttonClassName, layout === "vertical" && "h-auto py-3")}
             >
                 {isUploading ? (
                     <>
@@ -154,10 +158,10 @@ export default function ImageUpload({
                         Subiendo...
                     </>
                 ) : (
-                    <>
-                        <Upload className="h-4 w-4 mr-2" />
-                        Subir Imagen
-                    </>
+                    <div className={cn("flex items-center", layout === "vertical" ? "flex-col gap-1" : "flex-row gap-2")}>
+                        <Upload className="h-4 w-4" />
+                        <span className={layout === "vertical" ? "text-[10px]" : ""}>Subir Imagen</span>
+                    </div>
                 )}
             </Button>
         </div>

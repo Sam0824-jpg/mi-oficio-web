@@ -569,9 +569,10 @@ export default function MercadoPage() {
                                                                                 setMultipleItems(newItems);
                                                                             }}
                                                                             maxFiles={1}
+                                                                            layout="vertical"
                                                                             className="w-24 h-24 rounded-lg object-cover border-border/50 shadow-sm"
+                                                                            buttonClassName="w-24 h-24 rounded-lg border-2 border-dashed bg-secondary/10 hover:bg-secondary/20"
                                                                         />
-                                                                        <span className="text-[10px] text-muted-foreground text-center mt-1 w-full block">Imagen</span>
                                                                     </div>
 
                                                                     {/* Right Column: Inputs */}
