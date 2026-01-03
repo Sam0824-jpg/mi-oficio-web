@@ -3,24 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { 
-    Loader2, 
-    Plus, 
-    Trash, 
-    MessageCircle, 
-    MapPin, 
-    Search,
-    ShoppingBag, 
-    Tag,
-    X, 
-    MoreVertical, 
-    Pencil, 
-    CheckCircle2, 
-    DollarSign,
-    Layers,
-    XCircle,
-    User
-} from "lucide-react";
+import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -83,7 +66,7 @@ export default function MercadoPage() {
     // Form State
     const [editingId, setEditingId] = useState<number | null>(null);
     const [publishType, setPublishType] = useState<'single' | 'multiple' | null>(null);
-
+    const [selectedItem, setSelectedItem] = useState<MarketItem | null>(null); // For detail view of sub-items
     const [newItem, setNewItem] = useState({
         name: "",
         description: "",
@@ -93,9 +76,7 @@ export default function MercadoPage() {
         oficioId: ""
     });
 
-    const [multipleItems, setMultipleItems] = useState<any[]>([
-        { name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }
-    ]);
+    const [multipleItems, setMultipleItems] = useState<{name: string, brand: string, description: string, price: string, imageUrl: string, condition: string}[]>([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
     
     // View State
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -406,7 +387,7 @@ export default function MercadoPage() {
         if (!open) {
             setEditingId(null);
             setPublishType(null);
-            setMultipleItems([{ name: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+            setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
             setNewItem({
                 name: "",
                 description: "",
@@ -443,6 +424,53 @@ export default function MercadoPage() {
                             <X className="h-6 w-6" />
                         </button>
                     </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Detail View Dialog for Batch Items */}
+            <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
+                <DialogContent className="max-w-md p-0 overflow-hidden bg-card border-none rounded-2xl">
+                    {selectedItem && (
+                        <div className="flex flex-col">
+                            <div className="relative aspect-[4/5] bg-secondary/20">
+                                <img 
+                                    src={selectedItem.imageUrl || "/placeholder.svg"} 
+                                    className="w-full h-full object-cover" 
+                                    alt={selectedItem.name} 
+                                />
+                                <div className="absolute top-2 left-2">
+                                     {selectedItem.status === 'SOLD' ? (
+                                        <Badge variant="destructive" className="font-bold shadow-md">VENDIDO</Badge>
+                                    ) : (
+                                        <Badge variant="secondary" className="bg-green-500/90 text-white font-bold shadow-md backdrop-blur-sm">DISPONIBLE</Badge>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="p-5 space-y-4">
+                                <div>
+                                    <h2 className="text-xl font-bold leading-tight">{selectedItem.name}</h2>
+                                    {selectedItem.brand && <p className="text-sm text-muted-foreground mt-1">{selectedItem.brand}</p>}
+                                </div>
+                                
+                                <div className="flex items-center gap-3">
+                                    <div className="text-2xl font-bold text-primary">
+                                        ${selectedItem.price?.toLocaleString()}
+                                    </div>
+                                    <Badge variant="outline" className="text-xs uppercase">{selectedItem.condition}</Badge>
+                                </div>
+
+                                {selectedItem.description && (
+                                    <div className="bg-secondary/10 p-3 rounded-xl text-sm text-muted-foreground leading-relaxed">
+                                        {selectedItem.description}
+                                    </div>
+                                )}
+                                
+                                <Button className="w-full rounded-full" onClick={() => handleMessage(selectedItem)}>
+                                    <MessageCircle className="mr-2 h-4 w-4" /> Enviar Mensaje
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
 
@@ -665,7 +693,7 @@ export default function MercadoPage() {
                                                         <Button 
                                                             variant="ghost" 
                                                             className="w-full h-10 rounded-full bg-secondary/10 hover:bg-secondary/20 text-muted-foreground hover:text-foreground transition-all font-medium text-xs border border-transparent hover:border-border/40" 
-                                                            onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}
+                                                            onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }])}
                                                         >
                                                             <Plus className="h-3.5 w-3.5 mr-2" /> Agregar otro artículo
                                                         </Button>
@@ -847,9 +875,9 @@ export default function MercadoPage() {
                         if (item.batchItems) {
                              return (
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-1 ring-border/20">
-                                     <Accordion type="single" collapsible className="w-full h-full flex flex-col">
+                                     <Accordion type="single" collapsible className="w-full h-full flex flex-col group/accordion">
                                         <AccordionItem value="items" className="border-none flex-1 flex flex-col">
-                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1">
+                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1 [&>svg]:hidden">
                                                  <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
                                         {/* OWNER MENU for Batch */}
                                             <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
@@ -897,8 +925,11 @@ export default function MercadoPage() {
                                                  <div className="px-4 py-3 text-left w-full bg-card z-20 relative">
                                                     <div className="flex flex-col w-full">
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
-                                                            <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems.length}</Badge>
+                                                            <div className="flex items-center gap-2">
+                                                                <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
+                                                                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems.length}</Badge>
+                                                            </div>
+                                                            <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0 transition-transform duration-200 group-data-[state=open]/accordion:rotate-180" />
                                                         </div>
                                                         <p className="text-xs text-muted-foreground truncate w-full">
                                                             {item.batchItems.map(i => i.name).join(", ")}
@@ -915,8 +946,7 @@ export default function MercadoPage() {
                                                             className="flex gap-3 items-center border-b border-border/40 pb-3 last:border-0 last:pb-0 group/item cursor-pointer hover:bg-secondary/10 p-2 rounded-lg -mx-2 transition-colors"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                // Open detail view (Image Preview for now, or if user meant Dialog, I'll use Image Preview as 'Simple Publication' usually means just viewing it)
-                                                                if (sub.imageUrl) setSelectedImage(sub.imageUrl);
+                                                                setSelectedItem(sub);
                                                             }}
                                                         >
                                                             <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-secondary/20 shrink-0">
@@ -928,8 +958,10 @@ export default function MercadoPage() {
                                                                     {sub.price && <span className="text-xs font-bold text-foreground">${sub.price}</span>}
                                                                     <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 bg-secondary rounded-sm uppercase tracking-tighter">{sub.condition}</span>
                                                                     {/* Availability Status */}
-                                                                    {sub.status === 'SOLD' && (
+                                                                    {sub.status === 'SOLD' ? (
                                                                         <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 rounded-sm px-1.5 py-0.5">Vendido</span>
+                                                                    ) : (
+                                                                        <span className="text-[10px] font-bold text-green-600 bg-green-50 border border-green-100 rounded-sm px-1.5 py-0.5">Disponible</span>
                                                                     )}
                                                                 </div>
                                                                 {sub.brand && <p className="text-[10px] text-muted-foreground truncate">{sub.brand}</p>}
