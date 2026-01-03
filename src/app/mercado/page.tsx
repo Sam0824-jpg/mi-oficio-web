@@ -858,13 +858,13 @@ export default function MercadoPage() {
                 {/* Recommendations Section */}
                 {recommendedItems.length > 0 && (
                     <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
-                        <div className="flex items-center gap-2 mb-4">
+                        <div className="flex items-center gap-2 mb-4 pl-3">
                             <Tag className="h-4 w-4 text-primary" />
                             <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
                         </div>
                         
                         {/* Carousel Container */}
-                        <div className="flex gap-4 overflow-x-auto pb-4 px-1 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
+                        <div className="flex gap-4 overflow-x-auto pb-4 pl-3 pr-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
                             {recommendedItems.map((item) => (
                                 <div 
                                     key={item.id} 
