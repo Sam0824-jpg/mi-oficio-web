@@ -472,28 +472,32 @@ export default function MercadoPage() {
                                                 <div className="py-2 space-y-6 animate-in slide-in-from-bottom-4 duration-300">
                                                     <div className="grid grid-cols-2 gap-4">
                                                         <div 
-                                                            className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                            className="bg-card border border-border/40 shadow-sm hover:shadow-lg hover:border-primary/40 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-4 transition-all duration-300 hover:-translate-y-1 group"
                                                             onClick={() => setPublishType('single')}
                                                         >
-                                                            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                                                                <Tag className="h-6 w-6 text-primary" />
+                                                            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center group-hover:scale-110 group-hover:from-primary/20 group-hover:to-primary/10 transition-all duration-300 shadow-inner">
+                                                                <Tag className="h-7 w-7 text-primary group-hover:rotate-12 transition-transform duration-300" />
                                                             </div>
-                                                            <div className="text-center">
-                                                                <h3 className="font-bold text-foreground">Simple</h3>
-                                                                <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Un solo producto (lo clásico).</p>
+                                                            <div className="text-center space-y-1">
+                                                                <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors">Simple</h3>
+                                                                <p className="text-[11px] text-muted-foreground leading-tight px-1 group-hover:text-foreground/80 transition-colors">
+                                                                    Un solo producto. Ideal para ventas individuales.
+                                                                </p>
                                                             </div>
                                                         </div>
                                                         
                                                         <div 
-                                                            className="border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/10 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all group"
+                                                            className="bg-card border border-border/40 shadow-sm hover:shadow-lg hover:border-primary/40 cursor-pointer rounded-xl p-6 flex flex-col items-center justify-center gap-4 transition-all duration-300 hover:-translate-y-1 group"
                                                             onClick={() => setPublishType('multiple')}
                                                         >
-                                                            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                                                                <Layers className="h-6 w-6 text-primary" />
+                                                            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center group-hover:scale-110 group-hover:from-primary/20 group-hover:to-primary/10 transition-all duration-300 shadow-inner">
+                                                                <Layers className="h-7 w-7 text-primary group-hover:-rotate-3 transition-transform duration-300" />
                                                             </div>
-                                                            <div className="text-center">
-                                                                <h3 className="font-bold text-foreground">Múltiple</h3>
-                                                                <p className="text-xs text-muted-foreground mt-1 px-1 leading-tight">Varios productos agrupados.</p>
+                                                            <div className="text-center space-y-1">
+                                                                <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors">Múltiple</h3>
+                                                                <p className="text-[11px] text-muted-foreground leading-tight px-1 group-hover:text-foreground/80 transition-colors">
+                                                                    Varios productos agrupados en una colección.
+                                                                </p>
                                                             </div>
                                                         </div>
                                                     </div>
