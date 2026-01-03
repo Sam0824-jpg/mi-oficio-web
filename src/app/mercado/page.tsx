@@ -850,21 +850,21 @@ export default function MercadoPage() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <Button size="icon" variant="default" className="shrink-0 h-9 w-9 shadow-sm" onClick={() => fetchItems()}>
-                        <Search className="h-4 w-4" />
+                    <Button variant="default" className="shrink-0 h-9 shadow-sm px-4" onClick={() => fetchItems()}>
+                        <Search className="h-4 w-4 mr-2" /> Buscar
                     </Button>
                 </div>
 
                 {/* Recommendations Section */}
                 {recommendedItems.length > 0 && (
                     <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
-                        <div className="flex items-center gap-2 mb-3 pl-3">
+                        <div className="flex items-center gap-2 mb-3">
                             <Tag className="h-4 w-4 text-primary" />
                             <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
                         </div>
                         
                         {/* Carousel Container */}
-                        <div className="flex gap-3 overflow-x-auto pb-4 pl-3 pr-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
+                        <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
                             {recommendedItems.map((item) => (
                                 <div 
                                     key={item.id} 
