@@ -647,17 +647,18 @@ export default function MercadoPage() {
                                                         ))}
                                                      </div>
                                                      
-                                                     <div className="flex gap-2">
-                                                        <Button variant="outline" className="flex-1 border-dashed" onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}>
-                                                            <Plus className="h-4 w-4 mr-2" /> Agregar Otro
+                                                     <div className="flex flex-col gap-3 pt-4">
+                                                        <Button variant="outline" className="w-full border-dashed border-primary/20 hover:bg-primary/5 hover:border-primary/50 text-foreground" onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}>
+                                                            <Plus className="h-4 w-4 mr-2" /> Agregar Otro Artículo
                                                         </Button>
                                                         <Button 
-                                                            className="flex-1 bg-primary text-primary-foreground font-bold shadow-md hover:shadow-lg transition-all"
+                                                            className="w-full h-11 bg-primary text-primary-foreground font-bold text-base shadow-md hover:shadow-lg transition-all"
                                                             onClick={handlePublish}
                                                             disabled={isPublishing || !newItem.oficioId || !multipleItems.some(i => i.name)}
                                                         >
-                                                            {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                                                            Publicar Todo
+                                                            {isPublishing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-5 w-5 mr-2" />}
+                                                            Publicar Todo ({multipleItems.length})
+
                                                         </Button>
                                                      </div>
                                                 </div>
