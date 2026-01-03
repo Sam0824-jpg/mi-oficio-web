@@ -447,6 +447,11 @@ export default function MercadoPage() {
                                         <Badge variant="secondary" className="bg-green-500/90 text-white font-bold shadow-sm backdrop-blur-sm h-5 text-[10px] px-2">DISPONIBLE</Badge>
                                     )}
                                 </div>
+                                <div className="absolute bottom-2 right-2 pointer-events-none">
+                                    <Badge variant="secondary" className="text-[10px] uppercase font-bold h-5 px-2 bg-white/90 backdrop-blur-md shadow-sm border border-black/5 text-foreground/80 tracking-wide rounded-md">
+                                        {selectedItem.condition}
+                                    </Badge>
+                                </div>
                                 <Button 
                                     size="icon" 
                                     variant="ghost" 
@@ -460,30 +465,26 @@ export default function MercadoPage() {
                                 </Button>
                             </div>
                             <div className="p-3.5 flex flex-col gap-1.5">
-                                {/* Title and Price */}
+                                {/* Title, Brand, Price */}
                                 <div className="flex justify-between items-start gap-3">
-                                    <h2 className="text-base font-bold leading-snug text-foreground/90">{selectedItem.name}</h2>
+                                    <div className="flex flex-col">
+                                        <h2 className="text-base font-bold leading-snug text-foreground/90">
+                                            {selectedItem.name} 
+                                            {selectedItem.brand && (
+                                                <span className="text-sm font-medium text-muted-foreground ml-1.5">
+                                                    {selectedItem.brand}
+                                                </span>
+                                            )}
+                                        </h2>
+                                    </div>
                                     <div className="text-base font-bold text-primary whitespace-nowrap leading-snug">
                                         ${selectedItem.price?.toLocaleString()}
                                     </div>
                                 </div>
-                                
-                                {/* Brand and Condition Line */}
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground/80 -mt-0.5">
-                                    {selectedItem.brand && (
-                                        <>
-                                            <span className="font-medium">{selectedItem.brand}</span>
-                                            <span className="text-border">•</span>
-                                        </>
-                                    )}
-                                    <span className="uppercase text-[10px] font-semibold bg-secondary/50 px-1.5 py-0.5 rounded text-muted-foreground border border-border/20">
-                                        {selectedItem.condition}
-                                    </span>
-                                </div>
 
                                 {/* Description */}
                                 {selectedItem.description && (
-                                    <div className="text-xs text-muted-foreground leading-relaxed mt-1">
+                                    <div className="text-xs text-muted-foreground leading-relaxed">
                                         {selectedItem.description}
                                     </div>
                                 )}
