@@ -527,20 +527,31 @@ export default function MercadoPage() {
     
                                                      <div className="space-y-4">
                                                         {multipleItems.map((item, idx) => (
-                                                            <div key={idx} className="border rounded-lg p-3 space-y-3 bg-secondary/5 shadow-sm relative group">
-                                                                <div className="absolute top-2 right-2 flex gap-1">
+                                                            <div key={idx} className="bg-card border border-border/40 rounded-xl p-4 shadow-sm relative group space-y-3 hover:shadow-md transition-all">
+                                                                <div className="flex justify-between items-center border-b border-border/30 pb-2 mb-2">
+                                                                    <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                                                                        <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px]">#{idx + 1}</span>
+                                                                        ARTÍCULO
+                                                                    </div>
                                                                     {multipleItems.length > 1 && (
-                                                                        <Button size="icon" variant="ghost" className="h-6 w-6 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
-                                                                            const newItems = [...multipleItems];
-                                                                            newItems.splice(idx, 1);
-                                                                            setMultipleItems(newItems);
-                                                                        }}><Trash className="h-3 w-3"/></Button>
+                                                                        <Button 
+                                                                            size="icon" 
+                                                                            variant="ghost" 
+                                                                            className="h-6 w-6 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full" 
+                                                                            onClick={() => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems.splice(idx, 1);
+                                                                                setMultipleItems(newItems);
+                                                                            }}
+                                                                        >
+                                                                            <X className="h-3.5 w-3.5"/>
+                                                                        </Button>
                                                                     )}
                                                                 </div>
-                                                                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Artículo #{idx + 1}</div>
                                                                 
-                                                                <div className="flex gap-3">
-                                                                    <div className="w-20 shrink-0">
+                                                                <div className="grid grid-cols-[80px_1fr] gap-4">
+                                                                    {/* Left Column: Image */}
+                                                                    <div className="w-20">
                                                                         <ImageUpload 
                                                                             value={item.imageUrl ? [item.imageUrl] : []} 
                                                                             onChange={(urls) => {
@@ -554,25 +565,30 @@ export default function MercadoPage() {
                                                                                 setMultipleItems(newItems);
                                                                             }}
                                                                             maxFiles={1}
+                                                                            className="w-full h-20 rounded-lg object-cover border-border/50"
                                                                         />
                                                                     </div>
-                                                                    <div className="flex-1 space-y-2">
+
+                                                                    {/* Right Column: Inputs */}
+                                                                    <div className="space-y-3">
                                                                         <Input 
                                                                             placeholder="Nombre del producto" 
-                                                                            className="h-8 text-sm font-semibold"
+                                                                            className="h-9 text-sm font-semibold bg-secondary/5 border-border/50 focus:bg-background"
                                                                             value={item.name} 
                                                                             onChange={e => {
                                                                                 const newItems = [...multipleItems];
                                                                                 newItems[idx].name = e.target.value;
                                                                                 setMultipleItems(newItems);
-                                                                        }} />
-                                                                        <div className="flex gap-2">
-                                                                             <div className="relative flex-1">
-                                                                                <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+                                                                            }} 
+                                                                        />
+
+                                                                        <div className="grid grid-cols-2 gap-3">
+                                                                             <div className="relative">
+                                                                                <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                                                                                 <Input 
                                                                                     type="number" 
                                                                                     placeholder="Precio" 
-                                                                                    className="pl-6 h-8 text-sm"
+                                                                                    className="pl-8 h-9 text-sm bg-secondary/5 border-border/50 focus:bg-background"
                                                                                     value={item.price} 
                                                                                     onChange={e => {
                                                                                         const newItems = [...multipleItems];
@@ -588,8 +604,8 @@ export default function MercadoPage() {
                                                                                         setMultipleItems(newItems);
                                                                                 }}
                                                                             >
-                                                                                <SelectTrigger className="h-8 w-[100px] text-xs">
-                                                                                    <SelectValue placeholder="Est." />
+                                                                                <SelectTrigger className="h-9 text-xs bg-secondary/5 border-border/50">
+                                                                                    <SelectValue placeholder="Estado" />
                                                                                 </SelectTrigger>
                                                                                 <SelectContent>
                                                                                     <SelectItem value="Nuevo">Nuevo</SelectItem>
@@ -600,9 +616,10 @@ export default function MercadoPage() {
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                 <Textarea 
+
+                                                                <Textarea 
                                                                     placeholder="Descripción (opcional)" 
-                                                                    className="h-12 min-h-[48px] text-xs resize-none" 
+                                                                    className="h-16 min-h-[64px] text-xs resize-none bg-secondary/5 border-border/50 focus:bg-background" 
                                                                     value={item.description} 
                                                                     onChange={e => {
                                                                         const newItems = [...multipleItems];
@@ -723,7 +740,7 @@ export default function MercadoPage() {
                     )}
                     
                     <p className="text-muted-foreground mt-1">
-                        Compra y venta de artículos por profesionales.
+
                     </p>
                 </div>
 
