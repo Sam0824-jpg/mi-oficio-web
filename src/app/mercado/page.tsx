@@ -857,43 +857,37 @@ export default function MercadoPage() {
 
                 {/* Recommendations Section */}
                 {recommendedItems.length > 0 && (
-                    <div className="mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
-                        <div className="flex items-center justify-center gap-2 mb-6">
-                            <div className="h-px bg-border flex-1 max-w-[100px] hidden sm:block"></div>
-                            <h2 className="font-bold text-lg text-foreground/80 tracking-tight text-center">
-                                Recomendado para ti
-                            </h2>
-                            <div className="h-px bg-border flex-1 max-w-[100px] hidden sm:block"></div>
+                    <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
+                        <div className="flex items-center gap-2 mb-3 pl-3">
+                            <Tag className="h-4 w-4 text-primary" />
+                            <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
                         </div>
                         
                         {/* Carousel Container */}
-                        <div className="flex gap-4 overflow-x-auto pb-6 px-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x justify-start md:justify-center">
+                        <div className="flex gap-3 overflow-x-auto pb-4 pl-3 pr-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
                             {recommendedItems.map((item) => (
                                 <div 
                                     key={item.id} 
-                                    className="min-w-[180px] w-[180px] md:min-w-[220px] md:w-[220px] snap-center bg-card rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group shrink-0 ring-1 ring-border/10"
+                                    className="min-w-[140px] w-[140px] md:min-w-[160px] md:w-[160px] snap-start bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0 border border-border/40"
                                     onClick={() => setSelectedItem(item)}
                                 >
-                                    <div className="aspect-[4/5] relative bg-secondary/5 group-hover:bg-secondary/10 transition-colors">
+                                    <div className="aspect-[4/5] relative bg-secondary/5">
                                         <img 
                                             src={item.imageUrl || "/placeholder.svg"} 
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />
                                         {item.price && (
-                                            <div className="absolute bottom-2 right-2 bg-black/40 backdrop-blur-md text-white text-xs px-2 py-0.5 rounded-lg font-bold shadow-sm border border-white/10">
+                                            <div className="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-sm text-white text-[10px] px-1.5 py-0.5 rounded font-bold shadow-sm">
                                                 ${item.price}
                                             </div>
                                         )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                                     </div>
-                                    <div className="p-4">
-                                        <p className="font-bold text-sm truncate text-foreground/90">{item.name}</p>
-                                        <div className="flex items-center gap-1.5 mt-1.5">
-                                             <div className="w-5 h-5 rounded-full overflow-hidden shrink-0 border border-border/20">
-                                                <img src={item.oficio.owner.image || "/placeholder-user.png"} alt={item.oficio.owner.name} className="w-full h-full object-cover" />
-                                            </div>
-                                            <p className="text-[11px] text-muted-foreground truncate font-medium">{item.oficio.titulo}</p>
-                                        </div>
+                                    <div className="p-2.5">
+                                        <p className="font-semibold text-xs truncate leading-tight">{item.name}</p>
+                                        <p className="text-[10px] text-muted-foreground truncate mt-1 flex items-center gap-1">
+                                            <span className="w-1 h-1 rounded-full bg-primary/50"></span>
+                                            {item.oficio.titulo}
+                                        </p>
                                     </div>
                                 </div>
                             ))}
