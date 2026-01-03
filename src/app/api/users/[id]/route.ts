@@ -56,7 +56,20 @@ export async function GET(
 
     // Estructurar la respuesta
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let oficio: any = user.oficios.length > 0 ? { ...user.oficios[0] } : null;
+    const url = new URL(req.url);
+    const oficioIdParam = url.searchParams.get("oficioId");
+    
+    let oficio: any = null;
+    if (user.oficios.length > 0) {
+        if (oficioIdParam) {
+            oficio = user.oficios.find(o => o.id === parseInt(oficioIdParam)) || user.oficios[0];
+        } else {
+            oficio = user.oficios[0];
+        }
+        
+        // Clone to avoid mutation issues if any
+        if (oficio) oficio = { ...oficio };
+    }
 
     // Obtener contadores si existe el oficio
     if (oficio) {

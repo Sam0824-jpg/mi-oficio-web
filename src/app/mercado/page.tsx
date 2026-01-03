@@ -849,10 +849,9 @@ export default function MercadoPage() {
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-1 ring-border/20">
                                      <Accordion type="single" collapsible className="w-full h-full flex flex-col">
                                         <AccordionItem value="items" className="border-none flex-1 flex flex-col">
-                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch [&>svg]:hidden flex-1">
+                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1">
                                                  <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
                                         {/* OWNER MENU for Batch */}
-                                        {session?.user?.email === item.oficio.owner.email && (
                                             <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -862,7 +861,13 @@ export default function MercadoPage() {
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
                                                         <DropdownMenuItem 
-                                                            onClick={() => handleDeleteBatch(item.batchItems!)} 
+                                                            onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
+                                                            className="p-2.5 cursor-pointer rounded-lg mb-1"
+                                                        >
+                                                            <Pencil className="mr-2 h-4 w-4 text-muted-foreground" /> Editar Publicación
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem 
+                                                            onClick={(e) => { e.stopPropagation(); handleDeleteBatch(item.batchItems!); }} 
                                                             className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
                                                         >
                                                             <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
@@ -870,7 +875,6 @@ export default function MercadoPage() {
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </div>
-                                        )}
 
                                         <div className="grid grid-cols-2 h-full w-full">
                                             {item.batchItems.slice(0, 4).map((sub, i) => (
@@ -923,6 +927,10 @@ export default function MercadoPage() {
                                                                 <div className="flex items-center gap-2 mt-0.5">
                                                                     {sub.price && <span className="text-xs font-bold text-foreground">${sub.price}</span>}
                                                                     <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 bg-secondary rounded-sm uppercase tracking-tighter">{sub.condition}</span>
+                                                                    {/* Availability Status */}
+                                                                    {sub.status === 'SOLD' && (
+                                                                        <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 rounded-sm px-1.5 py-0.5">Vendido</span>
+                                                                    )}
                                                                 </div>
                                                                 {sub.brand && <p className="text-[10px] text-muted-foreground truncate">{sub.brand}</p>}
                                                             </div>
@@ -960,7 +968,7 @@ export default function MercadoPage() {
                                         <div className="w-full pt-3 space-y-2">
                                             <div 
                                                 className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit mb-2" 
-                                                onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
+                                                onClick={() => router.push(`/profile/${item.oficio.owner.id}?oficioId=${item.oficio.id}`)}
                                             >
                                                 <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
                                                     {item.oficio.owner.image ? (
@@ -974,16 +982,24 @@ export default function MercadoPage() {
                                                 </span>
                                             </div>
                                             
-                                            <Button 
-                                                className="w-full rounded-full shadow-sm" 
-                                                size="sm"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleMessage(item); // Messages owner about the batch
-                                                }}
-                                            >
-                                                <MessageCircle className="mr-2 h-4 w-4" /> Mensaje
-                                            </Button>
+                                            <div className="flex gap-2">
+                                                <Button 
+                                                    className="flex-1 rounded-full shadow-sm h-8" 
+                                                    size="sm"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleMessage(item); // Messages owner about the batch
+                                                    }}
+                                                >
+                                                    <MessageCircle className="mr-2 h-3.5 w-3.5" /> Mensaje
+                                                </Button>
+                                                <div onClick={(e) => e.stopPropagation()}>
+                                                    <SubscribeButton oficioId={item.oficio.id} />
+                                                </div>
+                                                <div onClick={(e) => e.stopPropagation()}>
+                                                     <PostLikeButton id={item.id} type="item" initialIsSaved={!!item.savedBy?.length} />
+                                                </div>
+                                            </div>
                                         </div>
                                     </CardFooter>
                                 </Card>

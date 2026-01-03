@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useSession, getSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,6 +66,7 @@ interface OficioProfile {
 
 export default function PublicProfilePage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { data: session, status } = useSession();
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -109,7 +110,12 @@ export default function PublicProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch(`/api/users/${params.id}`);
+        const oficioId = searchParams.get('oficioId');
+        const url = oficioId 
+            ? `/api/users/${params.id}?oficioId=${oficioId}` 
+            : `/api/users/${params.id}`;
+        
+        const res = await fetch(url);
         
         if (res.ok) {
           const data = await res.json();
@@ -129,7 +135,7 @@ export default function PublicProfilePage() {
     if (params.id) {
       fetchProfile();
     }
-  }, [params.id]);
+  }, [params.id, searchParams]);
 
   if (loading) {
     return (
