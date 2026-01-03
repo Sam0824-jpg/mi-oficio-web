@@ -571,7 +571,7 @@ export default function MercadoPage() {
                                                                             maxFiles={1}
                                                                             layout="vertical"
                                                                             className="w-24 h-24 rounded-2xl object-cover border border-border/50 shadow-sm"
-                                                                            buttonClassName="w-24 h-24 rounded-2xl border-2 border-dashed border-muted-foreground/20 bg-muted/5 hover:bg-primary/5 hover:border-primary/50 transition-all group-hover:border-primary/30"
+                                                                            buttonClassName="w-24 h-24 rounded-2xl border border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/20 text-muted-foreground transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]"
                                                                         />
                                                                     </div>
 
@@ -650,14 +650,14 @@ export default function MercadoPage() {
                                                      
                                                      <div className="flex flex-col gap-3 pt-4">
                                                         <Button 
-                                                            variant="outline" 
-                                                            className="w-full h-10 rounded-full border-dashed border-2 border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all font-medium text-xs" 
+                                                            variant="ghost" 
+                                                            className="w-full h-10 rounded-full bg-secondary/10 hover:bg-secondary/20 text-muted-foreground hover:text-foreground transition-all font-medium text-xs border border-transparent hover:border-border/40" 
                                                             onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", price: "", imageUrl: "", condition: "Nuevo" }])}
                                                         >
-                                                            <Plus className="h-3.5 w-3.5 mr-2" /> Agregar Otro
+                                                            <Plus className="h-3.5 w-3.5 mr-2" /> Agregar otro artículo
                                                         </Button>
                                                         <Button 
-                                                            className="w-full h-12 rounded-2xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-bold text-base shadow-lg hover:shadow-primary/25 hover:scale-[1.01] transition-all"
+                                                            className="w-full h-12 rounded-full bg-gradient-to-r from-primary to-primary/90 text-primary-foreground font-bold text-base shadow-lg hover:shadow-primary/25 hover:scale-[1.01] transition-all"
                                                             onClick={handlePublish}
                                                             disabled={isPublishing || !newItem.oficioId || !multipleItems.some(i => i.name)}
                                                         >
