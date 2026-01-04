@@ -855,8 +855,7 @@ export default function MercadoPage() {
                     </Button>
                 </div>
 
-                {/* Divider Line */}
-                <div className="h-px w-full bg-border/60 my-6"></div>
+
 
                 {/* Recommendations Section */}
                 {recommendedItems.length > 0 && (
