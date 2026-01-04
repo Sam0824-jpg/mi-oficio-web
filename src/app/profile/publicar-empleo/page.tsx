@@ -12,12 +12,48 @@ const DAYS_OF_WEEK = [
     "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
 ];
 
+
+// Field Definitions for Configuration
+const APPLICATION_FIELDS = {
+    personal: [
+        { key: "apellidoPaterno", label: "Apellido Paterno" },
+        { key: "apellidoMaterno", label: "Apellido Materno" },
+        { key: "nombre", label: "Nombre(s)" },
+        { key: "edad", label: "Edad" },
+        { key: "sexo", label: "Sexo" },
+        { key: "domicilio", label: "Domicilio" },
+        { key: "telefono", label: "Teléfono" },
+        { key: "email", label: "Email" },
+    ],
+    documentacion: [
+        { key: "curp", label: "CURP" },
+        { key: "rfc", label: "RFC" },
+        { key: "nss", label: "NSS" },
+        { key: "licencia", label: "Licencia de Manejo" },
+    ],
+    escolaridad: [
+        { key: "ultimoGrado", label: "Último Grado de Estudios" } // Simplified for now as form is complex
+    ],
+    empleo: [
+        { key: "experiencia", label: "Experiencia Laboral" } // Simplified
+    ]
+};
+
 export default function PublicarEmpleoPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
+  // Application Configuration State
+  const [appConfig, setAppConfig] = useState<Record<string, Record<string, boolean>>>({
+      personal: { nombre: true, telefono: true }, // Defaults
+      documentacion: {},
+      escolaridad: {},
+      empleo: {}
+  });
+  const [saveAsDefault, setSaveAsDefault] = useState(false);
+
   const [formData, setFormData] = useState({
     titulo: "",
     descripcion: "",
@@ -39,6 +75,17 @@ export default function PublicarEmpleoPage() {
     if (session?.user && (session.user as any).role !== "OWNER") {
         router.push("/");
     }
+
+    // Load default config
+    const savedConfig = localStorage.getItem("job_application_config");
+    if (savedConfig) {
+        try {
+            setAppConfig(JSON.parse(savedConfig));
+            setSaveAsDefault(true); // Assume if they saved it, they want to keep using it (or just pre-fill)
+        } catch (e) {
+            console.error("Error parsing saved config", e);
+        }
+    }
   }, [status, session, router]);
 
   const handleDayToggle = (day: string) => {
@@ -50,10 +97,25 @@ export default function PublicarEmpleoPage() {
     });
   };
 
+  const toggleFieldConfig = (section: string, field: string) => {
+      setAppConfig(prev => ({
+          ...prev,
+          [section]: {
+              ...prev[section],
+              [field]: !prev[section]?.[field]
+          }
+      }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+
+    // Save preferences if checked
+    if (saveAsDefault) {
+        localStorage.setItem("job_application_config", JSON.stringify(appConfig));
+    }
 
     try {
       const res = await fetch("/api/vacantes", {
@@ -61,7 +123,10 @@ export default function PublicarEmpleoPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+            ...formData,
+            applicationConfig: appConfig
+        }),
       });
 
       if (!res.ok) {
@@ -95,107 +160,172 @@ export default function PublicarEmpleoPage() {
           <CardTitle className="text-2xl font-bold">Publicar Oferta de Empleo</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-8">
             {error && (
               <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
                 {error}
               </div>
             )}
 
-            {/* 1. Lo que se busca (Título) */}
-            <div className="space-y-2">
-              <label htmlFor="titulo" className="text-sm font-medium">
-                Puesto Solicitado (Lo que buscas)
-              </label>
-              <Input
-                id="titulo"
-                placeholder="Ej. Ayudante de Carpintería"
-                value={formData.titulo}
-                onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
-                required
-              />
-            </div>
-
-            {/* 2. Descripción Breve */}
-            <div className="space-y-2">
-              <label htmlFor="descripcion" className="text-sm font-medium">
-                Descripción Breve
-              </label>
-              <textarea
-                id="descripcion"
-                className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="Describe las responsabilidades y requisitos..."
-                value={formData.descripcion}
-                onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                required
-              />
-            </div>
-
-            {/* 3. Horario */}
-            <div className="space-y-3">
-                <label className="text-sm font-medium flex items-center gap-2">
-                    <Clock className="h-4 w-4" /> Horario
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                    {["Tiempo Completo", "Medio Tiempo", "Rango de Horas", "A Tratar"].map((tipo) => (
-                        <div 
-                            key={tipo}
-                            className={`border rounded-lg p-3 cursor-pointer text-sm text-center transition-colors ${formData.tipoHorario === tipo ? 'bg-primary/10 border-primary text-primary font-medium' : 'hover:bg-accent/5'}`}
-                            onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
-                        >
-                            {tipo}
-                        </div>
-                    ))}
-                </div>
+            {/* JOB DETAILS SECTION */}
+            <div className="space-y-6">
+                <h3 className="text-lg font-semibold border-b pb-2">Detalles de la Vacante</h3>
                 
-                {formData.tipoHorario === "Rango de Horas" && (
-                    <div className="mt-2 animate-in fade-in slide-in-from-top-2">
-                        <Input 
-                            placeholder="Ej. 9:00 AM - 3:00 PM"
-                            value={formData.rangoHoras}
-                            onChange={(e) => setFormData({ ...formData, rangoHoras: e.target.value })}
-                            required
-                        />
-                    </div>
-                )}
-            </div>
-
-            {/* 4. Días Laborales */}
-            <div className="space-y-3">
-                <label className="text-sm font-medium flex items-center gap-2">
-                    <Calendar className="h-4 w-4" /> Días Laborales
+                {/* 1. Lo que se busca (Título) */}
+                <div className="space-y-2">
+                <label htmlFor="titulo" className="text-sm font-medium">
+                    Puesto Solicitado (Lo que buscas)
                 </label>
-                <div className="flex flex-wrap gap-2">
-                    {DAYS_OF_WEEK.map((day) => (
-                        <div 
-                            key={day}
-                            className={`border rounded-full px-4 py-2 cursor-pointer text-sm transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent/5'}`}
-                            onClick={() => handleDayToggle(day)}
-                        >
-                            {day}
-                        </div>
-                    ))}
+                <Input
+                    id="titulo"
+                    placeholder="Ej. Ayudante de Carpintería"
+                    value={formData.titulo}
+                    onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
+                    required
+                />
                 </div>
-                {formData.diasLaborales.length === 0 && (
-                    <p className="text-xs text-red-500">Selecciona al menos un día.</p>
-                )}
+
+                {/* 2. Descripción Breve */}
+                <div className="space-y-2">
+                <label htmlFor="descripcion" className="text-sm font-medium">
+                    Descripción Breve
+                </label>
+                <textarea
+                    id="descripcion"
+                    className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    placeholder="Describe las responsabilidades y requisitos..."
+                    value={formData.descripcion}
+                    onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
+                    required
+                />
+                </div>
+
+                {/* 3. Horario */}
+                <div className="space-y-3">
+                    <label className="text-sm font-medium flex items-center gap-2">
+                        <Clock className="h-4 w-4" /> Horario
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                        {["Tiempo Completo", "Medio Tiempo", "Rango de Horas", "A Tratar"].map((tipo) => (
+                            <div 
+                                key={tipo}
+                                className={`border rounded-lg p-3 cursor-pointer text-sm text-center transition-colors ${formData.tipoHorario === tipo ? 'bg-primary/10 border-primary text-primary font-medium' : 'hover:bg-accent/5'}`}
+                                onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
+                            >
+                                {tipo}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    {formData.tipoHorario === "Rango de Horas" && (
+                        <div className="mt-2 animate-in fade-in slide-in-from-top-2">
+                            <Input 
+                                placeholder="Ej. 9:00 AM - 3:00 PM"
+                                value={formData.rangoHoras}
+                                onChange={(e) => setFormData({ ...formData, rangoHoras: e.target.value })}
+                                required
+                            />
+                        </div>
+                    )}
+                </div>
+
+                {/* 4. Días Laborales */}
+                <div className="space-y-3">
+                    <label className="text-sm font-medium flex items-center gap-2">
+                        <Calendar className="h-4 w-4" /> Días Laborales
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                        {DAYS_OF_WEEK.map((day) => (
+                            <div 
+                                key={day}
+                                className={`border rounded-full px-4 py-2 cursor-pointer text-sm transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent/5'}`}
+                                onClick={() => handleDayToggle(day)}
+                            >
+                                {day}
+                            </div>
+                        ))}
+                    </div>
+                    {formData.diasLaborales.length === 0 && (
+                        <p className="text-xs text-red-500">Selecciona al menos un día.</p>
+                    )}
+                </div>
+
+                {/* 5. Sueldo (Opcional) */}
+                <div className="space-y-2">
+                <label htmlFor="sueldo" className="text-sm font-medium flex items-center gap-2">
+                    <DollarSign className="h-4 w-4" /> Sueldo (Opcional)
+                </label>
+                <Input
+                    id="sueldo"
+                    placeholder="Ej. $1,200 - $1,500 / sem o 'Pendiente'"
+                    value={formData.sueldo}
+                    onChange={(e) => setFormData({ ...formData, sueldo: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">Si lo dejas vacío, aparecerá como &quot;Pendiente&quot;.</p>
+                </div>
             </div>
 
-            {/* 5. Sueldo (Opcional) */}
-            <div className="space-y-2">
-              <label htmlFor="sueldo" className="text-sm font-medium flex items-center gap-2">
-                <DollarSign className="h-4 w-4" /> Sueldo (Opcional)
-              </label>
-              <Input
-                id="sueldo"
-                placeholder="Ej. $1,200 - $1,500 / sem o 'Pendiente'"
-                value={formData.sueldo}
-                onChange={(e) => setFormData({ ...formData, sueldo: e.target.value })}
-              />
-              <p className="text-xs text-muted-foreground">Si lo dejas vacío, aparecerá como &quot;Pendiente&quot;.</p>
+            {/* APPLICATION CONFIGURATION SECTION */}
+            <div className="space-y-6 pt-6 border-t">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">Configuración de Solicitud</h3>
+                    <div className="flex items-center gap-2">
+                        <input 
+                            type="checkbox" 
+                            id="saveDefault"
+                            checked={saveAsDefault}
+                            onChange={(e) => setSaveAsDefault(e.target.checked)}
+                            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        />
+                        <label htmlFor="saveDefault" className="text-sm text-muted-foreground cursor-pointer select-none">
+                            Guardar para futuros empleos
+                        </label>
+                    </div>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                    Selecciona los campos que serán <span className="font-bold text-red-500">obligatorios (*)</span> para el postulante.
+                </p>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                    {/* PERSONAL */}
+                    <div className="space-y-3">
+                        <h4 className="font-medium text-sm text-primary uppercase tracking-wide">Datos Personales</h4>
+                        <div className="space-y-2 bg-secondary/10 p-4 rounded-xl">
+                            {APPLICATION_FIELDS.personal.map(field => (
+                                <div key={field.key} className="flex items-center justify-between">
+                                    <span className="text-sm">{field.label}</span>
+                                    <div 
+                                        onClick={() => toggleFieldConfig('personal', field.key)}
+                                        className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${appConfig.personal?.[field.key] ? 'bg-primary justify-end' : 'bg-gray-300 justify-start'}`}
+                                    >
+                                        <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* DOCUMENTATION */}
+                    <div className="space-y-3">
+                        <h4 className="font-medium text-sm text-primary uppercase tracking-wide">Documentación</h4>
+                        <div className="space-y-2 bg-secondary/10 p-4 rounded-xl">
+                            {APPLICATION_FIELDS.documentacion.map(field => (
+                                <div key={field.key} className="flex items-center justify-between">
+                                    <span className="text-sm">{field.label}</span>
+                                    <div 
+                                        onClick={() => toggleFieldConfig('documentacion', field.key)}
+                                        className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${appConfig.documentacion?.[field.key] ? 'bg-primary justify-end' : 'bg-gray-300 justify-start'}`}
+                                    >
+                                        <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <Button className="w-full mt-4" disabled={isLoading || formData.diasLaborales.length === 0}>
+            <Button className="w-full mt-8" disabled={isLoading || formData.diasLaborales.length === 0}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

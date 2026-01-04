@@ -115,8 +115,12 @@ export default function ProfilePage() {
   const [selectedRequestOficioId, setSelectedRequestOficioId] = useState<number | undefined>(undefined);
   const [isRequestsClientView, setIsRequestsClientView] = useState(false);
 
+  // New State for Employment Applications
+  const [isApplicationsOpen, setIsApplicationsOpen] = useState(false);
+  const [selectedApplicationOficioId, setSelectedApplicationOficioId] = useState<number | null>(null);
+
   // Unified Profile Selection Dialog State
-  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS';
+  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS' | 'SOLICITUDES_ROOT' | 'APPLICATIONS';
   const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
 
   useEffect(() => {
@@ -211,7 +215,7 @@ export default function ProfilePage() {
                     <Button 
                         variant="outline" 
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
-                        onClick={() => setProfileSelectionType('REQUESTS')}
+                        onClick={() => setProfileSelectionType('SOLICITUDES_ROOT')}
                     >
                         <Clock className="h-4 w-4" /> Solicitudes
                     </Button>
@@ -465,6 +469,18 @@ export default function ProfilePage() {
           </DialogContent>
       </Dialog>
 
+      {/* 3. APPLICATIONS DIALOG (New) */}
+      <Dialog open={isApplicationsOpen} onOpenChange={setIsApplicationsOpen}>
+          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+              <DialogHeader>
+                  <DialogTitle>Solicitudes de Empleo Recibidas</DialogTitle>
+              </DialogHeader>
+              <div className="flex-1 overflow-y-auto pr-2">
+                  {selectedApplicationOficioId && <EmployerApplications oficioId={selectedApplicationOficioId} />}
+              </div>
+          </DialogContent>
+      </Dialog>
+
       <Dialog open={!!profileSelectionType} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
         <DialogContent className="max-w-sm">
             <DialogHeader>
@@ -473,6 +489,36 @@ export default function ProfilePage() {
             </DialogHeader>
             <div className="flex flex-col gap-2 mt-2">
                 
+                {/* SOLICITUDES ROOT SELECTION */}
+                {profileSelectionType === 'SOLICITUDES_ROOT' && (
+                    <>
+                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('REQUESTS')}>
+                             <Clock className="h-5 w-5 text-muted-foreground" />
+                             <span className="flex-1 text-left">De Servicios</span>
+                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Clientes</span>
+                        </Button>
+                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('APPLICATIONS')}>
+                             <Briefcase className="h-5 w-5 text-muted-foreground" />
+                             <span className="flex-1 text-left">De Empleo</span>
+                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Postulantes</span>
+                        </Button>
+                    </>
+                )}
+
+                {/* APPLICATIONS OPTIONS */}
+                {profileSelectionType === 'APPLICATIONS' && (
+                    oficios.map(oficio => (
+                        <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
+                            setSelectedApplicationOficioId(oficio.id);
+                            setIsApplicationsOpen(true);
+                            setProfileSelectionType(null);
+                        }}>
+                               <Briefcase className="h-5 w-5 text-muted-foreground" />
+                               <span className="flex-1 text-left">{oficio.titulo}</span>
+                       </Button>
+                   ))
+                )}
+
                 {/* MESSAGES OPTIONS */}
                 {profileSelectionType === 'MESSAGES' && (
                     <>

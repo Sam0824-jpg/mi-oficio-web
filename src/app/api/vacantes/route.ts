@@ -51,6 +51,10 @@ export async function GET(req: Request) {
         applications: userId ? {
             where: { applicantId: userId },
             select: { status: true }
+        } : undefined,
+        savedBy: userId ? {
+            where: { userId: userId },
+            select: { id: true }
         } : undefined
       },
       orderBy: {
@@ -89,7 +93,8 @@ export async function POST(req: Request) {
         tipoHorario, 
         rangoHoras, 
         diasLaborales, 
-        sueldo 
+        sueldo,
+        applicationConfig
     } = body;
 
     if (!titulo || !descripcion || !tipoHorario || !diasLaborales) {
@@ -115,6 +120,7 @@ export async function POST(req: Request) {
         rangoHoras,
         diasLaborales: JSON.stringify(diasLaborales), // Aseguramos que se guarde como string
         sueldo,
+        applicationConfig: applicationConfig ? JSON.stringify(applicationConfig) : null,
         oficioId: userOficio.id
       }
     });

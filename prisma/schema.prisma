@@ -257,6 +257,7 @@ model Vacante {
   rangoHoras    String?  // Ej. "09:00 - 15:00"
   diasLaborales String   @default("[]") // JSON string con los días seleccionados
   sueldo        String?  // Ej. "$1,200 - $1,500 / sem"
+  applicationConfig String? // JSON string: { section: { field: boolean } } - true for Mandatory
   
   isPremium     Boolean  @default(false) // Si es un anuncio de pago/suscripción
   isActive      Boolean  @default(true)

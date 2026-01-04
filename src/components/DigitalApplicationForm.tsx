@@ -12,9 +12,10 @@ import { Loader2, Save } from "lucide-react";
 interface DigitalApplicationFormProps {
   onSubmit: (data: any, fileUrl: string | null) => void;
   isLoading: boolean;
+  config?: Record<string, Record<string, boolean>> | null;
 }
 
-export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicationFormProps) {
+export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalApplicationFormProps) {
   
   const [formData, setFormData] = useState({
     personal: {
@@ -47,6 +48,69 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
     }
   });
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const isRequired = (section: string, field: string) => {
+      // Default requirements (if no config provided, fallback to basic)
+      if (!config) {
+          if (section === 'personal' && (field === 'nombre' || field === 'telefono')) return true;
+          return false;
+      }
+      return !!config[section]?.[field];
+  };
+
+  const validate = () => {
+      const newErrors: Record<string, string> = {};
+      let isValid = true;
+      
+      // Check Personal & Documentation fields
+      ['personal', 'documentacion'].forEach(section => {
+         if (config?.[section]) {
+             Object.keys(config[section]).forEach(field => {
+                 if (config[section][field]) {
+                     // @ts-ignore
+                     const val = formData[section][field];
+                     if (!val || val.trim() === '') {
+                         newErrors[`${section}.${field}`] = 'Campo obligatorio';
+                         isValid = false;
+                     }
+                 }
+             });
+         }
+      });
+
+      // Special handling for Escolaridad and Employment if they are flagged
+      if (config?.escolaridad?.ultimoGrado) {
+           // Check if at least one school has a name
+           const hasSchool = Object.values(formData.escolaridad).some(s => s.nombre.trim() !== '');
+           if (!hasSchool) {
+               newErrors['escolaridad.general'] = 'Se requiere información escolar';
+               isValid = false;
+           }
+      }
+      
+      if (config?.empleo?.experiencia) {
+           const hasJob = Object.values(formData.empleo).some(j => j.compania.trim() !== '');
+           if (!hasJob) {
+               newErrors['empleo.general'] = 'Se requiere experiencia laboral';
+               isValid = false;
+           }
+      } else {
+           // If no config, keep existing basic check (Name & Phone) handled by parent or here
+           if (!formData.personal.nombre) { newErrors['personal.nombre'] = 'Obligatorio'; isValid = false; }
+           if (!formData.personal.telefono) { newErrors['personal.telefono'] = 'Obligatorio'; isValid = false; }
+      }
+
+      setErrors(newErrors);
+      return isValid;
+  };
+
+  const handleSubmit = () => {
+      if (validate()) {
+          onSubmit(formData, null);
+      }
+  };
+
   const handleChange = (section: string, field: string, value: string) => {
     setFormData(prev => ({
         ...prev,
@@ -56,6 +120,14 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
             [field]: value
         }
     }));
+    // Clear error
+    if (errors[`${section}.${field}`]) {
+        setErrors(prev => {
+            const next = { ...prev };
+            delete next[`${section}.${field}`];
+            return next;
+        });
+    }
   };
 
   const handleDeepChange = (section: string, subsection: string, field: string, value: string) => {
@@ -89,29 +161,32 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
             <AccordionContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-1">
                     <div className="space-y-2">
-                        <Label>Apellido Paterno</Label>
-                        <Input value={formData.personal.apellidoPaterno} onChange={e => handleChange("personal", "apellidoPaterno", e.target.value)} />
+                        <Label>Apellido Paterno {isRequired('personal', 'apellidoPaterno') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.apellidoPaterno} onChange={e => handleChange("personal", "apellidoPaterno", e.target.value)} className={errors['personal.apellidoPaterno'] ? "border-red-500" : ""} />
+                        {errors['personal.apellidoPaterno'] && <span className="text-xs text-red-500">{errors['personal.apellidoPaterno']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>Apellido Materno</Label>
-                        <Input value={formData.personal.apellidoMaterno} onChange={e => handleChange("personal", "apellidoMaterno", e.target.value)} />
+                        <Label>Apellido Materno {isRequired('personal', 'apellidoMaterno') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.apellidoMaterno} onChange={e => handleChange("personal", "apellidoMaterno", e.target.value)} className={errors['personal.apellidoMaterno'] ? "border-red-500" : ""} />
+                        {errors['personal.apellidoMaterno'] && <span className="text-xs text-red-500">{errors['personal.apellidoMaterno']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>Nombre(s)</Label>
-                        <Input value={formData.personal.nombre} onChange={e => handleChange("personal", "nombre", e.target.value)} />
+                        <Label>Nombre(s) {isRequired('personal', 'nombre') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.nombre} onChange={e => handleChange("personal", "nombre", e.target.value)} className={errors['personal.nombre'] ? "border-red-500" : ""} />
+                        {errors['personal.nombre'] && <span className="text-xs text-red-500">{errors['personal.nombre']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>Fecha de Nacimiento</Label>
-                        <Input type="date" value={formData.personal.fechaNacimiento} onChange={e => handleChange("personal", "fechaNacimiento", e.target.value)} />
+                        <Label>Fecha de Nacimiento {isRequired('personal', 'fechaNacimiento') && <span className="text-red-500">*</span>}</Label>
+                        <Input type="date" value={formData.personal.fechaNacimiento} onChange={e => handleChange("personal", "fechaNacimiento", e.target.value)} className={errors['personal.fechaNacimiento'] ? "border-red-500" : ""} />
                     </div>
                     <div className="space-y-2">
-                        <Label>Edad</Label>
-                        <Input type="number" className="w-20" value={formData.personal.edad} onChange={e => handleChange("personal", "edad", e.target.value)} />
+                        <Label>Edad {isRequired('personal', 'edad') && <span className="text-red-500">*</span>}</Label>
+                        <Input type="number" className={`w-20 ${errors['personal.edad'] ? "border-red-500" : ""}`} value={formData.personal.edad} onChange={e => handleChange("personal", "edad", e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                        <Label>Sexo</Label>
+                        <Label>Sexo {isRequired('personal', 'sexo') && <span className="text-red-500">*</span>}</Label>
                          <Select onValueChange={(v: string) => handleChange("personal", "sexo", v)} value={formData.personal.sexo}>
-                            <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                            <SelectTrigger className={errors['personal.sexo'] ? "border-red-500" : ""}><SelectValue placeholder="Seleccione" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="Masculino">Masculino</SelectItem>
                                 <SelectItem value="Femenino">Femenino</SelectItem>
@@ -119,28 +194,31 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
                         </Select>
                     </div>
                      <div className="space-y-2 md:col-span-2">
-                        <Label>Domicilio (Calle y Número)</Label>
-                        <Input value={formData.personal.domicilio} onChange={e => handleChange("personal", "domicilio", e.target.value)} />
+                        <Label>Domicilio (Calle y Número) {isRequired('personal', 'domicilio') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.domicilio} onChange={e => handleChange("personal", "domicilio", e.target.value)} className={errors['personal.domicilio'] ? "border-red-500" : ""} />
+                        {errors['personal.domicilio'] && <span className="text-xs text-red-500">{errors['personal.domicilio']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>Colonia</Label>
-                        <Input value={formData.personal.colonia} onChange={e => handleChange("personal", "colonia", e.target.value)} />
+                        <Label>Colonia {isRequired('personal', 'colonia') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.colonia} onChange={e => handleChange("personal", "colonia", e.target.value)} className={errors['personal.colonia'] ? "border-red-500" : ""} />
                     </div>
                     <div className="space-y-2">
-                        <Label>Municipio / Alcaldía</Label>
-                        <Input value={formData.personal.municipio} onChange={e => handleChange("personal", "municipio", e.target.value)} />
+                        <Label>Municipio / Alcaldía {isRequired('personal', 'municipio') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.municipio} onChange={e => handleChange("personal", "municipio", e.target.value)} className={errors['personal.municipio'] ? "border-red-500" : ""} />
                     </div>
                     <div className="space-y-2">
-                        <Label>Código Postal</Label>
-                        <Input value={formData.personal.cp} onChange={e => handleChange("personal", "cp", e.target.value)} />
+                        <Label>Código Postal {isRequired('personal', 'cp') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.cp} onChange={e => handleChange("personal", "cp", e.target.value)} className={errors['personal.cp'] ? "border-red-500" : ""} />
                     </div>
                      <div className="space-y-2">
-                        <Label>Teléfono</Label>
-                        <Input value={formData.personal.telefono} onChange={e => handleChange("personal", "telefono", e.target.value)} />
+                        <Label>Teléfono {isRequired('personal', 'telefono') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.telefono} onChange={e => handleChange("personal", "telefono", e.target.value)} className={errors['personal.telefono'] ? "border-red-500" : ""} />
+                        {errors['personal.telefono'] && <span className="text-xs text-red-500">{errors['personal.telefono']}</span>}
                     </div>
                     <div className="space-y-2 md:col-span-2">
-                        <Label>Correo Electrónico</Label>
-                        <Input value={formData.personal.email} onChange={e => handleChange("personal", "email", e.target.value)} />
+                        <Label>Correo Electrónico {isRequired('personal', 'email') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.personal.email} onChange={e => handleChange("personal", "email", e.target.value)} className={errors['personal.email'] ? "border-red-500" : ""} />
+                        {errors['personal.email'] && <span className="text-xs text-red-500">{errors['personal.email']}</span>}
                     </div>
                 </div>
             </AccordionContent>
@@ -152,30 +230,34 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
             <AccordionContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-1">
                     <div className="space-y-2">
-                        <Label>CURP</Label>
-                        <Input value={formData.documentacion.curp} onChange={e => handleChange("documentacion", "curp", e.target.value)} />
+                        <Label>CURP {isRequired('documentacion', 'curp') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.documentacion.curp} onChange={e => handleChange("documentacion", "curp", e.target.value)} className={errors['documentacion.curp'] ? "border-red-500" : ""} />
+                        {errors['documentacion.curp'] && <span className="text-xs text-red-500">{errors['documentacion.curp']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>RFC</Label>
-                        <Input value={formData.documentacion.rfc} onChange={e => handleChange("documentacion", "rfc", e.target.value)} />
+                        <Label>RFC {isRequired('documentacion', 'rfc') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.documentacion.rfc} onChange={e => handleChange("documentacion", "rfc", e.target.value)} className={errors['documentacion.rfc'] ? "border-red-500" : ""} />
+                        {errors['documentacion.rfc'] && <span className="text-xs text-red-500">{errors['documentacion.rfc']}</span>}
                     </div>
                     <div className="space-y-2">
-                        <Label>No. Seguridad Social (IMSS)</Label>
-                        <Input value={formData.documentacion.nss} onChange={e => handleChange("documentacion", "nss", e.target.value)} />
+                        <Label>No. Seguridad Social (IMSS) {isRequired('documentacion', 'nss') && <span className="text-red-500">*</span>}</Label>
+                        <Input value={formData.documentacion.nss} onChange={e => handleChange("documentacion", "nss", e.target.value)} className={errors['documentacion.nss'] ? "border-red-500" : ""} />
+                        {errors['documentacion.nss'] && <span className="text-xs text-red-500">{errors['documentacion.nss']}</span>}
                     </div>
                     <div className="space-y-2">
                         <Label>AFORE</Label>
                         <Input value={formData.documentacion.afore} onChange={e => handleChange("documentacion", "afore", e.target.value)} />
                     </div>
                      <div className="space-y-2">
-                        <Label>¿Tiene Licencia de Manejo?</Label>
+                        <Label>¿Tiene Licencia de Manejo? {isRequired('documentacion', 'licencia') && <span className="text-red-500">*</span>}</Label>
                          <Select onValueChange={(v: string) => handleChange("documentacion", "licencia", v)} value={formData.documentacion.licencia}>
-                            <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                            <SelectTrigger className={errors['documentacion.licencia'] ? "border-red-500" : ""}><SelectValue placeholder="Seleccione" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="No">No</SelectItem>
                                 <SelectItem value="Si">Sí</SelectItem>
                             </SelectContent>
                         </Select>
+                        {errors['documentacion.licencia'] && <span className="text-xs text-red-500">{errors['documentacion.licencia']}</span>}
                     </div>
                     <div className="space-y-2">
                         <Label>Número / Tipo de Licencia</Label>
@@ -187,7 +269,10 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
 
         {/* 3. ESCOLARIDAD */}
         <AccordionItem value="escolaridad">
-            <AccordionTrigger>3. Escolaridad</AccordionTrigger>
+            <AccordionTrigger>
+                3. Escolaridad {config?.escolaridad?.ultimoGrado && <span className="text-red-500 ml-1">*</span>}
+                {errors['escolaridad.general'] && <span className="text-xs text-red-500 ml-2 font-normal">({errors['escolaridad.general']})</span>}
+            </AccordionTrigger>
             <AccordionContent>
                 <div className="space-y-6 p-1">
                     {['primaria', 'secundaria', 'preparatoria', 'profesional'].map((nivel) => (
@@ -235,7 +320,10 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
 
         {/* 4. EXPERIENCIA LABORAL */}
         <AccordionItem value="empleo">
-            <AccordionTrigger>4. Experiencia Laboral</AccordionTrigger>
+            <AccordionTrigger>
+                4. Experiencia Laboral {config?.empleo?.experiencia && <span className="text-red-500 ml-1">*</span>}
+                {errors['empleo.general'] && <span className="text-xs text-red-500 ml-2 font-normal">({errors['empleo.general']})</span>}
+            </AccordionTrigger>
             <AccordionContent>
                 <div className="space-y-6 p-1">
                      {['ultimoEmpleo', 'penultimoEmpleo'].map((empleo, index) => (
@@ -343,7 +431,7 @@ export function DigitalApplicationForm({ onSubmit, isLoading }: DigitalApplicati
 
 
       <div className="pt-6">
-         <Button onClick={() => onSubmit(formData, null)} className="w-full h-12 text-lg" disabled={isLoading}>
+         <Button onClick={handleSubmit} className="w-full h-12 text-lg" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
             Enviar Solicitud Digital
          </Button>

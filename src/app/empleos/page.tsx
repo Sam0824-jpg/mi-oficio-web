@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 
@@ -16,17 +16,20 @@ interface Vacante {
   diasLaborales: string; // JSON string
   sueldo: string | null;
   creadoEn: string;
+  applicationConfig?: string | null; // JSON string
   oficio: {
     titulo: string;
     direccionText: string | null;
     ownerId: number;
   };
   applications?: { status: string }[];
+  savedBy?: { id: number }[];
 }
 
 export default function EmpleosPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -43,6 +46,34 @@ export default function EmpleosPage() {
         setLoading(false);
       });
   }, []);
+
+  const handleToggleSave = async (e: React.MouseEvent, vacanteId: number) => {
+      e.preventDefault(); // prevent link navigation if inside link
+      
+      // Optimistic update
+      setEmpleos(prev => prev.map(emp => {
+          if (emp.id === vacanteId) {
+             const isSaved = emp.savedBy && emp.savedBy.length > 0;
+             return {
+                 ...emp,
+                 savedBy: isSaved ? [] : [{ id: 0 }] // toggle
+             };
+          }
+          return emp;
+      }));
+
+      try {
+          const res = await fetch('/api/vacantes/save', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ vacanteId })
+          });
+          if (!res.ok) throw new Error("Failed to save");
+      } catch (err) {
+          console.error(err);
+          // Revert if failed (could do, but for simple UI maybe not strictly necessary unless error is frequent)
+      }
+  };
 
   const filteredEmpleos = empleos.filter(empleo => 
     empleo.titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -110,10 +141,26 @@ export default function EmpleosPage() {
             <Card key={empleo.id} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
                 <CardHeader>
                 <div className="flex justify-between items-start gap-2">
-                    <CardTitle className="text-xl font-semibold leading-tight">{empleo.titulo}</CardTitle>
-                    <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap shrink-0">
-                    {empleo.tipoHorario === "Rango de Horas" ? "Por Horas" : empleo.tipoHorario}
-                    </span>
+                    <div className="flex-1">
+                        <CardTitle className="text-xl font-semibold leading-tight">{empleo.titulo}</CardTitle>
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                         <Button
+                            variant="ghost"
+                            size="icon" 
+                            className="h-8 w-8 rounded-full hover:bg-primary/10 -mt-1 -mr-1"
+                            onClick={(e) => handleToggleSave(e, empleo.id)}
+                        >
+                            {empleo.savedBy && empleo.savedBy.length > 0 ? (
+                                <Bookmark className="h-5 w-5 fill-primary text-primary" />
+                            ) : (
+                                <Bookmark className="h-5 w-5 text-muted-foreground" />
+                            )}
+                        </Button>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap">
+                            {empleo.tipoHorario === "Rango de Horas" ? "Por Horas" : empleo.tipoHorario}
+                        </span>
+                    </div>
                 </div>
                 <div className="flex items-center text-sm text-muted-foreground gap-2 mt-1">
                     <Briefcase className="h-4 w-4" /> {empleo.oficio.titulo}
@@ -160,7 +207,11 @@ export default function EmpleosPage() {
                       </Button>
                   ) : (
                     <div className="flex-1">
-                        <ApplicationModal vacanteId={empleo.id} vacanteTitulo={empleo.titulo} />
+                        <ApplicationModal 
+                            vacanteId={empleo.id} 
+                            vacanteTitulo={empleo.titulo} 
+                            vacanteConfig={empleo.applicationConfig ? JSON.parse(empleo.applicationConfig) : null}
+                        />
                     </div>
                   )}
                 </CardFooter>

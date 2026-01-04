@@ -15,12 +15,13 @@ interface ApplicationModalProps {
   vacanteId: number;
   vacanteTitulo: string;
   trigger?: React.ReactNode;
+  vacanteConfig?: Record<string, Record<string, boolean>> | null;
 }
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
-export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: ApplicationModalProps) {
+export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteConfig }: ApplicationModalProps) {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -175,12 +176,34 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger }: Applicat
                <div className="max-h-[60vh] overflow-y-auto pr-2">
                    <DigitalApplicationForm 
                         isLoading={loading}
+                        config={vacanteConfig}
                         onSubmit={(data, cvUrl) => {
-                            // Validate essential fields
-                            if (!data.personal.nombre || !data.personal.telefono) {
-                                setError("Nombre y Teléfono son obligatorios");
-                                return;
+                            // Basic Validation based on Config
+                            // Note: Additional fine-grained validation can be done inside DigitalApplicationForm before calling onSubmit,
+                            // or here. If DigitalApplicationForm handles invalid state, we mostly rely on it.
+                            // But here we had a hardcoded check for nombre/telefono. We should probably relax it if config says otherwise, or keep it as absolute minimum.
+                            // Let's assume DigitalApplicationForm will handle visual validation, but we check here too?
+                            // Better: DigitalApplicationForm should probably prevent calling onSubmit if invalid.
+                            // However, since we are here:
+                            const personal = data.personal || {};
+                            if (!personal.nombre || !personal.telefono) {
+                                // Keep this as base fallback, or check if config specifically requires them.
+                                // Actually, let's trust that the user filled what was marked. 
+                                // But generally name/contact are essential.
+                                if (!personal.nombre && (!vacanteConfig || vacanteConfig.personal?.nombre)) {
+                                     setError("Nombre es obligatorio");
+                                     return;
+                                }
+                                if (!personal.telefono && (!vacanteConfig || vacanteConfig.personal?.telefono)) {
+                                     setError("Teléfono es obligatorio");
+                                     return;
+                                }
                             }
+                            
+                            // Check other configured mandatory fields? 
+                            // Creating a generic validator here might be redundant if we do it in the Form. 
+                            // Let's stick to base + config checks.
+                            
                             handleDigitalSubmit(data, cvUrl);
                         }}
                    />
