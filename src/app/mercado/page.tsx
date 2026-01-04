@@ -18,6 +18,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { AccountSelector } from "@/components/AccountSelector";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
+import { BusinessMap } from "@/components/BusinessMap";
 
 // Initial items (empty, fetched from API)
 interface MarketItem {
@@ -84,6 +85,7 @@ export default function MercadoPage() {
     
     // View State
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [selectedLocationItem, setSelectedLocationItem] = useState<MarketItem | null>(null);
 
     // Filter State
     const [searchTerm, setSearchTerm] = useState("");
@@ -600,6 +602,34 @@ export default function MercadoPage() {
                         </h1>
                     </div>
 
+                {/* Map Dialog */}
+                <Dialog open={!!selectedLocationItem} onOpenChange={(open) => !open && setSelectedLocationItem(null)}>
+                    <DialogContent className="max-w-3xl w-full p-0 overflow-hidden bg-background border-border/40">
+                         {selectedLocationItem && (
+                             <div className="relative w-full h-[600px]">
+                                <DialogHeader className="absolute top-4 left-4 z-10 bg-background/90 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-border/20">
+                                    <DialogTitle className="flex items-center gap-2 text-sm">
+                                        <MapPin className="h-4 w-4 text-primary" />
+                                        Ubicación de {selectedLocationItem.oficio.titulo}
+                                    </DialogTitle>
+                                </DialogHeader>
+                                <BusinessMap 
+                                    businesses={[{
+                                        id: selectedLocationItem.oficio.id,
+                                        ownerId: parseInt(selectedLocationItem.oficio.owner.id),
+                                        titulo: selectedLocationItem.oficio.titulo,
+                                        logo: selectedLocationItem.oficio.owner.image,
+                                        avgRating: selectedLocationItem.oficio.avgRating || 0,
+                                        latitud: selectedLocationItem.oficio.latitud || 0,
+                                        longitud: selectedLocationItem.oficio.longitud || 0
+                                    }]}
+                                    userLocation={userLocation}
+                                />
+                             </div>
+                         )}
+                    </DialogContent>
+                </Dialog>
+
 
                 </div>
 
@@ -1022,7 +1052,8 @@ export default function MercadoPage() {
                                     </div>
                                 )}
                             </DialogContent>
-                        </Dialog>
+                    </Dialog>
+
 
                 )}
             </div>
@@ -1175,6 +1206,21 @@ export default function MercadoPage() {
                                                 <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
                                                     {item.oficio.titulo}
                                                 </span>
+                                                {/* Map Button - Moved to Profile Row */}
+                                                {item.oficio.latitud && (
+                                                    <Button 
+                                                        variant="ghost" 
+                                                        size="icon" 
+                                                        className="h-6 w-6 rounded-full shrink-0 ml-auto hover:bg-secondary text-muted-foreground" 
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedLocationItem(item);
+                                                        }}
+                                                        title="Ver Ubicación"
+                                                    >
+                                                        <MapPin className="h-3.5 w-3.5" />
+                                                    </Button>
+                                                )}
                                             </div>
                                             
                                             <div className="flex gap-2">
@@ -1188,20 +1234,6 @@ export default function MercadoPage() {
                                                 >
                                                     <MessageCircle className="mr-2 h-3.5 w-3.5" /> Mensaje
                                                 </Button>
-                                                {item.oficio.latitud && (
-                                                     <Button 
-                                                        variant="secondary" 
-                                                        size="icon" 
-                                                        className="h-8 w-8 rounded-full shrink-0 border border-border/50 bg-secondary/80 hover:bg-secondary" 
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            window.open(`https://www.google.com/maps/search/?api=1&query=${item.oficio.latitud},${item.oficio.longitud}`, '_blank');
-                                                        }}
-                                                        title="Ver Ubicación"
-                                                     >
-                                                        <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                                    </Button>
-                                                )}
                                                 <div onClick={(e) => e.stopPropagation()}>
                                                     <SubscribeButton oficioId={item.oficio.id} />
                                                 </div>
@@ -1316,6 +1348,21 @@ export default function MercadoPage() {
                                     <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
                                         {item.oficio.titulo}
                                     </span>
+                                    {/* Map Button - Moved to Profile Row */}
+                                    {item.oficio.latitud && (
+                                        <Button 
+                                            variant="ghost" 
+                                            size="icon" 
+                                            className="h-6 w-6 rounded-full shrink-0 ml-auto hover:bg-secondary text-muted-foreground" 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSelectedLocationItem(item);
+                                            }}
+                                            title="Ver Ubicación"
+                                        >
+                                            <MapPin className="h-3.5 w-3.5" />
+                                        </Button>
+                                    )}
                                 </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5">
@@ -1326,26 +1373,12 @@ export default function MercadoPage() {
                                             size="sm" 
                                             className="flex-1 h-8 text-xs gap-2 rounded-full shadow-sm"
                                             onClick={(e) => {
-                                                e.stopPropagation();
+                                             e.stopPropagation();
                                                 handleMessage(item);
                                             }}
                                          >
                                              <MessageCircle className="h-3 w-3" /> Mensaje
                                          </Button>
-                                         {item.oficio.latitud && (
-                                             <Button 
-                                                variant="secondary" 
-                                                size="icon" 
-                                                className="h-8 w-8 rounded-full shrink-0 border border-border/50 bg-secondary/80 hover:bg-secondary" 
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    window.open(`https://www.google.com/maps/search/?api=1&query=${item.oficio.latitud},${item.oficio.longitud}`, '_blank');
-                                                }}
-                                                title="Ver Ubicación"
-                                             >
-                                                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                            </Button>
-                                         )}
                                          <div onClick={(e) => e.stopPropagation()}>
                                             <SubscribeButton oficioId={item.oficio.id} />
                                          </div>
