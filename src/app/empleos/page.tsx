@@ -72,18 +72,18 @@ export default function EmpleosPage() {
       {/* Search Bar */}
       <div className="relative max-w-2xl mx-auto mb-12">
         <div className="flex flex-row items-center gap-2 md:gap-4 w-full">
-          <div className="relative flex-1 h-14">
-            <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <div className="relative flex-1 h-10">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar por puesto o empresa..."
-              className="w-full h-full pl-12 pr-4 rounded-full border border-border/40 bg-secondary/30 text-foreground placeholder:text-muted-foreground/70 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all text-base"
+              className="w-full h-full pl-10 pr-4 rounded-full border border-border/40 bg-secondary/30 text-foreground placeholder:text-muted-foreground/70 shadow-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <button 
-            className="h-14 px-6 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity shadow-md min-w-[100px] md:min-w-[120px]"
+            className="h-10 px-6 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity shadow-md min-w-[80px] md:min-w-[100px]"
             onClick={() => {}} 
           >
             Buscar
@@ -93,9 +93,9 @@ export default function EmpleosPage() {
 
       {/* Post Job Button (Owner Only) */}
       <div className="max-w-2xl mx-auto mb-8 w-full">
-          <Button className="rounded-full shadow-md w-full h-14 text-base" asChild>
+          <Button className="rounded-full shadow-md w-full h-10 text-sm" asChild>
               <Link href="/profile/publicar-empleo">
-                  <Plus className="h-5 w-5 mr-2" /> Publicar Empleo
+                  <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
               </Link>
           </Button>
       </div>
