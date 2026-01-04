@@ -925,15 +925,15 @@ export default function MercadoPage() {
                      <Button 
                         variant={sortBy === 'closest' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        className="rounded-full h-7 px-3 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('closest')}
                     >
-                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Más Cerca (Ver en mapa)
+                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Ver Mapa
                     </Button>
                     <Button 
                         variant={sortBy === 'rating' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        className="rounded-full h-7 px-3 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('rating')}
                     >
                         <Star className="h-3.5 w-3.5 mr-1.5" /> Mejor Calificación
@@ -941,7 +941,7 @@ export default function MercadoPage() {
                     <Button 
                         variant={sortBy === 'price' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        className="rounded-full h-7 px-3 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('price')}
                     >
                         <DollarSign className="h-3.5 w-3.5 mr-1.5" /> Mejor Precio
