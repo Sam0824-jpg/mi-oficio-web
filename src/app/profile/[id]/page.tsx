@@ -216,13 +216,13 @@ export default function PublicProfilePage() {
           <CardHeader className="pb-6 relative">
              {/* Status Badge (Absolute Top Right) */}
              {oficio.schedule && (
-                 <div className={`absolute top-6 right-6 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border ${isOpen ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'}`}>
+                 <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border ${isOpen ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'}`}>
                      {isOpen ? 'ABIERTO' : 'CERRADO'}
                  </div>
              )}
              {/* Header Unificado */}
              {/* Header Unificado Refactorizado */}
-             <div className="flex flex-col gap-6 w-full">
+             <div className="flex flex-col gap-6 w-full mt-4">
                 
                 {/* 1. Identidad: Logo y Nombre */}
                 <div className="flex items-center gap-4 w-full">
