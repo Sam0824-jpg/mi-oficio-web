@@ -922,13 +922,13 @@ export default function MercadoPage() {
 
                 {/* Filter Buttons */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide my-4 pl-1 snap-x">
-                     <Button 
+                    <Button 
                         variant={sortBy === 'closest' ? "default" : "outline"} 
                         size="sm" 
                         className="rounded-full h-7 px-3 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('closest')}
                     >
-                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Ver Mapa
+                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Más Cerca
                     </Button>
                     <Button 
                         variant={sortBy === 'rating' ? "default" : "outline"} 
