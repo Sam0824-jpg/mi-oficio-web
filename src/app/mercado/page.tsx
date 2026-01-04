@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign } from "lucide-react";
+import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,6 +35,9 @@ interface MarketItem {
         id: number;
         titulo: string;
         direccionText: string | null;
+        latitud?: number | null;
+        longitud?: number | null;
+        avgRating?: number | null;
         owner: {
             id: string;
             name: string;
@@ -84,6 +87,34 @@ export default function MercadoPage() {
     // Filter State
     const [searchTerm, setSearchTerm] = useState("");
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
+    const [sortBy, setSortBy] = useState<'closest' | 'rating' | 'price' | null>(null);
+    const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
+
+    const handleSortChange = (type: 'closest' | 'rating' | 'price') => {
+        if (sortBy === type) {
+            setSortBy(null);
+            return;
+        }
+        
+        if (type === 'closest' && !userLocation) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                        setSortBy('closest');
+                    },
+                    (err) => {
+                        console.error("Geolocation error:", err);
+                        alert("No se pudo obtener tu ubicación. Asegúrate de permitir el acceso.");
+                    }
+                );
+            } else {
+                alert("Geolocalización no soportada en este navegador.");
+            }
+        } else {
+            setSortBy(type);
+        }
+    };
     
     // Load recent searches
     useEffect(() => {
@@ -216,8 +247,42 @@ export default function MercadoPage() {
                 }
             }
         });
+
+        // Sorting
+        if (sortBy) {
+            displayList.sort((a, b) => {
+                if (sortBy === 'price') {
+                    // Ascending price
+                    const priceA = a.batchItems ? Math.min(...a.batchItems.map(i => i.price || 999999)) : (a.price || 999999);
+                    const priceB = b.batchItems ? Math.min(...b.batchItems.map(i => i.price || 999999)) : (b.price || 999999);
+                    return priceA - priceB;
+                }
+                if (sortBy === 'rating') {
+                    // Descending rating
+                    return (b.oficio.avgRating || 0) - (a.oficio.avgRating || 0);
+                }
+                if (sortBy === 'closest' && userLocation) {
+                    // Ascending distance
+                    const latA = a.oficio.latitud || 0;
+                    const lngA = a.oficio.longitud || 0;
+                    const latB = b.oficio.latitud || 0;
+                    const lngB = b.oficio.longitud || 0;
+                    
+                    if (!latA && !latB) return 0;
+                    if (!latA) return 1;
+                    if (!latB) return -1;
+                    
+                    // Simple distance approximation (sufficient for local sort)
+                    const distA = Math.hypot(latA - userLocation.lat, lngA - userLocation.lng);
+                    const distB = Math.hypot(latB - userLocation.lat, lngB - userLocation.lng);
+                    return distA - distB;
+                }
+                return 0;
+            });
+        }
+
         return displayList;
-    }, [items, searchTerm]);
+    }, [items, searchTerm, sortBy, userLocation]);
     
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
@@ -852,6 +917,34 @@ export default function MercadoPage() {
                     </div>
                     <Button variant="default" className="shrink-0 h-9 shadow-sm px-4" onClick={() => fetchItems()}>
                         <Search className="h-4 w-4 mr-2" /> Buscar
+                    </Button>
+                </div>
+
+                {/* Filter Buttons */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide my-4 pl-1 snap-x">
+                     <Button 
+                        variant={sortBy === 'closest' ? "default" : "outline"} 
+                        size="sm" 
+                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        onClick={() => handleSortChange('closest')}
+                    >
+                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Más Cerca (Ver en mapa)
+                    </Button>
+                    <Button 
+                        variant={sortBy === 'rating' ? "default" : "outline"} 
+                        size="sm" 
+                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        onClick={() => handleSortChange('rating')}
+                    >
+                        <Star className="h-3.5 w-3.5 mr-1.5" /> Mejor Calificación
+                    </Button>
+                    <Button 
+                        variant={sortBy === 'price' ? "default" : "outline"} 
+                        size="sm" 
+                        className="rounded-full h-8 px-4 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all"
+                        onClick={() => handleSortChange('price')}
+                    >
+                        <DollarSign className="h-3.5 w-3.5 mr-1.5" /> Mejor Precio
                     </Button>
                 </div>
 
