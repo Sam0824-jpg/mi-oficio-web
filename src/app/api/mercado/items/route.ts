@@ -28,6 +28,8 @@ export async function GET(req: Request) {
             titulo: true,
             telefono: true,
             direccionText: true,
+            latitud: true,
+            longitud: true,
             owner: {
                 select: {
                     id: true,
