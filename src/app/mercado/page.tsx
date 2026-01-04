@@ -88,21 +88,20 @@ export default function MercadoPage() {
     // Filter State
     const [searchTerm, setSearchTerm] = useState("");
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
-    const [sortBy, setSortBy] = useState<'closest' | 'rating' | 'price' | null>(null);
+    const [activeFilters, setActiveFilters] = useState<string[]>([]);
     const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
 
-    const handleSortChange = (type: 'closest' | 'rating' | 'price') => {
-        if (sortBy === type) {
-            setSortBy(null);
-            return;
-        }
-        
+    const handleSortChange = (type: string) => {
         if (type === 'closest' && !userLocation) {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
                         setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-                        setSortBy('closest');
+                         setActiveFilters(prev => {
+                            if (prev.includes('closest')) return prev; // Don't toggle off if setting up? Or toggle? User clicked.
+                            // If user clicked and we didn't have location, we get location then enable it.
+                            return [...prev, 'closest'];
+                        });
                     },
                     (err) => {
                         console.error("Geolocation error:", err);
@@ -113,7 +112,7 @@ export default function MercadoPage() {
                 alert("Geolocalización no soportada en este navegador.");
             }
         } else {
-            setSortBy(type);
+            setActiveFilters(prev => prev.includes(type) ? prev.filter(f => f !== type) : [...prev, type]);
         }
     };
     
@@ -250,40 +249,52 @@ export default function MercadoPage() {
         });
 
         // Sorting
-        if (sortBy) {
-            displayList.sort((a, b) => {
-                if (sortBy === 'price') {
-                    // Ascending price
+        if (activeFilters.length > 0) {
+            const scores = new Map<number, number>();
+            displayList.forEach(i => scores.set(i.id, 0));
+            const N = displayList.length;
+
+            if (activeFilters.includes('closest') && userLocation) {
+                // Calc distances
+                const withDist = displayList.map(i => {
+                    const lat = i.oficio.latitud || 0;
+                    const lng = i.oficio.longitud || 0;
+                    // Large distance if no coords
+                    const dist = (!lat && !lng) ? 99999999 : Math.hypot(lat - userLocation.lat, lng - userLocation.lng);
+                    return { id: i.id, dist };
+                });
+                withDist.sort((a, b) => a.dist - b.dist);
+                withDist.forEach((x, index) => {
+                    scores.set(x.id, (scores.get(x.id) || 0) + (N - index));
+                });
+            }
+
+            if (activeFilters.includes('rating')) {
+                // Sort by rating desc
+                const sorted = [...displayList].sort((a, b) => (b.oficio.avgRating || 0) - (a.oficio.avgRating || 0));
+                sorted.forEach((x, index) => {
+                     scores.set(x.id, (scores.get(x.id) || 0) + (N - index));
+                });
+            }
+
+            if (activeFilters.includes('price')) {
+                 // Sort by price asc
+                const sorted = [...displayList].sort((a, b) => {
                     const priceA = a.batchItems ? Math.min(...a.batchItems.map(i => i.price || 999999)) : (a.price || 999999);
-                    const priceB = b.batchItems ? Math.min(...b.batchItems.map(i => i.price || 999999)) : (b.price || 999999);
+                     const priceB = b.batchItems ? Math.min(...b.batchItems.map(i => i.price || 999999)) : (b.price || 999999);
                     return priceA - priceB;
-                }
-                if (sortBy === 'rating') {
-                    // Descending rating
-                    return (b.oficio.avgRating || 0) - (a.oficio.avgRating || 0);
-                }
-                if (sortBy === 'closest' && userLocation) {
-                    // Ascending distance
-                    const latA = a.oficio.latitud || 0;
-                    const lngA = a.oficio.longitud || 0;
-                    const latB = b.oficio.latitud || 0;
-                    const lngB = b.oficio.longitud || 0;
-                    
-                    if (!latA && !latB) return 0;
-                    if (!latA) return 1;
-                    if (!latB) return -1;
-                    
-                    // Simple distance approximation (sufficient for local sort)
-                    const distA = Math.hypot(latA - userLocation.lat, lngA - userLocation.lng);
-                    const distB = Math.hypot(latB - userLocation.lat, lngB - userLocation.lng);
-                    return distA - distB;
-                }
-                return 0;
-            });
+                });
+                sorted.forEach((x, index) => {
+                    scores.set(x.id, (scores.get(x.id) || 0) + (N - index));
+                });
+            }
+
+            // Final Sort by Total Score Descending
+            displayList.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
         }
 
         return displayList;
-    }, [items, searchTerm, sortBy, userLocation]);
+    }, [items, searchTerm, activeFilters, userLocation]);
     
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
@@ -609,8 +620,9 @@ export default function MercadoPage() {
 
                 {/* Filter Buttons */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide my-4 pl-1 snap-x">
+                    <span className="text-xs font-semibold text-muted-foreground mr-1">Filtros:</span>
                     <Button 
-                        variant={sortBy === 'closest' ? "default" : "outline"} 
+                        variant={activeFilters.includes('closest') ? "default" : "outline"} 
                         size="sm" 
                         className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('closest')}
@@ -618,7 +630,7 @@ export default function MercadoPage() {
                         <MapPin className="h-3 w-3" /> Más Cerca
                     </Button>
                     <Button 
-                        variant={sortBy === 'rating' ? "default" : "outline"} 
+                        variant={activeFilters.includes('rating') ? "default" : "outline"} 
                         size="sm" 
                         className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('rating')}
@@ -626,7 +638,7 @@ export default function MercadoPage() {
                         <Star className="h-3 w-3" /> Mejor Calificación
                     </Button>
                     <Button 
-                        variant={sortBy === 'price' ? "default" : "outline"} 
+                        variant={activeFilters.includes('price') ? "default" : "outline"} 
                         size="sm" 
                         className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('price')}
