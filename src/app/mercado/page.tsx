@@ -1192,33 +1192,36 @@ export default function MercadoPage() {
                                      {/* Footer with Profile & Message Button */}
                                      <CardFooter className="p-4 pt-0 border-t border-border/20 mt-auto bg-secondary/5 z-20 relative">
                                         <div className="w-full pt-3 space-y-2">
-                                            <div 
-                                                className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit mb-2" 
-                                                onClick={() => router.push(`/profile/${item.oficio.owner.id}?oficioId=${item.oficio.id}`)}
-                                            >
-                                                <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
-                                                    {item.oficio.owner.image ? (
-                                                        <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
-                                                    ) : (
-                                                        <User className="h-3 w-3 text-primary/70" />
-                                                    )}
+                                            <div className="flex items-center justify-between w-full mb-2">
+                                                <div 
+                                                    className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit" 
+                                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}?oficioId=${item.oficio.id}`)}
+                                                >
+                                                    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
+                                                        {item.oficio.owner.image ? (
+                                                            <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
+                                                        ) : (
+                                                            <User className="h-3 w-3 text-primary/70" />
+                                                        )}
+                                                    </div>
+                                                    <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
+                                                        {item.oficio.titulo}
+                                                    </span>
                                                 </div>
-                                                <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
-                                                    {item.oficio.titulo}
-                                                </span>
-                                                {/* Map Button - Moved to Profile Row */}
+
+                                                {/* Map Button - Separated and Right Aligned */}
                                                 {item.oficio.latitud && (
                                                     <Button 
                                                         variant="ghost" 
                                                         size="icon" 
-                                                        className="h-6 w-6 rounded-full shrink-0 ml-auto hover:bg-secondary text-muted-foreground" 
+                                                        className="h-6 w-6 rounded-full shrink-0 hover:bg-secondary text-muted-foreground mr-1" 
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setSelectedLocationItem(item);
                                                         }}
                                                         title="Ver Ubicación"
                                                     >
-                                                        <MapPin className="h-3.5 w-3.5" />
+                                                        <MapPin className="h-4 w-4" />
                                                     </Button>
                                                 )}
                                             </div>
@@ -1334,33 +1337,36 @@ export default function MercadoPage() {
                                 <p className="text-sm text-muted-foreground line-clamp-2">
                                     {item.description || "Sin descripción"}
                                 </p>
-                                <div 
-                                    className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit" 
-                                    onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
-                                >
-                                    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
-                                        {item.oficio.owner.image ? (
-                                            <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
-                                        ) : (
-                                            <User className="h-3 w-3 text-primary/70" />
-                                        )}
+                                <div className="flex items-center justify-between w-full">
+                                    <div 
+                                        className="inline-flex items-center gap-2 p-1 pr-3 rounded-full bg-secondary/10 border border-border/40 hover:bg-secondary/20 hover:border-border/60 transition-all cursor-pointer group/profile w-fit" 
+                                        onClick={() => router.push(`/profile/${item.oficio.owner.id}`)}
+                                    >
+                                        <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary/20 to-primary/10 flex items-center justify-center overflow-hidden border border-border/20 shadow-sm">
+                                            {item.oficio.owner.image ? (
+                                                <img src={item.oficio.owner.image} alt={item.oficio.titulo} className="h-full w-full object-cover" />
+                                            ) : (
+                                                <User className="h-3 w-3 text-primary/70" />
+                                            )}
+                                        </div>
+                                        <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
+                                            {item.oficio.titulo}
+                                        </span>
                                     </div>
-                                    <span className="text-xs font-medium text-foreground/80 group-hover/profile:text-foreground transition-colors truncate max-w-[150px]">
-                                        {item.oficio.titulo}
-                                    </span>
-                                    {/* Map Button - Moved to Profile Row */}
+
+                                    {/* Map Button - Separated and Right Aligned */}
                                     {item.oficio.latitud && (
                                         <Button 
                                             variant="ghost" 
                                             size="icon" 
-                                            className="h-6 w-6 rounded-full shrink-0 ml-auto hover:bg-secondary text-muted-foreground" 
+                                            className="h-6 w-6 rounded-full shrink-0 hover:bg-secondary text-muted-foreground" 
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 setSelectedLocationItem(item);
                                             }}
                                             title="Ver Ubicación"
                                         >
-                                            <MapPin className="h-3.5 w-3.5" />
+                                            <MapPin className="h-4 w-4" />
                                         </Button>
                                     )}
                                 </div>
