@@ -619,8 +619,9 @@ export default function MercadoPage() {
                 </div>
 
                 {/* Filter Buttons */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide my-4 pl-1 snap-x">
-                    <span className="text-xs font-semibold text-muted-foreground mr-1">Filtros:</span>
+                <div className="w-full mt-4 mb-2">
+                    <span className="text-xs font-semibold text-muted-foreground block mb-2 px-1">Filtros:</span>
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide pl-1 snap-x">
                     <Button 
                         variant={activeFilters.includes('closest') ? "default" : "outline"} 
                         size="sm" 
@@ -645,6 +646,7 @@ export default function MercadoPage() {
                     >
                         <DollarSign className="h-3 w-3" /> Mejor Precio
                     </Button>
+                </div>
                 </div>
 
 
