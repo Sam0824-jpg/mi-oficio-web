@@ -339,13 +339,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     </div>
                                 </div>
                                 
-                                {!oficio.categories.some(c => c.slug === 'mi-mercadito') && (
-                                    <Button size="sm" className="w-full md:w-auto px-6 rounded-full shadow-sm hover:shadow-md transition-all bg-primary text-primary-foreground font-medium" asChild>
-                                        <Link href="/profile/publicar-empleo">
-                                            <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
-                                        </Link>
-                                    </Button>
-                                )}
+
                             </div>
                         </div>
                         
