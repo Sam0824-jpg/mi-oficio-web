@@ -76,6 +76,19 @@ export default function Home() {
       });
   }, [session]);
 
+  const [recommendedPosts, setRecommendedPosts] = useState<Post[]>([]);
+
+  useEffect(() => {
+    if (session) {
+      fetch('/api/posts/recommended')
+        .then(res => res.json())
+        .then(data => {
+            if (Array.isArray(data)) setRecommendedPosts(data);
+        })
+        .catch(err => console.error("Error fetching recommendations:", err));
+    }
+  }, [session]);
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Image Viewer Dialog */}
@@ -150,6 +163,57 @@ export default function Home() {
       {/* FEED DE PUBLICACIONES */}
       <section className="py-8 flex-1">
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
+          {!loading && recommendedPosts.length > 0 && (
+                <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
+                    <div className="flex items-center gap-2 mb-4 px-1">
+                        <div className="p-1.5 bg-primary/10 rounded-full">
+                             <ShoppingBag className="h-4 w-4 text-primary" />
+                        </div>
+                        <h2 className="font-bold text-sm text-foreground/80 uppercase tracking-widest">Recomendado para ti</h2>
+                    </div>
+                    
+                    <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x -mx-4 px-4 md:mx-0 md:px-0">
+                        {recommendedPosts.map((post) => (
+                             <Card key={post.id} className="min-w-[85vw] md:min-w-[350px] max-w-[350px] snap-center border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col h-full rounded-2xl group cursor-pointer" onClick={() => router.push(`/profile/${post.authorId}`)}>
+                                  <CardHeader className="p-4 pb-2 flex-row gap-3 items-center space-y-0">
+                                      <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
+                                        {post.oficio?.logo ? (
+                                            <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User className="h-4 w-4" />
+                                        )}
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                          <h3 className="font-bold text-xs text-foreground truncate">
+                                              {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
+                                          </h3>
+                                           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                               {new Date(post.createdAt).toLocaleDateString()}
+                                           </span>
+                                      </div>
+                                  </CardHeader>
+                                  <CardContent className="p-4 pt-2 flex-1 space-y-2">
+                                      <div className="text-sm leading-snug line-clamp-3 text-muted-foreground">
+                                          {post.content}
+                                      </div>
+                                      {post.imageUrl && (
+                                        <div className="rounded-lg overflow-hidden border border-border/50 bg-secondary/10 relative aspect-video">
+                                          <img 
+                                            src={post.imageUrl} 
+                                            alt="Preview" 
+                                            className="w-full h-full object-cover"
+                                          />
+                                        </div>
+                                      )}
+                                  </CardContent>
+                                  <CardFooter className="p-3 pt-0 flex justify-between items-center text-xs text-primary font-medium">
+                                      <span className="flex items-center gap-1">Ver Publicación <ArrowRight className="h-3 w-3" /></span>
+                                  </CardFooter>
+                             </Card>
+                        ))}
+                    </div>
+                </div>
+          )}
           {loading ? (
             <div className="space-y-6">
               {[1, 2, 3].map((i) => (
