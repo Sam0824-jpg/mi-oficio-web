@@ -71,7 +71,7 @@ export default function EmpleosPage() {
 
       {/* Search Bar */}
       <div className="relative max-w-2xl mx-auto mb-12">
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-row items-center gap-2 md:gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <input
@@ -83,7 +83,7 @@ export default function EmpleosPage() {
             />
           </div>
           <button 
-            className="px-8 py-4 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity shadow-md min-w-[120px]"
+            className="px-6 py-4 rounded-full bg-foreground text-background font-medium hover:opacity-90 transition-opacity shadow-md min-w-[100px] md:min-w-[120px]"
             onClick={() => {}} 
           >
             Buscar
