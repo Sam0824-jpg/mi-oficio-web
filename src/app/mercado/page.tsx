@@ -560,8 +560,8 @@ export default function MercadoPage() {
                                 
                                 {/* Action Button */}
                                 <div className="pt-2 flex gap-2">
-                                    <Button className="flex-1 rounded-xl h-9 text-xs font-semibold shadow-sm bg-primary/90 hover:bg-primary" onClick={() => handleMessage(selectedItem)}>
-                                        <MessageCircle className="mr-2 h-3.5 w-3.5" /> Enviar Mensaje
+                                    <Button className="flex-1 rounded-xl h-9 text-xs font-semibold shadow-sm bg-primary/90 hover:bg-primary gap-2" onClick={() => handleMessage(selectedItem)}>
+                                        <MessageCircle className="h-3.5 w-3.5" /> Enviar Mensaje
                                     </Button>
                                     {selectedItem.oficio.latitud && (
                                          <Button 
@@ -612,26 +612,26 @@ export default function MercadoPage() {
                     <Button 
                         variant={sortBy === 'closest' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('closest')}
                     >
-                        <MapPin className="h-3 w-3 mr-1" /> Más Cerca
+                        <MapPin className="h-3 w-3" /> Más Cerca
                     </Button>
                     <Button 
                         variant={sortBy === 'rating' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('rating')}
                     >
-                        <Star className="h-3 w-3 mr-1" /> Mejor Calificación
+                        <Star className="h-3 w-3" /> Mejor Calificación
                     </Button>
                     <Button 
                         variant={sortBy === 'price' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
                         onClick={() => handleSortChange('price')}
                     >
-                        <DollarSign className="h-3 w-3 mr-1" /> Mejor Precio
+                        <DollarSign className="h-3 w-3" /> Mejor Precio
                     </Button>
                 </div>
 
@@ -1177,6 +1177,20 @@ export default function MercadoPage() {
                                                 >
                                                     <MessageCircle className="mr-2 h-3.5 w-3.5" /> Mensaje
                                                 </Button>
+                                                {item.oficio.latitud && (
+                                                     <Button 
+                                                        variant="secondary" 
+                                                        size="icon" 
+                                                        className="h-8 w-8 rounded-full shrink-0 border border-border/50 bg-secondary/80 hover:bg-secondary" 
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            window.open(`https://www.google.com/maps/search/?api=1&query=${item.oficio.latitud},${item.oficio.longitud}`, '_blank');
+                                                        }}
+                                                        title="Ver Ubicación"
+                                                     >
+                                                        <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                                                    </Button>
+                                                )}
                                                 <div onClick={(e) => e.stopPropagation()}>
                                                     <SubscribeButton oficioId={item.oficio.id} />
                                                 </div>
@@ -1307,6 +1321,20 @@ export default function MercadoPage() {
                                          >
                                              <MessageCircle className="h-3 w-3" /> Mensaje
                                          </Button>
+                                         {item.oficio.latitud && (
+                                             <Button 
+                                                variant="secondary" 
+                                                size="icon" 
+                                                className="h-8 w-8 rounded-full shrink-0 border border-border/50 bg-secondary/80 hover:bg-secondary" 
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    window.open(`https://www.google.com/maps/search/?api=1&query=${item.oficio.latitud},${item.oficio.longitud}`, '_blank');
+                                                }}
+                                                title="Ver Ubicación"
+                                             >
+                                                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                                            </Button>
+                                         )}
                                          <div onClick={(e) => e.stopPropagation()}>
                                             <SubscribeButton oficioId={item.oficio.id} />
                                          </div>
