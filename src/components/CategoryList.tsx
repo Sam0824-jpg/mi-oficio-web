@@ -205,7 +205,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             />
           </div>
           <Button 
-            className="w-full rounded-full h-12 text-lg font-bold bg-black text-white hover:bg-black/90 shadow-md"
+            className="w-full rounded-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-md"
             onClick={() => {}} 
           >
             Buscar

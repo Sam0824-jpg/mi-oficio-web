@@ -72,6 +72,7 @@ export default function MercadoPage() {
     const [selectedItem, setSelectedItem] = useState<MarketItem | null>(null); // For detail view of sub-items
     const [newItem, setNewItem] = useState({
         name: "",
+        brand: "",
         description: "",
         price: "",
         imageUrl: "",
@@ -295,6 +296,7 @@ export default function MercadoPage() {
     const handleEditItem = (item: MarketItem) => {
         setNewItem({
             name: item.name,
+            brand: item.brand || "",
             description: item.description || "",
             price: item.price !== null ? item.price.toString() : "",
             imageUrl: item.imageUrl || "",
@@ -424,6 +426,7 @@ export default function MercadoPage() {
                 setPublishOpen(false);
                 setNewItem(prev => ({ 
                     name: "", 
+                    brand: "",
                     description: "", 
                     price: "", 
                     imageUrl: "", 
@@ -455,6 +458,7 @@ export default function MercadoPage() {
             setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
             setNewItem({
                 name: "",
+                brand: "",
                 description: "",
                 price: "",
                 imageUrl: "",
@@ -555,10 +559,21 @@ export default function MercadoPage() {
                                 )}
                                 
                                 {/* Action Button */}
-                                <div className="pt-2">
-                                    <Button className="w-full rounded-xl h-9 text-xs font-semibold shadow-sm bg-primary/90 hover:bg-primary" onClick={() => handleMessage(selectedItem)}>
+                                <div className="pt-2 flex gap-2">
+                                    <Button className="flex-1 rounded-xl h-9 text-xs font-semibold shadow-sm bg-primary/90 hover:bg-primary" onClick={() => handleMessage(selectedItem)}>
                                         <MessageCircle className="mr-2 h-3.5 w-3.5" /> Enviar Mensaje
                                     </Button>
+                                    {selectedItem.oficio.latitud && (
+                                         <Button 
+                                            variant="secondary" 
+                                            size="icon" 
+                                            className="h-9 w-9 rounded-xl shrink-0 border border-border/50 bg-secondary/80 hover:bg-secondary" 
+                                            onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${selectedItem.oficio.latitud},${selectedItem.oficio.longitud}`, '_blank')}
+                                            title="Ver Ubicación"
+                                         >
+                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                        </Button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -597,26 +612,26 @@ export default function MercadoPage() {
                     <Button 
                         variant={sortBy === 'closest' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-7 px-2 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('closest')}
                     >
-                        <MapPin className="h-3.5 w-3.5 mr-1.5" /> Más Cerca
+                        <MapPin className="h-3 w-3 mr-1" /> Más Cerca
                     </Button>
                     <Button 
                         variant={sortBy === 'rating' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-7 px-2 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('rating')}
                     >
-                        <Star className="h-3.5 w-3.5 mr-1.5" /> Mejor Calificación
+                        <Star className="h-3 w-3 mr-1" /> Mejor Calificación
                     </Button>
                     <Button 
                         variant={sortBy === 'price' ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-7 px-2 text-xs font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
+                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none"
                         onClick={() => handleSortChange('price')}
                     >
-                        <DollarSign className="h-3.5 w-3.5 mr-1.5" /> Mejor Precio
+                        <DollarSign className="h-3 w-3 mr-1" /> Mejor Precio
                     </Button>
                 </div>
 
@@ -667,7 +682,7 @@ export default function MercadoPage() {
                 {canPublish && (
                     <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
                         <DialogTrigger asChild>
-                            <Button className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", description:"", price:"", imageUrl:""})); }}>
+                            <Button className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", brand: "", description:"", price:"", imageUrl:""})); }}>
                                 <Plus className="h-4 w-4" /> Publicar Artículo
                             </Button>
                         </DialogTrigger>
@@ -919,6 +934,16 @@ export default function MercadoPage() {
                                                         disabled={!isSelectionValid()}
                                                     />
                                                 </div>
+                                    
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium">Marca (Opcional)</label>
+                                        <Input 
+                                            placeholder="Ej. Bosch, Sony, Sin Marca" 
+                                            value={newItem.brand || ""}
+                                            onChange={e => setNewItem({...newItem, brand: e.target.value})}
+                                            disabled={!isSelectionValid()}
+                                        />
+                                    </div>
 
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div className="space-y-2">
