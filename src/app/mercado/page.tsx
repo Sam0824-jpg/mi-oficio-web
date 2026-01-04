@@ -619,34 +619,31 @@ export default function MercadoPage() {
                 </div>
 
                 {/* Filter Buttons */}
-                <div className="w-full mt-4 mb-2">
-                    <span className="text-xs font-semibold text-muted-foreground block mb-2 px-1">Filtros:</span>
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide pl-1 snap-x">
+                <div className="w-full mt-2 mb-2 grid grid-cols-3 gap-2 px-1">
                     <Button 
                         variant={activeFilters.includes('closest') ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
+                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
                         onClick={() => handleSortChange('closest')}
                     >
-                        <MapPin className="h-3 w-3" /> Más Cerca
+                        <MapPin className="h-3.5 w-3.5" /> Más Cerca
                     </Button>
                     <Button 
                         variant={activeFilters.includes('rating') ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
+                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
                         onClick={() => handleSortChange('rating')}
                     >
-                        <Star className="h-3 w-3" /> Mejor Calificación
+                        <Star className="h-3.5 w-3.5" /> Mejor Calificación
                     </Button>
                     <Button 
                         variant={activeFilters.includes('price') ? "default" : "outline"} 
                         size="sm" 
-                        className="rounded-full h-6 px-2 text-[10px] font-medium shrink-0 snap-start border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center gap-0.5"
+                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
                         onClick={() => handleSortChange('price')}
                     >
-                        <DollarSign className="h-3 w-3" /> Mejor Precio
+                        <DollarSign className="h-3.5 w-3.5" /> Mejor Precio
                     </Button>
-                </div>
                 </div>
 
 
@@ -1371,3 +1368,4 @@ export default function MercadoPage() {
         </div>
     );
 }
+                                                                        
