@@ -213,7 +213,13 @@ export default function PublicProfilePage() {
       {/* INFORMACIÓN DEL OFICIO (CONTENIDO) */}
       {user.role === 'OWNER' && oficio && (
         <Card className="rounded-3xl border-muted/60 shadow-lg overflow-hidden">
-          <CardHeader className="pb-6">
+          <CardHeader className="pb-6 relative">
+             {/* Status Badge (Absolute Top Right) */}
+             {oficio.schedule && (
+                 <div className={`absolute top-6 right-6 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm border ${isOpen ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'}`}>
+                     {isOpen ? 'ABIERTO' : 'CERRADO'}
+                 </div>
+             )}
              {/* Header Unificado */}
              {/* Header Unificado Refactorizado */}
              <div className="flex flex-col gap-6 w-full">
@@ -262,8 +268,8 @@ export default function PublicProfilePage() {
                             </span>
 
                             <div className="h-3 w-px bg-border"></div>
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${isOpen ? 'bg-green-500/10 text-green-500 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
-                                {isOpen ? 'ABIERTO' : 'CERRADO'}
+                            <span className="text-muted-foreground text-xs md:text-sm font-medium">
+                                {oficio._count?.followers || 0} seguidores
                             </span>
                         </div>
                     )}
