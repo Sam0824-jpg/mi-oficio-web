@@ -250,16 +250,7 @@ export default function ProfilePage() {
                     </Button>
                 )}
 
-                {/* 4. EMPLEOS PUBLICADOS (Owner Only) */}
-                {user?.role === 'OWNER' && oficios.length > 0 && !isMercaditoUser && (
-                    <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
-                        onClick={() => setProfileSelectionType('JOBS')}
-                    >
-                        <Briefcase className="h-4 w-4" /> Empleos Publicados
-                    </Button>
-                )}
+
 
                 {/* 5. POSTULACIONES */}
                 <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>

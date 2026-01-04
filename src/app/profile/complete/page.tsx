@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User, MessageCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -49,6 +49,7 @@ export default function CompleteProfilePage() {
         facebook: "",
         instagram: "",
         telefono: "",
+        whatsapp: "",
         descripcion: "",
         logo: "",
         lat: "",
@@ -405,6 +406,18 @@ export default function CompleteProfilePage() {
                                     onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
                                 />
                             </div>
+                        </div>
+
+                        {/* WhatsApp (New Field) */}
+                        <div className="space-y-2">
+                             <label className="text-sm font-medium flex items-center gap-2">
+                                <MessageCircle className="h-4 w-4 text-green-600" /> WhatsApp (Opcional)
+                            </label>
+                            <Input 
+                                placeholder="Ej. 55 1234 5678"
+                                value={oficioData.whatsapp}
+                                onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
+                            />
                         </div>
 
                         {/* Servicio a Domicilio */}

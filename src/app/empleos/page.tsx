@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 
@@ -89,6 +89,15 @@ export default function EmpleosPage() {
             Buscar
           </button>
         </div>
+      </div>
+
+      {/* Post Job Button (Owner Only) */}
+      <div className="max-w-2xl mx-auto mb-8 flex justify-end">
+          <Button className="rounded-full shadow-md" asChild>
+              <Link href="/profile/publicar-empleo">
+                  <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
+              </Link>
+          </Button>
       </div>
 
       {loading ? (
