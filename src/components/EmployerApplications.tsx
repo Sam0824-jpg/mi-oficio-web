@@ -34,16 +34,11 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
 
   useEffect(() => {
     const fetchApplications = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
       try {
         const query = new URLSearchParams({ role: "employer" });
         if (oficioId) query.append("oficioId", oficioId.toString());
 
-        const res = await fetch(`/api/applications?${query.toString()}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await fetch(`/api/applications?${query.toString()}`);
         if (res.ok) {
           const data = await res.json();
           setApplications(data);
@@ -61,12 +56,10 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);
     try {
-        const token = localStorage.getItem("token");
         const res = await fetch(`/api/applications/${id}/status`, {
             method: "PATCH",
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({ status })
         });
