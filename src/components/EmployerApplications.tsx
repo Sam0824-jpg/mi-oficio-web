@@ -27,7 +27,7 @@ interface Application {
   };
 }
 
-export function EmployerApplications({ oficioId }: { oficioId?: number }) {
+export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: number; vacanteId?: number }) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<number | null>(null);
@@ -37,6 +37,7 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
       try {
         const query = new URLSearchParams({ role: "employer" });
         if (oficioId) query.append("oficioId", oficioId.toString());
+        if (vacanteId) query.append("vacanteId", vacanteId.toString());
 
         const res = await fetch(`/api/applications?${query.toString()}`);
         if (res.ok) {
@@ -51,7 +52,7 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
     };
 
     fetchApplications();
-  }, [oficioId]);
+  }, [oficioId, vacanteId]);
 
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);

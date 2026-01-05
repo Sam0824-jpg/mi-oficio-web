@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { EmployerApplications } from "@/components/EmployerApplications";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +44,7 @@ export default function EmpleosPage() {
   const { data: session } = useSession();
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
+  const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
 
@@ -158,52 +160,63 @@ export default function EmpleosPage() {
                     )}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Mis Empleos Publicados</DialogTitle>
-                  <DialogDescription>
-                    Lista de tus vacantes activas y número de postulaciones.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
-                  {myJobs.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
-                      <p>No tienes empleos activos publicados.</p>
-                    </div>
-                  ) : (
-                    <div className="grid gap-3">
-                      {myJobs.map((job) => (
-                        <div key={job.id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors">
-                          <div className="flex-1 min-w-0 pr-4">
-                            <h4 className="font-medium truncate text-sm">{job.titulo}</h4>
-                            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
-                              {job.tipoHorario} • <span className="text-green-600 font-medium">{job.sueldo || 'Sueldo pendiente'}</span>
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="flex flex-col items-end">
-                                <span className="text-xs font-semibold bg-primary/10 text-primary px-2 py-1 rounded-full flex items-center gap-1">
-                                  <Users className="h-3 w-3" />
-                                  {job._count?.applications || 0}
-                                </span>
-                            </div>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" asChild>
-                              <Link href={`/profile`} title="Gestionar en perfil">
-                                <Briefcase className="h-4 w-4" />
-                              </Link>
-                            </Button>
-                          </div>
+              <DialogContent className="max-w-md max-h-[80vh] flex flex-col">
+                {selectedVacanteId ? (
+                   <div className="flex flex-col h-full overflow-hidden">
+                      <div className="flex items-center gap-2 mb-4 shrink-0">
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full" onClick={() => setSelectedVacanteId(null)}>
+                              <ArrowLeft className="h-4 w-4" />
+                          </Button>
+                          <DialogTitle className="text-base">Postulaciones</DialogTitle>
+                      </div>
+                      <div className="flex-1 overflow-y-auto pr-1">
+                          <EmployerApplications vacanteId={selectedVacanteId} />
+                      </div>
+                   </div>
+                ) : (
+                  <>
+                    <DialogHeader>
+                      <DialogTitle>Mis Empleos Publicados</DialogTitle>
+                      <DialogDescription>
+                        Lista de tus vacantes activas y número de postulaciones.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4 overflow-y-auto pr-2">
+                      {myJobs.length === 0 ? (
+                        <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
+                          <p>No tienes empleos activos publicados.</p>
                         </div>
-                      ))}
+                      ) : (
+                        <div className="grid gap-3">
+                          {myJobs.map((job) => (
+                            <div 
+                                key={job.id} 
+                                className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors cursor-pointer group"
+                                onClick={() => setSelectedVacanteId(job.id)}
+                            >
+                              <div className="flex-1 min-w-0 pr-4">
+                                <h4 className="font-medium truncate text-sm group-hover:text-primary transition-colors">{job.titulo}</h4>
+                                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                                  <Calendar className="h-3 w-3" />
+                                  Publicado: {new Date(job.creadoEn).toLocaleDateString()}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-3 shrink-0">
+                                <div className="flex flex-col items-end">
+                                    <span className="text-xs font-semibold bg-primary/10 text-primary px-2 py-1 rounded-full flex items-center gap-1">
+                                      <Users className="h-3 w-3" />
+                                      {job._count?.applications || 0}
+                                    </span>
+                                </div>
+                                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                {/* Footer link to full management */}
-                <div className="pt-2 border-t mt-2 text-center">
-                   <Button variant="link" size="sm" asChild>
-                     <Link href="/profile">Ir a mi perfil para gestionar todo</Link>
-                   </Button>
-                </div>
+                  </>
+                )}
               </DialogContent>
             </Dialog>
           )}
