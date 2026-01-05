@@ -3,10 +3,18 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface Vacante {
   id: number;
@@ -138,26 +146,75 @@ export default function EmpleosPage() {
       <div className="max-w-2xl mx-auto mb-8 w-full flex items-center justify-between gap-4">
           {/* Mis Empleos - Left */}
           {session?.user && (
-            <Button variant="outline" className="rounded-full shadow-sm h-10 text-sm gap-2" asChild>
-                <Link href="/profile">
-                    <Briefcase className="h-4 w-4" /> 
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="rounded-full shadow-sm h-9 text-xs gap-2 px-4 border-primary/20 hover:border-primary/50 hover:bg-primary/5">
+                    <Briefcase className="h-3.5 w-3.5" /> 
                     Mis Empleos
                     {myApplicationsCount > 0 && (
-                        <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                        <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ml-1">
                             {myApplicationsCount}
                         </span>
                     )}
-                </Link>
-            </Button>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Mis Empleos Publicados</DialogTitle>
+                  <DialogDescription>
+                    Lista de tus vacantes activas y número de postulaciones.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+                  {myJobs.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
+                      <p>No tienes empleos activos publicados.</p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-3">
+                      {myJobs.map((job) => (
+                        <div key={job.id} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors">
+                          <div className="flex-1 min-w-0 pr-4">
+                            <h4 className="font-medium truncate text-sm">{job.titulo}</h4>
+                            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
+                              {job.tipoHorario} • <span className="text-green-600 font-medium">{job.sueldo || 'Sueldo pendiente'}</span>
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <div className="flex flex-col items-end">
+                                <span className="text-xs font-semibold bg-primary/10 text-primary px-2 py-1 rounded-full flex items-center gap-1">
+                                  <Users className="h-3 w-3" />
+                                  {job._count?.applications || 0}
+                                </span>
+                            </div>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" asChild>
+                              <Link href={`/profile`} title="Gestionar en perfil">
+                                <Briefcase className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {/* Footer link to full management */}
+                <div className="pt-2 border-t mt-2 text-center">
+                   <Button variant="link" size="sm" asChild>
+                     <Link href="/profile">Ir a mi perfil para gestionar todo</Link>
+                   </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           )}
 
           {/* Spacer if not logged in to keep Publicar on right? Or just justify-end? justify-between handles it if one is missing but we want Publicar on right. */}
           {!session?.user && <div />}
 
           {/* Publicar Empleo - Right */}
-          <Button className="rounded-full shadow-md h-10 text-sm" asChild>
+          <Button className="rounded-full shadow-md h-9 text-xs px-5" asChild>
               <Link href="/profile/publicar-empleo">
-                  <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
+                  <Plus className="h-3.5 w-3.5 mr-2" /> Publicar Empleo
               </Link>
           </Button>
       </div>
