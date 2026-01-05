@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight, MoreVertical, Pencil, Trash2, Loader2 } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -16,6 +16,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface Vacante {
   id: number;
@@ -45,6 +51,7 @@ export default function EmpleosPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
 
@@ -62,6 +69,29 @@ export default function EmpleosPage() {
         setLoading(false);
       });
   }, []);
+
+  const handleDelete = async (e: React.MouseEvent, id: number) => {
+    e.stopPropagation(); 
+    if (!confirm("¿Estás seguro de eliminar este empleo? Se eliminarán también todas las postulaciones asociadas. Esta acción no se puede deshacer.")) return;
+    
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/vacantes/${id}`, {
+        method: "DELETE"
+      });
+
+      if (res.ok) {
+        setEmpleos(prev => prev.filter(v => v.id !== id));
+      } else {
+        alert("Error al eliminar el empleo.");
+      }
+    } catch (error) {
+      console.error("Error deleting vacante:", error);
+      alert("Error de conexión.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const handleToggleSave = async (e: React.MouseEvent, vacanteId: number) => {
       e.preventDefault(); // prevent link navigation if inside link
@@ -203,7 +233,34 @@ export default function EmpleosPage() {
                                       {job._count?.applications || 0}
                                     </span>
                                 </div>
-                                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-0.5 transition-transform" />
+                                
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2">
+                                            <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={(e) => {
+                                            e.stopPropagation();
+                                            window.location.href = `/profile/editar-empleo/${job.id}`;
+                                        }}>
+                                            <Pencil className="mr-2 h-4 w-4" /> Editar
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem 
+                                            className="text-red-600 focus:text-red-600"
+                                            onClick={(e) => handleDelete(e, job.id)}
+                                            disabled={deletingId === job.id}
+                                        >
+                                            {deletingId === job.id ? (
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            ) : (
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                            )}
+                                            Eliminar
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                             </div>
                           ))}
