@@ -131,20 +131,91 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
                                         <div className="space-y-6 py-4">
                                             {app.type === 'DIGITAL' && digitalData ? (
                                                 <div className="grid gap-4">
-                                                    <div className="grid grid-cols-2 gap-4">
-                                                        <div>
-                                                            <label className="text-xs text-muted-foreground font-bold uppercase">Teléfono</label>
-                                                            <p>{digitalData.personal?.telefono || 'N/A'}</p>
-                                                        </div>
-                                                        <div>
-                                                            <label className="text-xs text-muted-foreground font-bold uppercase">Email</label>
-                                                            <p className="break-all">{digitalData.personal?.email || 'N/A'}</p>
-                                                        </div>
-                                                        <div className="col-span-2">
-                                                            <label className="text-xs text-muted-foreground font-bold uppercase">Dirección</label>
-                                                            <p>{[digitalData.personal?.domicilio, digitalData.personal?.colonia, digitalData.personal?.municipio].filter(Boolean).join(", ") || 'N/A'}</p>
+                                                    {/* 1. Datos Personales Completos */}
+                                                    <div>
+                                                        <label className="text-xs text-muted-foreground font-bold uppercase block mb-2 border-b pb-1">Datos Personales</label>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                                                            <div>
+                                                                <span className="text-muted-foreground text-xs block">Nombre Completo</span>
+                                                                <p className="font-medium">{digitalData.personal?.nombre} {digitalData.personal?.apellidoPaterno} {digitalData.personal?.apellidoMaterno}</p>
+                                                            </div>
+                                                            <div>
+                                                                <span className="text-muted-foreground text-xs block">Teléfono / Email</span>
+                                                                <p>{digitalData.personal?.telefono || 'N/A'}</p>
+                                                                <p className="text-xs break-all">{digitalData.personal?.email}</p>
+                                                            </div>
+                                                            <div>
+                                                                <span className="text-muted-foreground text-xs block">Dirección</span>
+                                                                <p>{[digitalData.personal?.domicilio, digitalData.personal?.colonia, digitalData.personal?.municipio, digitalData.personal?.cp].filter(Boolean).join(", ") || 'N/A'}</p>
+                                                            </div>
+                                                            
+                                                            {digitalData.personal?.edad && (
+                                                                <div><span className="text-muted-foreground text-xs block">Edad</span> <p>{digitalData.personal.edad} años</p></div>
+                                                            )}
+                                                            {digitalData.personal?.sexo && (
+                                                                <div><span className="text-muted-foreground text-xs block">Sexo</span> <p>{digitalData.personal.sexo}</p></div>
+                                                            )}
+                                                            {digitalData.personal?.fechaNacimiento && (
+                                                                <div><span className="text-muted-foreground text-xs block">Fecha de Nacimiento</span> <p>{digitalData.personal.fechaNacimiento} {digitalData.personal.lugarNacimiento ? `(${digitalData.personal.lugarNacimiento})` : ''}</p></div>
+                                                            )}
+                                                            {digitalData.personal?.nacionalidad && (
+                                                                <div><span className="text-muted-foreground text-xs block">Nacionalidad</span> <p>{digitalData.personal.nacionalidad}</p></div>
+                                                            )}
+                                                            {digitalData.personal?.estadoCivil && (
+                                                                <div><span className="text-muted-foreground text-xs block">Estado Civil</span> <p>{digitalData.personal.estadoCivil}</p></div>
+                                                            )}
+                                                            {(digitalData.personal?.estatura || digitalData.personal?.peso) && (
+                                                                <div><span className="text-muted-foreground text-xs block">Estatura / Peso</span> <p>{digitalData.personal.estatura || '-'} / {digitalData.personal.peso || '-'}</p></div>
+                                                            )}
+                                                            {digitalData.personal?.viveCon && (
+                                                                <div><span className="text-muted-foreground text-xs block">Vive con</span> <p>{digitalData.personal.viveCon}</p></div>
+                                                            )}
                                                         </div>
                                                     </div>
+
+                                                    {/* 2. Documentación */}
+                                                    {(digitalData.documentacion?.curp || digitalData.documentacion?.rfc || digitalData.documentacion?.nss) && (
+                                                        <div>
+                                                            <label className="text-xs text-muted-foreground font-bold uppercase block mb-2 border-b pb-1">Documentación</label>
+                                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                                                {digitalData.documentacion?.curp && <div><span className="text-muted-foreground text-xs block">CURP</span> <p>{digitalData.documentacion.curp}</p></div>}
+                                                                {digitalData.documentacion?.rfc && <div><span className="text-muted-foreground text-xs block">RFC</span> <p>{digitalData.documentacion.rfc}</p></div>}
+                                                                {digitalData.documentacion?.nss && <div><span className="text-muted-foreground text-xs block">NSS</span> <p>{digitalData.documentacion.nss}</p></div>}
+                                                                {digitalData.documentacion?.afore && <div><span className="text-muted-foreground text-xs block">AFORE</span> <p>{digitalData.documentacion.afore}</p></div>}
+                                                                {digitalData.documentacion?.licencia && (
+                                                                    <div className="col-span-2"><span className="text-muted-foreground text-xs block">Licencia de Manejo</span> <p>{digitalData.documentacion.licencia} {digitalData.documentacion.licenciaNo ? `- ${digitalData.documentacion.licenciaNo}` : ''}</p></div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {/* 3. Salud y Hábitos */}
+                                                    {(digitalData.salud?.estadoSalud || digitalData.salud?.enfermedadCronica) && (
+                                                        <div>
+                                                            <label className="text-xs text-muted-foreground font-bold uppercase block mb-2 border-b pb-1">Salud y Hábitos</label>
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                                                <div><span className="text-muted-foreground text-xs block">Estado de Salud</span> <p>{digitalData.salud?.estadoSalud || 'No especificado'}</p></div>
+                                                                {digitalData.salud?.enfermedadCronica && <div><span className="text-muted-foreground text-xs block">Enfermedad Crónica</span> <p>{digitalData.salud.enfermedadCronica}</p></div>}
+                                                                {digitalData.salud?.deporte && <div><span className="text-muted-foreground text-xs block">Deporte</span> <p>{digitalData.salud.deporte}</p></div>}
+                                                                {digitalData.salud?.pasatiempo && <div><span className="text-muted-foreground text-xs block">Pasatiempo</span> <p>{digitalData.salud.pasatiempo}</p></div>}
+                                                                {digitalData.salud?.metaVida && <div className="col-span-2"><span className="text-muted-foreground text-xs block">Meta en la vida</span> <p>{digitalData.salud.metaVida}</p></div>}
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {/* 4. Datos Generales / Económicos */}
+                                                    {(digitalData.general?.ingresos || digitalData.general?.casaPropia) && (
+                                                        <div>
+                                                            <label className="text-xs text-muted-foreground font-bold uppercase block mb-2 border-b pb-1">Datos Económicos</label>
+                                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                                                {digitalData.general?.ingresos && <div><span className="text-muted-foreground text-xs block">Ingresos Deseados</span> <p>{digitalData.general.ingresos}</p></div>}
+                                                                {digitalData.general?.conyugeTrabaja && <div><span className="text-muted-foreground text-xs block">Cónyuge Trabaja</span> <p>{digitalData.general.conyugeTrabaja}</p></div>}
+                                                                {digitalData.general?.casaPropia && <div><span className="text-muted-foreground text-xs block">Casa Propia/Renta</span> <p>{digitalData.general.casaPropia} {digitalData.general.renta ? `(${digitalData.general.renta})` : ''}</p></div>}
+                                                                {digitalData.general?.auto && <div><span className="text-muted-foreground text-xs block">Automóvil</span> <p>{digitalData.general.auto}</p></div>}
+                                                                {digitalData.general?.deudas && <div className="col-span-2"><span className="text-muted-foreground text-xs block">Deudas</span> <p>{digitalData.general.deudas}</p></div>}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                     
                                                     <div>
                                                         <label className="text-xs text-muted-foreground font-bold uppercase block mb-1">Experiencia Laboral</label>
