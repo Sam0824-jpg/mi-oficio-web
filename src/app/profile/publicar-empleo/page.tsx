@@ -14,28 +14,54 @@ const DAYS_OF_WEEK = [
 
 
 // Field Definitions for Configuration
+// Field Definitions for Configuration
 const APPLICATION_FIELDS = {
     personal: [
         { key: "apellidoPaterno", label: "Apellido Paterno" },
         { key: "apellidoMaterno", label: "Apellido Materno" },
         { key: "nombre", label: "Nombre(s)" },
+        { key: "fechaNacimiento", label: "Fecha de Nacimiento" },
+        { key: "lugarNacimiento", label: "Lugar de Nacimiento" },
         { key: "edad", label: "Edad" },
         { key: "sexo", label: "Sexo" },
-        { key: "domicilio", label: "Domicilio" },
+        { key: "nacionalidad", label: "Nacionalidad" },
+        { key: "estadoCivil", label: "Estado Civil" },
+        { key: "estatura", label: "Estatura" },
+        { key: "peso", label: "Peso" },
+        { key: "viveCon", label: "Personas con quien vive" },
+        { key: "domicilio", label: "Domicilio (Calle y No.)" },
+        { key: "colonia", label: "Colonia" },
+        { key: "municipio", label: "Municipio / Alcaldía" },
+        { key: "cp", label: "Código Postal" },
         { key: "telefono", label: "Teléfono" },
         { key: "email", label: "Email" },
     ],
     documentacion: [
         { key: "curp", label: "CURP" },
         { key: "rfc", label: "RFC" },
-        { key: "nss", label: "NSS" },
+        { key: "nss", label: "NSS (IMSS)" },
+        { key: "afore", label: "AFORE" },
         { key: "licencia", label: "Licencia de Manejo" },
     ],
+    salud: [
+        { key: "estadoSalud", label: "Estado de Salud Actual" },
+        { key: "enfermedadCronica", label: "Enfermedades Crónicas" },
+        { key: "deporte", label: "Deporte" },
+        { key: "pasatiempo", label: "Pasatiempos" },
+        { key: "metaVida", label: "Meta en la Vida" },
+    ],
     escolaridad: [
-        { key: "ultimoGrado", label: "Último Grado de Estudios" } // Simplified for now as form is complex
+        { key: "ultimoGrado", label: "Información Escolar Completa" } 
     ],
     empleo: [
-        { key: "experiencia", label: "Experiencia Laboral" } // Simplified
+        { key: "experiencia", label: "Experiencia Laboral" }
+    ],
+    general: [
+        { key: "ingresos", label: "Ingresos Deseados" },
+        { key: "conyugeTrabaja", label: "¿Cónyuge Trabaja?" },
+        { key: "casaPropia", label: "Casa Propia / Renta" },
+        { key: "auto", label: "Automóvil Propio" },
+        { key: "deudas", label: "Deudas actuales" },
     ]
 };
 
@@ -287,41 +313,31 @@ export default function PublicarEmpleoPage() {
                 </p>
 
                 <div className="grid gap-6 md:grid-cols-2">
-                    {/* PERSONAL */}
-                    <div className="space-y-3">
-                        <h4 className="font-medium text-sm text-primary uppercase tracking-wide">Datos Personales</h4>
-                        <div className="space-y-2 bg-secondary/10 p-4 rounded-xl">
-                            {APPLICATION_FIELDS.personal.map(field => (
-                                <div key={field.key} className="flex items-center justify-between">
-                                    <span className="text-sm">{field.label}</span>
-                                    <div 
-                                        onClick={() => toggleFieldConfig('personal', field.key)}
-                                        className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${appConfig.personal?.[field.key] ? 'bg-primary justify-end' : 'bg-gray-300 justify-start'}`}
-                                    >
-                                        <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                    {Object.entries(APPLICATION_FIELDS).map(([sectionKey, fields]) => (
+                        <div key={sectionKey} className="space-y-3">
+                            <h4 className="font-medium text-sm text-primary uppercase tracking-wide">
+                                {sectionKey === 'personal' ? 'Datos Personales' : 
+                                 sectionKey === 'documentacion' ? 'Documentación' :
+                                 sectionKey === 'salud' ? 'Salud y Hábitos' :
+                                 sectionKey === 'escolaridad' ? 'Escolaridad' :
+                                 sectionKey === 'empleo' ? 'Experiencia Laboral' :
+                                 sectionKey === 'general' ? 'Datos Económicos' : sectionKey}
+                            </h4>
+                            <div className="space-y-2 bg-secondary/10 p-4 rounded-xl">
+                                {fields.map(field => (
+                                    <div key={field.key} className="flex items-center justify-between">
+                                        <span className="text-sm">{field.label}</span>
+                                        <div 
+                                            onClick={() => toggleFieldConfig(sectionKey, field.key)}
+                                            className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${appConfig[sectionKey]?.[field.key] ? 'bg-primary justify-end' : 'bg-gray-300 justify-start'}`}
+                                        >
+                                            <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
-                    </div>
-
-                    {/* DOCUMENTATION */}
-                    <div className="space-y-3">
-                        <h4 className="font-medium text-sm text-primary uppercase tracking-wide">Documentación</h4>
-                        <div className="space-y-2 bg-secondary/10 p-4 rounded-xl">
-                            {APPLICATION_FIELDS.documentacion.map(field => (
-                                <div key={field.key} className="flex items-center justify-between">
-                                    <span className="text-sm">{field.label}</span>
-                                    <div 
-                                        onClick={() => toggleFieldConfig('documentacion', field.key)}
-                                        className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${appConfig.documentacion?.[field.key] ? 'bg-primary justify-end' : 'bg-gray-300 justify-start'}`}
-                                    >
-                                        <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    ))}
                 </div>
             </div>
 
