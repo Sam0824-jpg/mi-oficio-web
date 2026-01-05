@@ -363,7 +363,7 @@ export default function EmpleosPage() {
                         />
                     </div>
                   )}
-                  <Button
+                    <Button
                         variant="outline"
                         size="icon" 
                         className="h-10 w-10 rounded-full shrink-0"
@@ -375,6 +375,36 @@ export default function EmpleosPage() {
                             <Bookmark className="h-5 w-5 text-muted-foreground" />
                         )}
                     </Button>
+
+                    {myUserId === empleo.oficio.ownerId && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full shrink-0 -mr-2">
+                                    <MoreVertical className="h-5 w-5 text-muted-foreground" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.location.href = `/profile/editar-empleo/${empleo.id}`;
+                                }}>
+                                    <Pencil className="mr-2 h-4 w-4" /> Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                    className="text-red-600 focus:text-red-600"
+                                    onClick={(e) => handleDelete(e, empleo.id)}
+                                    disabled={deletingId === empleo.id}
+                                >
+                                    {deletingId === empleo.id ? (
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                    )}
+                                    Eliminar
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                 </CardFooter>
             </Card>
             ))}
