@@ -144,20 +144,8 @@ export default function EmpleosPage() {
                     <div className="flex-1">
                         <CardTitle className="text-xl font-semibold leading-tight">{empleo.titulo}</CardTitle>
                     </div>
-                    <div className="flex flex-col items-end gap-2">
-                         <Button
-                            variant="ghost"
-                            size="icon" 
-                            className="h-8 w-8 rounded-full hover:bg-primary/10 -mt-1 -mr-1"
-                            onClick={(e) => handleToggleSave(e, empleo.id)}
-                        >
-                            {empleo.savedBy && empleo.savedBy.length > 0 ? (
-                                <Bookmark className="h-5 w-5 fill-primary text-primary" />
-                            ) : (
-                                <Bookmark className="h-5 w-5 text-muted-foreground" />
-                            )}
-                        </Button>
-                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap">
+                    <div>
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap border border-border/50">
                             {empleo.tipoHorario === "Rango de Horas" ? "Por Horas" : empleo.tipoHorario}
                         </span>
                     </div>
@@ -180,12 +168,26 @@ export default function EmpleosPage() {
                     {empleo.descripcion}
                 </div>
 
-                <div className="flex flex-wrap gap-1 mt-2">
-                    {JSON.parse(empleo.diasLaborales).map((dia: string) => (
-                        <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
-                            {dia.slice(0, 3)}
-                        </span>
-                    ))}
+                <div className="flex justify-between items-end mt-2">
+                    <div className="flex flex-wrap gap-1 max-w-[80%]">
+                        {JSON.parse(empleo.diasLaborales).map((dia: string) => (
+                            <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
+                                {dia.slice(0, 3)}
+                            </span>
+                        ))}
+                    </div>
+                     <Button
+                        variant="ghost"
+                        size="icon" 
+                        className="h-8 w-8 rounded-full hover:bg-primary/10"
+                        onClick={(e) => handleToggleSave(e, empleo.id)}
+                    >
+                        {empleo.savedBy && empleo.savedBy.length > 0 ? (
+                            <Bookmark className="h-5 w-5 fill-primary text-primary" />
+                        ) : (
+                            <Bookmark className="h-5 w-5 text-muted-foreground" />
+                        )}
+                    </Button>
                 </div>
 
                 {empleo.rangoHoras && (
