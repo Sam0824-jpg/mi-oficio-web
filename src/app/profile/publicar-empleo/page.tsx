@@ -231,11 +231,11 @@ export default function PublicarEmpleoPage() {
                     <label className="text-sm font-medium flex items-center gap-2">
                         <Clock className="h-4 w-4" /> Horario
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
-                        {["Tiempo Completo", "Medio Tiempo", "Rango de Horas", "A Tratar"].map((tipo) => (
+                    <div className="flex flex-wrap gap-2">
+                        {["Tiempo Completo", "Medio Tiempo", "Rango de Horas"].map((tipo) => (
                             <div 
                                 key={tipo}
-                                className={`border rounded-lg p-3 cursor-pointer text-sm text-center transition-colors ${formData.tipoHorario === tipo ? 'bg-primary/10 border-primary text-primary font-medium' : 'hover:bg-accent/5'}`}
+                                className={`border rounded-full px-4 py-2 cursor-pointer text-sm text-center transition-colors ${formData.tipoHorario === tipo ? 'bg-primary/10 border-primary text-primary font-medium' : 'hover:bg-accent/5'}`}
                                 onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
                             >
                                 {tipo}
