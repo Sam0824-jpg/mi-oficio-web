@@ -6,7 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Briefcase, Calendar, MapPin, Trash2, Loader2, Users } from "lucide-react";
+import { Briefcase, Calendar, MapPin, Trash2, Loader2, Users, MoreVertical, Pencil } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface Vacante {
   id: number;
@@ -109,25 +115,40 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
                   </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-2 border-t mt-1">
+              <div className="flex items-center justify-between pt-2 border-t mt-1">
                 <Button 
                     variant="default" 
                     size="sm"
-                    className="flex-1 text-xs"
+                    className="text-xs"
                     onClick={() => setViewingCandidatesFor({ id: vacante.id, title: vacante.titulo })}
                 >
                     Ver Postulaciones
                 </Button>
-                <Button 
-                    variant="ghost" 
-                    size="sm"
-                    className="text-red-500 hover:text-red-700 hover:bg-red-50 h-9 w-9 p-0"
-                    onClick={() => handleDelete(vacante.id)}
-                    disabled={deletingId === vacante.id}
-                    title="Eliminar Empleo"
-                >
-                    {deletingId === vacante.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                </Button>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreVertical className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => window.location.href = `/profile/editar-empleo/${vacante.id}`}>
+                            <Pencil className="mr-2 h-4 w-4" /> Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                            className="text-red-600 focus:text-red-600"
+                            onClick={() => handleDelete(vacante.id)}
+                            disabled={deletingId === vacante.id}
+                        >
+                            {deletingId === vacante.id ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Trash2 className="mr-2 h-4 w-4" />
+                            )}
+                            Eliminar
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </CardContent>
