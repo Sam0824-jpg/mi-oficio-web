@@ -267,10 +267,7 @@ export default function PublicProfilePage() {
                                 {oficio._count?.followers || 0} seguidores
                             </span>
 
-                            <div className="h-3 w-px bg-border"></div>
-                            <span className="text-muted-foreground text-xs md:text-sm font-medium">
-                                {oficio._count?.followers || 0} seguidores
-                            </span>
+
                         </div>
                     )}
                     
