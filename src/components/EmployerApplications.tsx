@@ -134,31 +134,60 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
                                                     <div className="grid grid-cols-2 gap-4">
                                                         <div>
                                                             <label className="text-xs text-muted-foreground font-bold uppercase">Teléfono</label>
-                                                            <p>{digitalData.phone}</p>
+                                                            <p>{digitalData.personal?.telefono || 'N/A'}</p>
                                                         </div>
                                                         <div>
                                                             <label className="text-xs text-muted-foreground font-bold uppercase">Email</label>
-                                                            <p>{digitalData.email}</p>
+                                                            <p className="break-all">{digitalData.personal?.email || 'N/A'}</p>
                                                         </div>
                                                         <div className="col-span-2">
                                                             <label className="text-xs text-muted-foreground font-bold uppercase">Dirección</label>
-                                                            <p>{digitalData.address}</p>
+                                                            <p>{[digitalData.personal?.domicilio, digitalData.personal?.colonia, digitalData.personal?.municipio].filter(Boolean).join(", ") || 'N/A'}</p>
                                                         </div>
                                                     </div>
                                                     
                                                     <div>
-                                                        <label className="text-xs text-muted-foreground font-bold uppercase">Experiencia</label>
-                                                        <p className="bg-muted/30 p-3 rounded-lg text-sm whitespace-pre-wrap">{digitalData.experience}</p>
+                                                        <label className="text-xs text-muted-foreground font-bold uppercase block mb-1">Experiencia Laboral</label>
+                                                        <div className="bg-muted/30 p-3 rounded-lg text-sm space-y-2">
+                                                            {digitalData.empleo?.ultimoEmpleo?.compania ? (
+                                                                <div>
+                                                                    <p className="font-semibold">{digitalData.empleo.ultimoEmpleo.puesto}</p>
+                                                                    <p className="text-xs text-muted-foreground">{digitalData.empleo.ultimoEmpleo.compania} | {digitalData.empleo.ultimoEmpleo.fechas}</p>
+                                                                    {digitalData.empleo.ultimoEmpleo.motivo && <p className="text-xs mt-1">Motivo separación: {digitalData.empleo.ultimoEmpleo.motivo}</p>}
+                                                                </div>
+                                                            ) : <p className="text-muted-foreground">Sin experiencia registrada</p>}
+                                                            
+                                                            {digitalData.empleo?.penultimoEmpleo?.compania && (
+                                                                <div className="border-t pt-2 mt-2">
+                                                                    <p className="font-semibold">{digitalData.empleo.penultimoEmpleo.puesto}</p>
+                                                                    <p className="text-xs text-muted-foreground">{digitalData.empleo.penultimoEmpleo.compania} | {digitalData.empleo.penultimoEmpleo.fechas}</p>
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                     
                                                     <div>
-                                                        <label className="text-xs text-muted-foreground font-bold uppercase">Educación</label>
-                                                        <p>{digitalData.education}</p>
+                                                        <label className="text-xs text-muted-foreground font-bold uppercase block mb-1">Educación</label>
+                                                        <div className="bg-muted/30 p-3 rounded-lg text-sm">
+                                                            {Object.entries(digitalData.escolaridad || {}).map(([nivel, info]: [string, any]) => (
+                                                                info?.nombre ? (
+                                                                    <div key={nivel} className="mb-2 last:mb-0">
+                                                                        <span className="capitalize font-semibold text-xs text-primary">{nivel}:</span> {info.nombre} {info.titulo ? `(${info.titulo})` : ''}
+                                                                    </div>
+                                                                ) : null
+                                                            ))}
+                                                            {!Object.values(digitalData.escolaridad || {}).some((s: any) => s?.nombre) && <p className="text-muted-foreground">Sin información escolar</p>}
+                                                        </div>
                                                     </div>
                                                     
                                                     <div>
-                                                        <label className="text-xs text-muted-foreground font-bold uppercase">Habilidades</label>
-                                                        <p>{digitalData.skills}</p>
+                                                        <label className="text-xs text-muted-foreground font-bold uppercase block mb-1">Habilidades y Conocimientos</label>
+                                                        <div className="bg-muted/30 p-3 rounded-lg text-sm space-y-1">
+                                                            {digitalData.conocimientos?.idiomas && <p><span className="font-semibold">Idiomas:</span> {digitalData.conocimientos.idiomas}</p>}
+                                                            {digitalData.conocimientos?.software && <p><span className="font-semibold">Software:</span> {digitalData.conocimientos.software}</p>}
+                                                            {digitalData.conocimientos?.maquinaria && <p><span className="font-semibold">Maquinaria:</span> {digitalData.conocimientos.maquinaria}</p>}
+                                                            {!digitalData.conocimientos?.idiomas && !digitalData.conocimientos?.software && !digitalData.conocimientos?.maquinaria && <p className="text-muted-foreground">Sin habilidades registradas</p>}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             ) : app.fileUrl ? (
