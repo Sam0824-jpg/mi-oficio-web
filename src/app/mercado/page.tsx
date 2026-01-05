@@ -595,25 +595,13 @@ export default function MercadoPage() {
             </Dialog>
 
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4 border-b pb-4">
+            <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
                 <div className="flex items-center justify-between w-full md:w-auto">
                     <div>
                         <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 whitespace-nowrap">
                             <ShoppingBag className="h-6 w-6 text-primary" /> Mi Mercadito
                         </h1>
                     </div>
-
-                    {/* Map Dialog Trigger (Hidden in DOM, handled via state but kept structure if needed or just render Dialog elsewhere - Dialog is above) */}
-                    {/* The dialog component itself is above line 597. The content here was just the trigger area? 
-                        Wait, the original code had the Dialog DEFINITION inside the header flow? 
-                        Yes, lines 606-631 were INSIDE the header div. 
-                        I should move the Dialog definition OUT properly or keep it. 
-                        Best to keep Dialog definition near top, and just keep layout clean.
-                        I will replicate the Dialog structure here just to be safe if it was relied upon, 
-                        BUT the Dialog receives `open` prop from `selectedLocationItem`.
-                        So it doesn't matter WHERE in the render tree it is, visually it's a portal.
-                        I will move it out of the layout flex to avoid key conflicts or layout bugs.
-                    */}
                 </div>
 
                 <div className="flex flex-1 max-w-md w-full md:mx-4 items-center gap-2">
@@ -627,7 +615,7 @@ export default function MercadoPage() {
                         />
                     </div>
                     <Button variant="default" className="shrink-0 h-9 shadow-sm px-4" onClick={() => fetchItems()}>
-                        <Search className="h-4 w-4 mr-2" /> <span className="hidden sm:inline">Buscar</span>
+                        <Search className="h-4 w-4 mr-2" /> Buscar
                     </Button>
                 </div>
             </div>
