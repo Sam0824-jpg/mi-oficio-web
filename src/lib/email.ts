@@ -92,7 +92,9 @@ export async function sendNewApplicationEmail(to: string, applicantName: string,
 
 export async function sendApplicationStatusEmail(to: string, applicantName: string, jobTitle: string, status: string) {
   const isAccepted = status === 'ACCEPTED';
-  const subject = `Actualización de tu postulación: ${jobTitle}`;
+  const subject = isAccepted 
+      ? `¡Felicidades! Tu solicitud para ${jobTitle} ha sido ACEPTADA`
+      : `Estado de tu solicitud para ${jobTitle}`;
   
   const body = `
     <p>Hola <strong>${applicantName}</strong>,</p>
@@ -100,7 +102,7 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
     <p>Nuevo estado: <strong style="color: ${isAccepted ? '#10b981' : '#ef4444'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
     ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
   `;
-  const html = getHtmlTemplate('Estado de Postulación Actualizado', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
+  const html = getHtmlTemplate(isAccepted ? '¡Solicitud Aceptada!' : 'Actualización de Solicitud', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
   return sendEmail({ to, subject, html });
 }
 
