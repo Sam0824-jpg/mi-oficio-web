@@ -484,8 +484,12 @@ export default function ProfilePage() {
       <Dialog open={!!profileSelectionType} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
         <DialogContent className="max-w-sm">
             <DialogHeader>
-                <DialogTitle>Elige un perfil</DialogTitle>
-                <DialogDescription>Selecciona con qué perfil deseas continuar</DialogDescription>
+                <DialogTitle>
+                    {profileSelectionType === 'SOLICITUDES_ROOT' ? "Elige las solicitudes" : "Elige un perfil"}
+                </DialogTitle>
+                <DialogDescription>
+                    {profileSelectionType === 'SOLICITUDES_ROOT' ? "Selecciona que solicitudes quieres ver" : "Selecciona con qué perfil deseas continuar"}
+                </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2 mt-2">
                 
