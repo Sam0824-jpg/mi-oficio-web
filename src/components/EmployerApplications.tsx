@@ -88,7 +88,7 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
 
   return (
     <div className="space-y-4">
-      <h3 className="font-semibold text-lg mb-4">Solicitudes Recibidas ({applications.length})</h3>
+      {/* Header removed as it is redundant in the modal */}
       
       <div className="grid gap-4">
         {applications.map((app) => {
@@ -96,32 +96,32 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
 
             return (
                 <Card key={app.id} className="overflow-hidden">
-                    <CardContent className="p-6">
-                        <div className="flex flex-col md:flex-row justify-between gap-4">
+                    <CardContent className="p-4 sm:p-6">
+                        <div className="flex flex-col gap-4">
                             <div>
-                                <div className="flex items-center gap-2 mb-1">
-                                    <h4 className="font-bold text-lg">{app.applicant.name}</h4>
-                                    <Badge variant={app.status === 'ACCEPTED' ? 'default' : app.status === 'REJECTED' ? 'destructive' : 'secondary'}>
+                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                    <h4 className="font-bold text-lg leading-tight">{app.applicant.name}</h4>
+                                    <Badge variant={app.status === 'ACCEPTED' ? 'default' : app.status === 'REJECTED' ? 'destructive' : 'secondary'} className="shrink-0">
                                         {app.status === 'ACCEPTED' ? 'Aceptado' : app.status === 'REJECTED' ? 'Rechazado' : 'Pendiente'}
                                     </Badge>
                                 </div>
-                                <p className="text-sm text-muted-foreground mb-2">
+                                <p className="text-sm text-muted-foreground mb-3">
                                     Postulado para: <span className="font-medium text-foreground">{app.vacante.titulo}</span>
                                 </p>
-                                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                    <span className="flex items-center gap-1">
-                                        <Mail className="h-3.5 w-3.5" /> {app.applicant.email}
+                                <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+                                    <span className="flex items-center gap-2 break-all">
+                                        <Mail className="h-3.5 w-3.5 shrink-0" /> {app.applicant.email}
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                        <FileText className="h-3.5 w-3.5" /> {app.type === 'DIGITAL' ? 'Formulario Digital' : 'Archivo Subido'}
+                                    <span className="flex items-center gap-2">
+                                        <FileText className="h-3.5 w-3.5 shrink-0" /> {app.type === 'DIGITAL' ? 'Formulario Digital' : 'Archivo Subido'}
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-3 pt-2">
                                 <Dialog>
                                     <DialogTrigger asChild>
-                                        <Button variant="outline">Ver Solicitud</Button>
+                                        <Button variant="outline" size="sm" className="h-9">Ver Solicitud</Button>
                                     </DialogTrigger>
                                     <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                                         <DialogHeader>
@@ -174,7 +174,7 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
                                     <>
                                         <Button 
                                             size="icon" 
-                                            className="rounded-full bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800"
+                                            className="h-9 w-9 rounded-full bg-green-100 text-green-700 hover:bg-green-200 hover:text-green-800 border border-green-200 shadow-sm"
                                             onClick={() => handleStatusUpdate(app.id, 'ACCEPTED')}
                                             disabled={processingId === app.id}
                                         >
@@ -182,7 +182,7 @@ export function EmployerApplications({ oficioId }: { oficioId?: number }) {
                                         </Button>
                                         <Button 
                                             size="icon" 
-                                            className="rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-800"
+                                            className="h-9 w-9 rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-800 border border-red-200 shadow-sm"
                                             onClick={() => handleStatusUpdate(app.id, 'REJECTED')}
                                             disabled={processingId === app.id}
                                         >
