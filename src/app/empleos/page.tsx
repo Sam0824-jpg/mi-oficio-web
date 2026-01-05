@@ -21,6 +21,7 @@ interface Vacante {
     titulo: string;
     direccionText: string | null;
     ownerId: number;
+    logo: string | null;
   };
   applications?: { status: string }[];
   savedBy?: { id: number }[];
@@ -143,9 +144,18 @@ export default function EmpleosPage() {
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1">
                         <CardTitle className="text-xl font-semibold leading-tight mb-2">{empleo.titulo}</CardTitle>
-                        <Button variant="secondary" size="sm" className="h-6 text-xs px-2 rounded-full mb-1" asChild>
+                        <Button variant="secondary" size="sm" className="h-7 text-xs px-2 pr-3 rounded-full mb-1" asChild>
                              <Link href={`/profile/${empleo.oficio.ownerId}`}>
-                                <Briefcase className="h-3 w-3 mr-1" /> {empleo.oficio.titulo}
+                                {empleo.oficio.logo ? (
+                                    <img 
+                                        src={empleo.oficio.logo} 
+                                        alt={empleo.oficio.titulo}
+                                        className="h-5 w-5 rounded-full mr-2 object-cover border border-white/20"
+                                    />
+                                ) : (
+                                    <Briefcase className="h-3 w-3 mr-1" />
+                                )}
+                                {empleo.oficio.titulo}
                              </Link>
                         </Button>
                     </div>
