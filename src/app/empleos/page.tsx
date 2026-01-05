@@ -142,16 +142,18 @@ export default function EmpleosPage() {
                 <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1">
-                        <CardTitle className="text-xl font-semibold leading-tight">{empleo.titulo}</CardTitle>
+                        <CardTitle className="text-xl font-semibold leading-tight mb-2">{empleo.titulo}</CardTitle>
+                        <Button variant="secondary" size="sm" className="h-6 text-xs px-2 rounded-full mb-1" asChild>
+                             <Link href={`/profile/${empleo.oficio.ownerId}`}>
+                                <Briefcase className="h-3 w-3 mr-1" /> {empleo.oficio.titulo}
+                             </Link>
+                        </Button>
                     </div>
                     <div>
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap border border-border/50">
                             {empleo.tipoHorario === "Rango de Horas" ? "Por Horas" : empleo.tipoHorario}
                         </span>
                     </div>
-                </div>
-                <div className="flex items-center text-sm text-muted-foreground gap-2 mt-1">
-                    <Briefcase className="h-4 w-4" /> {empleo.oficio.titulo}
                 </div>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">
@@ -168,26 +170,12 @@ export default function EmpleosPage() {
                     {empleo.descripcion}
                 </div>
 
-                <div className="flex justify-between items-end mt-2">
-                    <div className="flex flex-wrap gap-1 max-w-[80%]">
-                        {JSON.parse(empleo.diasLaborales).map((dia: string) => (
-                            <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
-                                {dia.slice(0, 3)}
-                            </span>
-                        ))}
-                    </div>
-                     <Button
-                        variant="ghost"
-                        size="icon" 
-                        className="h-8 w-8 rounded-full hover:bg-primary/10"
-                        onClick={(e) => handleToggleSave(e, empleo.id)}
-                    >
-                        {empleo.savedBy && empleo.savedBy.length > 0 ? (
-                            <Bookmark className="h-5 w-5 fill-primary text-primary" />
-                        ) : (
-                            <Bookmark className="h-5 w-5 text-muted-foreground" />
-                        )}
-                    </Button>
+                <div className="flex flex-wrap gap-1 mt-2">
+                    {JSON.parse(empleo.diasLaborales).map((dia: string) => (
+                        <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
+                            {dia.slice(0, 3)}
+                        </span>
+                    ))}
                 </div>
 
                 {empleo.rangoHoras && (
@@ -199,10 +187,7 @@ export default function EmpleosPage() {
                     <Clock className="h-3 w-3 shrink-0" /> Publicado {formatTimeAgo(empleo.creadoEn)}
                 </div>
                 </CardContent>
-                <CardFooter className="flex gap-2">
-                  <Button variant="outline" className="flex-1 rounded-full" asChild>
-                      <Link href={`/profile/${empleo.oficio.ownerId}`}>Ver Perfil</Link>
-                  </Button>
+                <CardFooter className="flex gap-3">
                   {empleo.applications && empleo.applications.length > 0 ? (
                       <Button disabled className="flex-1 rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
                           Esperando Respuesta
@@ -216,6 +201,18 @@ export default function EmpleosPage() {
                         />
                     </div>
                   )}
+                  <Button
+                        variant="outline"
+                        size="icon" 
+                        className="h-10 w-10 rounded-full shrink-0"
+                        onClick={(e) => handleToggleSave(e, empleo.id)}
+                    >
+                        {empleo.savedBy && empleo.savedBy.length > 0 ? (
+                            <Bookmark className="h-5 w-5 fill-primary text-primary" />
+                        ) : (
+                            <Bookmark className="h-5 w-5 text-muted-foreground" />
+                        )}
+                    </Button>
                 </CardFooter>
             </Card>
             ))}
