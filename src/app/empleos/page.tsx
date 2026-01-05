@@ -153,11 +153,6 @@ export default function EmpleosPage() {
                 <Button variant="outline" className="rounded-full shadow-sm h-9 text-xs gap-2 px-4 border-primary/20 hover:border-primary/50 hover:bg-primary/5">
                     <Briefcase className="h-3.5 w-3.5" /> 
                     Mis Empleos
-                    {myApplicationsCount > 0 && (
-                        <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ml-1">
-                            {myApplicationsCount}
-                        </span>
-                    )}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md max-h-[80vh] flex flex-col">
