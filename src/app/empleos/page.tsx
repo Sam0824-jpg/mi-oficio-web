@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 
 interface Vacante {
   id: number;
@@ -23,11 +24,15 @@ interface Vacante {
     ownerId: number;
     logo: string | null;
   };
+  _count?: {
+      applications: number;
+  };
   applications?: { status: string }[];
   savedBy?: { id: number }[];
 }
 
 export default function EmpleosPage() {
+  const { data: session } = useSession();
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
 
@@ -92,6 +97,12 @@ export default function EmpleosPage() {
     return `Hace ${Math.floor(diffInSeconds / 86400)} días`;
   };
 
+  // Calculate stats for current user
+  // Note: This only counts ACTIVE jobs visible on the board.
+  const myUserId = session?.user?.id ? parseInt(session.user.id as string) : null;
+  const myJobs = empleos.filter(e => e.oficio.ownerId === myUserId);
+  const myApplicationsCount = myJobs.reduce((acc, job) => acc + (job._count?.applications || 0), 0);
+
   return (
     <div className="container mx-auto py-16 px-4 md:px-6 min-h-screen">
       <div className="text-center mb-12">
@@ -123,9 +134,28 @@ export default function EmpleosPage() {
         </div>
       </div>
 
-      {/* Post Job Button (Owner Only) */}
-      <div className="max-w-2xl mx-auto mb-8 w-full">
-          <Button className="rounded-full shadow-md w-full h-10 text-sm" asChild>
+      {/* Action Buttons */}
+      <div className="max-w-2xl mx-auto mb-8 w-full flex items-center justify-between gap-4">
+          {/* Mis Empleos - Left */}
+          {session?.user && (
+            <Button variant="outline" className="rounded-full shadow-sm h-10 text-sm gap-2" asChild>
+                <Link href="/profile">
+                    <Briefcase className="h-4 w-4" /> 
+                    Mis Empleos
+                    {myApplicationsCount > 0 && (
+                        <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                            {myApplicationsCount}
+                        </span>
+                    )}
+                </Link>
+            </Button>
+          )}
+
+          {/* Spacer if not logged in to keep Publicar on right? Or just justify-end? justify-between handles it if one is missing but we want Publicar on right. */}
+          {!session?.user && <div />}
+
+          {/* Publicar Empleo - Right */}
+          <Button className="rounded-full shadow-md h-10 text-sm" asChild>
               <Link href="/profile/publicar-empleo">
                   <Plus className="h-4 w-4 mr-2" /> Publicar Empleo
               </Link>
