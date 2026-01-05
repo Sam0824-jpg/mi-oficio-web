@@ -293,24 +293,9 @@ export default function PublicarEmpleoPage() {
 
             {/* APPLICATION CONFIGURATION SECTION */}
             <div className="space-y-6 pt-6 border-t">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">Configuración de Solicitud</h3>
-                    <div className="flex items-center gap-2">
-                        <input 
-                            type="checkbox" 
-                            id="saveDefault"
-                            checked={saveAsDefault}
-                            onChange={(e) => setSaveAsDefault(e.target.checked)}
-                            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                        />
-                        <label htmlFor="saveDefault" className="text-sm text-muted-foreground cursor-pointer select-none">
-                            Guardar para futuros empleos
-                        </label>
-                    </div>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                    Selecciona los campos que serán <span className="font-bold text-red-500">obligatorios (*)</span> para el postulante.
-                </p>
+                <h3 className="font-semibold text-muted-foreground uppercase text-sm border-b pb-2 mb-4">
+                    SELECCIONA LOS CAMPOS QUE SERAN OBLIGATORIOS (*)
+                </h3>
 
                 <div className="grid gap-6 md:grid-cols-2">
                     {Object.entries(APPLICATION_FIELDS).map(([sectionKey, fields]) => (
@@ -341,7 +326,20 @@ export default function PublicarEmpleoPage() {
                 </div>
             </div>
 
-            <Button className="w-full mt-8" disabled={isLoading || formData.diasLaborales.length === 0}>
+            <div className="flex items-center gap-2 mt-8">
+                <input 
+                    type="checkbox" 
+                    id="saveDefault"
+                    checked={saveAsDefault}
+                    onChange={(e) => setSaveAsDefault(e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+                <label htmlFor="saveDefault" className="text-sm text-muted-foreground cursor-pointer select-none">
+                    Guardar para futuros empleos
+                </label>
+            </div>
+
+            <Button className="w-full mt-4" disabled={isLoading || formData.diasLaborales.length === 0}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
