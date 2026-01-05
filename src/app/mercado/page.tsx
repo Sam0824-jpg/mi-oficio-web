@@ -594,19 +594,49 @@ export default function MercadoPage() {
                 </DialogContent>
             </Dialog>
 
-            <div className="flex flex-col md:flex-row justify-between items-end md:items-center mb-6 gap-4 border-b pb-4">
-                <div className="flex items-center justify-between w-full">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4 border-b pb-4">
+                <div className="flex items-center justify-between w-full md:w-auto">
                     <div>
                         <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 whitespace-nowrap">
                             <ShoppingBag className="h-6 w-6 text-primary" /> Mi Mercadito
                         </h1>
                     </div>
 
-                {/* Map Dialog */}
-                <Dialog open={!!selectedLocationItem} onOpenChange={(open) => !open && setSelectedLocationItem(null)}>
-                    <DialogContent className="max-w-3xl w-full p-0 overflow-hidden bg-background border-border/40">
-                         {selectedLocationItem && (
-                             <div className="relative w-full h-[600px]">
+                    {/* Map Dialog Trigger (Hidden in DOM, handled via state but kept structure if needed or just render Dialog elsewhere - Dialog is above) */}
+                    {/* The dialog component itself is above line 597. The content here was just the trigger area? 
+                        Wait, the original code had the Dialog DEFINITION inside the header flow? 
+                        Yes, lines 606-631 were INSIDE the header div. 
+                        I should move the Dialog definition OUT properly or keep it. 
+                        Best to keep Dialog definition near top, and just keep layout clean.
+                        I will replicate the Dialog structure here just to be safe if it was relied upon, 
+                        BUT the Dialog receives `open` prop from `selectedLocationItem`.
+                        So it doesn't matter WHERE in the render tree it is, visually it's a portal.
+                        I will move it out of the layout flex to avoid key conflicts or layout bugs.
+                    */}
+                </div>
+
+                <div className="flex flex-1 max-w-md w-full md:mx-4 items-center gap-2">
+                    <div className="relative w-full">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Buscar productos..." 
+                            className="pl-9 w-full bg-background/50 border-border/50 focus:bg-background transition-colors"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <Button variant="default" className="shrink-0 h-9 shadow-sm px-4" onClick={() => fetchItems()}>
+                        <Search className="h-4 w-4 mr-2" /> <span className="hidden sm:inline">Buscar</span>
+                    </Button>
+                </div>
+            </div>
+            
+            {/* Map Dialog (Moved out of header layout) */}
+            <Dialog open={!!selectedLocationItem} onOpenChange={(open) => !open && setSelectedLocationItem(null)}>
+                <DialogContent className="max-w-3xl w-full p-0 overflow-hidden bg-background border-border/40">
+                        {selectedLocationItem && (
+                            <div className="relative w-full h-[600px]">
                                 <DialogHeader className="absolute top-4 left-4 z-10 bg-background/90 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-border/20">
                                     <DialogTitle className="flex items-center gap-2 text-sm">
                                         <MapPin className="h-4 w-4 text-primary" />
@@ -625,99 +655,78 @@ export default function MercadoPage() {
                                     }]}
                                     userLocation={userLocation}
                                 />
-                             </div>
-                         )}
-                    </DialogContent>
-                </Dialog>
+                            </div>
+                        )}
+                </DialogContent>
+            </Dialog>
 
-
-                </div>
-
-                <div className="flex flex-1 max-w-md w-full md:mx-4 items-center gap-2">
-                    <div className="relative w-full">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Buscar productos..." 
-                            className="pl-9 w-full bg-background/50 border-border/50 focus:bg-background transition-colors"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <Button variant="default" className="shrink-0 h-9 shadow-sm px-4" onClick={() => fetchItems()}>
-                        <Search className="h-4 w-4 mr-2" /> Buscar
-                    </Button>
-                </div>
-
-                {/* Filter Buttons */}
-                <div className="w-full mt-2 mb-2 grid grid-cols-3 gap-2 px-1">
-                    <Button 
-                        variant={activeFilters.includes('closest') ? "default" : "outline"} 
-                        size="sm" 
-                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
-                        onClick={() => handleSortChange('closest')}
-                    >
-                        <MapPin className="h-3.5 w-3.5" /> Más Cerca
-                    </Button>
-                    <Button 
-                        variant={activeFilters.includes('rating') ? "default" : "outline"} 
-                        size="sm" 
-                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
-                        onClick={() => handleSortChange('rating')}
-                    >
-                        <Star className="h-3.5 w-3.5" /> Mejor Calificación
-                    </Button>
-                    <Button 
-                        variant={activeFilters.includes('price') ? "default" : "outline"} 
-                        size="sm" 
-                        className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
-                        onClick={() => handleSortChange('price')}
-                    >
-                        <DollarSign className="h-3.5 w-3.5" /> Mejor Precio
-                    </Button>
-                </div>
-
-
-
-                {/* Recommendations Section */}
-                {recommendedItems.length > 0 && (
-                    <div className="mb-6 w-full animate-in fade-in slide-in-from-top-4 duration-500">
-                        <div className="flex items-center gap-2 mb-3">
-                            <Tag className="h-4 w-4 text-primary" />
-                            <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
-                        </div>
-                        
-                        {/* Carousel Container */}
-                        <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
-                            {recommendedItems.map((item) => (
-                                <div 
-                                    key={item.id} 
-                                    className="min-w-[140px] w-[140px] md:min-w-[160px] md:w-[160px] snap-start bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0 border border-border/40"
-                                    onClick={() => setSelectedItem(item)}
-                                >
-                                    <div className="aspect-[4/5] relative bg-secondary/5">
-                                        <img 
-                                            src={item.imageUrl || "/placeholder.svg"} 
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                        />
-                                        {item.price && (
-                                            <div className="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-sm text-white text-[10px] px-1.5 py-0.5 rounded font-bold shadow-sm">
-                                                ${item.price}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="p-2.5">
-                                        <p className="font-semibold text-xs truncate leading-tight">{item.name}</p>
-                                        <p className="text-[10px] text-muted-foreground truncate mt-1 flex items-center gap-1">
-                                            <span className="w-1 h-1 rounded-full bg-primary/50"></span>
-                                            {item.oficio.titulo}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
+            {/* Filter Buttons */}
+            <div className="w-full mt-2 mb-6 grid grid-cols-3 gap-2 px-1">
+                <Button 
+                    variant={activeFilters.includes('closest') ? "default" : "outline"} 
+                    size="sm" 
+                    className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
+                    onClick={() => handleSortChange('closest')}
+                >
+                    <MapPin className="h-3.5 w-3.5" /> Más Cerca
+                </Button>
+                <Button 
+                    variant={activeFilters.includes('rating') ? "default" : "outline"} 
+                    size="sm" 
+                    className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
+                    onClick={() => handleSortChange('rating')}
+                >
+                    <Star className="h-3.5 w-3.5" /> Mejor Calificación
+                </Button>
+                <Button 
+                    variant={activeFilters.includes('price') ? "default" : "outline"} 
+                    size="sm" 
+                    className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
+                    onClick={() => handleSortChange('price')}
+                >
+                    <DollarSign className="h-3.5 w-3.5" /> Mejor Precio
+                </Button>
             </div>
+
+            {/* Recommendations Section */}
+            {recommendedItems.length > 0 && (
+                <div className="mb-6 w-full animate-in fade-in slide-in-from-top-4 duration-500">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Tag className="h-4 w-4 text-primary" />
+                        <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wide">Recomendado para ti</h2>
+                    </div>
+                    
+                    {/* Carousel Container */}
+                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
+                        {recommendedItems.map((item) => (
+                            <div 
+                                key={item.id} 
+                                className="min-w-[140px] w-[140px] md:min-w-[160px] md:w-[160px] snap-start bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer group shrink-0 border border-border/40"
+                                onClick={() => setSelectedItem(item)}
+                            >
+                                <div className="aspect-[4/5] relative bg-secondary/5">
+                                    <img 
+                                        src={item.imageUrl || "/placeholder.svg"} 
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                    {item.price && (
+                                        <div className="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-sm text-white text-[10px] px-1.5 py-0.5 rounded font-bold shadow-sm">
+                                            ${item.price}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="p-2.5">
+                                    <p className="font-semibold text-xs truncate leading-tight">{item.name}</p>
+                                    <p className="text-[10px] text-muted-foreground truncate mt-1 flex items-center gap-1">
+                                        <span className="w-1 h-1 rounded-full bg-primary/50"></span>
+                                        {item.oficio.titulo}
+                                    </p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             <div className="flex justify-end w-full mb-4 pr-1">
                 {canPublish && (
