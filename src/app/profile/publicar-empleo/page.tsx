@@ -244,13 +244,33 @@ export default function PublicarEmpleoPage() {
                     </div>
                     
                     {formData.tipoHorario === "Rango de Horas" && (
-                        <div className="mt-2 animate-in fade-in slide-in-from-top-2">
-                            <Input 
-                                placeholder="Ej. 9:00 AM - 3:00 PM"
-                                value={formData.rangoHoras}
-                                onChange={(e) => setFormData({ ...formData, rangoHoras: e.target.value })}
-                                required
-                            />
+                        <div className="mt-2 animate-in fade-in slide-in-from-top-2 grid grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                                <label className="text-xs text-muted-foreground">De:</label>
+                                <Input 
+                                    type="time"
+                                    value={formData.rangoHoras.split(" - ")[0] || ""}
+                                    onChange={(e) => {
+                                        const start = e.target.value;
+                                        const end = formData.rangoHoras.split(" - ")[1] || "";
+                                        setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
+                                    }}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-xs text-muted-foreground">A:</label>
+                                <Input 
+                                    type="time"
+                                    value={formData.rangoHoras.split(" - ")[1] || ""}
+                                    onChange={(e) => {
+                                        const start = formData.rangoHoras.split(" - ")[0] || "";
+                                        const end = e.target.value;
+                                        setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
+                                    }}
+                                    required
+                                />
+                            </div>
                         </div>
                     )}
                 </div>
