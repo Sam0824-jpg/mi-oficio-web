@@ -72,6 +72,8 @@ export default function CompleteProfilePage() {
 
     const [existingOficios, setExistingOficios] = useState<any[]>([]);
 
+    const [userPlan, setUserPlan] = useState<string | null>(null);
+
     useEffect(() => {
         if (status === "unauthenticated") {
             router.push("/login");
@@ -83,6 +85,13 @@ export default function CompleteProfilePage() {
             .then(data => {
                 if (data.oficios) {
                     setExistingOficios(data.oficios);
+                }
+                // Store active plan
+                if (data.user && data.user.subscriptions) {
+                    const active = data.user.subscriptions.find((s: any) => s.status === 'active');
+                    if (active) {
+                        setUserPlan(active.planType);
+                    }
                 }
             })
             .catch(err => console.error(err));
@@ -153,6 +162,11 @@ export default function CompleteProfilePage() {
 
     const handleTypeSelect = (type: 'PROFESSIONAL' | 'MERCADITO') => {
         if (type === 'MERCADITO') {
+            // ENFORCE PREMIUM PLAN
+            if (userPlan !== 'PROFESSIONAL_PREMIUM') {
+                alert("Para crear un perfil de 'Mi Mercadito', necesitas tener la Suscripción Profesional Premium.");
+                return;
+            }
             setIsMercadito(true);
         } else {
             setIsMercadito(false);
