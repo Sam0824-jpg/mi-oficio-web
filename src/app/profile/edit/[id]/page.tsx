@@ -62,7 +62,14 @@ export default function EditProfilePage() {
         servicioDomicilio: false,
         paymentMethods: [] as string[],
         catalog: [] as CatalogItem[],
-        showOwnerName: true
+        showOwnerName: true,
+        showContact: true,
+        showLocation: true,
+        showSchedule: true,
+        showSocial: true,
+        showGallery: true,
+        showCatalog: true,
+        reviewsVisible: true
     });
 
     // Helper for normalizing text (remove accents, lowercase)
@@ -108,7 +115,52 @@ export default function EditProfilePage() {
 
                 // Fetch oficio data
                 const oficioRes = await fetch(`/api/oficios/${id}`);
-                // ... (rest of fetch logic)
+                if (oficioRes.ok) {
+                    const data = await oficioRes.json();
+                    setOficioData({
+                        categorySlugs: data.categories?.map((c: any) => c.slug) || [],
+                        titulo: data.titulo || "",
+                        direccionText: data.direccionText || "",
+                        googleMapsUrl: data.googleMapsUrl || "",
+                        facebook: data.facebook || "",
+                        instagram: data.instagram || "",
+                        whatsapp: data.whatsapp || "",
+                        telefono: data.telefono || "",
+                        descripcion: data.descripcion || "",
+                        logo: data.logo || "",
+                        lat: data.latitud?.toString() || "",
+                        lng: data.longitud?.toString() || "",
+                        schedule: data.horario ? JSON.parse(data.horario) : {
+                            mon: { open: "09:00", close: "18:00", active: true },
+                            tue: { open: "09:00", close: "18:00", active: true },
+                            wed: { open: "09:00", close: "18:00", active: true },
+                            thu: { open: "09:00", close: "18:00", active: true },
+                            fri: { open: "09:00", close: "18:00", active: true },
+                            sat: { open: "10:00", close: "14:00", active: true },
+                            sun: { open: "00:00", close: "00:00", active: false }
+                        },
+                        servicioDomicilio: data.servicioDomicilio || false,
+                        paymentMethods: data.paymentMethods || [],
+                        catalog: data.catalog || [],
+                        showOwnerName: data.showOwnerName ?? true,
+                        showContact: data.showContact ?? true,
+                        showLocation: data.showLocation ?? true,
+                        showSchedule: data.showSchedule ?? true,
+                        showSocial: data.showSocial ?? true,
+                        showGallery: data.showGallery ?? true,
+                        showCatalog: data.showCatalog ?? true,
+                        reviewsVisible: data.reviewsVisible ?? true
+                    });
+                } else {
+                    const err = await oficioRes.json();
+                    if (oficioRes.status === 404) {
+                        alert("Perfil no encontrado o no tienes permiso");
+                        router.push("/profile");
+                    } else {
+                         console.error(err);
+                         alert("Error al cargar perfil");
+                    }
+                }
             } catch (error) {
                 console.error(error);
                 alert("Error al cargar los datos");
@@ -139,7 +191,12 @@ export default function EditProfilePage() {
 
     const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
     // Sort groups by popularity
-    filteredGroups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
+    filteredGroups.sort((a, b) => {
+        const countA = groupCounts[a] || 0;
+        const countB = groupCounts[b] || 0;
+        // console.log(`Group: ${a} (${countA}) vs ${b} (${countB})`);
+        return countB - countA;
+    });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -367,18 +424,32 @@ export default function EditProfilePage() {
                         </div>
 
                         {/* Configuración de Visibilidad */}
-                        <div className="space-y-3 pt-2">
+                        <div className="space-y-4 pt-2">
                              <h4 className="font-medium text-sm">Configuración de Visibilidad</h4>
-                             <div className="flex items-center justify-between p-4 border rounded-lg bg-secondary/10">
-                                <Label htmlFor="show-owner" className="cursor-pointer">
-                                    <span className="block font-medium">Mostrar 'Gestionado por'</span>
-                                    <span className="block text-xs text-muted-foreground">Muestra tu nombre personal en el perfil público.</span>
-                                </Label>
-                                <Switch 
-                                    id="show-owner"
-                                    checked={oficioData.showOwnerName}
-                                    onCheckedChange={(checked) => setOficioData(prev => ({ ...prev, showOwnerName: checked }))}
-                                />
+                             <div className="flex flex-col gap-4">
+                                {[
+                                    { id: 'showOwnerName', label: "Mostrar 'Gestionado por'", desc: "Muestra tu nombre personal en el perfil público." },
+                                    { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
+                                    { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
+                                    { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
+                                    { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
+                                    { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
+                                    { id: 'showCatalog', label: 'Mostrar Servicios/Productos', desc: 'Permitir que los clientes vean tu lista de servicios en tu perfil.' },
+                                    { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
+                                ].map((item) => (
+                                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg bg-secondary/10">
+                                        <div className="space-y-0.5">
+                                            <Label htmlFor={item.id} className="text-base font-medium cursor-pointer">{item.label}</Label>
+                                            <p className="text-sm text-muted-foreground">{item.desc}</p>
+                                        </div>
+                                        <Switch 
+                                            id={item.id}
+                                            // @ts-ignore
+                                            checked={oficioData[item.id]}
+                                            onCheckedChange={(checked) => setOficioData(prev => ({ ...prev, [item.id]: checked }))}
+                                        />
+                                    </div>
+                                ))}
                              </div>
                         </div>
 

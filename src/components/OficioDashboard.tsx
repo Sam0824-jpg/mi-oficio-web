@@ -52,6 +52,7 @@ interface OficioProfile {
   showSocial: boolean;
   showGallery: boolean;
   showCatalog: boolean;
+  showOwnerName?: boolean;
   _count?: { followers: number };
   catalog?: { id: number; name: string }[];
   reviews: {
@@ -697,6 +698,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                         <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
                         <div className="space-y-4">
                             {[
+                                { id: 'showOwnerName', label: "Mostrar 'Gestionado por'", desc: "Muestra tu nombre personal en el perfil público." },
                                 { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
                                 { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
                                 { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
