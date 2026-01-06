@@ -50,6 +50,31 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             return NextResponse.json({ error: "No tienes permiso para modificar esta solicitud" }, { status: 403 });
         }
 
+        // --- SUBSCRIPTION CHECK FOR AGENDA USAGE ---
+        // If status involves scheduling (PROPOSED or SCHEDULED), check if Owner can use agenda
+        if (status === 'PROPOSED' || status === 'SCHEDULED') {
+             // We need owner's subscriptions. 
+             // Currently serviceRequest.oficio.owner only selects email/name/id. 
+             // We must fetch full user or sub relations.
+             const ownerWithSubs = await prisma.user.findUnique({
+                 where: { id: serviceRequest.oficio.ownerId },
+                 include: { subscriptions: true }
+             });
+
+             if (ownerWithSubs) {
+                 const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+                 const plan = getUserActivePlan(ownerWithSubs);
+                 const features = getSubscriptionFeatures(plan);
+                 
+                 if (!features.canUseAgenda) {
+                     return NextResponse.json({ 
+                        error: "El profesional no tiene habilitada la función de agenda en su plan actual." 
+                    }, { status: 403 });
+                 }
+             }
+        }
+        // -------------------------------------------
+
         // Specific Roles Logic
         // Owner typically proposes (PROPOSED) or Accepts (ACCEPTED) or Rejects (REJECTED)
         // Client typically Confirms (SCHEDULED) or Cancels (CANCELLED)

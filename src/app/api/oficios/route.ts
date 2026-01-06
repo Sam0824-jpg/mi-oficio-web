@@ -58,6 +58,12 @@ export async function POST(req: Request) {
             error: `Has alcanzado el límite de ${maxOficios} perfiles de oficio de tu plan.` 
         }, { status: 403 });
     }
+
+    if (categorySlugs.includes('mi-mercadito') && !features.mercaditoEnabled) {
+        return NextResponse.json({
+            error: "Para crear un perfil de 'Mi Mercadito' necesitas la Suscripción Premium."
+        }, { status: 403 });
+    }
     // ---------------------------
 
     // Auto-upgrade user to OWNER if they are adding their first oficio

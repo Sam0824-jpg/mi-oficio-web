@@ -32,6 +32,26 @@ export async function POST(req: Request) {
 
     const prisma = getPrisma();
     
+    // Check if the oficio owner has permission to receive reviews
+    const targetOficio = await prisma.oficio.findUnique({
+        where: { id: oficioId },
+        include: { owner: { include: { subscriptions: true } } }
+    });
+
+    if (!targetOficio) {
+        return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
+    }
+
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    const plan = getUserActivePlan(targetOficio.owner);
+    const features = getSubscriptionFeatures(plan);
+
+    if (!features.canReceiveReviews) {
+        return NextResponse.json({ 
+            error: "Este perfil no puede recibir reseñas debido a su plan de suscripción." 
+        }, { status: 403 });
+    }
+
     // Crear la reseña
     const review = await prisma.review.create({
       data: {
