@@ -42,27 +42,49 @@ export const SUBSCRIPTION_FEATURES = {
     mercaditoEnabled: true,
   },
   [SubscriptionPlan.MERCADITO_FREE]: {
+    maxOficios: 1, // Default to 1
+    maxJobsPerWeek: 0,
+    canPostJobs: false,
+    maxProfiles: 1,
     maxPostsPerWeek: 1, // "Solo podra hacer 1 publicacion por semana"
     imagesPerPost: 2,
     galleryLimit: 0, // "No podra subir imágenes al perfil"
     isVerified: false,
     priority: 0,
+    mercaditoEnabled: true,
+    canReceiveReviews: true,
+    canUseAgenda: false,
+    canHaveGallery: false,
   },
   [SubscriptionPlan.MERCADITO_BASIC]: { // $50/mo
-    maxPostsPerWeek: 999, // Unspecified? "Tendra la opcion de subir 10 imágenes por semana (Pueden ser todas en un dia)" -> Global upload limit?
-    imagesPerPost: 10, // Ambiguous: "Solo 10 por semana". Maybe means 10 *posts*? Or 10 images total?  "Subir 10 imagenes por semana".
-    // Let's assume this limits the *total* number of active posts or images.
-    // For now: imagesPerPost limit.
+    maxOficios: 1,
+    maxJobsPerWeek: 0,
+    canPostJobs: false,
+    maxProfiles: 1,
+    maxPostsPerWeek: 999, 
+    imagesPerPost: 10,
     galleryLimit: 3,
     isVerified: false,
     priority: 1,
+    mercaditoEnabled: true,
+    canReceiveReviews: true,
+    canUseAgenda: false,
+    canHaveGallery: true,
   },
   [SubscriptionPlan.MERCADITO_PREMIUM]: { // $100/mo
+    maxOficios: 3,
+    maxJobsPerWeek: 0,
+    canPostJobs: false,
+    maxProfiles: 3,
     maxPostsPerWeek: 999,
-    imagesPerPost: 20, // "Subir 20 imágenes por semana"
+    imagesPerPost: 20,
     galleryLimit: 6,
     isVerified: true,
     priority: 2,
+    mercaditoEnabled: true,
+    canReceiveReviews: true,
+    canUseAgenda: false,
+    canHaveGallery: true,
   },
 };
 
