@@ -14,7 +14,6 @@ import { EmployerApplications } from "@/components/EmployerApplications";
 import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { OficioDashboard } from "@/components/OficioDashboard";
 import { EmployerJobPosts } from "@/components/EmployerJobPosts"; // Added import
-import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { MessageCircle } from "lucide-react";
 import {
   Dialog,
@@ -263,38 +262,10 @@ export default function ProfilePage() {
                         <Briefcase className="h-4 w-4" /> Postulaciones
                     </Link>
                 </Button>
-
-                {/* 6. SUSCRIPCION */}
-                 <Button 
-                    variant="outline" 
-                    className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all border-primary/20 text-primary"
-                    onClick={() => setProfileSelectionType('SUBSCRIPTION')}
-                >
-                    <CreditCard className="h-4 w-4" /> Mi Suscripción
-                </Button>
             </div>
         </div>
       </div>
       </div>
-
-    {/* DIALOG FOR SUBSCRIPTION (Custom outside of generic picker) */}
-    <Dialog open={profileSelectionType === 'SUBSCRIPTION'} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-                <DialogTitle>Planes y Suscripciones</DialogTitle>
-                <DialogDescription>
-                    Mejora tu cuenta para acceder a más beneficios y herramientas.
-                </DialogDescription>
-            </DialogHeader>
-            <div className="w-full">
-                <SubscriptionPlans 
-                    type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'} 
-                    currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
-                />
-            </div>
-        </DialogContent>
-    </Dialog>
-
 
       {/* INFORMACIÓN PERSONAL */}
       <Card className="rounded-3xl border-muted/60 shadow-sm">

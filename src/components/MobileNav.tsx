@@ -115,6 +115,14 @@ export function MobileNav() {
                 >
                   <User className="h-4 w-4" /> Mi Perfil
                 </Link>
+
+                <Link
+                  href="/suscripcion"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-primary font-bold bg-primary/5 border border-primary/10"
+                >
+                  <Bookmark className="h-4 w-4" /> Mi Suscripción
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-red-50 hover:text-red-600 text-red-500"
