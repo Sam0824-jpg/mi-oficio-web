@@ -508,7 +508,7 @@ export default function ProfilePage() {
           </DialogContent>
       </Dialog>
 
-      <Dialog open={!!profileSelectionType} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
+      <Dialog open={!!profileSelectionType && profileSelectionType !== 'SUBSCRIPTION'} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
         <DialogContent className="max-w-sm">
             <DialogHeader>
                 <DialogTitle>
