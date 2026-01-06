@@ -85,7 +85,7 @@ export default function EditProfilePage() {
                 const catData = await catRes.json();
                 if (Array.isArray(catData)) {
                     // Filter out 'mi-mercadito'
-                    const filteredData = catData.filter((c: any) => c.slug !== 'mi-mercadito');
+                    const filteredData = catData.filter((c: any) => c.slug !== 'compra-venta-en-general-mi-mercadito');
                     setCategories(filteredData);
                     
                     const groups = Array.from(new Set(filteredData.map((c: any) => c.group).filter(Boolean))) as string[];

@@ -66,39 +66,39 @@ async function main() {
     "group": "Entretenimiento"
   },
   {
-    "name": "Fotografía",
+    "name": "Fotografia",
     "slug": "fotografia",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
-    "name": "Videógrafo",
+    "name": "Videografo",
     "slug": "videografo",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Edición de videos",
     "slug": "edicion-de-videos",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Edición de imágenes",
     "slug": "edicion-de-imagenes",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Revelado de fotos digitales",
     "slug": "revelado-de-fotos-digitales",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Estudio fotográfico",
     "slug": "estudio-fotografico",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Venta de marcos",
     "slug": "venta-de-marcos",
-    "group": "Fotografía, video y edición"
+    "group": "Fotografia, video y edición"
   },
   {
     "name": "Bordado en madera",
@@ -341,7 +341,7 @@ async function main() {
     "group": "Telas, confección y bordado"
   },
   {
-    "name": "Serigrafía textil",
+    "name": "Serigrafia textil",
     "slug": "serigrafia-textil",
     "group": "Telas, confección y bordado"
   },
@@ -452,7 +452,7 @@ async function main() {
   },
   {
     "name": "Reparación de linea blanca/Electrodomésticos",
-    "slug": "reparacion-de-linea-blanca-electrodomesticos",
+    "slug": "reparacion-de-linea-blancaelectrodomesticos",
     "group": "Tecnología, digital y reparaciones"
   },
   {
@@ -496,6 +496,11 @@ async function main() {
     "group": "Artesanales, manuales y joyería"
   },
   {
+    "name": "Joyería",
+    "slug": "joyeria",
+    "group": "Artesanales, manuales y joyería"
+  },
+  {
     "name": "Relojería",
     "slug": "relojeria",
     "group": "Artesanales, manuales y joyería"
@@ -527,7 +532,7 @@ async function main() {
   },
   {
     "name": "Compra / Venta en general (Mi Mercadito)",
-    "slug": "mercadito",
+    "slug": "compra-venta-en-general-mi-mercadito",
     "group": "Compra / Venta"
   },
   {
@@ -556,7 +561,7 @@ async function main() {
     "group": "Compra / Venta"
   },
   {
-    "name": "Taquería",
+    "name": "Taqueria",
     "slug": "taqueria",
     "group": "Comida y bebida"
   },
@@ -586,12 +591,12 @@ async function main() {
     "group": "Comida y bebida"
   },
   {
-    "name": "Pizzería",
+    "name": "Pizzeria",
     "slug": "pizzeria",
     "group": "Comida y bebida"
   },
   {
-    "name": "Nevería",
+    "name": "Neveria",
     "slug": "neveria",
     "group": "Comida y bebida"
   },
@@ -601,7 +606,7 @@ async function main() {
     "group": "Comida y bebida"
   },
   {
-    "name": "Carnicería",
+    "name": "Carniceria",
     "slug": "carniceria",
     "group": "Comida y bebida"
   },
@@ -621,7 +626,7 @@ async function main() {
     "group": "Comida y bebida"
   },
   {
-    "name": "Pollería",
+    "name": "Polleria",
     "slug": "polleria",
     "group": "Comida y bebida"
   },
@@ -631,7 +636,7 @@ async function main() {
     "group": "Comida y bebida"
   },
   {
-    "name": "Cafetería",
+    "name": "Cafeteria",
     "slug": "cafeteria",
     "group": "Comida y bebida"
   },
@@ -658,6 +663,11 @@ async function main() {
   {
     "name": "Purificadora",
     "slug": "purificadora",
+    "group": "Comida y bebida"
+  },
+  {
+    "name": "Cenaduría",
+    "slug": "cenaduria",
     "group": "Comida y bebida"
   },
   {
@@ -836,12 +846,12 @@ async function main() {
     "group": "Rurales o tradicionales"
   },
   {
-    "name": "Forrajería",
-    "slug": "forrajeria",
+    "name": "Forrajearía",
+    "slug": "forrajearia",
     "group": "Rurales o tradicionales"
   },
   {
-    "name": "Médico General",
+    "name": "Medico General",
     "slug": "medico-general",
     "group": "Salud"
   },
@@ -851,17 +861,17 @@ async function main() {
     "group": "Salud"
   },
   {
-    "name": "Otorrinolaringología",
+    "name": "Otorrinolaringologia",
     "slug": "otorrinolaringologia",
     "group": "Salud"
   },
   {
-    "name": "Podología",
+    "name": "Podologia",
     "slug": "podologia",
     "group": "Salud"
   },
   {
-    "name": "Pediatría",
+    "name": "Pediatria",
     "slug": "pediatria",
     "group": "Salud"
   },
@@ -871,32 +881,32 @@ async function main() {
     "group": "Salud"
   },
   {
-    "name": "Oftalmología",
+    "name": "Oftalmologia",
     "slug": "oftalmologia",
     "group": "Salud"
   },
   {
-    "name": "Radiología",
+    "name": "Radiologia",
     "slug": "radiologia",
     "group": "Salud"
   },
   {
-    "name": "Farmacéutica",
+    "name": "Farmaceutica",
     "slug": "farmaceutica",
     "group": "Salud"
   },
   {
-    "name": "Traumatología",
+    "name": "Traumatologia",
     "slug": "traumatologia",
     "group": "Salud"
   },
   {
-    "name": "Cardiología",
+    "name": "Cardiologia",
     "slug": "cardiologia",
     "group": "Salud"
   },
   {
-    "name": "Neurólogo",
+    "name": "Neurologo",
     "slug": "neurologo",
     "group": "Salud"
   },
@@ -906,7 +916,7 @@ async function main() {
     "group": "Salud"
   },
   {
-    "name": "Dermatología",
+    "name": "Dermatologia",
     "slug": "dermatologia",
     "group": "Salud"
   },
@@ -916,7 +926,7 @@ async function main() {
     "group": "Salud"
   },
   {
-    "name": "Psicólogo",
+    "name": "Psicologo",
     "slug": "psicologo",
     "group": "Salud"
   },
@@ -941,7 +951,7 @@ async function main() {
     "group": "Salud"
   },
   {
-    "name": "Médico Estético",
+    "name": "Medico estetico",
     "slug": "medico-estetico",
     "group": "Salud"
   },
@@ -1097,7 +1107,7 @@ async function main() {
   },
   {
     "name": "Instructor de zumba/fitness",
-    "slug": "instructor-de-zumba-fitness",
+    "slug": "instructor-de-zumbafitness",
     "group": "Belleza y cuidado personal"
   },
   {
@@ -1106,7 +1116,7 @@ async function main() {
     "group": "Belleza y cuidado personal"
   },
   {
-    "name": "Barbería",
+    "name": "Barberia",
     "slug": "barberia",
     "group": "Belleza y cuidado personal"
   },
@@ -1206,6 +1216,11 @@ async function main() {
     "group": "Trámites y servicios públicos"
   },
   {
+    "name": "Cine",
+    "slug": "cine",
+    "group": "Entretenimiento"
+  },
+  {
     "name": "Funeraria",
     "slug": "funeraria",
     "group": "Funerarios"
@@ -1225,7 +1240,8 @@ async function main() {
     "slug": "cementerio-panteon",
     "group": "Funerarios"
   }
-];
+]
+;
 
   console.log("Seeding categories...");
   

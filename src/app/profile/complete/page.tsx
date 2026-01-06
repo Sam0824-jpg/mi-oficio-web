@@ -108,7 +108,7 @@ export default function CompleteProfilePage() {
             .then(data => {
                 if (Array.isArray(data)) {
                     // Filter out 'mi-mercadito' from selection list
-                    const filteredData = data.filter((c: any) => c.slug !== 'mi-mercadito');
+                    const filteredData = data.filter((c: any) => c.slug !== 'compra-venta-en-general-mi-mercadito');
                     setCategories(filteredData);
                     
                     const groups = Array.from(new Set(filteredData.map((c: any) => c.group).filter(Boolean))) as string[];
