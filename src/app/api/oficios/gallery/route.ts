@@ -42,7 +42,11 @@ export async function POST(req: Request) {
     const plan = getUserActivePlan(user);
     const features = getSubscriptionFeatures(plan);
 
-    if (!features.canHaveGallery && features.galleryLimit === 0) {
+    // Casting to any to handle union type property access error during build
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hasGalleryPermission = (features as any).canHaveGallery;
+
+    if (!hasGalleryPermission && features.galleryLimit === 0) {
          return NextResponse.json({ error: "Tu plan no permite tener galería de imágenes." }, { status: 403 });
     }
 
