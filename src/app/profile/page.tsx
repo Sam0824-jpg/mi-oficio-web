@@ -14,6 +14,7 @@ import { EmployerApplications } from "@/components/EmployerApplications";
 import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { OficioDashboard } from "@/components/OficioDashboard";
 import { EmployerJobPosts } from "@/components/EmployerJobPosts"; // Added import
+import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { MessageCircle } from "lucide-react";
 import {
   Dialog,
@@ -50,7 +51,7 @@ interface UserProfile {
   createdAt: string;
   subscriptions?: {
     id: number;
-    planType: 'BASIC' | 'PREMIUM';
+    planType: string; // broadened from 'BASIC' | 'PREMIUM' to allow new enum values
     status: 'active' | 'inactive' | 'cancelled';
     startDate: string;
     endDate: string;
@@ -120,7 +121,7 @@ export default function ProfilePage() {
   const [selectedApplicationOficioId, setSelectedApplicationOficioId] = useState<number | null>(null);
 
   // Unified Profile Selection Dialog State
-  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS' | 'SOLICITUDES_ROOT' | 'APPLICATIONS';
+  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS' | 'SOLICITUDES_ROOT' | 'APPLICATIONS' | 'SUBSCRIPTION';
   const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
 
   useEffect(() => {
@@ -263,10 +264,36 @@ export default function ProfilePage() {
                     </Link>
                 </Button>
 
+                {/* 6. SUSCRIPCION */}
+                 <Button 
+                    variant="outline" 
+                    className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all border-primary/20 text-primary"
+                    onClick={() => setProfileSelectionType('SUBSCRIPTION')}
+                >
+                    <CreditCard className="h-4 w-4" /> Mi Suscripción
+                </Button>
             </div>
         </div>
       </div>
       </div>
+
+    {/* DIALOG FOR SUBSCRIPTION (Custom outside of generic picker) */}
+    <Dialog open={profileSelectionType === 'SUBSCRIPTION'} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+                <DialogTitle>Planes y Suscripciones</DialogTitle>
+                <DialogDescription>
+                    Mejora tu cuenta para acceder a más beneficios y herramientas.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="w-full">
+                <SubscriptionPlans 
+                    type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'} 
+                    currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
+                />
+            </div>
+        </DialogContent>
+    </Dialog>
 
 
       {/* INFORMACIÓN PERSONAL */}

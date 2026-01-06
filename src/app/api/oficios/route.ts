@@ -36,11 +36,26 @@ export async function POST(req: Request) {
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({ 
         where: { email: session.user.email },
-        include: { oficios: true }
+        include: { 
+            oficios: true,
+            subscriptions: true // Include subscriptions
+        }
     });
 
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
     
+    // --- SUBSCRIPTION CHECK ---
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    const plan = getUserActivePlan(user);
+    const features = getSubscriptionFeatures(plan);
+
+    if ((features?.maxOficios ?? 1) <= user.oficios.length) {
+         return NextResponse.json({ 
+            error: `Has alcanzado el límite de ${features.maxOficios} perfiles de oficio de tu plan.` 
+        }, { status: 403 });
+    }
+    // ---------------------------
+
     // Auto-upgrade user to OWNER if they are adding their first oficio
     if (user.role === "USER") {
         await prisma.user.update({
@@ -48,7 +63,6 @@ export async function POST(req: Request) {
             data: { role: "OWNER" }
         });
     }
-    // if (user.oficios.length > 0) return NextResponse.json({ error: "Ya tienes un oficio registrado" }, { status: 409 });
 
     let finalLat = lat ? parseFloat(lat) : null;
     let finalLng = lng ? parseFloat(lng) : null;

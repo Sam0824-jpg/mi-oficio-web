@@ -24,6 +24,7 @@ export async function GET(req: Request) {
         email: true,
         role: true,
         createdAt: true,
+        subscriptions: true, // Include subscriptions
         // Incluir oficio si existe (relación inversa)
         // Nota: En el schema, la relación en User es 'oficios Oficio[]'
         // Pero si es OWNER, debería tener uno.
@@ -74,6 +75,7 @@ export async function GET(req: Request) {
         email: user.email,
         role: user.role,
         createdAt: user.createdAt,
+        subscriptions: user.subscriptions
       },
       oficio: oficio, // Deprecated, use oficios
       oficios: oficios

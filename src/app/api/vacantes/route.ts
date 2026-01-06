@@ -78,13 +78,47 @@ export async function POST(req: Request) {
     }
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    const user = await prisma.user.findUnique({ 
+        where: { email: session.user.email },
+        include: { subscriptions: true } // Include subscriptions
+    });
     
     if (!user) {
          return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
     }
     
     const userId = user.id;
+
+    // --- SUBSCRIPTION CHECK ---
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions"); // Dynamic import to avoid circular dep if any (though unlikely here)
+    const plan = getUserActivePlan(user);
+    const features = getSubscriptionFeatures(plan);
+
+    if (!features.canPostJobs) {
+        return NextResponse.json({ 
+            error: "Tu plan actual no permite publicar empleos. Actualiza tu suscripción." 
+        }, { status: 403 });
+    }
+
+    // Check Weekly Limit
+    if (features.maxJobsPerWeek < 999) { // 999 = unlimited
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        
+        const recentJobsCount = await prisma.vacante.count({
+            where: {
+                oficio: { ownerId: userId },
+                creadoEn: { gte: oneWeekAgo }
+            }
+        });
+
+        if (recentJobsCount >= features.maxJobsPerWeek) {
+             return NextResponse.json({ 
+                error: `Has alcanzado el límite de ${features.maxJobsPerWeek} empleos por semana de tu plan.` 
+            }, { status: 403 });
+        }
+    }
+    // ---------------------------
 
     const body = await req.json();
     const { 
@@ -122,7 +156,7 @@ export async function POST(req: Request) {
         sueldo,
         applicationConfig: applicationConfig ? JSON.stringify(applicationConfig) : null,
         oficioId: userOficio.id
-      }
+      } as any
     });
 
     // Notify Followers

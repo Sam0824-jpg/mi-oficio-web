@@ -22,6 +22,15 @@ enum UserRole {
   OWNER   // Dueño del Oficio / prestador de servicio
 }
 
+enum SubscriptionPlan {
+  PROFESSIONAL_FREE
+  PROFESSIONAL_BASIC
+  PROFESSIONAL_PREMIUM
+  MERCADITO_FREE
+  MERCADITO_BASIC
+  MERCADITO_PREMIUM
+}
+
 // ----------------------------------------------------
 // MODELOS PRINCIPALES (AUTH Y PERFIL)
 // ----------------------------------------------------
@@ -107,7 +116,13 @@ model Oficio {
   isOpen        Boolean       @default(true) // Estado actual manual
   schedule      String?       // Horarios de apertura/cierre (JSON string: { "mon": { "open": "09:00", "close": "18:00" }, ... })
   servicioDomicilio Boolean   @default(false) // Si ofrece servicio a domicilio
+
   paymentMethods String[]      @default([])    // Métodos de pago aceptados (Efectivo, Tarjeta, Transferencia, etc.)
+
+  // Verification & Priority (Subs)
+  verified      Boolean       @default(false)
+  priority      Int           @default(0) // Higher number = higher priority
+   
   
   // Calificación calculada (para filtro "Mejores calificaciones")
   // Calificación calculada (para filtro "Mejores calificaciones")
@@ -238,7 +253,7 @@ model Subscription {
   user               User      @relation(fields: [userId], references: [id])
   
   stripeCustomerId   String?   // ID de Stripe del usuario para pagos recurrentes
-  planType           String    // Ej. 'AD_BASIC', 'JOB_PREMIUM'
+  planType           SubscriptionPlan @default(PROFESSIONAL_FREE)    // Ej. 'AD_BASIC', 'JOB_PREMIUM'
   status             String    // Ej. 'active', 'canceled' (Estado del pago)
   currentPeriodEnd   DateTime? // Cuándo termina el periodo de pago actual
   

@@ -14,17 +14,15 @@ export async function POST(req: Request) {
 
     const prisma = getPrisma();
     
-    // Verify user exists
+    // Verify user exists AND get subscriptions
     const user = await prisma.user.findUnique({
-        where: { email: session.user.email }
+        where: { email: session.user.email },
+        include: { subscriptions: true }
     });
 
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
     // If oficioId is provided, verify ownership of THAT specific oficio.
-    // If not, try to find the "first" oficio (legacy behavior, but dangerous if multiple exist).
-    // The frontend passes `oficioId` in the body (seen in OficioDashboard.tsx line 215).
-    
     let targetOficioId = oficioId;
 
     if (!targetOficioId) {
@@ -38,6 +36,26 @@ export async function POST(req: Request) {
         if (!specificOficio) return NextResponse.json({ error: "Oficio not found" }, { status: 404 });
         if (specificOficio.ownerId !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+
+    // --- SUBSCRIPTION CHECK ---
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    const plan = getUserActivePlan(user);
+    const features = getSubscriptionFeatures(plan);
+
+    if (!features.canHaveGallery && features.galleryLimit === 0) {
+         return NextResponse.json({ error: "Tu plan no permite tener galería de imágenes." }, { status: 403 });
+    }
+
+    const currentCount = await prisma.foto.count({
+        where: { oficioId: parseInt(targetOficioId) }
+    });
+
+    if (currentCount >= features.galleryLimit) {
+        return NextResponse.json({ 
+            error: `Límite de galería alcanzado (${features.galleryLimit} imágenes). Actualiza tu plan.` 
+        }, { status: 403 });
+    }
+    // ---------------------------
 
     const foto = await prisma.foto.create({
       data: {
