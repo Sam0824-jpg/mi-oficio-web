@@ -10,6 +10,9 @@ export async function GET() {
         name: true,
         slug: true,
         group: true,
+        _count: {
+          select: { oficios: true },
+        },
       },
       orderBy: {
         oficios: {

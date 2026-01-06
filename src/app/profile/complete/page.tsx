@@ -108,10 +108,23 @@ export default function CompleteProfilePage() {
             .then(data => {
                 if (Array.isArray(data)) {
                     // Filter out 'mi-mercadito' from selection list
-                    const filteredData = data.filter((c: Category) => c.slug !== 'mi-mercadito');
+                    const filteredData = data.filter((c: any) => c.slug !== 'mi-mercadito');
                     setCategories(filteredData);
-                    const groups = Array.from(new Set(filteredData.map((c: Category) => c.group).filter(Boolean))) as string[];
-                    // Do NOT sort alphabetically, keep API order (popularity)
+                    
+                    const groups = Array.from(new Set(filteredData.map((c: any) => c.group).filter(Boolean))) as string[];
+                    
+                    // Calculate total count per group
+                    const groupCounts: Record<string, number> = {};
+                    filteredData.forEach((c: any) => {
+                        const g = c.group;
+                        if (g) {
+                            groupCounts[g] = (groupCounts[g] || 0) + (c._count?.oficios || 0);
+                        }
+                    });
+
+                    // Sort groups by total count of oficios (descending)
+                    groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
+
                     setAvailableGroups(groups);
                 }
             })

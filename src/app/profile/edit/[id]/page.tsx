@@ -85,10 +85,23 @@ export default function EditProfilePage() {
                 const catData = await catRes.json();
                 if (Array.isArray(catData)) {
                     // Filter out 'mi-mercadito'
-                    const filteredData = catData.filter((c: Category) => c.slug !== 'mi-mercadito');
+                    const filteredData = catData.filter((c: any) => c.slug !== 'mi-mercadito');
                     setCategories(filteredData);
-                    const groups = Array.from(new Set(filteredData.map((c: Category) => c.group).filter(Boolean))) as string[];
-                    // Do NOT sort alphabetically
+                    
+                    const groups = Array.from(new Set(filteredData.map((c: any) => c.group).filter(Boolean))) as string[];
+                    
+                    // Calculate total count per group
+                    const groupCounts: Record<string, number> = {};
+                    filteredData.forEach((c: any) => {
+                        const g = c.group;
+                        if (g) {
+                            groupCounts[g] = (groupCounts[g] || 0) + (c._count?.oficios || 0);
+                        }
+                    });
+
+                    // Sort groups by total count of oficios (descending)
+                    groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
+
                     setAvailableGroups(groups);
                 }
 
