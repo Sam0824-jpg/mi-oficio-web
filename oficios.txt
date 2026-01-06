@@ -5,9 +5,10 @@ Ropa, calzado y accesorios
 •	Boutique
 •	Joyería
 •	Zapatería
-•	Lencería
+•	Lencería / Corsetería
 •	Uniformes
 •	Sombrerería
+•	Renta de trajes / smoking
 Entretenimiento
 •	Cine
 •	Parque de diversiones
@@ -20,10 +21,14 @@ Fotografia, video y edición
 •	Revelado de fotos digitales
 •	Estudio fotográfico
 •	Venta de marcos
-Serigrafía y grabado
+Serigrafía, grabado, imprenta y publicidad
 •	Bordado en madera
 •	Serigrafía en madera
 •	Grabado en madera
+•	Rotulista
+•	Imprenta Offset / Digital
+•	Volantero
+•	Agencia de Marketing Digital
 Materiales y acabados
 •	Cementos 
 •	Venta de pisos
@@ -40,7 +45,7 @@ Construcción
 •	Maestro de obra
 •	Arquitecto
 •	Operador de maquinaria pesada
-Instalaciones y mantenimientos
+Instalaciones, mantenimientos y reparaciones
 •	Electricista
 •	Plomero
 •	Pintor
@@ -50,13 +55,17 @@ Instalaciones y mantenimientos
 •	Soldador
 •	Instalador de aire acondicionado
 •	Instalador de ventanas y puertas
-•	Instalador de cancelaría / aluminio
+•	Instalador de canceleria/aluminio
 •	Instalador de paneles solares
 •	Techador
 •	Jardinero / Podador
 •	Instalador de cámaras de seguridad
 •	Cerrajero
 •	Fumigador
+•	Afilador
+•	Zapatero
+•	Tapicero de muebles
+•	Bolero
 Vehículos, materiales y piezas
 •	Taller de autos
 •	Taller de motos
@@ -87,11 +96,24 @@ Servicios al hogar y limpieza general
 •	Cocinero / Chef a domicilio
 •	Lavandería
 •	Detergentes
+•	Lavado de tinacos y cisternas
+•	Limpieza de alfombras y salas
+•	Limpieza de fosas sépticas 
+•	Sanitización y desinfección
+•	Limpieza de vidrios
 Mascotas
 •	Veterinaria
 •	Entrenador de mascotas
 •	Cuidado de mascotas
 •	Paseador de mascotas
+Seguridad y vigilancia
+•	Guardia de seguridad privada
+•	Velador
+•	Escolta
+•	Guardaespaldas
+•	Investigador privado
+•	Venta de alarmas
+•	Venta de cercas eléctricas
 Servicios profesionales
 •	Contador
 •	Abogado
@@ -112,20 +134,20 @@ Artesanales, manuales y joyería
 •	Ceramista
 •	Joyería
 •	Relojería
-
+•	Relojero
 Deportes
 •	Tienda deportiva
 •	Tienda de bicicletas
 •	Uniformes deportivos
 •	Accesorios deportivos
-Compra / Venta
+Compra y venta
 •	Casa de cambio
-•	Compra / Venta en general (Mi Mercadito)
 •	Compra de plásticos
 •	Compra de papel
 •	Compra de fierro
 •	Compra de carton
 •	Casa de empeño
+•	Fierro viejo / Chatarrero
 Comida y bebida
 •	Taqueria
 •	Restaurante
@@ -148,7 +170,6 @@ Comida y bebida
 •	Lonchería
 •	Quesería
 •	Purificadora
-•	Cenaduría
 •	Suplementos
 •	Energéticos
 •	Jugos y licuados
@@ -174,7 +195,7 @@ Plantas y flores
 •	Floreria
 •	Vivero
 Ambulante
-•	Carrito de trolelotes
+•	Carrito de elotes
 •	Carrito de raspas
 Logística y transporte
 •	Chofer privado
@@ -239,8 +260,11 @@ Eventos y decoraciones
 •	Quinta 
 •	Finca
 •	Renta de mobiliario
+•	Renta de inflables / brincolines
+•	Renta de rocolas
+•	Payaso
 Belleza y cuidado personal
-•	Cosméticos
+•	Cosmeticos
 •	Cuidado de la piel
 •	Gimnasio 
 •	Entrenador personal
@@ -269,8 +293,9 @@ Trámites y servicios públicos
 •	Visas
 •	Pasaportes
 •	Seguros
-Entretenimiento
-•	Cine
+•	Gestor vehicular
+•	Notaría publica 
+•	Corredor publico
 Funerarios
 •	Funeraria
 •	Venta de féretros

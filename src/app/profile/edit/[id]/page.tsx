@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
@@ -85,14 +85,15 @@ export default function EditProfilePage() {
                 const catData = await catRes.json();
                 if (Array.isArray(catData)) {
                     // Filter out 'mi-mercadito'
-                    const filteredData = catData.filter((c: any) => c.slug !== 'compra-venta-en-general-mi-mercadito');
-                    setCategories(filteredData);
+                    // Filter out 'mi-mercadito'
+                    const availableCategories = catData.filter((c: any) => c.slug !== 'mi-mercadito');
+                    setCategories(availableCategories);
                     
-                    const groups = Array.from(new Set(filteredData.map((c: any) => c.group).filter(Boolean))) as string[];
+                    const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
                     
                     // Calculate total count per group
                     const groupCounts: Record<string, number> = {};
-                    filteredData.forEach((c: any) => {
+                    availableCategories.forEach((c: any) => {
                         const g = c.group;
                         if (g) {
                             groupCounts[g] = (groupCounts[g] || 0) + (c._count?.oficios || 0);
@@ -122,14 +123,23 @@ export default function EditProfilePage() {
         }
     }, [status, router, id]);
 
-    // Filter categories logic
+    const groupCounts = useMemo(() => {
+        const counts: Record<string, number> = {};
+        categories.forEach((c: any) => {
+            if (c.group) {
+                counts[c.group] = (counts[c.group] || 0) + (c._count?.oficios || 0);
+            }
+        });
+        return counts;
+    }, [categories]);
+
     const filteredCategories = categories.filter(cat => 
         normalizeText(cat.name).includes(normalizeText(searchQuery))
     );
 
     const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
-    // Do NOT sort alphabetically
-    // filteredGroups.sort();
+    // Sort groups by popularity
+    filteredGroups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

@@ -36,8 +36,8 @@ async function main() {
     "group": "Ropa, calzado y accesorios"
   },
   {
-    "name": "Lencería",
-    "slug": "lenceria",
+    "name": "Lencería / Corsetería",
+    "slug": "lenceria-corseteria",
     "group": "Ropa, calzado y accesorios"
   },
   {
@@ -48,6 +48,11 @@ async function main() {
   {
     "name": "Sombrerería",
     "slug": "sombrereria",
+    "group": "Ropa, calzado y accesorios"
+  },
+  {
+    "name": "Renta de trajes / smoking",
+    "slug": "renta-de-trajes-smoking",
     "group": "Ropa, calzado y accesorios"
   },
   {
@@ -103,17 +108,37 @@ async function main() {
   {
     "name": "Bordado en madera",
     "slug": "bordado-en-madera",
-    "group": "Serigrafía y grabado"
+    "group": "Serigrafía, grabado, imprenta y publicidad"
   },
   {
     "name": "Serigrafía en madera",
     "slug": "serigrafia-en-madera",
-    "group": "Serigrafía y grabado"
+    "group": "Serigrafía, grabado, imprenta y publicidad"
   },
   {
     "name": "Grabado en madera",
     "slug": "grabado-en-madera",
-    "group": "Serigrafía y grabado"
+    "group": "Serigrafía, grabado, imprenta y publicidad"
+  },
+  {
+    "name": "Rotulista",
+    "slug": "rotulista",
+    "group": "Serigrafía, grabado, imprenta y publicidad"
+  },
+  {
+    "name": "Imprenta Offset / Digital",
+    "slug": "imprenta-offset-digital",
+    "group": "Serigrafía, grabado, imprenta y publicidad"
+  },
+  {
+    "name": "Volantero",
+    "slug": "volantero",
+    "group": "Serigrafía, grabado, imprenta y publicidad"
+  },
+  {
+    "name": "Agencia de Marketing Digital",
+    "slug": "agencia-de-marketing-digital",
+    "group": "Serigrafía, grabado, imprenta y publicidad"
   },
   {
     "name": "Cementos",
@@ -188,82 +213,102 @@ async function main() {
   {
     "name": "Electricista",
     "slug": "electricista",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Plomero",
     "slug": "plomero",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Pintor",
     "slug": "pintor",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Carpintero",
     "slug": "carpintero",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Instalador de pisos",
     "slug": "instalador-de-pisos",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Herrero",
     "slug": "herrero",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Soldador",
     "slug": "soldador",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Instalador de aire acondicionado",
     "slug": "instalador-de-aire-acondicionado",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Instalador de ventanas y puertas",
     "slug": "instalador-de-ventanas-y-puertas",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
-    "name": "Instalador de cancelaría / aluminio",
-    "slug": "instalador-de-cancelaria-aluminio",
-    "group": "Instalaciones y mantenimientos"
+    "name": "Instalador de canceleria/aluminio",
+    "slug": "instalador-de-canceleriaaluminio",
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Instalador de paneles solares",
     "slug": "instalador-de-paneles-solares",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Techador",
     "slug": "techador",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Jardinero / Podador",
     "slug": "jardinero-podador",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Instalador de cámaras de seguridad",
     "slug": "instalador-de-camaras-de-seguridad",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Cerrajero",
     "slug": "cerrajero",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Fumigador",
     "slug": "fumigador",
-    "group": "Instalaciones y mantenimientos"
+    "group": "Instalaciones, mantenimientos y reparaciones"
+  },
+  {
+    "name": "Afilador",
+    "slug": "afilador",
+    "group": "Instalaciones, mantenimientos y reparaciones"
+  },
+  {
+    "name": "Zapatero",
+    "slug": "zapatero",
+    "group": "Instalaciones, mantenimientos y reparaciones"
+  },
+  {
+    "name": "Tapicero de muebles",
+    "slug": "tapicero-de-muebles",
+    "group": "Instalaciones, mantenimientos y reparaciones"
+  },
+  {
+    "name": "Bolero",
+    "slug": "bolero",
+    "group": "Instalaciones, mantenimientos y reparaciones"
   },
   {
     "name": "Taller de autos",
@@ -401,6 +446,31 @@ async function main() {
     "group": "Servicios al hogar y limpieza general"
   },
   {
+    "name": "Lavado de tinacos y cisternas",
+    "slug": "lavado-de-tinacos-y-cisternas",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Limpieza de alfombras y salas",
+    "slug": "limpieza-de-alfombras-y-salas",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Limpieza de fosas sépticas",
+    "slug": "limpieza-de-fosas-septicas",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Sanitización y desinfección",
+    "slug": "sanitizacion-y-desinfeccion",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
+    "name": "Limpieza de vidrios",
+    "slug": "limpieza-de-vidrios",
+    "group": "Servicios al hogar y limpieza general"
+  },
+  {
     "name": "Veterinaria",
     "slug": "veterinaria",
     "group": "Mascotas"
@@ -419,6 +489,41 @@ async function main() {
     "name": "Paseador de mascotas",
     "slug": "paseador-de-mascotas",
     "group": "Mascotas"
+  },
+  {
+    "name": "Guardia de seguridad privada",
+    "slug": "guardia-de-seguridad-privada",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Velador",
+    "slug": "velador",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Escolta",
+    "slug": "escolta",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Guardaespaldas",
+    "slug": "guardaespaldas",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Investigador privado",
+    "slug": "investigador-privado",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Venta de alarmas",
+    "slug": "venta-de-alarmas",
+    "group": "Seguridad y vigilancia"
+  },
+  {
+    "name": "Venta de cercas eléctricas",
+    "slug": "venta-de-cercas-electricas",
+    "group": "Seguridad y vigilancia"
   },
   {
     "name": "Contador",
@@ -506,6 +611,11 @@ async function main() {
     "group": "Artesanales, manuales y joyería"
   },
   {
+    "name": "Relojero",
+    "slug": "relojero",
+    "group": "Artesanales, manuales y joyería"
+  },
+  {
     "name": "Tienda deportiva",
     "slug": "tienda-deportiva",
     "group": "Deportes"
@@ -528,37 +638,37 @@ async function main() {
   {
     "name": "Casa de cambio",
     "slug": "casa-de-cambio",
-    "group": "Compra / Venta"
-  },
-  {
-    "name": "Compra / Venta en general (Mi Mercadito)",
-    "slug": "compra-venta-en-general-mi-mercadito",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
   },
   {
     "name": "Compra de plásticos",
     "slug": "compra-de-plasticos",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
   },
   {
     "name": "Compra de papel",
     "slug": "compra-de-papel",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
   },
   {
     "name": "Compra de fierro",
     "slug": "compra-de-fierro",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
   },
   {
     "name": "Compra de carton",
     "slug": "compra-de-carton",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
   },
   {
     "name": "Casa de empeño",
     "slug": "casa-de-empeno",
-    "group": "Compra / Venta"
+    "group": "Compra y venta"
+  },
+  {
+    "name": "Fierro viejo / Chatarrero",
+    "slug": "fierro-viejo-chatarrero",
+    "group": "Compra y venta"
   },
   {
     "name": "Taqueria",
@@ -663,11 +773,6 @@ async function main() {
   {
     "name": "Purificadora",
     "slug": "purificadora",
-    "group": "Comida y bebida"
-  },
-  {
-    "name": "Cenaduría",
-    "slug": "cenaduria",
     "group": "Comida y bebida"
   },
   {
@@ -781,8 +886,8 @@ async function main() {
     "group": "Plantas y flores"
   },
   {
-    "name": "Carrito de trolelotes",
-    "slug": "carrito-de-trolelotes",
+    "name": "Carrito de elotes",
+    "slug": "carrito-de-elotes",
     "group": "Ambulante"
   },
   {
@@ -1081,7 +1186,22 @@ async function main() {
     "group": "Eventos y decoraciones"
   },
   {
-    "name": "Cosméticos",
+    "name": "Renta de inflables / brincolines",
+    "slug": "renta-de-inflables-brincolines",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Renta de rocolas",
+    "slug": "renta-de-rocolas",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Payaso",
+    "slug": "payaso",
+    "group": "Eventos y decoraciones"
+  },
+  {
+    "name": "Cosmeticos",
     "slug": "cosmeticos",
     "group": "Belleza y cuidado personal"
   },
@@ -1216,9 +1336,19 @@ async function main() {
     "group": "Trámites y servicios públicos"
   },
   {
-    "name": "Cine",
-    "slug": "cine",
-    "group": "Entretenimiento"
+    "name": "Gestor vehicular",
+    "slug": "gestor-vehicular",
+    "group": "Trámites y servicios públicos"
+  },
+  {
+    "name": "Notaría publica",
+    "slug": "notaria-publica",
+    "group": "Trámites y servicios públicos"
+  },
+  {
+    "name": "Corredor publico",
+    "slug": "corredor-publico",
+    "group": "Trámites y servicios públicos"
   },
   {
     "name": "Funeraria",
@@ -1239,9 +1369,13 @@ async function main() {
     "name": "Cementerio / Panteón",
     "slug": "cementerio-panteon",
     "group": "Funerarios"
+  },
+  {
+    "name": "Compra / Venta en general (Mi Mercadito)",
+    "slug": "mi-mercadito",
+    "group": "Compra y venta"
   }
-]
-;
+];
 
   console.log("Seeding categories...");
   
