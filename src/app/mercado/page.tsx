@@ -1063,6 +1063,14 @@ export default function MercadoPage() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {groupedDisplayItems.map((item) => {
+                        const isOwner = session?.user?.email === item.oficio.owner.email;
+                        
+                        // Handler for Report (Placeholder)
+                        const handleReport = (e: any) => {
+                            e.stopPropagation();
+                            alert("Gracias por tu reporte. Revisaremos esta publicación.");
+                        };
+
                         if (item.batchItems) {
                              return (
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-1 ring-border/20">
@@ -1070,33 +1078,42 @@ export default function MercadoPage() {
                                         <AccordionItem value="items" className="border-none flex-1 flex flex-col">
                                             <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1 [&>svg]:hidden">
                                                  <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
-                                        {/* OWNER MENU for Batch */}
-                                            <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                                                            <MoreVertical className="h-4 w-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
-                                                        <DropdownMenuItem 
-                                                            onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
-                                                            className="p-2.5 cursor-pointer rounded-lg mb-1"
-                                                        >
-                                                            <Pencil className="mr-2 h-4 w-4 text-muted-foreground" /> Editar Publicación
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem 
-                                                            onClick={(e) => { e.stopPropagation(); handleDeleteBatch(item.batchItems!); }} 
-                                                            className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
-                                                        >
-                                                            <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </div>
+                                                    
+                                                    {/* MENU for Batch (Visible to Everyone) */}
+                                                    <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
+                                                                    <MoreVertical className="h-4 w-4" />
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                                                {isOwner ? (
+                                                                    <>
+                                                                        <DropdownMenuItem 
+                                                                            onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
+                                                                            className="p-2.5 cursor-pointer rounded-lg mb-1"
+                                                                        >
+                                                                            <Pencil className="mr-2 h-4 w-4 text-muted-foreground" /> Editar Publicación
+                                                                        </DropdownMenuItem>
+                                                                        <DropdownMenuItem 
+                                                                            onClick={(e) => { e.stopPropagation(); handleDeleteBatch(item.batchItems!); }} 
+                                                                            className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
+                                                                        >
+                                                                            <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
+                                                                        </DropdownMenuItem>
+                                                                    </>
+                                                                ) : (
+                                                                    <DropdownMenuItem onClick={handleReport} className="p-2.5 cursor-pointer rounded-lg">
+                                                                         <span className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-red-500" /> Reportar Publicación</span>
+                                                                    </DropdownMenuItem>
+                                                                )}
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    </div>
 
                                         <div className="grid grid-cols-2 h-full w-full">
-                                            {item.batchItems.slice(0, 4).map((sub, i) => (
+                                            {item.batchItems!.slice(0, 4).map((sub, i) => (
                                                 <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
                                             ))}
                                         </div>
@@ -1105,7 +1122,7 @@ export default function MercadoPage() {
                                                 <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
                                                     <Layers className="h-6 w-6 text-white" />
                                                 </div>
-                                                <span className="font-bold text-lg block drop-shadow-md">{item.batchItems.length} Artículos</span>
+                                                <span className="font-bold text-lg block drop-shadow-md">{item.batchItems!.length} Artículos</span>
                                                 <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
                                                     Ver Colección
                                                 </div>
@@ -1118,12 +1135,12 @@ export default function MercadoPage() {
                                                         <div className="flex justify-between items-center mb-1">
                                                             <div className="flex items-center gap-2">
                                                                 <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
-                                                                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems.length}</Badge>
+                                                                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems!.length}</Badge>
                                                             </div>
                                                             <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0 transition-transform duration-200 group-data-[state=open]/accordion:rotate-180" />
                                                         </div>
                                                         <p className="text-xs text-muted-foreground truncate w-full">
-                                                            {item.batchItems.map(i => i.name).join(", ")}
+                                                            {item.batchItems!.map(i => i.name).join(", ")}
                                                         </p>
                                                     </div>
                                                  </div>
@@ -1131,7 +1148,7 @@ export default function MercadoPage() {
                                             
                                             <AccordionContent className="px-0 pb-0 border-t border-border/20">
                                                 <div className="bg-secondary/5 px-4 pb-4 pt-2 space-y-3 max-h-[350px] overflow-y-auto">
-                                                    {item.batchItems.map((sub, i) => (
+                                                    {item.batchItems!.map((sub, i) => (
                                                         <div 
                                                             key={i} 
                                                             className="flex gap-3 items-center border-b border-border/40 pb-3 last:border-0 last:pb-0 group/item cursor-pointer hover:bg-secondary/10 p-2 rounded-lg -mx-2 transition-colors"
@@ -1158,8 +1175,8 @@ export default function MercadoPage() {
                                                                 {sub.brand && <p className="text-[10px] text-muted-foreground truncate">{sub.brand}</p>}
                                                             </div>
                                                             
-                                                            {/* Item Menu */}
-                                                            {session?.user?.email === item.oficio.owner.email && (
+                                                            {/* Item Menu - Protected */}
+                                                            {isOwner && (
                                                                 <DropdownMenu>
                                                                     <DropdownMenuTrigger asChild>
                                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -1247,44 +1264,52 @@ export default function MercadoPage() {
                              );
                         }
                         
+                        // SIMPLE SINGLE ITEM
                         return (
                         <Card key={item.id} className="group overflow-hidden hover:shadow-lg transition-all border-border/40 rounded-2xl flex flex-col h-full bg-card relative">
-                             {/* OWNER MENU */}
-                             {session?.user?.email === item.oficio.owner.email && (
-                                <div className="absolute top-2 right-2 z-10 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
+                             {/* GLOBAL MENU (Owner & Non-Owner) */}
+                             <div className="absolute top-2 right-2 z-10 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
                                                 <MoreVertical className="h-4 w-4" />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
-                                            <DropdownMenuItem 
-                                                onClick={() => handleToggleStatus(item)}
-                                                className={`mb-2 p-2.5 rounded-lg cursor-pointer font-medium transition-colors ${
-                                                    item.status === 'SOLD' 
-                                                        ? 'bg-green-50 text-green-700 focus:bg-green-100 focus:text-green-800 dark:bg-green-900/30 dark:text-green-300 dark:focus:bg-green-900/50' 
-                                                        : 'bg-amber-50 text-amber-700 focus:bg-amber-100 focus:text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 dark:focus:bg-amber-900/50'
-                                                }`}
-                                            >
-                                                {item.status === 'SOLD' 
-                                                    ? <><CheckCircle2 className="mr-2 h-4 w-4" /> Marcar Disponible</> 
-                                                    : <><Tag className="mr-2 h-4 w-4" /> Marcar Vendido</>
-                                                }
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleEditItem(item)} className="p-2.5 cursor-pointer rounded-lg mb-1">
-                                                <Pencil className="mr-2 h-4 w-4 text-muted-foreground mr-2" /> Editar Publicación
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem 
-                                                onClick={() => handleDeleteItem(item.id)} 
-                                                className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
-                                            >
-                                                <Trash className="mr-2 h-4 w-4" /> Eliminar
-                                            </DropdownMenuItem>
+                                            {isOwner ? (
+                                                <>
+                                                    <DropdownMenuItem 
+                                                        onClick={() => handleToggleStatus(item)}
+                                                        className={`mb-2 p-2.5 rounded-lg cursor-pointer font-medium transition-colors ${
+                                                            item.status === 'SOLD' 
+                                                                ? 'bg-green-50 text-green-700 focus:bg-green-100 focus:text-green-800 dark:bg-green-900/30 dark:text-green-300 dark:focus:bg-green-900/50' 
+                                                                : 'bg-amber-50 text-amber-700 focus:bg-amber-100 focus:text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 dark:focus:bg-amber-900/50'
+                                                        }`}
+                                                    >
+                                                        {item.status === 'SOLD' 
+                                                            ? <><CheckCircle2 className="mr-2 h-4 w-4" /> Marcar Disponible</> 
+                                                            : <><Tag className="mr-2 h-4 w-4" /> Marcar Vendido</>
+                                                        }
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => handleEditItem(item)} className="p-2.5 cursor-pointer rounded-lg mb-1">
+                                                        <Pencil className="mr-2 h-4 w-4 text-muted-foreground mr-2" /> Editar Publicación
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem 
+                                                        onClick={() => handleDeleteItem(item.id)} 
+                                                        className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
+                                                    >
+                                                        <Trash className="mr-2 h-4 w-4" /> Eliminar
+                                                    </DropdownMenuItem>
+                                                </>
+                                            ) : (
+                                                /* Non-Owner Options */
+                                                <DropdownMenuItem onClick={handleReport} className="p-2.5 cursor-pointer rounded-lg">
+                                                     <span className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-red-500" /> Reportar Publicación</span>
+                                                </DropdownMenuItem>
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </div>
-                            )}
 
                             <div className="aspect-[4/5] bg-secondary/20 relative overflow-hidden">
                                 <div className="absolute top-2 left-2 z-10">
