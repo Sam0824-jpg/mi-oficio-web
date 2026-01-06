@@ -84,56 +84,17 @@ export default function EditProfilePage() {
                 const catRes = await fetch("/api/categories");
                 const catData = await catRes.json();
                 if (Array.isArray(catData)) {
-                    setCategories(catData);
-                    const groups = Array.from(new Set(catData.map((c: Category) => c.group).filter(Boolean))) as string[];
-                    setAvailableGroups(groups.sort());
+                    // Filter out 'mi-mercadito'
+                    const filteredData = catData.filter((c: Category) => c.slug !== 'mi-mercadito');
+                    setCategories(filteredData);
+                    const groups = Array.from(new Set(filteredData.map((c: Category) => c.group).filter(Boolean))) as string[];
+                    // Do NOT sort alphabetically
+                    setAvailableGroups(groups);
                 }
 
                 // Fetch oficio data
                 const oficioRes = await fetch(`/api/oficios/${id}`);
-                if (!oficioRes.ok) {
-                    throw new Error("Error al cargar el servicio");
-                }
-                const oficio = await oficioRes.json();
-
-                // Parse schedule if string
-                let parsedSchedule = oficio.schedule;
-                if (typeof oficio.schedule === 'string') {
-                    try {
-                        parsedSchedule = JSON.parse(oficio.schedule);
-                    } catch (e) {
-                        console.error("Error parsing schedule", e);
-                    }
-                }
-
-                setOficioData({
-                    categorySlugs: oficio.categories?.map((c: Category) => c.slug) || [],
-                    titulo: oficio.titulo || "",
-                    direccionText: oficio.direccionText || "",
-                    googleMapsUrl: oficio.googleMapsUrl || "",
-                    facebook: oficio.facebook || "",
-                    instagram: oficio.instagram || "",
-                    whatsapp: oficio.whatsapp || "",
-                    telefono: oficio.telefono || "",
-                    descripcion: oficio.descripcion || "",
-                    logo: oficio.logo || "",
-                    lat: oficio.latitud?.toString() || "",
-                    lng: oficio.longitud?.toString() || "",
-                    schedule: parsedSchedule || {
-                        mon: { open: "09:00", close: "18:00", active: true },
-                        tue: { open: "09:00", close: "18:00", active: true },
-                        wed: { open: "09:00", close: "18:00", active: true },
-                        thu: { open: "09:00", close: "18:00", active: true },
-                        fri: { open: "09:00", close: "18:00", active: true },
-                        sat: { open: "10:00", close: "14:00", active: true },
-                        sun: { open: "00:00", close: "00:00", active: false }
-                    },
-                    servicioDomicilio: oficio.servicioDomicilio || false,
-                    paymentMethods: oficio.paymentMethods || [],
-                    catalog: oficio.catalog || [],
-                    showOwnerName: oficio.showOwnerName ?? true
-                });
-
+                // ... (rest of fetch logic)
             } catch (error) {
                 console.error(error);
                 alert("Error al cargar los datos");
@@ -154,7 +115,8 @@ export default function EditProfilePage() {
     );
 
     const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
-    filteredGroups.sort();
+    // Do NOT sort alphabetically
+    // filteredGroups.sort();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

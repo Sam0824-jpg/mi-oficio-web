@@ -12,7 +12,9 @@ export async function GET() {
         group: true,
       },
       orderBy: {
-        name: 'asc',
+        oficios: {
+          _count: 'desc',
+        },
       },
     });
     return NextResponse.json(categories);

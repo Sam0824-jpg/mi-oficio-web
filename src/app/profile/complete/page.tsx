@@ -107,9 +107,12 @@ export default function CompleteProfilePage() {
             .then(res => res.json())
             .then(data => {
                 if (Array.isArray(data)) {
-                    setCategories(data);
-                    const groups = Array.from(new Set(data.map((c: Category) => c.group).filter(Boolean))) as string[];
-                    setAvailableGroups(groups.sort());
+                    // Filter out 'mi-mercadito' from selection list
+                    const filteredData = data.filter((c: Category) => c.slug !== 'mi-mercadito');
+                    setCategories(filteredData);
+                    const groups = Array.from(new Set(filteredData.map((c: Category) => c.group).filter(Boolean))) as string[];
+                    // Do NOT sort alphabetically, keep API order (popularity)
+                    setAvailableGroups(groups);
                 }
             })
             .catch(err => console.error("Error loading categories:", err));
@@ -120,8 +123,8 @@ export default function CompleteProfilePage() {
     );
 
     const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
-    // Sort groups alphabetically
-    filteredGroups.sort();
+    // Do NOT sort alphabetically
+    // filteredGroups.sort();
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
