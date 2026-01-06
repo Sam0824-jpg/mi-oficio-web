@@ -227,49 +227,59 @@ export default function PublicarEmpleoPage() {
                 </div>
 
                 {/* 3. Horario */}
-                <div className="space-y-3">
-                    <label className="text-sm font-medium flex items-center gap-2">
-                        <Clock className="h-4 w-4" /> Horario
+                <div className="space-y-4">
+                    <label className="text-sm font-medium flex items-center gap-2 text-gray-700">
+                        <Clock className="h-4 w-4 text-primary" /> Horario
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-3">
                         {["Tiempo Completo", "Medio Tiempo", "Rango de Horas"].map((tipo) => (
-                            <div 
+                            <button
+                                type="button" 
                                 key={tipo}
-                                className={`border rounded-full px-4 py-2 cursor-pointer text-sm text-center transition-colors ${formData.tipoHorario === tipo ? 'bg-primary/10 border-primary text-primary font-medium' : 'hover:bg-accent/5'}`}
+                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border ${
+                                    formData.tipoHorario === tipo 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                    : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                }`}
                                 onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
                             >
                                 {tipo}
-                            </div>
+                            </button>
                         ))}
                     </div>
                     
                     {formData.tipoHorario === "Rango de Horas" && (
-                        <div className="mt-2 animate-in fade-in slide-in-from-top-2 grid grid-cols-2 gap-4">
-                            <div className="space-y-1">
-                                <label className="text-xs text-muted-foreground">De:</label>
-                                <Input 
-                                    type="time"
-                                    value={formData.rangoHoras.split(" - ")[0] || ""}
-                                    onChange={(e) => {
-                                        const start = e.target.value;
-                                        const end = formData.rangoHoras.split(" - ")[1] || "";
-                                        setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
-                                    }}
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="text-xs text-muted-foreground">A:</label>
-                                <Input 
-                                    type="time"
-                                    value={formData.rangoHoras.split(" - ")[1] || ""}
-                                    onChange={(e) => {
-                                        const start = formData.rangoHoras.split(" - ")[0] || "";
-                                        const end = e.target.value;
-                                        setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
-                                    }}
-                                    required
-                                />
+                        <div className="mt-4 p-4 bg-secondary/10 rounded-xl border border-border/50 animate-in fade-in slide-in-from-top-2">
+                            <div className="flex items-center gap-4">
+                                <div className="space-y-1.5 flex-1">
+                                    <label className="text-xs font-semibold text-muted-foreground ml-1">DE:</label>
+                                    <Input 
+                                        type="time"
+                                        className="bg-white"
+                                        value={formData.rangoHoras.split(" - ")[0] || ""}
+                                        onChange={(e) => {
+                                            const start = e.target.value;
+                                            const end = formData.rangoHoras.split(" - ")[1] || "";
+                                            setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
+                                        }}
+                                        required
+                                    />
+                                </div>
+                                <div className="pt-6 text-muted-foreground">-</div>
+                                <div className="space-y-1.5 flex-1">
+                                    <label className="text-xs font-semibold text-muted-foreground ml-1">A:</label>
+                                    <Input 
+                                        type="time"
+                                        className="bg-white"
+                                        value={formData.rangoHoras.split(" - ")[1] || ""}
+                                        onChange={(e) => {
+                                            const start = formData.rangoHoras.split(" - ")[0] || "";
+                                            const end = e.target.value;
+                                            setFormData({ ...formData, rangoHoras: `${start} - ${end}` });
+                                        }}
+                                        required
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}
