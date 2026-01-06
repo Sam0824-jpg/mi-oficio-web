@@ -49,9 +49,13 @@ export async function POST(req: Request) {
     const plan = getUserActivePlan(user);
     const features = getSubscriptionFeatures(plan);
 
-    if ((features?.maxOficios ?? 1) <= user.oficios.length) {
+    // Casting to any to handle union type property access error during build
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const maxOficios = (features as any).maxOficios ?? 1;
+
+    if (maxOficios <= user.oficios.length) {
          return NextResponse.json({ 
-            error: `Has alcanzado el límite de ${features.maxOficios} perfiles de oficio de tu plan.` 
+            error: `Has alcanzado el límite de ${maxOficios} perfiles de oficio de tu plan.` 
         }, { status: 403 });
     }
     // ---------------------------
