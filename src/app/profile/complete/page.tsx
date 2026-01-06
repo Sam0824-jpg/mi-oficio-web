@@ -73,6 +73,12 @@ export default function CompleteProfilePage() {
     const [existingOficios, setExistingOficios] = useState<any[]>([]);
 
     const [userPlan, setUserPlan] = useState<string | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    // Helper for normalizing text (remove accents, lowercase)
+    const normalizeText = (text: string) => {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    };
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -108,6 +114,14 @@ export default function CompleteProfilePage() {
             })
             .catch(err => console.error("Error loading categories:", err));
     }, [status, router]);
+
+    const filteredCategories = categories.filter(cat => 
+        normalizeText(cat.name).includes(normalizeText(searchQuery))
+    );
+
+    const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
+    // Sort groups alphabetically
+    filteredGroups.sort();
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
@@ -331,12 +345,21 @@ export default function CompleteProfilePage() {
                         {/* Categorías */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium">{isMercadito ? "Categorías de Productos (Máx 3)" : "Categorías (Máx 3)"}</label>
+                            
+                            {/* Search Input */}
+                             <Input 
+                                placeholder="Buscar categoría..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="mb-2"
+                            />
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                {availableGroups.map(group => (
+                                {filteredGroups.map(group => (
                                     <div key={group}>
                                         <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
                                         <div className="space-y-1">
-                                            {categories.filter(c => c.group === group).map(cat => (
+                                            {filteredCategories.filter(c => c.group === group).map(cat => (
                                                 <div key={cat.id} className="flex items-center space-x-2">
                                                     <input 
                                                         type="checkbox" 

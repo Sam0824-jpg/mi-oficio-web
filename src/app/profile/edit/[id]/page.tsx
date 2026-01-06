@@ -34,6 +34,7 @@ export default function EditProfilePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
     const [showMapModal, setShowMapModal] = useState(false);
 
     const [oficioData, setOficioData] = useState({
@@ -63,6 +64,11 @@ export default function EditProfilePage() {
         catalog: [] as CatalogItem[],
         showOwnerName: true
     });
+
+    // Helper for normalizing text (remove accents, lowercase)
+    const normalizeText = (text: string) => {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    };
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -141,6 +147,14 @@ export default function EditProfilePage() {
             fetchData();
         }
     }, [status, router, id]);
+
+    // Filter categories logic
+    const filteredCategories = categories.filter(cat => 
+        normalizeText(cat.name).includes(normalizeText(searchQuery))
+    );
+
+    const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
+    filteredGroups.sort();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -229,12 +243,21 @@ export default function EditProfilePage() {
                         {/* Categorías */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Categorías (Máx 3)</label>
+                            
+                            {/* Search Input */}
+                            <Input 
+                                placeholder="Buscar categoría..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="mb-2"
+                            />
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                {availableGroups.map(group => (
+                                {filteredGroups.map(group => (
                                     <div key={group}>
                                         <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
                                         <div className="space-y-1">
-                                            {categories.filter(c => c.group === group).map(cat => (
+                                            {filteredCategories.filter(c => c.group === group).map(cat => (
                                                 <div key={cat.id} className="flex items-center space-x-2">
                                                     <input 
                                                         type="checkbox" 
