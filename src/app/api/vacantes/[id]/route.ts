@@ -107,9 +107,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // 3. Delete (or deactivate)
-    
+    // 3. Delete related data (Manual Cascade)
     await prisma.jobApplication.deleteMany({
+        where: { vacanteId: vacante.id }
+    });
+
+    await prisma.savedVacante.deleteMany({
         where: { vacanteId: vacante.id }
     });
 
