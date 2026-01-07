@@ -15,7 +15,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
-import { SubscriptionPlan } from "@prisma/client";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 
@@ -276,7 +275,7 @@ export default function CompleteProfilePage() {
     };
 
     // Determine Max Categories based on Plan
-    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as SubscriptionPlan] : null;
+    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as any] : null;
     const maxCategories = featurePlan?.maxCategories || 3; // Default to 3 if unknown, but permissions.ts handles it.
 
     const toggleCategory = (slug: string) => {
@@ -436,6 +435,26 @@ export default function CompleteProfilePage() {
                                 </Button>
                             </div>
                         </div>
+
+                        {/* Servicios / Productos (Only if allowed by plan) */}
+                        {(featurePlan?.maxProducts || 0) > 0 && (
+                            <div className="space-y-3 pt-4 border-t">
+                                <label className="text-sm font-medium flex items-center gap-2">
+                                    <Store className="h-4 w-4 text-primary" /> ¿Qué servicios o productos ofreces?
+                                </label>
+                                <p className="text-xs text-muted-foreground">
+                                    Agrega palabras clave para que te encuentren más fácil (Máx {featurePlan?.maxProducts}).
+                                </p>
+                                <div className="bg-secondary/10 p-4 rounded-xl border border-border/50">
+                                    <ServiceKeywordsEditor 
+                                        initialKeywords={catalogItems}
+                                        onUpdate={setCatalogItems}
+                                        mode="controlled"
+                                        maxItems={featurePlan?.maxProducts}
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         {/* Datos Básicos */}
                         <div className="grid gap-4 md:grid-cols-2">
