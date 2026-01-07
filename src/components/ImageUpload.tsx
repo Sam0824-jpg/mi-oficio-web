@@ -17,6 +17,7 @@ interface ImageUploadProps {
   layout?: "horizontal" | "vertical";
   onUploadStart?: () => void;
   onUploadEnd?: () => void;
+  onLimitReached?: () => void;
 }
 
 export default function ImageUpload({
@@ -29,7 +30,8 @@ export default function ImageUpload({
   buttonClassName,
   layout = "horizontal",
   onUploadStart,
-  onUploadEnd
+  onUploadEnd,
+  onLimitReached
 }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -135,7 +137,7 @@ export default function ImageUpload({
         ))}
       </div>
       
-      {urls.length < maxFiles && (
+      {(urls.length < maxFiles || !!onLimitReached) && (
         <div>
             <input 
                 type="file" 
@@ -149,7 +151,13 @@ export default function ImageUpload({
                 type="button"
                 disabled={disabled || isUploading}
                 variant="secondary"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                    if (urls.length >= maxFiles && onLimitReached) {
+                        onLimitReached();
+                    } else {
+                        fileInputRef.current?.click();
+                    }
+                }}
                 className={cn("w-full md:w-auto", buttonClassName, layout === "vertical" && "h-auto py-3")}
             >
                 {isUploading ? (

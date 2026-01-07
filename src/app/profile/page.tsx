@@ -417,6 +417,7 @@ export default function ProfilePage() {
                                     canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
                                     canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
                                     canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
+                                    galleryLimit={user ? getSubscriptionFeatures(getUserActivePlan(user)).galleryLimit : 0}
                                 />
                             </div>
                         </AccordionContent>

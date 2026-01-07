@@ -77,10 +77,11 @@ interface OficioDashboardProps {
     canReceiveReviews?: boolean;
     canHaveGallery?: boolean;
     canVerifyProfile?: boolean;
+    galleryLimit?: number;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10 }: OficioDashboardProps) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
@@ -710,7 +711,12 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                     const photo = oficio.fotos.find(f => f.url === url);
                                                     if (photo) handleDeletePhoto(photo.id);
                                                 }}
-                                                maxFiles={10}
+                                                maxFiles={galleryLimit}
+                                                onLimitReached={() => {
+                                                    alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir hasta 10 fotos.");
+                                                    // Optional: Trigger profile selection or redirect
+                                                    // document.getElementById('subscription-trigger')?.click(); 
+                                                }}
                                             />
                                         </div>
                                     ) : (
