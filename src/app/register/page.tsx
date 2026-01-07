@@ -538,8 +538,14 @@ export default function RegisterPage() {
                                 <span className="text-primary font-bold">$75 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                                <li>Hasta 3 oficios</li>
-                                <li>Visibilidad mejorada</li>
+                                <li>Publicar hasta 3 empleos/semana</li>
+                                <li>Hasta 3 perfiles de oficio</li>
+                                <li>Galería (5 fotos)</li>
+                                <li>Chat y Mensajes habilitados</li>
+                                <li>Recibir reseñas y comentarios</li>
+                                <li>Agenda habilitada</li>
+                                <li>Agregar Servicios/Productos</li>
+                                <li>2 Perfiles por cuenta</li>
                             </ul>
                         </div>
                          <div 

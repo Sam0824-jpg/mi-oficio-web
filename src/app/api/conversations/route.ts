@@ -143,6 +143,27 @@ export async function POST(req: Request) {
           oficioId: targetOficioId
       }
     });
+    
+    // --- CHAT PERMISSION CHECK ---
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    
+    // Check Initiator (Sender) Permission
+    const sender = await prisma.user.findUnique({ 
+        where: { id: userId }, 
+        include: { subscriptions: true } 
+    });
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const senderPlan = getUserActivePlan(sender as any);
+    const senderFeatures = getSubscriptionFeatures(senderPlan);
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (!(senderFeatures as any).canUseChat) {
+         return NextResponse.json({ 
+            error: "Tu plan actual no incluye la función de chat. Actualiza tu plan." 
+        }, { status: 403 });
+    }
+    // -----------------------------
 
     if (!conversation) {
       conversation = await prisma.conversation.create({

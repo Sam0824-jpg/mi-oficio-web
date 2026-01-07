@@ -15,6 +15,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxProfiles: 1,
     mercaditoEnabled: false,
     maxProducts: 0, 
+    canUseChat: false,
   },
   [SubscriptionPlan.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
@@ -29,6 +30,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxProfiles: 2,
     mercaditoEnabled: false,
     maxProducts: 5, // Allow some products for professionals? Or strict 0? Assuming some allowance.
+    canUseChat: true,
   },
   [SubscriptionPlan.PROFESSIONAL_PREMIUM]: { // $150/mo
     maxOficios: 999, 
@@ -43,6 +45,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxProfiles: 999,
     mercaditoEnabled: true,
     maxProducts: 999,
+    canUseChat: true,
   },
   [SubscriptionPlan.MERCADITO_FREE]: {
     maxOficios: 1, 
@@ -59,6 +62,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseAgenda: false,
     canHaveGallery: false,
     maxProducts: 5,
+    canUseChat: true, // Free Mercadito can chat? Assuming yes as it's a selling platform, but user list only mentioned for Pro Basic. Set true for now as commerce needs chat.
   },
   [SubscriptionPlan.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
@@ -75,6 +79,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseAgenda: false,
     canHaveGallery: true,
     maxProducts: 20,
+    canUseChat: true,
   },
   [SubscriptionPlan.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
@@ -91,6 +96,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseAgenda: false,
     canHaveGallery: true,
     maxProducts: 999,
+    canUseChat: true,
   },
 };
 
