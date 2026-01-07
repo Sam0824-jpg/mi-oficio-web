@@ -28,6 +28,7 @@ export default function CompleteProfilePage() {
     const router = useRouter();
     const { data: session, status } = useSession();
     const [isLoading, setIsLoading] = useState(false);
+    const [isCheckingPlan, setIsCheckingPlan] = useState(true); // NEW: Blocks rendering until plan is checked
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
     
@@ -115,7 +116,8 @@ export default function CompleteProfilePage() {
                     }
                 }
             })
-            .catch(err => console.error(err));
+            .catch(err => console.error(err))
+            .finally(() => setIsCheckingPlan(false));
         
         // Fetch categories
         fetch("/api/categories")
@@ -298,7 +300,7 @@ export default function CompleteProfilePage() {
         });
     };
 
-    if (status === "loading") return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
+    if (status === "loading" || isCheckingPlan) return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
 
     if (step === 0) {
         return (
