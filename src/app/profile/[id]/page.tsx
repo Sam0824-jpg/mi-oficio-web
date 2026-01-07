@@ -73,6 +73,7 @@ export default function PublicProfilePage() {
   const [oficio, setOficio] = useState<OficioProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [canReceiveReviews, setCanReceiveReviews] = useState(false);
 
   // Calculate Open/Closed Status
   const [isOpen, setIsOpen] = useState(false);
@@ -121,6 +122,7 @@ export default function PublicProfilePage() {
           const data = await res.json();
           setUser(data.user);
           setOficio(data.oficio);
+          setCanReceiveReviews(data.canReceiveReviews || false); // Get from API
         } else {
           setError('Usuario no encontrado.');
         }
@@ -251,8 +253,8 @@ export default function PublicProfilePage() {
                 {/* 2. Acciones: Ratings y Botón (Alineados a la izquierda) */}
                 <div className="flex flex-col gap-4 w-full items-start">
                     
-                    {/* Ratings y Seguidores */}
-                    {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
+                    {/* Ratings y Seguidores - Only show ratings if plan supports reviews */}
+                    {canReceiveReviews && (oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) && (
                         <div className="flex items-center gap-3 ml-1">
                             <div className="flex items-center gap-1 text-yellow-500 font-bold bg-yellow-50 px-2 py-0.5 rounded-md text-sm border border-yellow-100">
                                 <span>★</span>
@@ -510,8 +512,8 @@ export default function PublicProfilePage() {
                  </div>
                )}
              </div>
-             {/* Calificaciones */}
-             {(oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
+             {/* Calificaciones - Only show if plan supports reviews */}
+             {canReceiveReviews && (oficio.reviewsVisible || (session?.user?.id && String(session.user.id) === String(user.id))) ? (
                  <div className="border-t pt-8 mt-8">
                      <h3 className="font-semibold text-xl mb-6">
                          Calificaciones y Reseñas

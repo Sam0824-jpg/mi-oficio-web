@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User, Search, Bookmark, Users } from "lucide-react";
+import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -119,9 +119,9 @@ export function MobileNav() {
                 <Link
                   href="/suscripcion"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-primary font-bold bg-primary/5 border border-primary/10"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
                 >
-                  <Bookmark className="h-4 w-4" /> Mi Suscripción
+                  <CreditCard className="h-4 w-4" /> Mi Suscripción
                 </Link>
                 <button
                   onClick={handleLogout}

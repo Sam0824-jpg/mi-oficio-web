@@ -72,10 +72,11 @@ interface OficioDashboardProps {
     onUpdate: (updatedOficio: OficioProfile) => void;
     onDelete?: (id: number) => void;
     maxProducts?: number;
+    canReceiveReviews?: boolean;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999 }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true }: OficioDashboardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
@@ -708,7 +709,13 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999 
                                 { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
                                 { id: 'showCatalog', label: 'Mostrar Servicios/Productos', desc: 'Permitir que los clientes vean tu lista de servicios en tu perfil.' },
                                 { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
-                            ].map((item) => (
+                            ].filter(item => {
+                                // Hide reviewsVisible toggle if plan doesn't support reviews
+                                if (item.id === 'reviewsVisible' && !canReceiveReviews) {
+                                    return false;
+                                }
+                                return true;
+                            }).map((item) => (
                                 <div key={item.id} className="flex items-center justify-between">
                                     <div className="space-y-0.5">
                                         <label className="text-base font-medium">{item.label}</label>
@@ -724,7 +731,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999 
                         </div>
                     </div>
 
-                    {/* SECCIÓN DE RESEÑAS (PRIVADA) */}
+                    {/* SECCIÓN DE RESEÑAS (PRIVADA) - Only for plans that support reviews */}
+                    {canReceiveReviews && (
                     <div className="pt-8 border-t">
                         <h3 className="font-semibold text-xl mb-6">Mis Calificaciones y Reseñas</h3>
                         <div className="space-y-6">
@@ -764,6 +772,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999 
                             )}
                         </div>
                     </div>
+                    )}
                 </CardContent>
             </Card>
 

@@ -359,6 +359,7 @@ export default function ProfilePage() {
                                         setOficios(prev => prev.filter(o => o.id !== id));
                                     }}
                                     maxProducts={user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0}
+                                    canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
                                 />
                             </div>
                         </AccordionContent>

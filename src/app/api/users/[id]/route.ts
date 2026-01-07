@@ -112,6 +112,20 @@ export async function GET(
          userEmail = "Oculto por el profesional";
     }
 
+    // Get user subscription plan to determine if reviews are allowed
+   const subscriptions = await prisma.subscription.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: 'desc' }
+    });
+    const latestSub = subscriptions[0];
+    const userPlan = latestSub?.planType || null;
+    
+    // Import subscription features to check if plan supports reviews
+    const { getSubscriptionFeatures, getUserActivePlan } = await import('@/lib/permissions');
+    const activePlan = getUserActivePlan({ subscriptions });
+    const features = getSubscriptionFeatures(activePlan);
+    const canReceiveReviews = features.canReceiveReviews;
+
     return NextResponse.json({
       user: {
         id: user.id,
@@ -120,7 +134,8 @@ export async function GET(
         role: user.role,
         createdAt: user.createdAt,
       },
-      oficio: oficio
+      oficio: oficio,
+      canReceiveReviews, // Include this so public profile knows if reviews are allowed
     });
 
   } catch (error) {
