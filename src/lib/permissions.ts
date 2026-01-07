@@ -8,12 +8,13 @@ export const SUBSCRIPTION_FEATURES = {
     canPostJobs: false,
     canReceiveReviews: false,
     canHaveGallery: false,
-    galleryLimit: 1, // Only profile pic basically (handled by existing logic, but strictly gallery photos = 0)
+    galleryLimit: 1, 
     canUseAgenda: false,
     isVerified: false,
     priority: 0,
-    maxProfiles: 1, // "Solo un perfil en la cuenta" - Refers to sub-accounts or just Oficios? Assuming Oficios for now.
+    maxProfiles: 1,
     mercaditoEnabled: false,
+    maxProducts: 0, 
   },
   [SubscriptionPlan.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
@@ -27,9 +28,10 @@ export const SUBSCRIPTION_FEATURES = {
     priority: 1,
     maxProfiles: 2,
     mercaditoEnabled: false,
+    maxProducts: 5, // Allow some products for professionals? Or strict 0? Assuming some allowance.
   },
   [SubscriptionPlan.PROFESSIONAL_PREMIUM]: { // $150/mo
-    maxOficios: 999, // "Mas de 3" -> Unlim?
+    maxOficios: 999, 
     maxJobsPerWeek: 10,
     canPostJobs: true,
     canReceiveReviews: true,
@@ -40,21 +42,23 @@ export const SUBSCRIPTION_FEATURES = {
     priority: 2,
     maxProfiles: 999,
     mercaditoEnabled: true,
+    maxProducts: 999,
   },
   [SubscriptionPlan.MERCADITO_FREE]: {
-    maxOficios: 1, // Default to 1
+    maxOficios: 1, 
     maxJobsPerWeek: 0,
     canPostJobs: false,
     maxProfiles: 1,
-    maxPostsPerWeek: 1, // "Solo podra hacer 1 publicacion por semana"
+    maxPostsPerWeek: 1,
     imagesPerPost: 2,
-    galleryLimit: 0, // "No podra subir imágenes al perfil"
+    galleryLimit: 0, 
     isVerified: false,
     priority: 0,
     mercaditoEnabled: true,
     canReceiveReviews: true,
     canUseAgenda: false,
     canHaveGallery: false,
+    maxProducts: 5,
   },
   [SubscriptionPlan.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
@@ -70,6 +74,7 @@ export const SUBSCRIPTION_FEATURES = {
     canReceiveReviews: true,
     canUseAgenda: false,
     canHaveGallery: true,
+    maxProducts: 20,
   },
   [SubscriptionPlan.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
@@ -85,6 +90,7 @@ export const SUBSCRIPTION_FEATURES = {
     canReceiveReviews: true,
     canUseAgenda: false,
     canHaveGallery: true,
+    maxProducts: 999,
   },
 };
 

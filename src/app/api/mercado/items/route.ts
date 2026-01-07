@@ -110,6 +110,28 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Este perfil no tiene permiso para publicar en Mercado" }, { status: 403 });
     }
 
+    // --- PRODUCT LIMIT CHECK ---
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    const plan = getUserActivePlan(user); // user is verified to be OWNER and has oficios
+    const features = getSubscriptionFeatures(plan);
+    // Casting to any to avoid type error if interface not yet updated (though we just updated the object)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const maxProducts = (features as any).maxProducts ?? 5; 
+
+    const currentCount = await prisma.catalogItem.count({
+        where: { 
+            oficioId: oficio.id,
+            isProduct: true
+        }
+    });
+
+    if (currentCount + itemsToCreate.length > maxProducts) {
+        return NextResponse.json({ 
+            error: `Has alcanzado el límite de ${maxProducts} productos de tu plan. Actualiza a Premium para ilimitados.` 
+        }, { status: 403 });
+    }
+    // ---------------------------
+
     // 3. Create Items
     // If multiple, generate a batchId
     const batchId = itemsToCreate.length > 1 ? crypto.randomUUID() : null;
