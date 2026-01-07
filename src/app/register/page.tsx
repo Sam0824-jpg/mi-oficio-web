@@ -525,8 +525,14 @@ export default function RegisterPage() {
                                 <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">GRATIS</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                                <li>Perfil público básico</li>
-                                <li>1 Oficio registrado</li>
+                                <li>Creación de cuenta profesional</li>
+                                <li>Aparece en búsquedas</li>
+                                <li>Solo 1 oficio en el perfil</li>
+                                <li>Sin opción de subir productos</li>
+                                <li>No puede publicar anuncios</li>
+                                <li>No recibe reseñas</li>
+                                <li>Sin galería de imágenes</li>
+                                <li>Sin agenda</li>
                             </ul>
                         </div>
                         <div 
