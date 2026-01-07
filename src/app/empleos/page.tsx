@@ -193,7 +193,7 @@ export default function EmpleosPage() {
       {/* Action Buttons */}
       <div className="max-w-2xl mx-auto mb-8 w-full flex items-center justify-between gap-4">
           {/* Mis Empleos - Left */}
-          {session?.user && (
+          {canPostJobs && (
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" className="rounded-full shadow-sm h-9 text-xs gap-2 px-4 border-primary/20 hover:border-primary/50 hover:bg-primary/5">
