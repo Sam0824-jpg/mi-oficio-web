@@ -86,14 +86,14 @@ export async function POST(req: Request) {
         stripeCustomerId: stripeCustomerId,
         planType: planType,
         status: activeSub.status,
-        currentPeriodEnd: new Date(activeSub.current_period_end * 1000),
+        currentPeriodEnd: new Date((activeSub as any).current_period_end * 1000),
       },
       create: {
         userId: userId,
         stripeCustomerId: stripeCustomerId,
         planType: planType,
         status: activeSub.status,
-        currentPeriodEnd: new Date(activeSub.current_period_end * 1000),
+        currentPeriodEnd: new Date((activeSub as any).current_period_end * 1000),
       },
     });
 
