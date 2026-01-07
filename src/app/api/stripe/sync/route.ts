@@ -1,9 +1,7 @@
-
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
-import { SubscriptionPlan } from "@prisma/client";
 
 export const dynamic = 'force-dynamic';
 
@@ -45,10 +43,6 @@ export async function POST(req: Request) {
     });
 
     if (subscriptions.data.length === 0) {
-        // No active subscription found in Stripe. 
-        // Should we cancel local subscription if it exists? 
-        // For safety, maybe not automatically, or yes? 
-        // Let's just return.
         return NextResponse.json({ message: "No active subscription found in Stripe" });
     }
 
@@ -56,14 +50,14 @@ export async function POST(req: Request) {
     const priceId = activeSub.items.data[0].price.id;
 
     // 3. Map Price ID to Plan Type
-    let planType: SubscriptionPlan | null = null;
+    let planType: any = null;
     
-    // Check Metadata first (if we fix checkout later)
+    // Check Metadata first
     if (activeSub.metadata?.planType) {
-        planType = activeSub.metadata.planType as SubscriptionPlan;
+        planType = activeSub.metadata.planType;
     } else {
         // Fallback: Map by Price ID
-        const PRICE_MAP: Record<string, SubscriptionPlan> = {
+        const PRICE_MAP: Record<string, string> = {
             [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
             [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
             [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
