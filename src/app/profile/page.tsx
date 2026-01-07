@@ -142,13 +142,6 @@ export default function ProfilePage() {
       try {
         const params = new URLSearchParams(window.location.search);
         const isSuccess = params.get('success') === 'true';
-        let retries = isSuccess ? 5 : 1; // Retry up to 5 times if just paid
-        
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const isSuccess = params.get('success') === 'true';
         let retries = isSuccess ? 5 : 1; 
         
         // If we just came back from a successful payment, try to sync first
@@ -193,16 +186,6 @@ export default function ProfilePage() {
             }
             retries--;
         }
-      } catch (err) {
-        console.error(err);
-        setError('Error de conexión.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProfile();
-  }, [router]);
       } catch (err) {
         console.error(err);
         setError('Error de conexión.');
