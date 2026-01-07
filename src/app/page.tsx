@@ -12,6 +12,7 @@ import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { ExpandableText } from "@/components/ExpandableText";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 
 interface Post {
   id: number;
@@ -42,6 +43,8 @@ export default function Home() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
   const [hasOficios, setHasOficios] = useState(false);
+  const [maxPostsPerWeek, setMaxPostsPerWeek] = useState(0);
+  const [postsCreatedCount, setPostsCreatedCount] = useState(0);
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
@@ -62,6 +65,15 @@ export default function Home() {
                      if (data.oficios.every((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
                         setIsMercaditoUser(true);
                      }
+                }
+                if (data.user) {
+                    const activePlan = getUserActivePlan(data.user);
+                    const features = getSubscriptionFeatures(activePlan);
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    setMaxPostsPerWeek((features as any).maxPostsPerWeek || 0);
+                }
+                if (data.usage?.postsLastWeek !== undefined) {
+                    setPostsCreatedCount(data.usage.postsLastWeek);
                 }
             })
             .catch(err => console.error("Error fetching user data", err));
@@ -142,10 +154,18 @@ export default function Home() {
         {/* Botón Publicar para Profesionales */}
         {isOwner && !isMercaditoUser && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
-                <Button className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300">
-                    <Link href="/publicar" className="flex items-center gap-2">
-                        <Plus className="h-4 w-4" /> Publicar
-                    </Link>
+                <Button 
+                    className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300"
+                    onClick={(e) => {
+                         if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
+                             e.preventDefault();
+                             alert(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
+                         } else {
+                             window.location.href = "/publicar";
+                         }
+                    }}
+                >
+                    <Plus className="h-4 w-4 mr-2" /> Publicar
                 </Button>
             </div>
         )}

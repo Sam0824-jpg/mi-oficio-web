@@ -47,6 +47,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
     canCreatePosts: true,
+    maxPostsPerWeek: 3,
     canVerifyProfile: false,
   },
   [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $150/mo

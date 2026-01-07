@@ -54,6 +54,8 @@ export default function EmpleosPage() {
   const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [canPostJobs, setCanPostJobs] = useState(false);
+  const [maxJobsPerWeek, setMaxJobsPerWeek] = useState(0);
+  const [jobsCreatedCount, setJobsCreatedCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
 
@@ -80,6 +82,11 @@ export default function EmpleosPage() {
             const activePlan = getUserActivePlan(data.user);
             const features = getSubscriptionFeatures(activePlan);
             setCanPostJobs(features.canPostJobs);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            setMaxJobsPerWeek((features as any).maxJobsPerWeek || 0);
+            if (data.usage?.jobsLastWeek !== undefined) {
+                setJobsCreatedCount(data.usage.jobsLastWeek);
+            }
           }
         })
         .catch(err => console.error(err));

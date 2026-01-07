@@ -68,6 +68,23 @@ export async function GET(req: Request) {
     const oficios = user.oficios;
     const oficio = oficios.length > 0 ? oficios[0] : null; // Keep for backward compat if needed temporarily
 
+    // Calculate usage stats 
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    const recentJobsCount = await prisma.vacante.count({
+        where: {
+            oficio: { ownerId: user.id },
+            creadoEn: { gte: oneWeekAgo }
+        }
+    });
+
+    const recentPostsCount = await prisma.post.count({
+        where: {
+            authorId: user.id,
+            createdAt: { gte: oneWeekAgo }
+        }
+    });
+
     return NextResponse.json({
       user: {
         id: user.id,
@@ -76,6 +93,10 @@ export async function GET(req: Request) {
         role: user.role,
         createdAt: user.createdAt,
         subscriptions: user.subscriptions
+      },
+      usage: {
+        jobsLastWeek: recentJobsCount,
+        postsLastWeek: recentPostsCount
       },
       oficio: oficio, // Deprecated, use oficios
       oficios: oficios
