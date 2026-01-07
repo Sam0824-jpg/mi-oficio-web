@@ -217,6 +217,24 @@ export async function GET(req: Request) {
                 }
             }
 
+            // Calculate Reviews Permission
+            // Only PROFESSIONAL_FREE is blocked. All others including Mercadito can receive reviews?
+            // Checking permissions.ts: PROFESSIONAL_FREE is false. All others true.
+            let canReceiveReviews = true;
+            if (owner) {
+                 // Re-using logic or just check activePlan if defined above scope (it was inside if)
+                 // Need to extract activePlan logic to be accessible or repeat it.
+                 // Repeating for safety as scope was inside. 
+                 let activePlan = 'PROFESSIONAL_FREE';
+                 if (owner.subscriptions && owner.subscriptions.length > 0) {
+                      const activeSub = owner.subscriptions.find((s: any) => s.status === 'active');
+                      if (activeSub) activePlan = activeSub.planType;
+                 }
+                 if (activePlan === 'PROFESSIONAL_FREE') {
+                     canReceiveReviews = false;
+                 }
+            }
+
             return {
                 id: oficio.id,
                 ownerId: oficio.ownerId,
@@ -230,6 +248,7 @@ export async function GET(req: Request) {
                 minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
                 isOpen: calculatedIsOpen, // Use dynamic calculation
                 canReceiveRequest: canReceiveRequest, // NEW FLAG
+                canReceiveReviews: canReceiveReviews, // NEW FLAG
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {
                     slug: oficio.categories[0].slug,

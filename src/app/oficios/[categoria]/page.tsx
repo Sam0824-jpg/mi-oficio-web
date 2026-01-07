@@ -35,6 +35,7 @@ interface OficioResult {
     latitud: number | null;
     longitud: number | null;
     canReceiveRequest?: boolean;
+    canReceiveReviews?: boolean; // New flag from API
 }
 
 export default function SearchResultsPage() {
@@ -290,9 +291,11 @@ export default function SearchResultsPage() {
                             </CardHeader>
                             <CardContent className="p-6 pt-0">
                                 <div className="flex items-center gap-4 text-sm mt-2">
-                                    <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
-                                        <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
-                                    </div>
+                                    {(oficio.canReceiveReviews ?? true) && (
+                                        <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
+                                            <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                        </div>
+                                    )}
                                     {oficio.distance !== null && (
                                         <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium">
                                             <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
