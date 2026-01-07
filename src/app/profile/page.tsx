@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock } from "lucide-react";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import ImageUpload from "@/components/ImageUpload";
 import { EmployerApplications } from "@/components/EmployerApplications";
@@ -349,6 +350,7 @@ export default function ProfilePage() {
                                     onDelete={(id) => {
                                         setOficios(prev => prev.filter(o => o.id !== id));
                                     }}
+                                    maxProducts={user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0}
                                 />
                             </div>
                         </AccordionContent>

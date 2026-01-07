@@ -71,10 +71,11 @@ interface OficioDashboardProps {
     oficio: OficioProfile;
     onUpdate: (updatedOficio: OficioProfile) => void;
     onDelete?: (id: number) => void;
+    maxProducts?: number;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999 }: OficioDashboardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
@@ -421,6 +422,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete }: OficioDashboardP
                                     oficioId={oficio.id} 
                                     initialKeywords={oficio.catalog || []} 
                                     onUpdate={(newItems) => onUpdate({ ...oficio, catalog: newItems })}
+                                    maxItems={maxProducts}
                                 />
                              </div>
                         </div>

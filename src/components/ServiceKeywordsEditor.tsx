@@ -15,13 +15,15 @@ interface ServiceKeywordsEditorProps {
     initialKeywords: CatalogItem[];
     onUpdate: (items: CatalogItem[]) => void;
     mode?: "direct" | "controlled";
+    maxItems?: number;
 }
 
 export function ServiceKeywordsEditor({ 
     oficioId, 
     initialKeywords, 
     onUpdate, 
-    mode = "direct" 
+    mode = "direct",
+    maxItems = 999
 }: ServiceKeywordsEditorProps) {
     const [newItemName, setNewItemName] = useState("");
     const [adding, setAdding] = useState(false);
@@ -29,9 +31,16 @@ export function ServiceKeywordsEditor({
 
     const [showSuccess, setShowSuccess] = useState(false);
 
+    const isLimitReached = initialKeywords.length >= maxItems;
+
     const handleAdd = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
         
+        if (isLimitReached) {
+            alert(`Has alcanzado el límite de ${maxItems} servicios para tu plan.`);
+            return;
+        }
+
         const name = newItemName.trim();
         if (!name) return;
 
@@ -136,15 +145,21 @@ export function ServiceKeywordsEditor({
                 
                 {!adding && (
                     <div className="flex items-center gap-2">
-                        <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
-                            onClick={() => setAdding(true)}
-                        >
-                            <Plus className="h-3 w-3" /> Agregar
-                        </Button>
+                        {isLimitReached ? (
+                             <span className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full flex items-center gap-2">
+                                <Tag className="h-3 w-3" /> Límite alcanzado ({maxItems})
+                             </span>
+                        ) : (
+                            <Button 
+                                type="button" 
+                                variant="outline" 
+                                size="sm" 
+                                className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
+                                onClick={() => setAdding(true)}
+                            >
+                                <Plus className="h-3 w-3" /> Agregar
+                            </Button>
+                        )}
                         {showSuccess && (
                             <span className="text-green-600 text-xs font-medium flex items-center gap-1 animate-in fade-in zoom-in duration-300">
                                 <Check className="h-3 w-3" /> Guardado
