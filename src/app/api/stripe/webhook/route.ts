@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import Stripe from "stripe";
-import { SubscriptionPlan } from "@prisma/client";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -38,7 +37,7 @@ export async function POST(req: Request) {
       return new NextResponse("User id is required", { status: 400 });
     }
 
-    const planType = session.metadata.planType as SubscriptionPlan;
+    const planType = session.metadata.planType as any; // Cast to any to avoid runtime import issues
     const userId = parseInt(session.metadata.userId);
 
     console.log(`[WEBHOOK] Updating subscription for userId: ${userId}, plan: ${planType}`);
@@ -66,8 +65,10 @@ export async function POST(req: Request) {
         console.log(`[WEBHOOK] Subscription upserted:`, sub);
 
         // Update User/Oficio Verification/Priority based on Plan
-        const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM';
-        const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
+        // Safe string checks
+        const planStr = String(planType);
+        const isPremium = planStr === 'PROFESSIONAL_PREMIUM' || planStr === 'MERCADITO_PREMIUM';
+        const priorityLevel = (planStr.includes('PREMIUM')) ? 2 : (planStr.includes('BASIC') ? 1 : 0);
 
         // Update all oficios owned by user
         const updateResult = await prisma.oficio.updateMany({
