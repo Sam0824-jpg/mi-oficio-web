@@ -257,7 +257,7 @@ export default function PublicarEmpleoPage() {
                             <button
                                 type="button" 
                                 key={tipo}
-                                className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border ${
+                                className={`px-3 py-2 rounded-full text-xs font-medium transition-all duration-200 border ${
                                     formData.tipoHorario === tipo 
                                     ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
@@ -270,13 +270,13 @@ export default function PublicarEmpleoPage() {
                     </div>
                     
                     {formData.tipoHorario === "Rango de Horas" && (
-                        <div className="mt-4 p-4 bg-secondary/10 rounded-xl border border-border/50 animate-in fade-in slide-in-from-top-2">
-                            <div className="flex items-center gap-4">
-                                <div className="space-y-1.5 flex-1">
-                                    <label className="text-xs font-semibold text-muted-foreground ml-1">DE:</label>
+                        <div className="mt-4 p-3 bg-secondary/10 rounded-xl border border-border/50 animate-in fade-in slide-in-from-top-2">
+                            <div className="flex items-center gap-3 max-w-md">
+                                <div className="flex items-center gap-2 flex-1">
+                                    <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">DE:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white"
+                                        className="bg-white h-9 text-sm"
                                         value={formData.rangoHoras.split(" - ")[0] || ""}
                                         onChange={(e) => {
                                             const start = e.target.value;
@@ -286,12 +286,12 @@ export default function PublicarEmpleoPage() {
                                         required
                                     />
                                 </div>
-                                <div className="pt-6 text-muted-foreground">-</div>
-                                <div className="space-y-1.5 flex-1">
-                                    <label className="text-xs font-semibold text-muted-foreground ml-1">A:</label>
+                                <div className="text-muted-foreground text-sm">-</div>
+                                <div className="flex items-center gap-2 flex-1">
+                                    <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">A:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white"
+                                        className="bg-white h-9 text-sm"
                                         value={formData.rangoHoras.split(" - ")[1] || ""}
                                         onChange={(e) => {
                                             const start = formData.rangoHoras.split(" - ")[0] || "";
