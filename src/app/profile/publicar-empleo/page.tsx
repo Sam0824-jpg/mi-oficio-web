@@ -257,9 +257,9 @@ export default function PublicarEmpleoPage() {
                             <button
                                 type="button" 
                                 key={tipo}
-                                className={`px-3 py-2 rounded-full text-xs font-medium transition-all duration-200 border ${
+                                className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
                                     formData.tipoHorario === tipo 
-                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                 }`}
                                 onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
@@ -270,13 +270,13 @@ export default function PublicarEmpleoPage() {
                     </div>
                     
                     {formData.tipoHorario === "Rango de Horas" && (
-                        <div className="mt-4 p-3 bg-secondary/10 rounded-xl border border-border/50 animate-in fade-in slide-in-from-top-2">
-                            <div className="flex items-center gap-3 max-w-md">
-                                <div className="flex items-center gap-2 flex-1">
-                                    <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">DE:</label>
+                        <div className="mt-4 p-2 bg-secondary/10 rounded-2xl border border-border/50 animate-in fade-in slide-in-from-top-2">
+                            <div className="flex items-center gap-3 max-w-md px-2">
+                                <div className="flex items-center gap-2 flex-1 relative">
+                                    <label className="text-[10px] font-bold text-muted-foreground whitespace-nowrap uppercase tracking-wider">De:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-8 text-sm"
+                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm"
                                         value={formData.rangoHoras.split(" - ")[0] || ""}
                                         onChange={(e) => {
                                             const start = e.target.value;
@@ -286,12 +286,12 @@ export default function PublicarEmpleoPage() {
                                         required
                                     />
                                 </div>
-                                <div className="text-muted-foreground text-sm">-</div>
-                                <div className="flex items-center gap-2 flex-1">
-                                    <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">A:</label>
+                                <div className="text-muted-foreground text-xs">-</div>
+                                <div className="flex items-center gap-2 flex-1 relative">
+                                    <label className="text-[10px] font-bold text-muted-foreground whitespace-nowrap uppercase tracking-wider">A:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-8 text-sm"
+                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm"
                                         value={formData.rangoHoras.split(" - ")[1] || ""}
                                         onChange={(e) => {
                                             const start = formData.rangoHoras.split(" - ")[0] || "";
@@ -315,7 +315,7 @@ export default function PublicarEmpleoPage() {
                         {DAYS_OF_WEEK.map((day) => (
                             <div 
                                 key={day}
-                                className={`border rounded-full px-4 py-2 cursor-pointer text-sm transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent/5'}`}
+                                className={`border rounded-full px-3 py-1 cursor-pointer text-xs transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'hover:bg-accent/5 hover:border-primary/30'} ${formData.diasLaborales.includes(day) ? 'font-semibold' : 'font-normal'}`}
                                 onClick={() => handleDayToggle(day)}
                             >
                                 {day}
