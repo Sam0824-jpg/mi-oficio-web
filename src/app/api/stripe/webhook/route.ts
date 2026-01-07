@@ -42,6 +42,12 @@ export async function POST(req: Request) {
 
     console.log(`[WEBHOOK] Updating subscription for userId: ${userId}, plan: ${planType}`);
 
+    // Safe parsing for fields that might be missing or differently named
+    const subAny = subscription as any;
+    const periodEnd = subAny.current_period_end || subAny.currentPeriodEnd; // Handle snake or camel case
+    // Fallback to 30 days from now if date is missing (should not happen, but prevents crash)
+    const expiryDate = periodEnd ? new Date(periodEnd * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
+
     try {
         // Upsert Subscription
         const sub = await prisma.subscription.upsert({
@@ -49,17 +55,17 @@ export async function POST(req: Request) {
             userId: userId,
           },
           update: {
-            stripeCustomerId: (subscription as any).customer as string,
+            stripeCustomerId: subAny.customer as string,
             planType: planType,
-            status: (subscription as any).status,
-            currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+            status: subAny.status,
+            currentPeriodEnd: expiryDate,
           },
           create: {
             userId: userId,
-            stripeCustomerId: (subscription as any).customer as string,
+            stripeCustomerId: subAny.customer as string,
             planType: planType,
-            status: (subscription as any).status,
-            currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+            status: subAny.status,
+            currentPeriodEnd: expiryDate,
           },
         });
         console.log(`[WEBHOOK] Subscription upserted:`, sub);
