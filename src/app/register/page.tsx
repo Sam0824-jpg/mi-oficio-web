@@ -440,12 +440,24 @@ export default function RegisterPage() {
                             className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
                         >
                             <div className="flex justify-between items-center mb-2">
-                                <h3 className="font-bold text-lg">Mercadito Básico</h3>
+                                <h3 className="font-bold text-lg">Mercadito Gratis</h3>
                                 <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">GRATIS</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Publica hasta 5 productos</li>
                                 <li>Perfil básico</li>
+                            </ul>
+                        </div>
+                        <div 
+                            onClick={() => handlePlanSelect("MERCADITO_BASIC")}
+                            className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
+                        >
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Mercadito Básico</h3>
+                                <span className="text-primary font-bold">$50 / mes</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Publica hasta 20 productos</li>
                                 <li>Visibilidad estándar</li>
                             </ul>
                         </div>
@@ -458,13 +470,12 @@ export default function RegisterPage() {
                             </div>
                             <div className="flex justify-between items-center mb-2">
                                 <h3 className="font-bold text-lg">Mercadito Pro</h3>
-                                <span className="text-primary font-bold">$99 / mes</span>
+                                <span className="text-primary font-bold">$100 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Productos ilimitados</li>
                                 <li>Destacado en búsquedas</li>
                                 <li>Sin comisiones por venta</li>
-                                <li>Soporte prioritario</li>
                             </ul>
                         </div>
                     </div>
@@ -476,13 +487,25 @@ export default function RegisterPage() {
                             className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
                         >
                             <div className="flex justify-between items-center mb-2">
-                                <h3 className="font-bold text-lg">Profesional Básico</h3>
+                                <h3 className="font-bold text-lg">Profesional Gratis</h3>
                                 <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">GRATIS</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Perfil público básico</li>
                                 <li>1 Oficio registrado</li>
-                                <li>Recibe reseñas</li>
+                            </ul>
+                        </div>
+                        <div 
+                            onClick={() => handlePlanSelect("PROFESSIONAL_BASIC")}
+                            className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
+                        >
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Profesional Básico</h3>
+                                <span className="text-primary font-bold">$75 / mes</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Hasta 3 oficios</li>
+                                <li>Visibilidad mejorada</li>
                             </ul>
                         </div>
                          <div 
@@ -494,7 +517,7 @@ export default function RegisterPage() {
                             </div>
                             <div className="flex justify-between items-center mb-2">
                                 <h3 className="font-bold text-lg">Profesional Pro</h3>
-                                <span className="text-primary font-bold">$149 / mes</span>
+                                <span className="text-primary font-bold">$150 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Puesto en primeros lugares</li>
