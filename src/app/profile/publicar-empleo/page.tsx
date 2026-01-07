@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2, Clock, Calendar, DollarSign } from "lucide-react";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 
 const DAYS_OF_WEEK = [
     "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
@@ -100,6 +101,26 @@ export default function PublicarEmpleoPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (session?.user && (session.user as any).role !== "OWNER") {
         router.push("/");
+        return;
+    }
+
+    // Check if user has permission to post jobs
+    if (session?.user) {
+        fetch('/api/users/me')
+            .then(res => res.json())
+            .then(data => {
+                if (data.user?.subscriptions) {
+                    const activePlan = getUserActivePlan(data.user);
+                    const features = getSubscriptionFeatures(activePlan);
+                    
+                    if (!features.canPostJobs) {
+                        alert("Tu plan no permite publicar empleos. Actualiza tu suscripción para acceder a esta función.");
+                        router.push("/profile");
+                        return;
+                    }
+                }
+            })
+            .catch(err => console.error(err));
     }
 
     // Load default config
@@ -236,7 +257,7 @@ export default function PublicarEmpleoPage() {
                             <button
                                 type="button" 
                                 key={tipo}
-                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border ${
+                                className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border ${
                                     formData.tipoHorario === tipo 
                                     ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'

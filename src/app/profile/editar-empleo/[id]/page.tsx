@@ -268,7 +268,7 @@ export default function EditarEmpleoPage() {
                             <button
                                 type="button" 
                                 key={tipo}
-                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border ${
+                                className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border ${
                                     formData.tipoHorario === tipo 
                                     ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'

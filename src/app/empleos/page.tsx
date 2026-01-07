@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 
 interface Vacante {
   id: number;
@@ -52,6 +53,7 @@ export default function EmpleosPage() {
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [canPostJobs, setCanPostJobs] = useState(false);
 
   const [loading, setLoading] = useState(true);
 
@@ -68,7 +70,21 @@ export default function EmpleosPage() {
         console.error("Error loading vacantes:", err);
         setLoading(false);
       });
-  }, []);
+
+    // Check if user can post jobs
+    if (session?.user) {
+      fetch('/api/users/me')
+        .then(res => res.json())
+        .then(data => {
+          if (data.user?.subscriptions) {
+            const activePlan = getUserActivePlan(data.user);
+            const features = getSubscriptionFeatures(activePlan);
+            setCanPostJobs(features.canPostJobs);
+          }
+        })
+        .catch(err => console.error(err));
+    }
+  }, [session]);
 
   const handleDelete = async (e: React.MouseEvent, id: number) => {
     e.stopPropagation(); 
@@ -276,12 +292,14 @@ export default function EmpleosPage() {
           {/* Spacer if not logged in to keep Publicar on right? Or just justify-end? justify-between handles it if one is missing but we want Publicar on right. */}
           {!session?.user && <div />}
 
-          {/* Publicar Empleo - Right */}
+          {/* Publicar Empleo - Right - Only show if user has permission */}
+          {canPostJobs && (
           <Button className="rounded-full shadow-md h-9 text-xs px-5" asChild>
               <Link href="/profile/publicar-empleo">
                   <Plus className="h-3.5 w-3.5 mr-2" /> Publicar Empleo
               </Link>
           </Button>
+          )}
       </div>
 
       {loading ? (
