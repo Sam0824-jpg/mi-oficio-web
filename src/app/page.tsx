@@ -153,7 +153,7 @@ export default function Home() {
         <div className="container px-4 md:px-6 mx-auto text-center">
           <div className="max-w-3xl mx-auto space-y-6">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-500">
-              Encuentra al <span className="text-primary">experto</span> que necesitas cerca de ti
+              Encuentra <span className="text-primary">lo que necesitas</span> cerca de ti
             </h1>
             <p className="text-xl text-muted-foreground md:px-10 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
               Conectamos a profesionales con personas que buscan soluciones rápidas y confiables.
