@@ -108,15 +108,12 @@ export default function CompleteProfilePage() {
                         const plan = latest.planType;
                         setUserPlan(plan);
 
-                        // If user has a PAID plan, skip Plan Selection
-                        const isPaid = plan.includes("BASIC") || plan.includes("PREMIUM");
-                        
                         if (plan.includes("MERCADITO")) {
                             setIsMercadito(true);
-                            setStep(isPaid ? 2 : 1);
+                            setStep(2);
                         } else if (plan.includes("PROFESSIONAL")) {
                             setIsMercadito(false);
-                            setStep(isPaid ? 2 : 1);
+                            setStep(2);
                         }
                     }
                 }
