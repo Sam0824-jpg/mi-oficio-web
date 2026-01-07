@@ -257,9 +257,9 @@ export default function PublicarEmpleoPage() {
                             <button
                                 type="button" 
                                 key={tipo}
-                                className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 border ${
+                                className={`px-3 py-2 rounded-full text-xs font-medium transition-all duration-200 border ${
                                     formData.tipoHorario === tipo 
-                                    ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
                                     : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                 }`}
                                 onClick={() => setFormData({ ...formData, tipoHorario: tipo })}
@@ -276,7 +276,7 @@ export default function PublicarEmpleoPage() {
                                     <label className="text-[10px] font-bold text-muted-foreground whitespace-nowrap uppercase tracking-wider">De:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm"
+                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm w-24 text-center"
                                         value={formData.rangoHoras.split(" - ")[0] || ""}
                                         onChange={(e) => {
                                             const start = e.target.value;
@@ -291,7 +291,7 @@ export default function PublicarEmpleoPage() {
                                     <label className="text-[10px] font-bold text-muted-foreground whitespace-nowrap uppercase tracking-wider">A:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm"
+                                        className="bg-white h-7 text-xs rounded-full border-gray-200 focus:border-primary px-3 shadow-sm w-24 text-center"
                                         value={formData.rangoHoras.split(" - ")[1] || ""}
                                         onChange={(e) => {
                                             const start = formData.rangoHoras.split(" - ")[0] || "";
@@ -315,7 +315,7 @@ export default function PublicarEmpleoPage() {
                         {DAYS_OF_WEEK.map((day) => (
                             <div 
                                 key={day}
-                                className={`border rounded-full px-3 py-1 cursor-pointer text-xs transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'hover:bg-accent/5 hover:border-primary/30'} ${formData.diasLaborales.includes(day) ? 'font-semibold' : 'font-normal'}`}
+                                className={`border rounded-full px-4 py-2 cursor-pointer text-sm transition-colors ${formData.diasLaborales.includes(day) ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent/5'} ${formData.diasLaborales.includes(day) ? 'font-semibold' : 'font-normal'}`}
                                 onClick={() => handleDayToggle(day)}
                             >
                                 {day}
