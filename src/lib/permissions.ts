@@ -1,7 +1,6 @@
 import { SubscriptionPlan } from "@prisma/client";
 
 // FEATURE FLAGS & LIMIT CONFIGURATION
-export const SUBSCRIPTION_FEATURES = {
   [SubscriptionPlan.PROFESSIONAL_FREE]: {
     maxOficios: 1,
     maxJobsPerWeek: 0,
@@ -16,6 +15,7 @@ export const SUBSCRIPTION_FEATURES = {
     mercaditoEnabled: false,
     maxProducts: 0, 
     canUseChat: false,
+    maxCategories: 1, // Limited to 1 category
   },
   [SubscriptionPlan.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
@@ -29,8 +29,9 @@ export const SUBSCRIPTION_FEATURES = {
     priority: 1,
     maxProfiles: 2,
     mercaditoEnabled: false,
-    maxProducts: 5, // Allow some products for professionals? Or strict 0? Assuming some allowance.
+    maxProducts: 5, 
     canUseChat: true,
+    maxCategories: 3,
   },
   [SubscriptionPlan.PROFESSIONAL_PREMIUM]: { // $150/mo
     maxOficios: 999, 
@@ -46,6 +47,7 @@ export const SUBSCRIPTION_FEATURES = {
     mercaditoEnabled: true,
     maxProducts: 999,
     canUseChat: true,
+    maxCategories: 3,
   },
   [SubscriptionPlan.MERCADITO_FREE]: {
     maxOficios: 1, 
@@ -62,7 +64,8 @@ export const SUBSCRIPTION_FEATURES = {
     canUseAgenda: false,
     canHaveGallery: false,
     maxProducts: 5,
-    canUseChat: true, // Free Mercadito can chat? Assuming yes as it's a selling platform, but user list only mentioned for Pro Basic. Set true for now as commerce needs chat.
+    canUseChat: true, 
+    maxCategories: 3, // Mercadito usually has fewer constraints on "categories" of products, but following same logic if needed. Or keep 3 as default.
   },
   [SubscriptionPlan.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
@@ -80,6 +83,7 @@ export const SUBSCRIPTION_FEATURES = {
     canHaveGallery: true,
     maxProducts: 20,
     canUseChat: true,
+    maxCategories: 3,
   },
   [SubscriptionPlan.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
@@ -97,6 +101,7 @@ export const SUBSCRIPTION_FEATURES = {
     canHaveGallery: true,
     maxProducts: 999,
     canUseChat: true,
+    maxCategories: 3,
   },
 };
 

@@ -14,6 +14,8 @@ import ImageUpload from "@/components/ImageUpload";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
+import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
+import { SubscriptionPlan } from "@prisma/client";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 
@@ -191,8 +193,8 @@ export default function CompleteProfilePage() {
                     const current = prev.categorySlugs;
                     if (!current.includes(newCat.slug)) {
                          // Check limit
-                         if (current.length >= 3) {
-                             alert("Categoría creada, pero no seleccionada porque ya tienes 3. Desmarca alguna para seleccionarla.");
+                         if (current.length >= maxCategories) {
+                             alert(`Categoría creada, pero no seleccionada porque ya tienes ${maxCategories}. Desmarca alguna para seleccionarla.`);
                              return prev;
                          }
                          return { ...prev, categorySlugs: [...current, newCat.slug] };
@@ -273,6 +275,10 @@ export default function CompleteProfilePage() {
         }
     };
 
+    // Determine Max Categories based on Plan
+    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as SubscriptionPlan] : null;
+    const maxCategories = featurePlan?.maxCategories || 3; // Default to 3 if unknown, but permissions.ts handles it.
+
     const toggleCategory = (slug: string) => {
         setOficioData(prev => {
             const current = prev.categorySlugs;
@@ -280,8 +286,8 @@ export default function CompleteProfilePage() {
             if (current.includes(slug)) {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
-                if (current.length >= 3) {
-                    alert("Máximo 3 categorías");
+                if (current.length >= maxCategories) {
+                    alert(`El límite es de ${maxCategories} categoría${maxCategories > 1 ? 's' : ''} para tu plan.`);
                     return prev;
                 }
                 return { ...prev, categorySlugs: [...current, slug] };
@@ -387,7 +393,7 @@ export default function CompleteProfilePage() {
                         {/* Categorías (Hide if Mercadito) */}
                         {/* Categorías */}
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">{isMercadito ? "Categorías de Productos (Máx 3)" : "Categorías (Máx 3)"}</label>
+                            <label className="text-sm font-medium">{isMercadito ? `Categorías de Productos (Máx ${maxCategories})` : `Categorías (Máx ${maxCategories})`}</label>
                             
                             {/* Search Input */}
                              <Input 
