@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { signOut } from 'next-auth/react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock } from "lucide-react";
@@ -424,7 +425,7 @@ export default function ProfilePage() {
                                     localStorage.removeItem('token');
                                     localStorage.removeItem('role');
                                     localStorage.removeItem('userId');
-                                    router.push('/');
+                                    await signOut({ callbackUrl: '/' });
                                 } else {
                                     alert("Error al eliminar la cuenta.");
                                 }
