@@ -256,7 +256,16 @@ export default function ProfilePage() {
                     </Button>
                 )}
 
-
+                {/* 4. MIS EMPLEOS (JOBS) */}
+                {user?.role === 'OWNER' && oficios.length > 0 && user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
+                    <Button 
+                        variant="outline" 
+                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={() => setProfileSelectionType('JOBS')}
+                    >
+                        <Briefcase className="h-4 w-4" /> Mis Empleos
+                    </Button>
+                )}
 
                 {/* 5. POSTULACIONES */}
                 <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
