@@ -125,11 +125,34 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (role === "OWNER" || role === "USER") {
             const prisma = getPrisma();
+            
+            // 1. Update Role
             await prisma.user.update({
-                where: { id: parseInt(user.id!) }, // Assuming user.id is stringified int
+                where: { id: parseInt(user.id!) }, 
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 data: { role: role as any }
             });
+
+            // 2. Create Subscription (if OWNER/MERCADITO)
+            const planCookie = cookieStore.get("registration_plan")?.value;
+            let initialPlan = planCookie;
+
+            if (!initialPlan) {
+                // Fallback defaults
+                if (role === "OWNER") initialPlan = "PROFESSIONAL_FREE";
+                // Note: We can't easily distinguish Mercadito vs Owner here without the specific cookie/plan
+                // But users who chose Mercadito should have set the plan cookie.
+            }
+
+            if (initialPlan) {
+                 await prisma.subscription.create({
+                    data: {
+                        userId: parseInt(user.id!),
+                        planType: initialPlan as any, // Cast to enum
+                        status: 'active'
+                    }
+                });
+            }
         }
     }
   }
