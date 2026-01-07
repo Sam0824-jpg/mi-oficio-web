@@ -100,7 +100,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxProducts: 20,
     canUseChat: true,
     maxCategories: 3,
-    canCreatePosts: true,
+    canCreatePosts: false, // Cannot create feed posts (only mercado posts)
   },
   [SubscriptionPlans.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
