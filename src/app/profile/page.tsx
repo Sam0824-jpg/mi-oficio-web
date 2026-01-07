@@ -125,33 +125,55 @@ export default function ProfilePage() {
   type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS' | 'SOLICITUDES_ROOT' | 'APPLICATIONS' | 'SUBSCRIPTION';
   const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
 
+  const [searchParams, setSearchParams] = useState<any>(null);
+
+  useEffect(() => {
+      // Client-side search params
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('success')) {
+           setLoading(true); // Keep loading state separate or re-use?
+           // Show success message
+           // Maybe clear the param clean url?
+      }
+  }, []);
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/users/me', { cache: 'no-store' });
+        const params = new URLSearchParams(window.location.search);
+        const isSuccess = params.get('success') === 'true';
+        let retries = isSuccess ? 5 : 1; // Retry up to 5 times if just paid
         
-        console.log("ProfilePage: API Response status:", res.status);
-
-        if (res.ok) {
-          const data = await res.json();
-          setUser(data.user);
-          if (data.oficios && data.oficios.length > 0) {
-            setOficios(data.oficios);
-            // Select first one by default or restore from local state if needed
-            setSelectedOficioId(data.oficios[0].id);
-          }
-        } else {
-          if (res.status === 401) {
-            console.log("ProfilePage: 401 Unauthorized, clearing token and redirecting");
-            // localStorage.removeItem('token'); // No longer needed
-            router.push('/login');
-          }
-          try {
-            const errorData = await res.json();
-            setError(errorData.error || `No se pudo cargar el perfil (${res.status})`);
-          } catch {
-             setError(`No se pudo cargar el perfil (${res.status})`);
-          }
+        while (retries > 0) {
+            const res = await fetch('/api/users/me', { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                
+                // Check if plan is upgraded if we expect it (optional, but hard to know target plan)
+                // Just relying on delay/retries might be enough.
+                // Or compare with previous state if we had it? No.
+                
+                setUser(data.user);
+                if (data.oficios && data.oficios.length > 0) {
+                    setOficios(data.oficios);
+                    setSelectedOficioId(data.oficios[0].id);
+                }
+                
+                // If success and plan is still free, maybe wait and retry?
+                if (isSuccess && data.user) {
+                     const plan = getUserActivePlan(data.user);
+                     if (plan === 'PROFESSIONAL_FREE' || plan === 'MERCADITO_FREE') {
+                          // Wait 1s and retry
+                          if (retries > 1) await new Promise(r => setTimeout(r, 2000));
+                     } else {
+                          // Plan is paid, stop retrying
+                          retries = 0;
+                     }
+                }
+            } else {
+                 if (res.status === 401) router.push('/login');
+            }
+            retries--;
         }
       } catch (err) {
         console.error(err);
