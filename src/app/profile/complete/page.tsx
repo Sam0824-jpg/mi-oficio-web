@@ -275,7 +275,7 @@ export default function CompleteProfilePage() {
     };
 
     // Determine Max Categories based on Plan
-    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as any] : null;
+    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[(userPlan as unknown) as keyof typeof SUBSCRIPTION_FEATURES] : null;
     const maxCategories = featurePlan?.maxCategories || 3; // Default to 3 if unknown, but permissions.ts handles it.
 
     const toggleCategory = (slug: string) => {
