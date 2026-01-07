@@ -27,8 +27,9 @@ export const SUBSCRIPTION_FEATURES = {
     mercaditoEnabled: false,
     maxProducts: 0, 
     canUseChat: false,
-    maxCategories: 1, // Limited to 1 category
-    canCreatePosts: false, // Cannot create feed posts
+    maxCategories: 1,
+    canCreatePosts: false,
+    canVerifyProfile: false,
   },
   [SubscriptionPlans.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
@@ -46,6 +47,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
     canCreatePosts: true,
+    canVerifyProfile: false,
   },
   [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $150/mo
     maxOficios: 999, 
@@ -63,6 +65,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
     canCreatePosts: true,
+    canVerifyProfile: true,
   },
   [SubscriptionPlans.MERCADITO_FREE]: {
     maxOficios: 1, 
@@ -81,7 +84,8 @@ export const SUBSCRIPTION_FEATURES = {
     maxProducts: 5,
     canUseChat: true, 
     maxCategories: 3,
-    canCreatePosts: false, // Cannot create feed posts
+    canCreatePosts: false,
+    canVerifyProfile: false,
   },
   [SubscriptionPlans.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
@@ -100,7 +104,8 @@ export const SUBSCRIPTION_FEATURES = {
     maxProducts: 20,
     canUseChat: true,
     maxCategories: 3,
-    canCreatePosts: false, // Cannot create feed posts (only mercado posts)
+    canCreatePosts: false,
+    canVerifyProfile: false,
   },
   [SubscriptionPlans.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
@@ -120,6 +125,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
     canCreatePosts: true,
+    canVerifyProfile: true,
   },
 };
 

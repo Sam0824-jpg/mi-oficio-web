@@ -73,14 +73,15 @@ export async function POST(req: Request) {
         // Update User/Oficio Verification/Priority based on Plan
         // Safe string checks
         const planStr = String(planType);
-        const isPremium = planStr === 'PROFESSIONAL_PREMIUM' || planStr === 'MERCADITO_PREMIUM';
+        // const isPremium = planStr === 'PROFESSIONAL_PREMIUM' || planStr === 'MERCADITO_PREMIUM'; // DEPRECATED: Auto-verify disabled
         const priorityLevel = (planStr.includes('PREMIUM')) ? 2 : (planStr.includes('BASIC') ? 1 : 0);
 
         // Update all oficios owned by user
+        // Note: verified is NOT updated here anymore, as it requires manual verification step.
         const updateResult = await prisma.oficio.updateMany({
             where: { ownerId: userId },
             data: {
-                verified: isPremium,
+                // verified: isPremium, // REMOVED
                 priority: priorityLevel
             } as any
         });

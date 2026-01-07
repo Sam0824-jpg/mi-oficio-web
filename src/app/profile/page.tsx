@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock } from "lucide-react";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
@@ -94,6 +94,8 @@ interface OficioProfile {
     createdAt: string;
     author: { name: string };
   }[];
+  verified?: boolean;
+  priority?: number;
 }
 
 export default function ProfilePage() {
@@ -381,16 +383,48 @@ export default function ProfilePage() {
                 {oficios.map(oficio => (
                     <AccordionItem key={oficio.id} value={oficio.id.toString()} className="border rounded-2xl overflow-hidden bg-card">
                         <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
-                            <span className="bg-black text-white px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm w-fit">
-                                {oficio.logo ? (
-                                    <img src={oficio.logo} className="w-6 h-6 rounded-full object-cover border border-white/20" alt="" />
-                                ) : (
-                                    <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                                        <Briefcase className="w-3 h-3 text-white" />
-                                    </span>
-                                )}
-                                <span className="font-medium text-sm">{oficio.titulo}</span>
-                            </span>
+                            <div className="flex items-center gap-3 w-full">
+                                <span className="bg-black text-white px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm w-fit">
+                                    {oficio.logo ? (
+                                        <img src={oficio.logo} className="w-6 h-6 rounded-full object-cover border border-white/20" alt="" />
+                                    ) : (
+                                        <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                                            <Briefcase className="w-3 h-3 text-white" />
+                                        </span>
+                                    )}
+                                    <span className="font-medium text-sm">{oficio.titulo}</span>
+                                </span>
+
+                                {/* Verification Status UI */}
+                                <div onClick={(e) => e.stopPropagation()} className="flex items-center">
+                                    {oficio.verified ? (
+                                        <div title="Perfil Verificado">
+                                            <BadgeCheck className="w-6 h-6 text-blue-500 fill-blue-100" />
+                                        </div>
+                                    ) : (
+                                         <Button 
+                                            variant="ghost" 
+                                            size="sm"
+                                            className="h-7 px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent hover:border-border rounded-full"
+                                            onClick={() => {
+                                                const plan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+                                                const feats = getSubscriptionFeatures(plan);
+                                                
+                                                if (feats.canVerifyProfile) {
+                                                    router.push('/profile/verify');
+                                                } else {
+                                                    // Show alert for upgrade
+                                                    alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
+                                                    // Optional: Redirect to subscription section
+                                                    setProfileSelectionType('SUBSCRIPTION');
+                                                }
+                                            }}
+                                         >
+                                            No verificado
+                                         </Button>
+                                    )}
+                                </div>
+                            </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-6 pb-6 pt-2">
                             <div className="max-h-[70vh] overflow-y-auto overscroll-contain pr-2" style={{ scrollbarWidth: 'thin' }}>

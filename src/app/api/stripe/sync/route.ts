@@ -92,13 +92,13 @@ export async function POST(req: Request) {
     });
 
     // 5. Update Oficio Perks
-    const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM';
+    // const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM'; // DEPRECATED
     const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
 
     await prisma.oficio.updateMany({
         where: { ownerId: userId },
         data: {
-            verified: isPremium,
+            // verified: isPremium, // REMOVED
             priority: priorityLevel
         } as any
     });
