@@ -516,11 +516,25 @@ export default function ProfilePage() {
                 {/* SOLICITUDES ROOT SELECTION */}
                 {profileSelectionType === 'SOLICITUDES_ROOT' && (
                     <>
-                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('REQUESTS')}>
-                             <Clock className="h-5 w-5 text-muted-foreground" />
-                             <span className="flex-1 text-left">De Servicios</span>
-                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Clientes</span>
-                        </Button>
+                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
+                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('REQUESTS')}>
+                                 <Clock className="h-5 w-5 text-muted-foreground" />
+                                 <span className="flex-1 text-left">De Servicios</span>
+                                 <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Clientes</span>
+                            </Button>
+                        )}
+                        {/* Always show "Mis Solicitudes" (Sent) option if restricted or generally for owners who also act as clients */}
+                        {user && !getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
+                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
+                                setIsRequestsClientView(true);
+                                setSelectedRequestOficioId(undefined); // undefined = Client view
+                                setIsRequestsOpen(true);
+                                setProfileSelectionType(null);
+                            }}>
+                                 <User className="h-5 w-5 text-muted-foreground" />
+                                 <span className="flex-1 text-left">Mis Solicitudes Enviadas</span>
+                            </Button>
+                        )}
                         {user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
                             <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('APPLICATIONS')}>
                                 <Briefcase className="h-5 w-5 text-muted-foreground" />
@@ -579,7 +593,7 @@ export default function ProfilePage() {
                              <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Cliente</span>
                         </Button>
                         <div className="h-px bg-border my-1" />
-                        {oficios.map(oficio => (
+                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && oficios.map(oficio => (
                              <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
                                 setIsRequestsClientView(false);
                                 setSelectedRequestOficioId(oficio.id);
@@ -597,25 +611,34 @@ export default function ProfilePage() {
                 {profileSelectionType === 'AGENDA' && (
                     <>
                         {/* Show "Complete Agenda" option only if user has canUseAgenda permission */}
+                        {/* PERSONAL AGENDA BUTTON (Always Visible) */}
+                         <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
+                            <Link href="/agenda">
+                                <User className="h-5 w-5 text-muted-foreground" />
+                                <span className="flex-1 text-left">Agenda Personal</span>
+                            </Link>
+                        </Button>
+
+                        {/* BUSINESS AGENDA OPTIONS (Restricted) */}
                         {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
                             <>
+                                <div className="h-px bg-border my-1" />
                                 <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                     <Link href="/agenda">
                                         <Calendar className="h-5 w-5 text-muted-foreground" />
-                                        <span className="flex-1 text-left">Ver Agenda Completa (Personal y Negocios)</span>
+                                        <span className="flex-1 text-left">Ver Agenda Completa (Negocios)</span>
                                     </Link>
                                 </Button>
-                                <div className="h-px bg-border my-1" />
-                            </>
+                                {oficios.map(oficio => (
+                                    <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
+                                       <Link href={`/agenda?oficioId=${oficio.id}`}>
+                                           <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                           <span className="flex-1 text-left">{oficio.titulo}</span>
+                                       </Link>
+                                   </Button>
+                               ))}
+                           </>
                         )}
-                        {oficios.map(oficio => (
-                            <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                               <Link href={`/agenda?oficioId=${oficio.id}`}>
-                                   <Briefcase className="h-5 w-5 text-muted-foreground" />
-                                   <span className="flex-1 text-left">{oficio.titulo}</span>
-                               </Link>
-                           </Button>
-                       ))}
                    </>
                 )}
 

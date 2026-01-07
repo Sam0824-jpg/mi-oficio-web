@@ -21,7 +21,7 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 type OficioWithRelations = Oficio & { categories: Category[], catalog: CatalogItem[] };
-type OficioWithDistance = OficioWithRelations & { distance?: number };
+type OficioWithDistance = OficioWithRelations & { distance?: number, owner: any };
 
 // Función auxiliar para normalizar texto (quitar acentos y minúsculas)
 function normalizeText(text: string): string {
@@ -98,8 +98,11 @@ export async function GET(req: Request) {
             include: {
                 categories: true,
                 catalog: true,
+                owner: {
+                    include: { subscriptions: true }
+                }
             },
-        }) as OficioWithRelations[];
+        }) as (OficioWithRelations & { owner: any })[];
 
         // 3. Filtrado Avanzado en Memoria (Insensitive + Acentos + Distancia)
         let filteredOficios = allOficios;
@@ -190,6 +193,30 @@ export async function GET(req: Request) {
         const results = sortedOficios.map(oficio => {
             const calculatedIsOpen = isBusinessOpen(oficio.schedule);
             
+            // Calculate if user can accept requests (Agenda)
+            // Use 'owner' relation, but need to cast or access via 'any' temporarily if type is complex,
+            // or better yet, assume 'owner' is present due to include.
+            const owner = (oficio as any).owner;
+            let canReceiveRequest = false;
+
+            // Only check plan permissions if owner exists
+            if (owner) {
+                let activePlan = 'PROFESSIONAL_FREE';
+                if (owner.subscriptions && owner.subscriptions.length > 0) {
+                     const activeSub = owner.subscriptions.find((s: any) => s.status === 'active');
+                     if (activeSub) activePlan = activeSub.planType;
+                }
+                
+                // Agenda blocked for FREE plans
+                if (activePlan !== 'PROFESSIONAL_FREE' && activePlan !== 'MERCADITO_FREE' && activePlan !== 'MERCADITO_BASIC') {
+                     // Normally allow for Paid
+                }
+
+                if (activePlan === 'PROFESSIONAL_BASIC' || activePlan === 'PROFESSIONAL_PREMIUM') {
+                    canReceiveRequest = true;
+                }
+            }
+
             return {
                 id: oficio.id,
                 ownerId: oficio.ownerId,
@@ -202,6 +229,7 @@ export async function GET(req: Request) {
                 longitud: oficio.longitud,
                 minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
                 isOpen: calculatedIsOpen, // Use dynamic calculation
+                canReceiveRequest: canReceiveRequest, // NEW FLAG
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {
                     slug: oficio.categories[0].slug,

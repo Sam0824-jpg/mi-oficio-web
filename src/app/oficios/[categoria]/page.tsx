@@ -34,6 +34,7 @@ interface OficioResult {
     isOpen: boolean;
     latitud: number | null;
     longitud: number | null;
+    canReceiveRequest?: boolean;
 }
 
 export default function SearchResultsPage() {
@@ -304,6 +305,8 @@ export default function SearchResultsPage() {
                                     <RequestServiceButton 
                                         oficioId={oficio.id} 
                                         oficioName={oficio.titulo}
+                                        canReceiveRequest={oficio.canReceiveRequest}
+                                        ownerId={oficio.ownerId}
                                         className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-9 shadow-sm border border-transparent" 
                                     />
                                 </div>

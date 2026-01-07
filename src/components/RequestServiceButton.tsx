@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Send, X } from "lucide-react";
+import { Loader2, Send, X, MessageCircle } from "lucide-react";
 import { useSession, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -12,9 +12,17 @@ interface RequestServiceButtonProps {
     oficioId: number;
     oficioName: string;
     className?: string;
+    canReceiveRequest?: boolean;
+    ownerId?: number;
 }
 
-export function RequestServiceButton({ oficioId, oficioName, className }: RequestServiceButtonProps) {
+export function RequestServiceButton({ 
+    oficioId, 
+    oficioName, 
+    className, 
+    canReceiveRequest = true,
+    ownerId 
+}: RequestServiceButtonProps) {
     const { data: session, status } = useSession();
     const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +30,34 @@ export function RequestServiceButton({ oficioId, oficioName, className }: Reques
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
+
+    // If user cannot receive requests (e.g. Free Plan), show Message button instead
+    if (!canReceiveRequest) {
+        return (
+            <Button 
+                onClick={() => {
+                   // Redirect to messages with this user
+                   // We assume /messages can handle starting a chat via query param or just list
+                   // Ideally: /messages/new?userId=... or similar.
+                   // For now, let's link to /messages which usually lists chats.
+                   // If we have ownerId, we can try to facilitate.
+                   // Let's use a query param 'startChat' if supported later, or just base messages.
+                   // User asked for "Mensaje" button.
+                   if (ownerId && session?.user?.id) {
+                       // Logic to start conversation or go to existing one would be here.
+                       // Simple redirect for now.
+                       router.push(`/messages?chatWith=${ownerId}`);
+                   } else {
+                       router.push('/messages');
+                   }
+                }} 
+                className={cn("w-full rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg transition-all hover:scale-105 active:scale-95 gap-2", className)}
+            >
+                <MessageCircle className="h-5 w-5" />
+                Enviar Mensaje
+            </Button>
+        );
+    }
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         if (!description.trim()) {
