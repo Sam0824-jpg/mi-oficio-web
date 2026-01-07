@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Image as ImageIcon, Loader2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { AccountSelector } from "@/components/AccountSelector";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 
 export default function PublicarPage() {
   const router = useRouter();
@@ -43,6 +44,18 @@ export default function PublicarPage() {
         fetch("/api/users/me")
             .then(res => res.json())
             .then(data => {
+                // Check if user has permission to create posts
+                if (data.user?.subscriptions) {
+                    const activePlan = getUserActivePlan(data.user);
+                    const features = getSubscriptionFeatures(activePlan);
+                    
+                    if (!features.canCreatePosts) {
+                        alert("Tu plan no permite crear publicaciones. Actualiza tu suscripción para acceder a esta función.");
+                        router.push("/profile");
+                        return;
+                    }
+                }
+
                 if (data.oficios && data.oficios.length > 0) {
                     setOficios(data.oficios);
                     // Default to first NON-Mercadito profile if possible
