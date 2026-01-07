@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hasGalleryPermission = (features as any).canHaveGallery;
 
-    if (!hasGalleryPermission && features.galleryLimit === 0) {
+    if (!hasGalleryPermission) {
          return NextResponse.json({ error: "Tu plan no permite tener galería de imágenes." }, { status: 403 });
     }
 

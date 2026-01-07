@@ -73,10 +73,11 @@ interface OficioDashboardProps {
     onDelete?: (id: number) => void;
     maxProducts?: number;
     canReceiveReviews?: boolean;
+    canHaveGallery?: boolean;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true }: OficioDashboardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
@@ -630,6 +631,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         </div>
                     </div>
 
+
+                    {/* Gallery Section - Only for plans that support it */}
+                    {canHaveGallery && (
                     <div className="pt-4 border-t space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-lg flex items-center gap-2">
@@ -696,6 +700,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 </div>
                             </div>
                     </div>
+                    )}
 
                     <div className="pt-4 border-t">
                         <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
@@ -712,6 +717,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             ].filter(item => {
                                 // Hide reviewsVisible toggle if plan doesn't support reviews
                                 if (item.id === 'reviewsVisible' && !canReceiveReviews) {
+                                    return false;
+                                }
+                                // Hide showGallery toggle if plan doesn't support gallery
+                                if (item.id === 'showGallery' && !canHaveGallery) {
                                     return false;
                                 }
                                 return true;

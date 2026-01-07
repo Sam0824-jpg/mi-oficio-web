@@ -360,6 +360,7 @@ export default function ProfilePage() {
                                     }}
                                     maxProducts={user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0}
                                     canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
+                                    canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
                                 />
                             </div>
                         </AccordionContent>
