@@ -56,7 +56,6 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                 { text: "Galería (5 imágenes)", included: true },
                 { text: "Reseñas y Calificaciones", included: true },
                 { text: "Agenda habilitada", included: true },
-                { text: "Chat habilitado", included: true },
             ]
         },
         {
