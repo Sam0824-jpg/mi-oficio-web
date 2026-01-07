@@ -93,10 +93,15 @@ export default function CompleteProfilePage() {
                     setExistingOficios(data.oficios);
                 }
                 // Store active plan
-                if (data.user && data.user.subscriptions) {
-                    const active = data.user.subscriptions.find((s: any) => s.status === 'active');
-                    if (active) {
-                        const plan = active.planType;
+                if (data.user && data.user.subscriptions && data.user.subscriptions.length > 0) {
+                    // Sort by date desc to get the latest
+                    const sortedSubs = data.user.subscriptions.sort((a: any, b: any) => 
+                        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                    );
+                    const latest = sortedSubs[0]; // Take the most recent one regardless of status (active/incomplete)
+                    
+                    if (latest) {
+                        const plan = latest.planType;
                         setUserPlan(plan);
 
                         // Auto-detect type and skip step 0
