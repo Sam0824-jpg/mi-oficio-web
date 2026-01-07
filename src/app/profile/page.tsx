@@ -521,11 +521,13 @@ export default function ProfilePage() {
                              <span className="flex-1 text-left">De Servicios</span>
                              <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Clientes</span>
                         </Button>
-                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('APPLICATIONS')}>
-                             <Briefcase className="h-5 w-5 text-muted-foreground" />
-                             <span className="flex-1 text-left">De Empleo</span>
-                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Postulantes</span>
-                        </Button>
+                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
+                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('APPLICATIONS')}>
+                                <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                <span className="flex-1 text-left">De Empleo</span>
+                                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Postulantes</span>
+                            </Button>
+                        )}
                     </>
                 )}
 
