@@ -1,8 +1,19 @@
-import { SubscriptionPlan } from "@prisma/client";
-
 // FEATURE FLAGS & LIMIT CONFIGURATION
+
+// Define plans locally to avoid importing server-side Prisma Client in client-shared code
+export const SubscriptionPlans = {
+  PROFESSIONAL_FREE: 'PROFESSIONAL_FREE',
+  PROFESSIONAL_BASIC: 'PROFESSIONAL_BASIC',
+  PROFESSIONAL_PREMIUM: 'PROFESSIONAL_PREMIUM',
+  MERCADITO_FREE: 'MERCADITO_FREE',
+  MERCADITO_BASIC: 'MERCADITO_BASIC',
+  MERCADITO_PREMIUM: 'MERCADITO_PREMIUM'
+} as const;
+
+export type SubscriptionPlanType = keyof typeof SubscriptionPlans;
+
 export const SUBSCRIPTION_FEATURES = {
-  [SubscriptionPlan.PROFESSIONAL_FREE]: {
+  [SubscriptionPlans.PROFESSIONAL_FREE]: {
     maxOficios: 1,
     maxJobsPerWeek: 0,
     canPostJobs: false,
@@ -18,7 +29,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: false,
     maxCategories: 1, // Limited to 1 category
   },
-  [SubscriptionPlan.PROFESSIONAL_BASIC]: { // $75/mo
+  [SubscriptionPlans.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
     maxJobsPerWeek: 3,
     canPostJobs: true,
@@ -34,7 +45,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
   },
-  [SubscriptionPlan.PROFESSIONAL_PREMIUM]: { // $150/mo
+  [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $150/mo
     maxOficios: 999, 
     maxJobsPerWeek: 10,
     canPostJobs: true,
@@ -50,7 +61,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
   },
-  [SubscriptionPlan.MERCADITO_FREE]: {
+  [SubscriptionPlans.MERCADITO_FREE]: {
     maxOficios: 1, 
     maxJobsPerWeek: 0,
     canPostJobs: false,
@@ -66,9 +77,9 @@ export const SUBSCRIPTION_FEATURES = {
     canHaveGallery: false,
     maxProducts: 5,
     canUseChat: true, 
-    maxCategories: 3, // Mercadito usually has fewer constraints on "categories" of products, but following same logic if needed. Or keep 3 as default.
+    maxCategories: 3, 
   },
-  [SubscriptionPlan.MERCADITO_BASIC]: { // $50/mo
+  [SubscriptionPlans.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
     maxJobsPerWeek: 0,
     canPostJobs: false,
@@ -86,7 +97,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
   },
-  [SubscriptionPlan.MERCADITO_PREMIUM]: { // $100/mo
+  [SubscriptionPlans.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
     maxJobsPerWeek: 0,
     canPostJobs: false,
@@ -106,17 +117,17 @@ export const SUBSCRIPTION_FEATURES = {
   },
 };
 
-export function getSubscriptionFeatures(plan: SubscriptionPlan) {
-  return SUBSCRIPTION_FEATURES[plan] || SUBSCRIPTION_FEATURES[SubscriptionPlan.PROFESSIONAL_FREE];
+export function getSubscriptionFeatures(plan: string) {
+  return SUBSCRIPTION_FEATURES[plan as SubscriptionPlanType] || SUBSCRIPTION_FEATURES[SubscriptionPlans.PROFESSIONAL_FREE];
 }
 
 // Ensure migration for existing users defaults to FREE
 
-export function getUserActivePlan(user: any): SubscriptionPlan {
+export function getUserActivePlan(user: any): SubscriptionPlanType {
   if (!user || !user.subscriptions || user.subscriptions.length === 0) {
-    return SubscriptionPlan.PROFESSIONAL_FREE;
+    return SubscriptionPlans.PROFESSIONAL_FREE;
   }
   
   const activeSub = user.subscriptions.find((s: any) => s.status === 'active');
-  return activeSub ? activeSub.planType : SubscriptionPlan.PROFESSIONAL_FREE;
+  return activeSub ? (activeSub.planType as SubscriptionPlanType) : SubscriptionPlans.PROFESSIONAL_FREE;
 }
