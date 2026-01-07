@@ -287,7 +287,7 @@ export default function EditarEmpleoPage() {
                                     <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">DE:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-9 text-sm"
+                                        className="bg-white h-8 text-sm"
                                         value={formData.rangoHoras.split(" - ")[0] || ""}
                                         onChange={(e) => {
                                             const start = e.target.value;
@@ -302,7 +302,7 @@ export default function EditarEmpleoPage() {
                                     <label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">A:</label>
                                     <Input 
                                         type="time"
-                                        className="bg-white h-9 text-sm"
+                                        className="bg-white h-8 text-sm"
                                         value={formData.rangoHoras.split(" - ")[1] || ""}
                                         onChange={(e) => {
                                             const start = formData.rangoHoras.split(" - ")[0] || "";

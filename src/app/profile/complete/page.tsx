@@ -108,7 +108,11 @@ export default function CompleteProfilePage() {
                         const plan = latest.planType;
                         setUserPlan(plan);
 
-                        if (plan.includes("MERCADITO")) {
+                        // If Professional Premium, force type selection (Step 0) but they skip plan later
+                        if (plan === 'PROFESSIONAL_PREMIUM') {
+                             setStep(0);
+                        } 
+                        else if (plan.includes("MERCADITO")) {
                             setIsMercadito(true);
                             setStep(2);
                         } else if (plan.includes("PROFESSIONAL")) {
@@ -276,7 +280,13 @@ export default function CompleteProfilePage() {
         } else {
             setIsMercadito(false);
         }
-        setStep(1);
+        
+        // If Premium, skip Plan Selection (Step 1)
+        if (userPlan === 'PROFESSIONAL_PREMIUM') {
+            setStep(2);
+        } else {
+            setStep(1);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
