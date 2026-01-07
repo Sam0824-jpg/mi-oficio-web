@@ -144,14 +144,28 @@ export default function ProfilePage() {
         const isSuccess = params.get('success') === 'true';
         let retries = isSuccess ? 5 : 1; // Retry up to 5 times if just paid
         
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const isSuccess = params.get('success') === 'true';
+        let retries = isSuccess ? 5 : 1; 
+        
+        // If we just came back from a successful payment, try to sync first
+        if (isSuccess) {
+            try {
+                // Call sync endpoint immediately to force DB update from Stripe
+                await fetch('/api/stripe/sync', { method: 'POST' });
+            } catch (e) {
+                console.error("Sync failed, falling back to polling", e);
+            }
+        }
+
         while (retries > 0) {
+            // Fetch latest user data
             const res = await fetch('/api/users/me', { cache: 'no-store' });
             if (res.ok) {
                 const data = await res.json();
-                
-                // Check if plan is upgraded if we expect it (optional, but hard to know target plan)
-                // Just relying on delay/retries might be enough.
-                // Or compare with previous state if we had it? No.
                 
                 setUser(data.user);
                 if (data.oficios && data.oficios.length > 0) {
@@ -159,15 +173,17 @@ export default function ProfilePage() {
                     setSelectedOficioId(data.oficios[0].id);
                 }
                 
-                // If success and plan is still free, maybe wait and retry?
+                // If success and plan is still free, wait and retry
                 if (isSuccess && data.user) {
                      const plan = getUserActivePlan(data.user);
                      if (plan === 'PROFESSIONAL_FREE' || plan === 'MERCADITO_FREE') {
-                          // Wait 1s and retry
-                          if (retries > 1) await new Promise(r => setTimeout(r, 2000));
+                          if (retries > 1) {
+                              // Re-trigger sync on subsequent retries just in case
+                              await fetch('/api/stripe/sync', { method: 'POST' });
+                              await new Promise(r => setTimeout(r, 2000));
+                          }
                      } else {
-                          // Plan is paid, stop retrying
-                          retries = 0;
+                          retries = 0; // Plan updated!
                      }
                 }
             } else {
@@ -175,6 +191,16 @@ export default function ProfilePage() {
             }
             retries--;
         }
+      } catch (err) {
+        console.error(err);
+        setError('Error de conexión.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [router]);
       } catch (err) {
         console.error(err);
         setError('Error de conexión.');

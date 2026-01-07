@@ -76,6 +76,12 @@ export async function POST(req: Request) {
         userId: userId.toString(),
         planType: planType, // Pass the enum value (e.g., 'PROFESSIONAL_BASIC')
       },
+      subscription_data: {
+        metadata: {
+            userId: userId.toString(),
+            planType: planType,
+        }
+      },
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/profile?success=true`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/profile?canceled=true`,
     });
