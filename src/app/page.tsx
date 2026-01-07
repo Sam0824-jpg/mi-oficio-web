@@ -41,6 +41,7 @@ export default function Home() {
   const isOwner = (session?.user as any)?.role === 'OWNER';
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
+  const [hasOficios, setHasOficios] = useState(false);
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
@@ -56,8 +57,11 @@ export default function Home() {
         fetch('/api/users/me')
             .then(res => res.json())
             .then(data => {
-                if (data.oficios && data.oficios.length > 0 && data.oficios.every((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
-                    setIsMercaditoUser(true);
+                if (data.oficios && data.oficios.length > 0) {
+                     setHasOficios(true);
+                     if (data.oficios.every((o: any) => o.categories.some((c: any) => c.slug === 'mi-mercadito'))) {
+                        setIsMercaditoUser(true);
+                     }
                 }
             })
             .catch(err => console.error("Error fetching user data", err));
@@ -227,7 +231,7 @@ export default function Home() {
             <div className="space-y-6">
               {/* Anuncios Fijos (Ejemplo) */}
               {/* Anuncios Fijos (Ejemplo) */}
-              {!isOwner && (
+              {!isOwner && !hasOficios && (
                   <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
                       <CardContent className="p-6">
                           <div className="flex items-start gap-4">

@@ -15,8 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
-
 import { LocationSection } from "@/components/profile/LocationSection";
+import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 
 interface Category {
   id: number;
@@ -29,12 +29,14 @@ export default function CompleteProfilePage() {
     const router = useRouter();
     const { data: session, status } = useSession();
     const [isLoading, setIsLoading] = useState(false);
-    const [isCheckingPlan, setIsCheckingPlan] = useState(true); // NEW: Blocks rendering until plan is checked
+    const [isCheckingPlan, setIsCheckingPlan] = useState(true); 
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
     
     // Step 0: Type Selection (Professional vs Mercadito)
-    const [step, setStep] = useState<0 | 1>(0);
+    // Step 1: Plan Selection (New)
+    // Step 2: Form Details
+    const [step, setStep] = useState<0 | 1 | 2>(0);
     const [isMercadito, setIsMercadito] = useState(false);
 
     // Custom Category State
@@ -47,7 +49,7 @@ export default function CompleteProfilePage() {
         categorySlugs: [] as string[],
         titulo: "",
         direccionText: "",
-        googleMapsUrl: "", // NEW FIELD
+        googleMapsUrl: "", 
         facebook: "",
         instagram: "",
         telefono: "",
@@ -100,19 +102,21 @@ export default function CompleteProfilePage() {
                     const sortedSubs = data.user.subscriptions.sort((a: any, b: any) => 
                         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
                     );
-                    const latest = sortedSubs[0]; // Take the most recent one regardless of status (active/incomplete)
+                    const latest = sortedSubs[0]; 
                     
                     if (latest) {
                         const plan = latest.planType;
                         setUserPlan(plan);
 
-                        // Auto-detect type and skip step 0
+                        // If user has a PAID plan, skip Plan Selection
+                        const isPaid = plan.includes("BASIC") || plan.includes("PREMIUM");
+                        
                         if (plan.includes("MERCADITO")) {
                             setIsMercadito(true);
-                            setStep(1);
+                            setStep(isPaid ? 2 : 1);
                         } else if (plan.includes("PROFESSIONAL")) {
                             setIsMercadito(false);
-                            setStep(1);
+                            setStep(isPaid ? 2 : 1);
                         }
                     }
                 }
@@ -218,13 +222,59 @@ export default function CompleteProfilePage() {
         }
     };
 
+    const handleCheckout = async (planType: string, priceId: string) => {
+        setIsLoading(true);
+        try {
+            const res = await fetch("/api/stripe/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    priceId,
+                    planType,
+                    // Pass success_url to returning
+                    successUrl: `${window.location.origin}/profile/complete`,
+                    cancelUrl: `${window.location.origin}/profile/complete`
+                })
+            });
+
+            const data = await res.json();
+            
+            if (data.url) {
+                window.location.href = data.url;
+            } else {
+                throw new Error("No URL returned");
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert("Error al iniciar suscripción");
+            setIsLoading(false);
+        }
+    };
+
+    const handlePlanSelect = (planType: string) => {
+        // Check if Free
+        if (planType.includes("FREE")) {
+            setStep(2);
+            return;
+        }
+
+        // Identify Price ID
+        let priceId = "";
+        if (planType === "PROFESSIONAL_BASIC") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC || "";
+        if (planType === "PROFESSIONAL_PREMIUM") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM || "";
+        if (planType === "MERCADITO_BASIC") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "";
+        if (planType === "MERCADITO_PREMIUM") priceId = process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM || "";
+
+        if (priceId) {
+            handleCheckout(planType, priceId);
+        } else {
+            alert("Error de configuración del plan");
+        }
+    };
+
     const handleTypeSelect = (type: 'PROFESSIONAL' | 'MERCADITO') => {
         if (type === 'MERCADITO') {
-            // ENFORCE PREMIUM PLAN
-            if (userPlan !== 'PROFESSIONAL_PREMIUM') {
-                alert("Para crear un perfil de 'Mi Mercadito', necesitas tener la Suscripción Profesional Premium.");
-                return;
-            }
             setIsMercadito(true);
         } else {
             setIsMercadito(false);
@@ -276,7 +326,7 @@ export default function CompleteProfilePage() {
 
     // Determine Max Categories based on Plan
     const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[(userPlan as unknown) as keyof typeof SUBSCRIPTION_FEATURES] : null;
-    const maxCategories = featurePlan?.maxCategories || 3; // Default to 3 if unknown, but permissions.ts handles it.
+    const maxCategories = featurePlan?.maxCategories || 3; 
 
     const toggleCategory = (slug: string) => {
         setOficioData(prev => {
@@ -307,6 +357,7 @@ export default function CompleteProfilePage() {
 
     if (status === "loading" || isCheckingPlan) return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
 
+    // STEP 0: TYPE SELECTION
     if (step === 0) {
         return (
             <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
@@ -358,9 +409,33 @@ export default function CompleteProfilePage() {
         );
     }
 
+    // STEP 1: PLAN SELECTION
+    if (step === 1) {
+        return (
+            <div className="container mx-auto p-4 md:p-8 max-w-5xl">
+                <div className="mb-6">
+                    <Button variant="ghost" className="mb-4" onClick={() => setStep(0)}>
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Volver a Tipo de Perfil
+                    </Button>
+                    <h2 className="text-3xl font-bold text-center">Elige tu Plan</h2>
+                    <p className="text-center text-muted-foreground mt-2">
+                        Selecciona el plan que mejor se adapte a tus necesidades para {isMercadito ? "tu Tienda" : "tu Negocio"}.
+                    </p>
+                </div>
+                
+                <SubscriptionPlans 
+                    type={isMercadito ? 'MERCADITO' : 'PROFESSIONAL'} 
+                    currentPlan={userPlan || ''} 
+                    onSelect={handlePlanSelect} 
+                />
+            </div>
+        );
+    }
+
+    // STEP 2: PROFILE FORM
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-            <Button variant="ghost" className="mb-4" onClick={() => userPlan ? router.push('/profile') : setStep(0)}>
+            <Button variant="ghost" className="mb-4" onClick={() => userPlan ? router.push('/profile') : setStep(1)}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Volver
             </Button>
             
@@ -389,7 +464,6 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* Categorías (Hide if Mercadito) */}
                         {/* Categorías */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium">{isMercadito ? `Categorías de Productos (Máx ${maxCategories})` : `Categorías (Máx ${maxCategories})`}</label>
@@ -513,7 +587,7 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* WhatsApp (New Field) */}
+                        {/* WhatsApp */}
                         <div className="space-y-2">
                              <label className="text-sm font-medium flex items-center gap-2">
                                 <MessageCircle className="h-4 w-4 text-green-600" /> WhatsApp (Opcional)
@@ -555,7 +629,7 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* Ubicación (New Component) */}
+                        {/* Ubicación */}
                         <div className="space-y-3 border-t pt-4">
                             <LocationSection 
                                 lat={oficioData.lat} 
@@ -566,7 +640,7 @@ export default function CompleteProfilePage() {
                             />
                         </div>
 
-                        {/* Modal Custom Category (Only if NOT Mercadito) */}
+                        {/* Modal Custom Category */}
                         {showCustomCategoryModal && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                                 <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">

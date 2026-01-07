@@ -23,9 +23,10 @@ interface PlanTier {
 interface SubscriptionPlansProps {
     type: 'PROFESSIONAL' | 'MERCADITO';
     currentPlan?: string;
+    onSelect?: (planType: string) => void;
 }
 
-export function SubscriptionPlans({ type, currentPlan }: SubscriptionPlansProps) {
+export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionPlansProps) {
 
     const PROFESSIONAL_PLANS: PlanTier[] = [
         {
@@ -149,15 +150,25 @@ export function SubscriptionPlans({ type, currentPlan }: SubscriptionPlansProps)
                         </ul>
                     </CardContent>
                     <CardFooter>
-                        {plan.priceId ? (
-                            <SubscriptionButton 
-                                planType={plan.planType} 
-                                priceId={plan.priceId} 
-                                currentPlan={currentPlan === plan.planType ? plan.planType : undefined}
-                                isCurrent={currentPlan === plan.planType}
-                            />
+                        {onSelect ? (
+                            <Button 
+                                className="w-full" 
+                                variant={plan.recommended ? "default" : "outline"}
+                                onClick={() => onSelect(plan.planType)}
+                            >
+                                Seleccionar Plan
+                            </Button>
                         ) : (
-                           <Button variant="outline" className="w-full" disabled>Plan Gratuito</Button>
+                            plan.priceId ? (
+                                <SubscriptionButton 
+                                    planType={plan.planType} 
+                                    priceId={plan.priceId} 
+                                    currentPlan={currentPlan === plan.planType ? plan.planType : undefined}
+                                    isCurrent={currentPlan === plan.planType}
+                                />
+                            ) : (
+                               <Button variant="outline" className="w-full" disabled>Plan Actual</Button>
+                            )
                         )}
                     </CardFooter>
                 </Card>
