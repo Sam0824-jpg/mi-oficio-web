@@ -118,11 +118,14 @@ export async function POST(req: Request) {
       // En un entorno estricto importaríamos el Enum SubscriptionPlan, pero aquí pasamos el string.
       // Prisma lanzará error si el string no coincide con el Enum en la DB.
       
+      // Validar que el plan sea válido
+      const isPaidPlan = initialPlan.includes('BASIC') || initialPlan.includes('PREMIUM');
+      
       await tx.subscription.create({
           data: {
               userId: newUser.id,
               planType: initialPlan,
-              status: 'active'
+              status: isPaidPlan ? 'incomplete' : 'active'
           }
       });
 

@@ -340,6 +340,40 @@ export default function RegisterPage() {
       });
 
       if (loginRes?.ok && !loginRes.error) {
+        // PAYMENT LOGIC: Check if selected plan requires payment
+        const planPriceMap: Record<string, string | undefined> = {
+            "PROFESSIONAL_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC,
+            "PROFESSIONAL_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM,
+            "MERCADITO_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC,
+            "MERCADITO_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM,
+        };
+
+        const priceId = planPriceMap[plan];
+
+        if (priceId) {
+            try {
+                // Create Stripe Checkout Session
+                const stripeRes = await fetch("/api/stripe/checkout", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ priceId, planType: plan })
+                });
+                
+                const stripeData = await stripeRes.json();
+                
+                if (stripeData.url) {
+                    window.location.href = stripeData.url;
+                    return; // Stop execution to allow redirect
+                } else {
+                    console.error("No Stripe URL returned");
+                }
+            } catch (stripeError) {
+                console.error("Stripe Checkout Error:", stripeError);
+                // Fallback to profile but warn? or just go to profile (user will be unpaid)
+            }
+        }
+
+        // Default Redirect (Free plans or error)
         window.location.href = '/profile';
       } else {
         router.push("/login?registered=true");
