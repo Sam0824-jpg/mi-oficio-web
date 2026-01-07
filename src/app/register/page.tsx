@@ -480,6 +480,9 @@ export default function RegisterPage() {
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Publica hasta 5 productos</li>
                                 <li>Perfil básico</li>
+                                <li>1 Publicación por semana</li>
+                                <li>Máx 2 imágenes por publicación</li>
+                                <li>Sin galería de perfil</li>
                             </ul>
                         </div>
                         <div 
@@ -491,8 +494,10 @@ export default function RegisterPage() {
                                 <span className="text-primary font-bold">$50 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Sin botón de empleos/inicio</li>
+                                <li>10 imágenes por semana</li>
+                                <li>Galería de 3 imágenes</li>
                                 <li>Publica hasta 20 productos</li>
-                                <li>Visibilidad estándar</li>
                             </ul>
                         </div>
                         <div 
@@ -507,9 +512,11 @@ export default function RegisterPage() {
                                 <span className="text-primary font-bold">$100 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Perfil Verificado (Palomita Azul)</li>
+                                <li>Preferencia en publicaciones</li>
+                                <li>20 imágenes por semana</li>
+                                <li>Galería de 6 imágenes</li>
                                 <li>Productos ilimitados</li>
-                                <li>Destacado en búsquedas</li>
-                                <li>Sin comisiones por venta</li>
                             </ul>
                         </div>
                     </div>
