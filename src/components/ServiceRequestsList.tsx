@@ -274,10 +274,10 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                                     </div>
                                                     <div className="flex flex-col">
                                                         <span className="font-bold text-sm capitalize text-foreground">
-                                                            {date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' })}
+                                                            {date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}
                                                         </span>
                                                         <span className="text-muted-foreground text-xs font-medium">
-                                                            {date.toLocaleDateString('es-MX', { month: 'long' })} • {date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                                                            {date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
                                                         </span>
                                                     </div>
                                                 </div>

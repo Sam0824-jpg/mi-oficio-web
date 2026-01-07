@@ -307,7 +307,7 @@ export default function AgendaPage() {
                                         {displayedServices.map((service, idx) => (
                                             <div key={service.id} className="relative pl-10 group">
                                                 {(() => {
-                                                    const { isClient, title, subtitle, icon: Icon } = getServiceContext(service);
+                                                    const { isClient, title } = getServiceContext(service);
                                                     return (
                                                         <>
                                                         {/* Timestamp Bubble */}
@@ -344,12 +344,7 @@ export default function AgendaPage() {
                                                             </div>
                                                             
                                                             <div className="space-y-2">
-                                                                <div className="flex items-start gap-2 text-xs text-muted-foreground bg-secondary/30 p-2 rounded-lg">
-                                                                    <Icon className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                                                                    <span className="truncate">
-                                                                        {subtitle}
-                                                                    </span>
-                                                                </div>
+
                                                                 <div className="flex items-start gap-2 text-xs text-secondary-foreground italic">
                                                                     <Clock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
                                                                     <span className="line-clamp-2">"{service.description}"</span>
