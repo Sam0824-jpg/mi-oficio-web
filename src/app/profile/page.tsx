@@ -395,33 +395,12 @@ export default function ProfilePage() {
                                     <span className="font-medium text-sm">{oficio.titulo}</span>
                                 </span>
 
-                                {/* Verification Status UI */}
+                                {/* Verification Status UI - Only Badge if verified */}
                                 <div onClick={(e) => e.stopPropagation()} className="flex items-center">
-                                    {oficio.verified ? (
+                                    {oficio.verified && (
                                         <div title="Perfil Verificado">
                                             <BadgeCheck className="w-6 h-6 text-blue-500 fill-blue-100" />
                                         </div>
-                                    ) : (
-                                         <Button 
-                                            variant="ghost" 
-                                            size="sm"
-                                            className="h-8 px-4 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm"
-                                            onClick={() => {
-                                                const plan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
-                                                const feats = getSubscriptionFeatures(plan);
-                                                
-                                                if (feats.canVerifyProfile) {
-                                                    router.push('/profile/verify');
-                                                } else {
-                                                    // Show alert for upgrade
-                                                    alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
-                                                    // Optional: Redirect to subscription section
-                                                    setProfileSelectionType('SUBSCRIPTION');
-                                                }
-                                            }}
-                                         >
-                                            Verifica tu perfil aquí
-                                         </Button>
                                     )}
                                 </div>
                             </div>
@@ -437,6 +416,7 @@ export default function ProfilePage() {
                                     maxProducts={user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0}
                                     canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
                                     canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
+                                    canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
                                 />
                             </div>
                         </AccordionContent>

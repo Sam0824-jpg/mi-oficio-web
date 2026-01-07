@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag, Plus, Upload, Trash2, Star, Loader2, AlertCircle } from "lucide-react";
@@ -53,6 +54,7 @@ interface OficioProfile {
   showGallery: boolean;
   showCatalog: boolean;
   showOwnerName?: boolean;
+  verified?: boolean;
   _count?: { followers: number };
   catalog?: { id: number; name: string }[];
   reviews: {
@@ -74,10 +76,12 @@ interface OficioDashboardProps {
     maxProducts?: number;
     canReceiveReviews?: boolean;
     canHaveGallery?: boolean;
+    canVerifyProfile?: boolean;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false }: OficioDashboardProps) {
+    const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
@@ -339,6 +343,27 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                         <div className="font-bold text-xl">{oficio.titulo}</div>
                                         <div>
                                             <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                                            
+                                            {/* Verification Button moved here */}
+                                            {!oficio.verified && (
+                                                <div className="mt-2">
+                                                    <Button 
+                                                        variant="ghost" 
+                                                        size="sm"
+                                                        className="h-7 px-3 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm"
+                                                        onClick={() => {
+                                                            if (canVerifyProfile) {
+                                                                router.push('/profile/verify');
+                                                            } else {
+                                                                alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
+                                                                // Redirect logic handled by parent if needed, or simple alert
+                                                            }
+                                                        }}
+                                                    >
+                                                        Verifica tu perfil aquí
+                                                    </Button>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
