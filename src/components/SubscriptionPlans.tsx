@@ -166,7 +166,11 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                                     isCurrent={currentPlan === plan.planType}
                                 />
                             ) : (
-                               <Button variant="outline" className="w-full" disabled>Plan Actual</Button>
+                               currentPlan === plan.planType || !currentPlan ? (
+                                   <Button variant="outline" className="w-full" disabled>Plan Actual</Button>
+                               ) : (
+                                   <Button variant="outline" className="w-full" disabled>Incluido</Button>
+                               )
                             )
                         )}
                     </CardFooter>

@@ -29,45 +29,60 @@ export async function POST(req: Request) {
       session.subscription as string
     );
 
+    console.log(`[WEBHOOK] checkout.session.completed: ${session.id}`);
+    console.log(`[WEBHOOK] metadata:`, session.metadata);
+    console.log(`[WEBHOOK] subscription status: ${subscription.status}`);
+
     if (!session?.metadata?.userId) {
+      console.error("[WEBHOOK] Error: User id is required in metadata");
       return new NextResponse("User id is required", { status: 400 });
     }
 
     const planType = session.metadata.planType as SubscriptionPlan;
     const userId = parseInt(session.metadata.userId);
 
-    // Upsert Subscription
-    await prisma.subscription.upsert({
-      where: {
-        userId: userId,
-      },
-      update: {
-        stripeCustomerId: (subscription as any).customer as string,
-        planType: planType,
-        status: (subscription as any).status,
-        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
-      },
-      create: {
-        userId: userId,
-        stripeCustomerId: (subscription as any).customer as string,
-        planType: planType,
-        status: (subscription as any).status,
-        currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
-      },
-    });
+    console.log(`[WEBHOOK] Updating subscription for userId: ${userId}, plan: ${planType}`);
 
-    // Update User/Oficio Verification/Priority based on Plan
-    const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM';
-    const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
+    try {
+        // Upsert Subscription
+        const sub = await prisma.subscription.upsert({
+          where: {
+            userId: userId,
+          },
+          update: {
+            stripeCustomerId: (subscription as any).customer as string,
+            planType: planType,
+            status: (subscription as any).status,
+            currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+          },
+          create: {
+            userId: userId,
+            stripeCustomerId: (subscription as any).customer as string,
+            planType: planType,
+            status: (subscription as any).status,
+            currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+          },
+        });
+        console.log(`[WEBHOOK] Subscription upserted:`, sub);
 
-    // Update all oficios owned by user
-    await prisma.oficio.updateMany({
-        where: { ownerId: userId },
-        data: {
-            verified: isPremium,
-            priority: priorityLevel
-        }
-    });
+        // Update User/Oficio Verification/Priority based on Plan
+        const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM';
+        const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
+
+        // Update all oficios owned by user
+        const updateResult = await prisma.oficio.updateMany({
+            where: { ownerId: userId },
+            data: {
+                verified: isPremium,
+                priority: priorityLevel
+            }
+        });
+        console.log(`[WEBHOOK] Oficios updated:`, updateResult);
+        
+    } catch (dbError) {
+        console.error("[WEBHOOK] Database Error:", dbError);
+        return new NextResponse("Database Error", { status: 500 });
+    }
   } else if (event.type === "invoice.payment_succeeded") {
     // Retrieve subscription from invoice event
     // invoice.payment_succeeded event data object IS the invoice
