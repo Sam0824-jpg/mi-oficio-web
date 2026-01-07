@@ -308,13 +308,21 @@ export default function ProfilePage() {
 
       {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
+      {/* 'Agregar Perfil' Button - Restored Location */}
       {user?.role === 'OWNER' && !isMercaditoUser && (
-        <div className="flex justify-start">
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                <Link href="/profile/complete">
-                    <Plus className="h-4 w-4" /> Agregar Perfil
-                </Link>
-            </Button>
+        <div className="flex justify-start items-center gap-4">
+            {oficios.length < (user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1) ? (
+                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                    <Link href="/profile/complete">
+                        <Plus className="h-4 w-4" /> Agregar Perfil
+                    </Link>
+                </Button>
+            ) : (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-dashed border-muted-foreground/30">
+                     <span className="text-xs font-medium">Límite de perfiles alcanzado ({oficios.length}/{user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1})</span>
+                     {/* Optional: Link to upgrade */}
+                </div>
+            )}
         </div>
       )}
 
