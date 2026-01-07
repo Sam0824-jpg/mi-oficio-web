@@ -1,6 +1,7 @@
 import { SubscriptionPlan } from "@prisma/client";
 
 // FEATURE FLAGS & LIMIT CONFIGURATION
+export const SUBSCRIPTION_FEATURES = {
   [SubscriptionPlan.PROFESSIONAL_FREE]: {
     maxOficios: 1,
     maxJobsPerWeek: 0,
