@@ -100,7 +100,7 @@ export async function POST(req: Request) {
         data: {
             verified: isPremium,
             priority: priorityLevel
-        }
+        } as any
     });
 
     return NextResponse.json({ success: true, plan: planType });

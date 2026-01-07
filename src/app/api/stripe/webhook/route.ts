@@ -76,7 +76,7 @@ export async function POST(req: Request) {
             data: {
                 verified: isPremium,
                 priority: priorityLevel
-            }
+            } as any
         });
         console.log(`[WEBHOOK] Oficios updated:`, updateResult);
         
@@ -131,7 +131,7 @@ export async function POST(req: Request) {
                data: {
                    verified: false,
                    priority: 0
-               }
+               } as any
            });
        }
   }
