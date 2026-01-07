@@ -36,9 +36,10 @@ interface Category {
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
-  const [isMercadito, setIsMercadito] = useState(false); // NEW STATE
+  const [isMercadito, setIsMercadito] = useState(false);
+  const [plan, setPlan] = useState<string>(""); // NEW STATE
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
@@ -246,10 +247,15 @@ export default function RegisterPage() {
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
     if (role === "OWNER") {
-      setStep(3);
+      setStep(3); // Go to Plan Selection
     } else {
       handleSubmit(e);
     }
+  };
+
+  const handlePlanSelect = (selectedPlan: string) => {
+      setPlan(selectedPlan);
+      setStep(4); // Go to Profile Setup
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -260,7 +266,8 @@ export default function RegisterPage() {
     try {
       const payload: Record<string, unknown> = {
         ...formData,
-        role
+        role,
+        planType: plan // Send selected plan
       };
 
       if (role === "OWNER") {
@@ -348,7 +355,7 @@ export default function RegisterPage() {
               variant="ghost" 
               size="sm" 
               className="absolute left-4 top-4" 
-              onClick={() => setStep(prev => (prev - 1) as 1 | 2)}
+              onClick={() => setStep(prev => (prev - 1) as 1 | 2 | 3)}
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Volver
@@ -358,7 +365,8 @@ export default function RegisterPage() {
           <CardDescription className="text-center">
             {step === 1 && "Selecciona cómo quieres usar FyNe"}
             {step === 2 && "Ingresa tus datos personales"}
-            {step === 3 && (isMercadito ? "Configura tu Mercadito" : "Cuéntanos sobre tu negocio")}
+            {step === 3 && "Elige el plan ideal para ti"}
+            {step === 4 && (isMercadito ? "Configura tu Mercadito" : "Cuéntanos sobre tu negocio")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -485,6 +493,84 @@ export default function RegisterPage() {
           )}
 
           {step === 3 && role === "OWNER" && (
+            <div className="space-y-4 pt-2">
+                {isMercadito ? (
+                    // PLANES MERCADITO
+                    <div className="grid gap-4">
+                        <div 
+                            onClick={() => handlePlanSelect("MERCADITO_FREE")}
+                            className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
+                        >
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Mercadito Básico</h3>
+                                <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">GRATIS</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Publica hasta 5 productos</li>
+                                <li>Perfil básico</li>
+                                <li>Visibilidad estándar</li>
+                            </ul>
+                        </div>
+                        <div 
+                            onClick={() => handlePlanSelect("MERCADITO_PREMIUM")}
+                            className="border-2 border-primary/20 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all relative overflow-hidden"
+                        >
+                             <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs px-3 py-1 rounded-bl-xl font-bold">
+                                RECOMENDADO
+                            </div>
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Mercadito Pro</h3>
+                                <span className="text-primary font-bold">$99 / mes</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Productos ilimitados</li>
+                                <li>Destacado en búsquedas</li>
+                                <li>Sin comisiones por venta</li>
+                                <li>Soporte prioritario</li>
+                            </ul>
+                        </div>
+                    </div>
+                ) : (
+                    // PLANES PROFESIONAL
+                    <div className="grid gap-4">
+                        <div 
+                            onClick={() => handlePlanSelect("PROFESSIONAL_FREE")}
+                            className="border-2 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all"
+                        >
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Profesional Básico</h3>
+                                <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold">GRATIS</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Perfil público básico</li>
+                                <li>1 Oficio registrado</li>
+                                <li>Recibe reseñas</li>
+                            </ul>
+                        </div>
+                         <div 
+                            onClick={() => handlePlanSelect("PROFESSIONAL_PREMIUM")}
+                            className="border-2 border-primary/20 rounded-xl p-4 cursor-pointer hover:border-primary hover:bg-secondary/10 transition-all relative overflow-hidden"
+                        >
+                            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs px-3 py-1 rounded-bl-xl font-bold">
+                                RECOMENDADO
+                            </div>
+                            <div className="flex justify-between items-center mb-2">
+                                <h3 className="font-bold text-lg">Profesional Pro</h3>
+                                <span className="text-primary font-bold">$149 / mes</span>
+                            </div>
+                            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                                <li>Puesto en primeros lugares</li>
+                                <li>Verificación de confianza</li>
+                                <li>Acceso a Clientes VIP</li>
+                                <li>Publicar oficios ilimitados</li>
+                            </ul>
+                        </div>
+                    </div>
+                )}
+            </div>
+          )}
+
+          {step === 4 && role === "OWNER" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               
                   <div className="space-y-2">

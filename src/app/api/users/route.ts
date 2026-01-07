@@ -100,7 +100,31 @@ export async function POST(req: Request) {
         }
       });
 
+      // Crear Suscripción Inicial
+      // Si recibimos un planType en el body, lo usamos. Si no, asignamos el FREE correspondiente al rol.
+      let initialPlan = body.planType;
 
+      if (!initialPlan) {
+          if (role === UserRole.OWNER) {
+              initialPlan = "PROFESSIONAL_FREE";
+          } else if (role === "MERCADITO" || (role === UserRole.OWNER && oficioData?.isMercadito)) { // Fallback check
+              initialPlan = "MERCADITO_FREE";
+          } else {
+              initialPlan = "PROFESSIONAL_FREE"; // Default generic
+          }
+      }
+
+      // Validar que el plan sea válido (Basic Enum check via string)
+      // En un entorno estricto importaríamos el Enum SubscriptionPlan, pero aquí pasamos el string.
+      // Prisma lanzará error si el string no coincide con el Enum en la DB.
+      
+      await tx.subscription.create({
+          data: {
+              userId: newUser.id,
+              planType: initialPlan,
+              status: 'active'
+          }
+      });
 
       // Si es OWNER, crear Oficio
       if (role === UserRole.OWNER && oficioData) {

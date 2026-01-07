@@ -96,7 +96,17 @@ export default function CompleteProfilePage() {
                 if (data.user && data.user.subscriptions) {
                     const active = data.user.subscriptions.find((s: any) => s.status === 'active');
                     if (active) {
-                        setUserPlan(active.planType);
+                        const plan = active.planType;
+                        setUserPlan(plan);
+
+                        // Auto-detect type and skip step 0
+                        if (plan.includes("MERCADITO")) {
+                            setIsMercadito(true);
+                            setStep(1);
+                        } else if (plan.includes("PROFESSIONAL")) {
+                            setIsMercadito(false);
+                            setStep(1);
+                        }
                     }
                 }
             })
