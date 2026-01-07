@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         
     } catch (dbError) {
         console.error("[WEBHOOK] Database Error:", dbError);
-        return new NextResponse("Database Error", { status: 500 });
+        return new NextResponse(`Database Error: ${(dbError as Error).message}`, { status: 500 });
     }
   } else if (event.type === "invoice.payment_succeeded") {
     // Retrieve subscription from invoice event
