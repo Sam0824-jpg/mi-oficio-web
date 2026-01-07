@@ -560,10 +560,13 @@ export default function RegisterPage() {
                                 <span className="text-primary font-bold">$150 / mes</span>
                             </div>
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                                <li>Puesto en primeros lugares</li>
-                                <li>Verificación de confianza</li>
-                                <li>Acceso a Clientes VIP</li>
-                                <li>Publicar oficios ilimitados</li>
+                                <li>Perfil Verificado (Palomita Azul)</li>
+                                <li>Prioridad en búsquedas (Aparece primero)</li>
+                                <li>Galería (10 imágenes)</li>
+                                <li>Publicar 10 anuncios/semana</li>
+                                <li>Más de 3 Oficios (Ilimitados)</li>
+                                <li>Más de 3 Perfiles por cuenta</li>
+                                <li>Incluye cuenta "Mi Mercadito"</li>
                             </ul>
                         </div>
                     </div>
