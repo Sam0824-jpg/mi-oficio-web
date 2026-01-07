@@ -405,7 +405,7 @@ export default function ProfilePage() {
                                          <Button 
                                             variant="ghost" 
                                             size="sm"
-                                            className="h-7 px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent hover:border-border rounded-full"
+                                            className="h-8 px-4 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm"
                                             onClick={() => {
                                                 const plan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
                                                 const feats = getSubscriptionFeatures(plan);
@@ -420,7 +420,7 @@ export default function ProfilePage() {
                                                 }
                                             }}
                                          >
-                                            No verificado
+                                            Verifica tu perfil aquí
                                          </Button>
                                     )}
                                 </div>
