@@ -179,7 +179,9 @@ export default function ProfilePage() {
                      if (plan === 'PROFESSIONAL_FREE' || plan === 'MERCADITO_FREE') {
                           if (retries > 1) {
                               // Re-trigger sync on subsequent retries just in case
-                              await fetch('/api/stripe/sync', { method: 'POST' });
+                              try {
+                                 await fetch('/api/stripe/sync', { method: 'POST' });
+                              } catch (e) { console.error("Sync retry failed", e); }
                               await new Promise(r => setTimeout(r, 2000));
                           }
                      } else {
