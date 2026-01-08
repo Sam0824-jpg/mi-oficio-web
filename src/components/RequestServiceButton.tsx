@@ -124,9 +124,10 @@ export function RequestServiceButton({
         <>
             <Button 
                 onClick={() => setIsOpen(true)} 
-                className={cn("w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg transition-all hover:scale-105 active:scale-95", className)}
+                className={cn("w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-lg transition-all hover:scale-105 active:scale-95 gap-2", className)}
             >
-                Solicitar Servicio
+                <MessageCircle className="h-5 w-5" />
+                Mensaje
             </Button>
 
             {isOpen && (
