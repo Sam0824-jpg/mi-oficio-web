@@ -351,17 +351,33 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                     <Button 
                                                         variant="ghost" 
                                                         size="sm"
-                                                        className="h-7 px-3 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm"
-                                                        onClick={() => {
+                                                        disabled={saving}
+                                                        className="h-7 px-3 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm disabled:opacity-50"
+                                                        onClick={async () => {
                                                             if (canVerifyProfile) {
-                                                                router.push('/profile/verify');
+                                                                setSaving(true);
+                                                                try {
+                                                                    const res = await fetch("/api/veriff/session", { method: "POST" });
+                                                                    const data = await res.json();
+                                                                    if (res.ok && data.url) {
+                                                                        window.location.href = data.url;
+                                                                    } else {
+                                                                        alert(data.error || "Error al iniciar verificación con Veriff.");
+                                                                        setSaving(false);
+                                                                    }
+                                                                } catch (error) {
+                                                                    console.error(error);
+                                                                    alert("Error de conexión");
+                                                                    setSaving(false);
+                                                                }
                                                             } else {
                                                                 alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
-                                                                // Redirect logic handled by parent if needed, or simple alert
+                                                                // Trigger upgrade flow logic if available
                                                             }
                                                         }}
                                                     >
-                                                        Verifica tu perfil aquí
+                                                        {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                                                        Verificar Perfil (Veriff)
                                                     </Button>
                                                 </div>
                                             )}
