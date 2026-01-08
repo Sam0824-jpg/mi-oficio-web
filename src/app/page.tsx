@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X } from "lucide-react";
+import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -190,10 +190,8 @@ export default function Home() {
           {!loading && recommendedPosts.length > 0 && (
                 <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center gap-2 mb-4 px-1">
-                        <div className="p-1.5 bg-primary/10 rounded-full">
-                             <ShoppingBag className="h-4 w-4 text-primary" />
-                        </div>
-                        <h2 className="font-bold text-sm text-foreground/80 uppercase tracking-widest">Recomendado para ti</h2>
+                        <Tag className="h-4 w-4 text-foreground/70" />
+                        <h2 className="text-sm font-bold text-foreground/70 tracking-wider uppercase">RECOMENDADO PARA TI</h2>
                     </div>
                     
                     <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x -mx-4 px-4 md:mx-0 md:px-0">
