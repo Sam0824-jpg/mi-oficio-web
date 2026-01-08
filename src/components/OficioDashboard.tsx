@@ -744,22 +744,22 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 </Link>
                             )}
                             {oficio.facebook && (
-                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
-                                    <Facebook className="h-4 w-4 fill-current" />
+                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 text-gray-900 transition-all duration-300">
+                                    <Facebook className="h-4 w-4 text-[#1877F2]" />
                                     <span className="font-medium">Facebook</span>
                                 </Link>
                             )}
                             
                             {oficio.instagram && (
-                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
-                                    <Instagram className="h-4 w-4" />
+                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 text-gray-900 transition-all duration-300">
+                                    <Instagram className="h-4 w-4 text-[#E4405F]" />
                                     <span className="font-medium">Instagram</span>
                                 </Link>
                             )}
                             
                             {oficio.whatsapp && (
-                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
-                                    <MessageCircle className="h-4 w-4 fill-current" />
+                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 text-gray-900 transition-all duration-300">
+                                    <MessageCircle className="h-4 w-4 text-[#25D366]" />
                                     <span className="font-medium">WhatsApp</span>
                                 </Link>
                             )}
