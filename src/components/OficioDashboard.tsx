@@ -738,29 +738,29 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="flex flex-wrap gap-3">
                             {/* Phone Button */}
                             {oficio.telefono && (
-                                <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center gap-2 px-4 py-2 rounded-full border border-gray-200 bg-gray-50/50 hover:bg-gray-100 hover:border-gray-300 text-gray-700 transition-all duration-300">
-                                    <Phone className="h-4 w-4 text-gray-600" />
-                                    <span className="text-sm font-medium">{oficio.telefono}</span>
+                                <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 text-gray-900 font-medium transition-all duration-300">
+                                    <Phone className="h-4 w-4 text-gray-500 group-hover:text-gray-900 transition-colors" />
+                                    <span>{oficio.telefono}</span>
                                 </Link>
                             )}
                             {oficio.facebook && (
-                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50/50 hover:bg-blue-100 hover:border-blue-300 text-blue-700 transition-all duration-300">
-                                    <Facebook className="h-4 w-4 text-blue-600" />
-                                    <span className="text-sm font-medium">Facebook</span>
+                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
+                                    <Facebook className="h-4 w-4 fill-current" />
+                                    <span className="font-medium">Facebook</span>
                                 </Link>
                             )}
                             
                             {oficio.instagram && (
-                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-pink-200 bg-pink-50/50 hover:bg-pink-100 hover:border-pink-300 text-pink-700 transition-all duration-300">
-                                    <Instagram className="h-4 w-4 text-pink-600" />
-                                    <span className="text-sm font-medium">Instagram</span>
+                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
+                                    <Instagram className="h-4 w-4" />
+                                    <span className="font-medium">Instagram</span>
                                 </Link>
                             )}
                             
                             {oficio.whatsapp && (
-                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-4 py-2 rounded-full border border-green-200 bg-green-50/50 hover:bg-green-100 hover:border-green-300 text-green-700 transition-all duration-300">
-                                    <MessageCircle className="h-4 w-4 text-green-600" />
-                                    <span className="text-sm font-medium">WhatsApp</span>
+                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300">
+                                    <MessageCircle className="h-4 w-4 fill-current" />
+                                    <span className="font-medium">WhatsApp</span>
                                 </Link>
                             )}
                         </div>

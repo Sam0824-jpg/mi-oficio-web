@@ -34,7 +34,7 @@ export async function POST(req: Request) {
         }
 
         // 2. Verify User Has ANY Verified Profile (Source of Truth)
-        const hasVerifiedProfile = user.oficios.some(o => o.verified === true);
+        const hasVerifiedProfile = user.oficios.some(o => (o as any).verified === true);
         
         if (!hasVerifiedProfile) {
              return NextResponse.json({ error: "No verified profiles found to reuse." }, { status: 400 });
