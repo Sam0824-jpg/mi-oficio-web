@@ -297,7 +297,7 @@ export default function SearchResultsPage() {
                     {showResults && (
                         <div className="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {results.map((oficio) => (
-                                <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border border-border/60 bg-white/50 rounded-3xl overflow-hidden hover:-translate-y-1">
+                                <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border border-border/60 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
                                     <CardHeader className="p-6 pb-4">
                                         <div className="flex justify-between items-start mb-2">
                                             <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0 flex items-center gap-1">
@@ -324,7 +324,7 @@ export default function SearchResultsPage() {
                                             )}
                                         </div>
                                     </CardContent>
-                                    <CardFooter className="px-6 pb-6 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
+                                    <CardFooter className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
                                         <div className="flex-1">
                                             <RequestServiceButton 
                                                 oficioId={oficio.id} 
@@ -335,7 +335,7 @@ export default function SearchResultsPage() {
                                             />
                                         </div>
                                         <div className="shrink-0">
-                                            <Button variant="default" asChild className="rounded-full bg-neutral-900 hover:bg-neutral-800 text-white h-10 px-6 font-medium text-sm shadow-sm border border-transparent transition-colors">
+                                            <Button variant="default" asChild className="rounded-full bg-zinc-800 hover:bg-zinc-700 text-white h-10 px-5 font-medium text-sm shadow-sm border border-transparent transition-colors">
                                                 <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                             </Button>
                                         </div>
