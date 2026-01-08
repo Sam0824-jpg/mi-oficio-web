@@ -407,18 +407,18 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                             </div>
                                         </div>
                                         
-                                        <div className="pl-3 pr-28 pb-6 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
+                                        <div className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
                                             <div className="flex-1">
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
                                                     oficioName={oficio.titulo}
                                                     canReceiveRequest={oficio.canReceiveRequest}
                                                     ownerId={oficio.ownerId}
-                                                    className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-9 shadow-sm border border-transparent" 
+                                                    className="w-full rounded-full bg-white hover:bg-gray-100 text-black font-medium text-sm h-10 shadow-sm border border-border/60 hover:border-gray-300 transition-colors" 
                                                 />
                                             </div>
-                                            <div className="flex-1">
-                                                <Button variant="secondary" asChild className="w-full rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-9 font-medium text-sm shadow-sm border border-transparent">
+                                            <div className="shrink-0">
+                                                <Button variant="default" asChild className="rounded-full bg-zinc-800 hover:bg-zinc-700 text-white h-10 px-5 font-medium text-sm shadow-sm border border-transparent transition-colors">
                                                     <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                                 </Button>
                                             </div>
