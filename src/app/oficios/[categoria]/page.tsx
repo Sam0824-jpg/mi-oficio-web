@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Search, MapPin, Star, Filter, ChevronDown, DollarSign, Map as MapIcon, List as ListIcon } from 'lucide-react';
+import { Search, MapPin, Star, Filter, ChevronDown, ChevronUp, DollarSign, Map as MapIcon, List as ListIcon, Briefcase } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { normalizeText } from "@/lib/utils";
@@ -53,6 +53,7 @@ export default function SearchResultsPage() {
     const [isOpen, setIsOpen] = useState(false);
     const [isNear, setIsNear] = useState(false);
     const [showMap, setShowMap] = useState(false);
+    const [showResults, setShowResults] = useState(true); // Control accordion visibility
 
     useEffect(() => {
         // Try to load from storage first
@@ -279,53 +280,70 @@ export default function SearchResultsPage() {
                 </div>
             ) : (
                 // LIST VIEW
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    {results.map((oficio) => (
-                        <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
-                            <CardHeader className="p-6 pb-4">
-                                <div className="flex justify-between items-start mb-2">
-                                    <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0 flex items-center gap-1">
-                                        {oficio.titulo}
-                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 text-blue-500 shrink-0" />}
-                                    </CardTitle>
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
-                                        {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
-                                    </span>
-                                </div>
-                                <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{oficio.descripcion}</p>
-                            </CardHeader>
-                            <CardContent className="p-6 pt-0">
-                                <div className="flex items-center gap-4 text-sm mt-2">
-                                    {(oficio.canReceiveReviews ?? true) && (
-                                        <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
-                                            <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                // LIST VIEW
+                <div className="bg-card rounded-[2rem] border border-border/40 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <button 
+                        onClick={() => setShowResults(!showResults)}
+                        className="w-full flex items-center justify-between p-6 hover:bg-accent/5 transition-colors"
+                    >
+                        <div className="flex items-center gap-3">
+                            <Briefcase className="h-5 w-5 text-primary" />
+                            <h2 className="text-lg font-bold">Oficios / Servicios</h2>
+                            <span className="bg-secondary text-secondary-foreground text-xs font-bold px-2.5 py-1 rounded-full">{results.length}</span>
+                        </div>
+                        {showResults ? <ChevronUp className="h-5 w-5 text-muted-foreground" /> : <ChevronDown className="h-5 w-5 text-muted-foreground" />}
+                    </button>
+                    
+                    {showResults && (
+                        <div className="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {results.map((oficio) => (
+                                <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border border-border/60 bg-white/50 rounded-3xl overflow-hidden hover:-translate-y-1">
+                                    <CardHeader className="p-6 pb-4">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0 flex items-center gap-1">
+                                                {oficio.titulo}
+                                                {oficio.verified && <VerifiedBadge className="h-4 w-4 text-blue-500 shrink-0" />}
+                                            </CardTitle>
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
+                                                {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
+                                            </span>
                                         </div>
-                                    )}
-                                    {oficio.distance !== null && (
-                                        <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium">
-                                            <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
+                                        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{oficio.descripcion}</p>
+                                    </CardHeader>
+                                    <CardContent className="p-6 pt-0">
+                                        <div className="flex items-center gap-4 text-sm mt-2">
+                                            {(oficio.canReceiveReviews ?? true) && (
+                                                <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
+                                                    <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                                </div>
+                                            )}
+                                            {oficio.distance !== null && (
+                                                <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium">
+                                                    <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
-                            </CardContent>
-                            <CardFooter className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
-                                <div className="flex-1">
-                                    <RequestServiceButton 
-                                        oficioId={oficio.id} 
-                                        oficioName={oficio.titulo}
-                                        canReceiveRequest={oficio.canReceiveRequest}
-                                        ownerId={oficio.ownerId}
-                                        className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-10 shadow-sm border border-transparent" 
-                                    />
-                                </div>
-                                <div className="shrink-0">
-                                    <Button variant="secondary" asChild className="rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 px-6 font-medium text-sm shadow-sm border border-transparent">
-                                        <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
-                                    </Button>
-                                </div>
-                            </CardFooter>
-                        </Card>
-                    ))}
+                                    </CardContent>
+                                    <CardFooter className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
+                                        <div className="flex-1">
+                                            <RequestServiceButton 
+                                                oficioId={oficio.id} 
+                                                oficioName={oficio.titulo}
+                                                canReceiveRequest={oficio.canReceiveRequest}
+                                                ownerId={oficio.ownerId}
+                                                className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-10 shadow-sm border border-transparent" 
+                                            />
+                                        </div>
+                                        <div className="shrink-0">
+                                            <Button variant="secondary" asChild className="rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 px-6 font-medium text-sm shadow-sm border border-transparent">
+                                                <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
+                                            </Button>
+                                        </div>
+                                    </CardFooter>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
                 </div>
             )}
             
