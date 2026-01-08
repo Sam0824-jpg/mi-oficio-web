@@ -182,7 +182,7 @@ export default function PublicarEmpleoPage() {
       }
 
       // Success
-      router.push("/profile");
+      router.push("/empleos");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
