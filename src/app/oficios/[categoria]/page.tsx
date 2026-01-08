@@ -71,6 +71,7 @@ export default function SearchResultsPage() {
             const saved = sessionStorage.getItem('userLocation');
             if (saved) {
                 setUserLocation(JSON.parse(saved));
+            }
         } catch (e) {
             console.error("Error reading location from storage", e);
         }
