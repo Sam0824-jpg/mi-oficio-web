@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         // 3. Apply Verification to Target
         await prisma.oficio.update({
             where: { id: targetOficioId },
-            data: { verified: true }
+            data: { verified: true } as any
         });
 
         return NextResponse.json({ success: true });

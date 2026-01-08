@@ -40,13 +40,13 @@ export async function POST(req: Request) {
                     // Update ONLY the specific profile
                     await prisma.oficio.update({
                         where: { id: oficioId },
-                        data: { verified: true }
+                        data: { verified: true } as any
                     });
                 } else {
                     // Fallback (legacy): Update all profiles for this user
                     await prisma.oficio.updateMany({
                         where: { ownerId: userId },
-                        data: { verified: true }
+                        data: { verified: true } as any
                     });
                 }
              }
