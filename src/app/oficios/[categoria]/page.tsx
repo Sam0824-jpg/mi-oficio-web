@@ -324,7 +324,7 @@ export default function SearchResultsPage() {
                                             )}
                                         </div>
                                     </CardContent>
-                                    <CardFooter className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-3 border-t border-border/10 bg-transparent">
+                                    <CardFooter className="px-6 pb-6 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
                                         <div className="flex-1">
                                             <RequestServiceButton 
                                                 oficioId={oficio.id} 
