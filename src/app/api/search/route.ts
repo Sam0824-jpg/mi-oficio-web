@@ -196,15 +196,22 @@ export async function GET(req: Request) {
             // Calculate if user can accept requests (Agenda)
             // Use 'owner' relation, but need to cast or access via 'any' temporarily if type is complex,
             // or better yet, assume 'owner' is present due to include.
+            // Use 'owner' relation, but need to cast or access via 'any' temporarily if type is complex,
+            // or better yet, assume 'owner' is present due to include.
             const owner = (oficio as any).owner;
             let canReceiveRequest = false;
+            let activePlan = 'PROFESSIONAL_FREE';
 
             // Only check plan permissions if owner exists
             if (owner) {
-                let activePlan = 'PROFESSIONAL_FREE';
                 if (owner.subscriptions && owner.subscriptions.length > 0) {
                      const activeSub = owner.subscriptions.find((s: any) => s.status === 'active');
                      if (activeSub) activePlan = activeSub.planType;
+                     
+                     // DEBUG: Log subscription details
+                     console.log(`[SearchAPI] User ${owner.id} (${owner.name}): SubStatus=${activeSub?.status}, Plan=${activeSub?.planType}, ActivePlan=${activePlan}, VerifiedDB=${owner.verified}`);
+                } else {
+                     console.log(`[SearchAPI] User ${owner.id} (${owner.name}): No subscriptions. VerifiedDB=${owner.verified}`);
                 }
                 
                 // Agenda blocked for FREE plans
@@ -221,18 +228,8 @@ export async function GET(req: Request) {
             // Only PROFESSIONAL_FREE is blocked. All others including Mercadito can receive reviews?
             // Checking permissions.ts: PROFESSIONAL_FREE is false. All others true.
             let canReceiveReviews = true;
-            if (owner) {
-                 // Re-using logic or just check activePlan if defined above scope (it was inside if)
-                 // Need to extract activePlan logic to be accessible or repeat it.
-                 // Repeating for safety as scope was inside. 
-                 let activePlan = 'PROFESSIONAL_FREE';
-                 if (owner.subscriptions && owner.subscriptions.length > 0) {
-                      const activeSub = owner.subscriptions.find((s: any) => s.status === 'active');
-                      if (activeSub) activePlan = activeSub.planType;
-                 }
-                 if (activePlan === 'PROFESSIONAL_FREE') {
-                     canReceiveReviews = false;
-                 }
+            if (activePlan === 'PROFESSIONAL_FREE') {
+                 canReceiveReviews = false;
             }
 
             return {
@@ -246,10 +243,10 @@ export async function GET(req: Request) {
                 latitud: oficio.latitud,
                 longitud: oficio.longitud,
                 minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
-                isOpen: calculatedIsOpen, // Use dynamic calculation
-                canReceiveRequest: canReceiveRequest, // NEW FLAG
-                canReceiveReviews: canReceiveReviews, // NEW FLAG
-                verified: owner?.verified ?? false, // Add Verified Status
+                isOpen: calculatedIsOpen, 
+                canReceiveRequest: canReceiveRequest, 
+                canReceiveReviews: canReceiveReviews, 
+                verified: (owner?.verified === true) || (activePlan === 'PROFESSIONAL_PREMIUM'), // Premium = Verified
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {
                     slug: oficio.categories[0].slug,
