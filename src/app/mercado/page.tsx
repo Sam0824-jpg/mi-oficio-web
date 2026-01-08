@@ -685,7 +685,7 @@ export default function MercadoPage() {
                     </div>
                     
                     {/* Carousel Container */}
-                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x">
+                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full" style={{ touchAction: 'pan-x' }}>
                         {recommendedItems.map((item) => (
                             <div 
                                 key={item.id} 

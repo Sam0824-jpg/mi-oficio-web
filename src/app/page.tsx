@@ -194,7 +194,7 @@ export default function Home() {
                         <h2 className="text-sm font-bold text-foreground/70 tracking-wider uppercase">RECOMENDADO PARA TI</h2>
                     </div>
                     
-                    <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full touch-pan-x -mx-4 px-4 md:mx-0 md:px-0">
+                    <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full -mx-4 px-4 md:mx-0 md:px-0" style={{ touchAction: 'pan-x' }}>
                         {recommendedPosts.map((post) => (
                              <Card key={post.id} className="min-w-[280px] max-w-[280px] snap-start border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col h-full rounded-2xl group cursor-pointer" onClick={() => router.push(`/profile/${post.authorId}`)}>
                                   <CardHeader className="p-4 pb-2 flex-row gap-3 items-center space-y-0">
