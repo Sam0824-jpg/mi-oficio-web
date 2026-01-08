@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import dynamic from 'next/dynamic';
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
@@ -35,7 +36,8 @@ interface OficioResult {
     latitud: number | null;
     longitud: number | null;
     canReceiveRequest?: boolean;
-    canReceiveReviews?: boolean; // New flag from API
+    canReceiveReviews?: boolean;
+    verified: boolean;
 }
 
 export default function SearchResultsPage() {
@@ -282,7 +284,10 @@ export default function SearchResultsPage() {
                         <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
                             <CardHeader className="p-6 pb-4">
                                 <div className="flex justify-between items-start mb-2">
-                                    <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0">{oficio.titulo}</CardTitle>
+                                    <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0 flex items-center gap-1">
+                                        {oficio.titulo}
+                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 text-blue-500 shrink-0" />}
+                                    </CardTitle>
                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
                                         {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
                                     </span>

@@ -11,6 +11,7 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicFeed } from "@/components/PublicFeed";
 import dynamic from 'next/dynamic';
@@ -50,6 +51,7 @@ interface OficioProfile {
   longitud: number | null;
   servicioDomicilio: boolean;
   reviewsVisible: boolean;
+  verified: boolean; // Added verified field
   showCatalog?: boolean;
   catalog?: { id: number; name: string; }[];
   reviews: {
@@ -241,8 +243,9 @@ export default function PublicProfilePage() {
 
                     {/* Nombre y Categoría */}
                     <div className="flex flex-col text-left">
-                        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-primary leading-tight line-clamp-2">
+                        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-primary leading-tight line-clamp-2 flex items-center gap-2">
                             {oficio.titulo}
+                            {oficio.verified && <VerifiedBadge className="h-6 w-6 text-blue-500 shrink-0" />}
                         </h1>
                         <p className="text-sm md:text-base text-muted-foreground mt-0.5 line-clamp-1">
                             {oficio.categories.map(c => c.name).join(', ')}
