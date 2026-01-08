@@ -54,7 +54,7 @@ export function RequestServiceButton({
                 className={cn("w-full rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg transition-all hover:scale-105 active:scale-95 gap-2", className)}
             >
                 <MessageCircle className="h-5 w-5" />
-                Enviar Mensaje
+                Mensaje
             </Button>
         );
     }
