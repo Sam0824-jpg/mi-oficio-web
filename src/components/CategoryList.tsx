@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/accordion";
 import dynamic from 'next/dynamic';
 import { Button } from "./ui/button";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
   ssr: false,
@@ -51,6 +52,7 @@ interface OficioResult {
   isOpen: boolean;
   canReceiveRequest?: boolean;
   canReceiveReviews?: boolean;
+  verified: boolean;
 }
 
 interface CategoryListProps {
@@ -386,7 +388,12 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                     <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1 flex flex-col h-full">
                                         <div className="p-6 pb-4 flex-1">
                                             <div className="flex justify-between items-start mb-2">
-                                                <h3 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0">{oficio.titulo}</h3>
+                                                <div className="flex-1 min-w-0 pr-2">
+                                                    <div className="flex items-center gap-1.5 mb-1">
+                                                        <h3 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
+                                                        {oficio.verified && <VerifiedBadge className="h-5 w-5" />}
+                                                    </div>
+                                                </div>
                                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
                                                     {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
                                                 </span>

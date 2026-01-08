@@ -249,6 +249,7 @@ export async function GET(req: Request) {
                 isOpen: calculatedIsOpen, // Use dynamic calculation
                 canReceiveRequest: canReceiveRequest, // NEW FLAG
                 canReceiveReviews: canReceiveReviews, // NEW FLAG
+                verified: owner?.verified ?? false, // Add Verified Status
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {
                     slug: oficio.categories[0].slug,
