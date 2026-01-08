@@ -31,6 +31,7 @@ export async function GET(req: Request) {
         author: {
           select: {
             name: true,
+            subscriptions: true, // Fetch subscriptions for Time Boost
             oficios: {
               select: {
                 titulo: true
@@ -44,12 +45,36 @@ export async function GET(req: Request) {
             select: { userId: true }
         }
       },
-      orderBy: {
-        createdAt: 'desc'
-      }
+      // Remove DB sorting to do it in memory
     });
 
-    return NextResponse.json(posts);
+    // --- TIME BOOST LOGIC (PREMIUM PRIORITY) ---
+    const boostedPosts = posts.map(post => {
+        let boostMs = 0;
+        
+        // Check Author's Plan
+        // @ts-ignore
+        const subs = post.author.subscriptions || [];
+        const activeSub = subs.find((s: any) => s.status === 'active');
+        const plan = activeSub ? activeSub.planType : 'PROFESSIONAL_FREE';
+
+        if (plan === 'PROFESSIONAL_PREMIUM') boostMs = 12 * 60 * 60 * 1000; // +12 Hours
+        else if (plan === 'PROFESSIONAL_BASIC') boostMs = 4 * 60 * 60 * 1000; // +4 Hours
+
+        return {
+            ...post,
+            boostedDate: new Date(post.createdAt).getTime() + boostMs
+        };
+    });
+
+    // Sort Descending by Boosted Date
+    boostedPosts.sort((a, b) => b.boostedDate - a.boostedDate);
+
+    // Remove temp field before sending? Or just send it (client ignores it)
+    // Cleaner to just return the posts structure.
+    
+    return NextResponse.json(boostedPosts);
+
   } catch (error) {
     console.error("Error fetching posts:", error);
     return NextResponse.json({ error: "Error fetching posts" }, { status: 500 });

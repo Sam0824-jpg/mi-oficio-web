@@ -35,7 +35,8 @@ export async function GET(req: Request) {
                     id: true,
                     name: true,
                     email: true,
-                    image: true
+                    image: true,
+                    subscriptions: true // Fetch subs
                 }
             }
           }
@@ -45,13 +46,36 @@ export async function GET(req: Request) {
             select: { userId: true }
         }
       },
-      orderBy: {
-        // We don't have createdAt on CatalogItem, so sort by ID desc as proxy for now
-        id: 'desc'
-      }
+      // Remove DB sorting
     });
 
-    return NextResponse.json(items);
+    // --- ID BOOST LOGIC (PREMIUM PRIORITY) ---
+    // Since we lack 'createdAt' on CatalogItem, we use ID as proxy for time.
+    // PREMIUM: +50 ID Boost (Stay on top for ~50 new items)
+    // BASIC: +15 ID Boost
+    const boostedItems = items.map(item => {
+        let boost = 0;
+        
+        // Check Owner's Plan
+        // @ts-ignore
+        const subs = item.oficio.owner.subscriptions || [];
+        const activeSub = subs.find((s: any) => s.status === 'active');
+        const plan = activeSub ? activeSub.planType : 'PROFESSIONAL_FREE';
+
+        // Check for Mercadito Plans OR Professional Plans
+        if (plan === 'PROFESSIONAL_PREMIUM' || plan === 'MERCADITO_PREMIUM') boost = 50;
+        else if (plan === 'PROFESSIONAL_BASIC' || plan === 'MERCADITO_BASIC') boost = 15;
+
+        return {
+            ...item,
+            boostedScore: item.id + boost
+        };
+    });
+
+    // Sort by Boosted Score Descending
+    boostedItems.sort((a, b) => b.boostedScore - a.boostedScore);
+
+    return NextResponse.json(boostedItems);
   } catch (error) {
     console.error("Error fetching market items:", error);
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
