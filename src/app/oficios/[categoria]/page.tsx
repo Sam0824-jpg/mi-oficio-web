@@ -48,6 +48,7 @@ export default function SearchResultsPage() {
     const [loading, setLoading] = useState(false);
     const [sort, setSort] = useState('none');
     const [query, setQuery] = useState('');
+    const [debouncedQuery, setDebouncedQuery] = useState('');
     const [showDropdown, setShowDropdown] = useState(false);
     const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -55,13 +56,21 @@ export default function SearchResultsPage() {
     const [showMap, setShowMap] = useState(false);
     const [showResults, setShowResults] = useState(true); // Control accordion visibility
 
+    // Debounce query
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedQuery(query);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [query]);
+
     useEffect(() => {
         // Try to load from storage first
         try {
             const saved = sessionStorage.getItem('userLocation');
             if (saved) {
                 setUserLocation(JSON.parse(saved));
-            }
         } catch (e) {
             console.error("Error reading location from storage", e);
         }
@@ -92,7 +101,8 @@ export default function SearchResultsPage() {
         
         let url = `/api/search?category=${categorySlug}&sort=${sort}`;
         
-        if (query) url += `&query=${query}`;
+        // Use debouncedQuery for fetching
+        if (debouncedQuery) url += `&query=${debouncedQuery}`;
         if (userLocation) url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
         if (isOpen) url += `&open=true`;
         if (isNear) url += `&maxDistance=10`; // 10km radius for "Near me"
@@ -112,7 +122,7 @@ export default function SearchResultsPage() {
         } finally {
             setLoading(false);
         }
-    }, [categorySlug, sort, query, userLocation, isOpen, isNear]);
+    }, [categorySlug, sort, debouncedQuery, userLocation, isOpen, isNear]);
 
     useEffect(() => {
         fetchResults();
@@ -182,32 +192,47 @@ export default function SearchResultsPage() {
                                 setShowDropdown(true);
                             }}
                             onFocus={() => setShowDropdown(true)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') { setShowDropdown(false); fetchResults(); } }}
+                            onKeyDown={(e) => { 
+                                if (e.key === 'Enter') { 
+                                    setDebouncedQuery(query); // Force update immediately
+                                    setShowDropdown(false); 
+                                } 
+                            }}
                             className="pl-12 h-14 bg-secondary/40 border border-border text-lg rounded-full shadow-sm hover:border-primary/50 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-muted-foreground/60 w-full transition-all"
                         />
                         
                         {/* Live Search Dropdown */}
                         {showDropdown && query && (
                             <div className="absolute z-20 w-full mt-2 bg-card rounded-2xl shadow-xl border border-border/40 max-h-60 overflow-y-auto left-0 top-full">
-                                {results
-                                    .filter(r => normalizeText(r.titulo).includes(normalizeText(query)))
-                                    .map((r) => (
-                                        <button
-                                            key={r.id}
-                                            className="w-full text-left px-5 py-3.5 hover:bg-accent/5 transition-colors flex items-center gap-3 border-b border-border/20 last:border-0"
-                                            onClick={() => {
-                                                setQuery(r.titulo);
-                                                setShowDropdown(false);
-                                            }}
-                                        >
-                                            <Search className="h-4 w-4 text-muted-foreground" />
-                                            {r.titulo}
-                                        </button>
-                                    ))}
-                                {results.filter(r => normalizeText(r.titulo).includes(normalizeText(query))).length === 0 && (
-                                    <div className="p-5 text-center text-muted-foreground text-sm">
-                                        No se encontraron coincidencias
+                                {loading ? (
+                                    <div className="p-5 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
+                                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+                                        Buscando...
                                     </div>
+                                ) : (
+                                    <>
+                                        {results
+                                            .filter(r => normalizeText(r.titulo).includes(normalizeText(query)))
+                                            .map((r) => (
+                                                <button
+                                                    key={r.id}
+                                                    className="w-full text-left px-5 py-3.5 hover:bg-accent/5 transition-colors flex items-center gap-3 border-b border-border/20 last:border-0"
+                                                    onClick={() => {
+                                                        setQuery(r.titulo);
+                                                        setDebouncedQuery(r.titulo); // Update logic
+                                                        setShowDropdown(false);
+                                                    }}
+                                                >
+                                                    <Search className="h-4 w-4 text-muted-foreground" />
+                                                    {r.titulo}
+                                                </button>
+                                            ))}
+                                        {results.filter(r => normalizeText(r.titulo).includes(normalizeText(query))).length === 0 && (
+                                            <div className="p-5 text-center text-muted-foreground text-sm">
+                                                No se encontraron coincidencias
+                                            </div>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         )}
