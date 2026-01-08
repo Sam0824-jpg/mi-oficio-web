@@ -331,11 +331,11 @@ export default function SearchResultsPage() {
                                                 oficioName={oficio.titulo}
                                                 canReceiveRequest={oficio.canReceiveRequest}
                                                 ownerId={oficio.ownerId}
-                                                className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-10 shadow-sm border border-transparent" 
+                                                className="w-full rounded-full bg-white hover:bg-gray-50 text-foreground font-medium text-sm h-10 shadow-sm border border-border/60 hover:border-border" 
                                             />
                                         </div>
                                         <div className="shrink-0">
-                                            <Button variant="secondary" asChild className="rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-10 px-6 font-medium text-sm shadow-sm border border-transparent">
+                                            <Button variant="default" asChild className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground h-10 px-6 font-medium text-sm shadow-sm border border-transparent">
                                                 <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
                                             </Button>
                                         </div>
