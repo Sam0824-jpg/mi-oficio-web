@@ -33,6 +33,9 @@ export async function POST() {
         // Call Veriff API
         const veriffUrl = "https://stationapi.veriff.com/v1/sessions";
         const apiKey = process.env.VERIFF_API_KEY;
+        if (!apiKey) {
+            throw new Error("Veriff API Key is missing");
+        }
 
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
         // Veriff requires HTTPS for callbacks. If on localhost (http), use a placeholder to allow session creation.
