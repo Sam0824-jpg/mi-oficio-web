@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck } from "lucide-react";
 import Link from "next/link";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { cn, optimizeImage } from "@/lib/utils";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
@@ -399,7 +400,7 @@ export default function ProfilePage() {
                                 <div onClick={(e) => e.stopPropagation()} className="flex items-center">
                                     {oficio.verified && (
                                         <div title="Perfil Verificado">
-                                            <BadgeCheck className="w-6 h-6 text-blue-500 fill-blue-100" />
+                                            <VerifiedBadge className="w-4 h-4 text-blue-500" />
                                         </div>
                                     )}
                                 </div>
@@ -418,6 +419,7 @@ export default function ProfilePage() {
                                     canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
                                     canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
                                     galleryLimit={user ? getSubscriptionFeatures(getUserActivePlan(user)).galleryLimit : 0}
+                                    otherVerifiedProfiles={oficios.filter(o => o.verified && o.id !== oficio.id).map(o => ({ id: o.id, titulo: o.titulo }))}
                                 />
                             </div>
                         </AccordionContent>

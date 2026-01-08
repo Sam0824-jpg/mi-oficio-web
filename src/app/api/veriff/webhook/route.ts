@@ -26,15 +26,29 @@ export async function POST(req: Request) {
         const { verification } = body;
         
         if (verification && verification.status === "approved") {
-             const userId = verification.vendorData; 
-             console.log(`[VERIFF] User ${userId} APPROVED.`);
+             const vendorData = verification.vendorData || "";
+             const [userIdStr, oficioIdStr] = vendorData.split(':');
+             const userId = userIdStr ? parseInt(userIdStr) : null;
+             const oficioId = oficioIdStr ? parseInt(oficioIdStr) : null;
+
+             console.log(`[VERIFF] Approved for User ${userId}, Oficio ${oficioId}`);
 
              if (userId) {
                 const prisma = getPrisma();
-                 await prisma.oficio.updateMany({
-                     where: { ownerId: parseInt(userId) },
-                     data: { verified: true }
-                 });
+                
+                if (oficioId) {
+                    // Update ONLY the specific profile
+                    await prisma.oficio.update({
+                        where: { id: oficioId },
+                        data: { verified: true }
+                    });
+                } else {
+                    // Fallback (legacy): Update all profiles for this user
+                    await prisma.oficio.updateMany({
+                        where: { ownerId: userId },
+                        data: { verified: true }
+                    });
+                }
              }
         } else {
             console.log(`[VERIFF] Decision: ${verification?.status}`);

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
 
-export async function POST() {
+export async function POST(req: Request) {
     try {
         const session = await auth();
         if (!session?.user?.email) {
@@ -30,6 +30,9 @@ export async function POST() {
             }, { status: 403 });
         }
 
+        const body = await req.json().catch(() => ({}));
+        const { oficioId } = body;
+
         // Call Veriff API
         const veriffUrl = "https://stationapi.veriff.com/v1/sessions";
         const apiKey = process.env.VERIFF_API_KEY;
@@ -44,6 +47,10 @@ export async function POST() {
             ? "https://example.com/api/veriff/webhook" 
             : `${appUrl}/api/veriff/webhook`;
 
+        // Store both UserID and OficioID in vendorData to know WHICH profile to verify
+        // Format: "userId:oficioId"
+        const vendorDataString = oficioId ? `${user.id}:${oficioId}` : user.id.toString();
+
         const veriffRes = await fetch(veriffUrl, {
             method: "POST",
             headers: {
@@ -57,7 +64,7 @@ export async function POST() {
                         firstName: user.name ? user.name.split(' ')[0] : 'Usuario', 
                         lastName: user.name && user.name.includes(' ') ? user.name.split(' ').slice(1).join(' ') : 'Oficio' 
                     },
-                    vendorData: user.id.toString() 
+                    vendorData: vendorDataString
                 }
             })
         });

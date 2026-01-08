@@ -12,12 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
 import dynamic from 'next/dynamic';
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
   ssr: false,
@@ -78,10 +79,11 @@ interface OficioDashboardProps {
     canHaveGallery?: boolean;
     canVerifyProfile?: boolean;
     galleryLimit?: number;
+    otherVerifiedProfiles?: { id: number; titulo: string }[];
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10 }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10, otherVerifiedProfiles = [] }: OficioDashboardProps) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
@@ -96,6 +98,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     // Payment Methods Editing State
     const [isEditingPayments, setIsEditingPayments] = useState(false);
     const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
+
+    // Verification Logic Steps
+    const [isVerificationDialogOpen, setIsVerificationDialogOpen] = useState(false);
+    const [reusingVerification, setReusingVerification] = useState(false);
 
     useEffect(() => {
         setEditDescription(oficio.descripcion);
@@ -297,8 +303,95 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
         }
     };
 
+    // ... (existing handlers)
+
+    const handleStartVeriff = async () => {
+        setSaving(true);
+        try {
+            const res = await fetch("/api/veriff/session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ oficioId: oficio.id }) 
+            });
+            const data = await res.json();
+            if (res.ok && data.url) {
+                window.location.href = data.url;
+            } else {
+                alert(data.error || "Error al iniciar verificación con Veriff.");
+                setSaving(false);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+            setSaving(false);
+        }
+    };
+
+    const handleReuseVerification = async () => {
+        setReusingVerification(true);
+        try {
+             // We can use a new endpoint or piggyback on something else. 
+             // Let's create a specific one for clarity: /api/veriff/reuse
+             const res = await fetch("/api/veriff/reuse", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ targetOficioId: oficio.id })
+             });
+             
+             if (res.ok) {
+                 // Success! Force reload or update local state
+                 window.location.reload(); 
+             } else {
+                 const data = await res.json();
+                 alert(data.error || "Error al reutilizar verificación.");
+                 setReusingVerification(false);
+             }
+        } catch (error) {
+            console.error(error);
+            alert("Error de conexión");
+            setReusingVerification(false);
+        }
+    };
+
     return (
         <div className="space-y-8">
+            {/* Dialog for Reusing Verification */}
+            <Dialog open={isVerificationDialogOpen} onOpenChange={setIsVerificationDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Verificar Negocio</DialogTitle>
+                        <DialogDescription>
+                            Ya tienes perfiles verificados. ¿Te gustaría usar tu información de identidad ya validada para este negocio, o quieres realizar una nueva verificación?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col gap-4 py-4">
+                         <div className="p-4 bg-muted rounded-lg border">
+                             <h4 className="font-medium mb-2 text-sm">Perfiles ya verificados:</h4>
+                             <ul className="list-disc list-inside text-sm text-muted-foreground">
+                                 {otherVerifiedProfiles.map(p => (
+                                     <li key={p.id}>{p.titulo}</li>
+                                 ))}
+                             </ul>
+                             <p className="text-xs text-blue-600 mt-2">
+                                 Reutilizar tu validación no tiene costo adicional e es inmediato.
+                             </p>
+                         </div>
+                    </div>
+                    <div className="flex justify-end gap-3">
+                        <Button variant="outline" onClick={() => {
+                            setIsVerificationDialogOpen(false);
+                            handleStartVeriff();
+                        }}>
+                             Nueva Verificación
+                        </Button>
+                        <Button onClick={handleReuseVerification} disabled={reusingVerification}>
+                            {reusingVerification ? <Loader2 className="h-4 w-4 animate-spin mr-2"/> : <Check className="h-4 w-4 mr-2"/>}
+                            Usar información existente
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
             <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
                  {/* ... existing card content ... */}
                  {/* ... Keep all existing Card content as is ... */}
