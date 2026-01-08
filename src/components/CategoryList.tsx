@@ -49,6 +49,8 @@ interface OficioResult {
     price: number;
   }[];
   isOpen: boolean;
+  canReceiveRequest?: boolean;
+  canReceiveReviews?: boolean;
 }
 
 interface CategoryListProps {
@@ -392,9 +394,11 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                             <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-3">{oficio.descripcion}</p>
 
                                             <div className="flex items-center gap-4 text-sm mt-auto">
-                                                <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
-                                                    <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
-                                                </div>
+                                                {oficio.canReceiveReviews !== false && (
+                                                    <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
+                                                        <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                                                    </div>
+                                                )}
                                                 {oficio.distance !== null && oficio.distance !== undefined && (
                                                     <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium border border-border/50">
                                                         <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
@@ -408,6 +412,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
                                                     oficioName={oficio.titulo}
+                                                    canReceiveRequest={oficio.canReceiveRequest}
+                                                    ownerId={oficio.ownerId}
                                                     className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm h-9 shadow-sm border border-transparent" 
                                                 />
                                             </div>
