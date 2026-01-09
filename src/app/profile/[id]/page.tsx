@@ -486,7 +486,7 @@ export default function PublicProfilePage() {
                             </div>
                             <div>
                                 <p className="font-medium text-foreground">Servicio a Domicilio Disponible</p>
-                                <p className="text-sm text-muted-foreground">Este profesional puede acudir a tu ubicación.</p>
+
                             </div>
                          </>
                      ) : (
