@@ -66,6 +66,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 3,
     canCreatePosts: true,
+    maxPostsPerWeek: 10,
     canVerifyProfile: true,
   },
   [SubscriptionPlans.MERCADITO_FREE]: {
