@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NotificationPreferencesDialog } from "./NotificationPreferencesDialog";
 
 interface ServiceRequest {
     id: number;
@@ -39,6 +40,30 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const [isProposalDialogOpen, setIsProposalDialogOpen] = useState(false);
 
     const [error, setError] = useState("");
+
+    // Notification Dialog State
+    const [pendingScheduleDate, setPendingScheduleDate] = useState<string | null>(null);
+    const [pendingRequestId, setPendingRequestId] = useState<number | null>(null);
+    const [isNotificationDialogOpen, setIsNotificationDialogOpen] = useState(false);
+
+    const handleInitialConfirm = (requestId: number, dateStr: string) => {
+        setPendingRequestId(requestId);
+        setPendingScheduleDate(dateStr);
+        setIsNotificationDialogOpen(true);
+    };
+
+    const handleFinalConfirm = async (preferences: string) => {
+        if (!pendingRequestId || !pendingScheduleDate) return;
+        
+        await handleStatusUpdate(pendingRequestId, 'SCHEDULED', { 
+            scheduledDate: pendingScheduleDate,
+            notificationPreferences: preferences 
+        });
+        
+        setIsNotificationDialogOpen(false);
+        setPendingRequestId(null);
+        setPendingScheduleDate(null);
+    };
 
     const fetchRequests = async () => {
         setLoading(true);
@@ -284,7 +309,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                                 
                                                 <Button 
                                                     className="h-8 px-4 w-auto rounded-full bg-blue-600 text-white hover:bg-blue-700 font-medium text-xs shadow-sm hover:scale-105 transition-all"
-                                                    onClick={() => handleStatusUpdate(req.id, 'SCHEDULED', { scheduledDate: dateStr })}
+                                                    onClick={() => handleInitialConfirm(req.id, dateStr)}
                                                     disabled={updating === req.id}
                                                 >
                                                     {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3 w-3 mr-2" />}
@@ -393,7 +418,15 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+
+                <NotificationPreferencesDialog 
+                    open={isNotificationDialogOpen} 
+                    onOpenChange={setIsNotificationDialogOpen}
+                    onConfirm={handleFinalConfirm}
+                    isLoading={updating === pendingRequestId}
+                />
             </CardContent>
         </Card>
     );
 }
+

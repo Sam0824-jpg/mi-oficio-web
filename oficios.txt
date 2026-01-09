@@ -13,8 +13,8 @@ Entretenimiento
 •	Cine
 •	Parque de diversiones
 •	Centro de diversiones
-Fotografia, video y edición
-•	Fotografia
+Fotografía, video y edición
+•	Fotografía
 •	Videografo
 •	Edición de videos
 •	Edición de imágenes
@@ -38,6 +38,9 @@ Materiales y acabados
 •	Maderería
 •	Pinturas
 •	Impermeabilizantes
+•	Perfiles
+•	Aceros
+•	Tornillería
 Construcción
 •	Albañil
 •	Yesero
@@ -45,6 +48,7 @@ Construcción
 •	Maestro de obra
 •	Arquitecto
 •	Operador de maquinaria pesada
+•	Topógrafo
 Instalaciones, mantenimientos y reparaciones
 •	Electricista
 •	Plomero
@@ -55,7 +59,7 @@ Instalaciones, mantenimientos y reparaciones
 •	Soldador
 •	Instalador de aire acondicionado
 •	Instalador de ventanas y puertas
-•	Instalador de canceleria/aluminio
+•	Instalador de cancelería / aluminio
 •	Instalador de paneles solares
 •	Techador
 •	Jardinero / Podador
@@ -73,7 +77,9 @@ Vehículos, materiales y piezas
 •	Eléctrico automotriz
 •	Vulcanizador / Llantero
 •	Tapicero automotriz
-•	Lavado de autos 
+•	Lavado de autos
+•	Alarmas vehiculares
+•	Instalación de sonidos 
 •	Soldador automotriz
 •	Hojalatero
 •	Yonke / Deshuesadero
@@ -81,6 +87,8 @@ Vehículos, materiales y piezas
 •	Alineación y balanceo
 •	Mofles
 •	Refaccionaria
+•	Lubricantes
+•	Aceites
 Telas, confección y bordado
 •	Bordado textil
 •	Serigrafia textil
@@ -101,6 +109,11 @@ Servicios al hogar y limpieza general
 •	Limpieza de fosas sépticas 
 •	Sanitización y desinfección
 •	Limpieza de vidrios
+•	Venta de productos de limpieza
+Regalos, artículos festivos y escolares
+•	Papelería
+•	Tienda de regalos
+•	Piratería
 Mascotas
 •	Veterinaria
 •	Entrenador de mascotas
@@ -121,8 +134,8 @@ Servicios profesionales
 •	Asesor financiero
 •	Cable
 •	Internet
-Tecnología, digital y reparaciones
-•	Reparación de linea blanca/Electrodomésticos
+Tecnología, digital y reparaciones electrónicas
+•	Reparación de linea blanca / Electrodomésticos
 •	Técnico en informática
 •	Reparación de computadoras
 •	Diseñador gráfico
@@ -130,6 +143,7 @@ Tecnología, digital y reparaciones
 •	Reparación de celulares
 •	Accesorios para celulares
 •	Impresiones 3D
+•	Activaciones
 Artesanales, manuales y joyería
 •	Ceramista
 •	Joyería
@@ -146,6 +160,8 @@ Compra y venta
 •	Compra de papel
 •	Compra de fierro
 •	Compra de carton
+•	Compra de cobre 
+•	Compra de aluminio
 •	Casa de empeño
 •	Fierro viejo / Chatarrero
 Comida y bebida
@@ -170,18 +186,18 @@ Comida y bebida
 •	Lonchería
 •	Quesería
 •	Purificadora
+•	Cenaduría
 •	Suplementos
 •	Energéticos
 •	Jugos y licuados
-•	Paletería 
+•	Peletería 
 •	Mariscos
 •	Frutería
 •	Fonda
+•	Otros (hamburguesas, tortas, gorditas, etc.)
 Comercio general
 •	Tienda de abarrotes
-•	Tienda de regalos
 •	Mueblería
-•	Papelería
 •	Ciber
 •	Tienda de musica
 •	Super
@@ -210,7 +226,7 @@ Rurales o tradicionales
 •	Agricultor
 •	Ganadero
 •	Apicultor
-•	Forrajearía
+•	Forrajería
 Salud
 •	Medico General
 •	Enfermería
@@ -236,6 +252,7 @@ Salud
 •	Centro de Rehabilitación
 •	Ortopedia 
 •	Laboratorio / Análisis clínicos
+•	Ortopédicos / Equipo Médico
 Educación y enseñanza
 •	Kinder
 •	Escuela
@@ -263,8 +280,9 @@ Eventos y decoraciones
 •	Renta de inflables / brincolines
 •	Renta de rocolas
 •	Payaso
+•	Decoraciones
 Belleza y cuidado personal
-•	Cosmeticos
+•	Cosméticos
 •	Cuidado de la piel
 •	Gimnasio 
 •	Entrenador personal
@@ -296,6 +314,8 @@ Trámites y servicios públicos
 •	Gestor vehicular
 •	Notaría publica 
 •	Corredor publico
+Entretenimiento
+•	Cine
 Funerarios
 •	Funeraria
 •	Venta de féretros

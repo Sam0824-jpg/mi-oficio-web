@@ -83,6 +83,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const updateData: any = { status };
         if (proposedDates) updateData.proposedDates = proposedDates;
         if (scheduledDate) updateData.scheduledDate = new Date(scheduledDate);
+        if (body.notificationPreferences) updateData.notificationPreferences = body.notificationPreferences;
 
         const updatedRequest = await prisma.serviceRequest.update({
             where: { id: requestId },
