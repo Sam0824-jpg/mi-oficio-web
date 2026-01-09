@@ -298,7 +298,9 @@ export default function EditProfilePage() {
 
                         {/* Categorías */}
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Categorías (Máx 3)</label>
+                            <label className="text-sm font-medium">
+                                Categorías ({maxCategories >= 999 ? "Ilimitadas" : `Máx ${maxCategories}`})
+                            </label>
                             
                             {/* Search Input */}
                             <Input 
