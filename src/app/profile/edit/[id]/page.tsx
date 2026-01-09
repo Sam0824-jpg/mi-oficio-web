@@ -14,6 +14,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
+import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 
@@ -35,7 +36,8 @@ export default function EditProfilePage() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
-    const [showMapModal, setShowMapModal] = useState(false);
+    // Add userPlan state
+    const [userPlan, setUserPlan] = useState<string | null>(null);
 
     const [oficioData, setOficioData] = useState({
         categorySlugs: [] as string[],
@@ -111,6 +113,14 @@ export default function EditProfilePage() {
                     groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
 
                     setAvailableGroups(groups);
+                }
+
+                // Fetch user info for plan
+                const userRes = await fetch("/api/users/me");
+                const userData = await userRes.json();
+                
+                if (userData.user?.subscriptions?.[0]?.planType) {
+                    setUserPlan(userData.user.subscriptions[0].planType);
                 }
 
                 // Fetch oficio data
@@ -224,14 +234,18 @@ export default function EditProfilePage() {
         }
     };
 
+    // Get feature plan with defaults
+    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as keyof typeof SUBSCRIPTION_FEATURES] : SUBSCRIPTION_FEATURES['PROFESSIONAL_FREE'];
+    const maxCategories = featurePlan.maxCategories || 3;
+
     const toggleCategory = (slug: string) => {
         setOficioData(prev => {
             const current = prev.categorySlugs;
             if (current.includes(slug)) {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
-                if (current.length >= 3) {
-                    alert("Máximo 3 categorías");
+                if (current.length >= maxCategories) {
+                    alert(`Máximo ${maxCategories} categorías`);
                     return prev;
                 }
                 return { ...prev, categorySlugs: [...current, slug] };

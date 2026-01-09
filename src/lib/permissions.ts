@@ -64,7 +64,7 @@ export const SUBSCRIPTION_FEATURES = {
     mercaditoEnabled: true,
     maxProducts: 999,
     canUseChat: true,
-    maxCategories: 3,
+    maxCategories: 10,
     canCreatePosts: true,
     maxPostsPerWeek: 10,
     canVerifyProfile: true,
