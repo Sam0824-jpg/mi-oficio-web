@@ -172,7 +172,7 @@ export default function PublicProfilePage() {
         </Button>
 
         {/* BOTÓN DE MENSAJE */}
-        {user && user.role === 'OWNER' && (
+        {user && user.role === 'OWNER' && session?.user && (session.user as any).id !== user.id && (
             <div className="flex items-center gap-2">
                 <Button 
                     onClick={async () => {
