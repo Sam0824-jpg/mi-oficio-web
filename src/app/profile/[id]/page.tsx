@@ -182,7 +182,10 @@ export default function PublicProfilePage() {
                                 headers: {
                                     "Content-Type": "application/json",
                                 },
-                                body: JSON.stringify({ targetUserId: user.id })
+                                body: JSON.stringify({ 
+                                    targetUserId: user.id,
+                                    oficioId: oficio?.id 
+                                })
                             });
                             
                             if (res.ok) {
