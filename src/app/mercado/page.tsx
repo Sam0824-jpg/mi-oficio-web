@@ -739,7 +739,7 @@ export default function MercadoPage() {
                                             Para publicar artículos, necesitas un perfil profesional con la categoría "Mi Mercadito" o "Mercado".
                                         </p>
                                         <div className="pt-2">
-                                            <Button onClick={() => router.push('/profile/complete')} className="bg-primary text-white">
+                                            <Button onClick={() => router.push('/profile/complete')} className="w-full rounded-full">
                                                 Crear Perfil de Venta
                                             </Button>
                                         </div>
