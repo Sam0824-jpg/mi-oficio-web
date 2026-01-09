@@ -213,18 +213,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                         </div>
                                     )}
 
-                                    {/* Footer Actions */}
-                                     <div className="px-4 py-3 border-t mt-3 flex justify-between items-center text-muted-foreground">
-                                         <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
-                                             <Heart className="h-4 w-4" /> Me gusta
-                                         </Button>
-                                         <Button variant="ghost" size="sm" className="gap-2 text-xs">
-                                             <MessageSquare className="h-4 w-4" /> Comentar
-                                         </Button>
-                                         <Button variant="ghost" size="sm" className="gap-2 text-xs">
-                                             <Share2 className="h-4 w-4" /> Compartir
-                                         </Button>
-                                    </div>
+
                                 </CardContent>
                             </Card>
                         ))}
