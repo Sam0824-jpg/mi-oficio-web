@@ -80,8 +80,9 @@ export async function GET(req: Request) {
         let displayName = otherUser.name;
         let displayImage = otherUser.image;
 
-        // If conversation is linked to a specific Oficio, use that branding
-        if (conv.oficio) {
+        // If conversation is linked to a specific Oficio AND otherUser is OWNER, use business branding
+        // If otherUser is CLIENT, always keep personal info
+        if (conv.oficio && otherUser.role === 'OWNER') {
             displayName = conv.oficio.titulo;
             displayImage = conv.oficio.logo || otherUser.image;
         }
