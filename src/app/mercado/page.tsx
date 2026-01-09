@@ -19,6 +19,7 @@ import { AccountSelector } from "@/components/AccountSelector";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { BusinessMap } from "@/components/BusinessMap";
+import { SubscriptionPlans } from "@/lib/permissions";
 
 // Initial items (empty, fetched from API)
 interface MarketItem {
@@ -64,8 +65,10 @@ export default function MercadoPage() {
     // Publish State
     const [publishOpen, setPublishOpen] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
+
     const [canPublish, setCanPublish] = useState(false);
     const [oficioList, setOficioList] = useState<any[]>([]);
+    const [currentUserPlan, setCurrentUserPlan] = useState<string | null>(null);
 
     // Form State
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -198,6 +201,15 @@ export default function MercadoPage() {
             const res = await fetch("/api/users/me"); // Get detailed profile
             if (res.ok) {
                 const data = await res.json();
+                
+                // Check Plan
+                if (data.user && data.user.subscriptions) {
+                    const activeSub = data.user.subscriptions.find((s: any) => s.status === 'active' || s.status === 'trialing');
+                    setCurrentUserPlan(activeSub ? activeSub.planType : SubscriptionPlans.PROFESSIONAL_FREE);
+                } else {
+                    setCurrentUserPlan(SubscriptionPlans.PROFESSIONAL_FREE);
+                }
+
                 if (data.oficios && data.oficios.length > 0) {
                     setOficioList(data.oficios);
                     setCanPublish(true);
@@ -739,8 +751,19 @@ export default function MercadoPage() {
                                             Para publicar artículos, necesitas un perfil profesional con la categoría "Mi Mercadito" o "Mercado".
                                         </p>
                                         <div className="pt-2">
-                                            <Button onClick={() => router.push('/profile/complete')} className="w-full rounded-full">
-                                                Crear Perfil de Venta
+                                            <Button 
+                                                onClick={() => {
+                                                    const restricted = [SubscriptionPlans.PROFESSIONAL_FREE, SubscriptionPlans.PROFESSIONAL_BASIC];
+                                                    // @ts-ignore
+                                                    if (currentUserPlan && restricted.includes(currentUserPlan)) {
+                                                        alert("Debes mejorar tu plan para crear una cuenta de Mi Mercadito.");
+                                                        return;
+                                                    }
+                                                    router.push('/profile/complete');
+                                                }} 
+                                                className="w-full rounded-full"
+                                            >
+                                                Crear Perfil de Mi Mercadito
                                             </Button>
                                         </div>
                                     </div>
