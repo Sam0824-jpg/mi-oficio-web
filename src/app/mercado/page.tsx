@@ -490,7 +490,7 @@ export default function MercadoPage() {
         <div className="container mx-auto p-4 md:p-8 min-h-screen">
              {/* Image Viewer Dialog */}
             <Dialog open={!!selectedImage} onOpenChange={(open) => !open && setSelectedImage(null)}>
-                <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/90 border-none justify-center items-center flex sm:max-w-[90vw] sm:max-h-[90vh]">
+                <DialogContent showCloseButton={false} className="max-w-4xl p-0 overflow-hidden bg-black/90 border-none justify-center items-center flex sm:max-w-[90vw] sm:max-h-[90vh]">
                     <div className="relative w-full h-full flex items-center justify-center p-4">
                          {selectedImage && (
                              <img 
@@ -510,7 +510,7 @@ export default function MercadoPage() {
             </Dialog>
 
             <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
-                <DialogContent className="sm:max-w-[340px] p-0 overflow-hidden bg-card border-none rounded-2xl shadow-2xl">
+                <DialogContent showCloseButton={false} className="sm:max-w-[340px] p-0 overflow-hidden bg-card border-none rounded-2xl shadow-2xl">
                     {selectedItem && (
                         <div className="flex flex-col">
                             <div 
