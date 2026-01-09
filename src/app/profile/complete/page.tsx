@@ -471,9 +471,10 @@ export default function CompleteProfilePage() {
                             </div>
                         </div>
 
-                        {/* Categorías */}
+                        {/* Categorías - Hidden for Mi Mercadito */}
+                        {!isMercadito && (
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">{isMercadito ? `Categorías de Productos (Máx ${maxCategories})` : `Categorías (Máx ${maxCategories})`}</label>
+                            <label className="text-sm font-medium">Categorías (Máx {maxCategories})</label>
                             
                             {/* Search Input */}
                              <Input 
@@ -512,13 +513,14 @@ export default function CompleteProfilePage() {
                                     className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
                                     onClick={() => setShowCustomCategoryModal(true)}
                                 >
-                                    <Plus className="h-4 w-4" /> {isMercadito ? "¿No encuentras tu producto? Agrégalo" : "¿No encuentras tu servicio? Agrégalo aquí"}
+                                    <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
                                 </Button>
                             </div>
                         </div>
+                        )}
 
-                        {/* Servicios / Productos (Only if allowed by plan) */}
-                        {(featurePlan?.maxProducts || 0) > 0 && (
+                        {/* Servicios / Productos (Only if allowed by plan and not Mi Mercadito) */}
+                        {!isMercadito && (featurePlan?.maxProducts || 0) > 0 && (
                             <div className="space-y-3 pt-4 border-t">
                                 <label className="text-sm font-medium flex items-center gap-2">
                                     <Store className="h-4 w-4 text-primary" /> ¿Qué servicios o productos ofreces?
