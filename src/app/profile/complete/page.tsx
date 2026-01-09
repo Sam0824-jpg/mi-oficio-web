@@ -137,15 +137,16 @@ export default function CompleteProfilePage() {
                     const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
                     
                     // Calculate total count per group
+                    // Calculate total categories per group
                     const groupCounts: Record<string, number> = {};
                     availableCategories.forEach((c: any) => {
                         const g = c.group;
                         if (g) {
-                            groupCounts[g] = (groupCounts[g] || 0) + (c._count?.oficios || 0);
+                            groupCounts[g] = (groupCounts[g] || 0) + 1;
                         }
                     });
 
-                    // Sort groups by total count of oficios (descending)
+                    // Sort groups by total count of categories (descending)
                     groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
 
                     setAvailableGroups(groups);
@@ -158,7 +159,7 @@ export default function CompleteProfilePage() {
         const counts: Record<string, number> = {};
         categories.forEach((c: any) => {
             if (c.group) {
-                counts[c.group] = (counts[c.group] || 0) + (c._count?.oficios || 0);
+                counts[c.group] = (counts[c.group] || 0) + 1;
             }
         });
         return counts;
