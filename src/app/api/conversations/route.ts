@@ -37,7 +37,7 @@ export async function GET(req: Request) {
       where,
       include: {
         oficio: {
-            select: { titulo: true, logo: true }
+            select: { titulo: true, logo: true, ownerId: true }
         },
         participant1: {
           select: { 
@@ -80,9 +80,10 @@ export async function GET(req: Request) {
         let displayName = otherUser.name;
         let displayImage = otherUser.image;
 
-        // If conversation is linked to a specific Oficio AND otherUser is OWNER, use business branding
-        // If otherUser is CLIENT, always keep personal info
-        if (conv.oficio && otherUser.role === 'OWNER') {
+        // If conversation is linked to a specific Oficio AND otherUser is the OWNER of that Oficio
+        // Then show the Business Branding (Title & Logo)
+        // Otherwise (if otherUser is a client or another pro messaging the business), show Personal Info
+        if (conv.oficio && conv.oficio.ownerId === otherUser.id) {
             displayName = conv.oficio.titulo;
             displayImage = conv.oficio.logo || otherUser.image;
         }
