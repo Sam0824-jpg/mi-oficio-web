@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2, Plus } from "lucide-react";
+import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2, Plus, Bell } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NotificationPreferencesDialog } from "./NotificationPreferencesDialog";
+
 
 interface ServiceRequest {
     id: number;
@@ -54,25 +55,20 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     // Notification Dialog State
     const [pendingScheduleDate, setPendingScheduleDate] = useState<string | null>(null);
     const [pendingRequestId, setPendingRequestId] = useState<number | null>(null);
-    const [isNotificationDialogOpen, setIsNotificationDialogOpen] = useState(false);
+    // Removed old notification dialog state
+    
+    // Success / Redirect Dialog State
+    const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+    const [successDate, setSuccessDate] = useState<string | null>(null);
+    const router = useRouter();
 
-    const handleInitialConfirm = (requestId: number, dateStr: string) => {
-        setPendingRequestId(requestId);
-        setPendingScheduleDate(dateStr);
-        setIsNotificationDialogOpen(true);
-    };
-
-    const handleFinalConfirm = async (preferences: string) => {
-        if (!pendingRequestId || !pendingScheduleDate) return;
-        
-        await handleStatusUpdate(pendingRequestId, 'SCHEDULED', { 
-            scheduledDate: pendingScheduleDate,
-            notificationPreferences: preferences 
+    const handleInitialConfirm = async (requestId: number, dateStr: string) => {
+        // Immediate confirmation
+         await handleStatusUpdate(requestId, 'SCHEDULED', { 
+            scheduledDate: dateStr
         });
-        
-        setIsNotificationDialogOpen(false);
-        setPendingRequestId(null);
-        setPendingScheduleDate(null);
+        setSuccessDate(dateStr);
+        setIsSuccessDialogOpen(true);
     };
 
     const fetchRequests = async () => {
@@ -443,12 +439,34 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                     </DialogContent>
                 </Dialog>
 
-                <NotificationPreferencesDialog 
-                    open={isNotificationDialogOpen} 
-                    onOpenChange={setIsNotificationDialogOpen}
-                    onConfirm={handleFinalConfirm}
-                    isLoading={updating === pendingRequestId}
-                />
+                <AlertDialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+                    <AlertDialogContent className="rounded-3xl">
+                        <AlertDialogHeader>
+                             <div className="mx-auto bg-green-100 p-3 rounded-full mb-2">
+                                <Check className="h-6 w-6 text-green-600" />
+                            </div>
+                            <AlertDialogTitle className="text-center text-xl">¡Cita Agendada!</AlertDialogTitle>
+                            <AlertDialogDescription className="text-center">
+                                Tu cita ha sido confirmada correctamente. ¿Deseas configurar recordatorios para esta fecha?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="flex-col gap-2 sm:gap-0 mt-4">
+                             <Button
+                                onClick={() => router.push(`/agenda?date=${successDate}`)}
+                                className="w-full rounded-full h-11"
+                            >
+                                <Bell className="mr-2 h-4 w-4" /> Configurar Recordatorios
+                            </Button>
+                            <Button
+                                variant="outline"
+                                 onClick={() => setIsSuccessDialogOpen(false)}
+                                className="w-full rounded-full h-11 border-muted/50 mt-2 sm:mt-0"
+                            >
+                                Ahora no
+                            </Button>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
 
                 <AlertDialog open={!!requestToDelete} onOpenChange={(open) => !open && setRequestToDelete(null)}>
                     <AlertDialogContent>

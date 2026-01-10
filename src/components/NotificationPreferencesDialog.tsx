@@ -133,7 +133,7 @@ export function NotificationPreferencesDialog({ open, onOpenChange, onConfirm, i
                         disabled={selectedOptions.length === 0 || isLoading}
                         className="w-full rounded-full h-11 text-base font-semibold shadow-md"
                     >
-                        {isLoading ? "Guardando..." : "Confirmar y Agendar"}
+                        {isLoading ? "Guardando..." : "Guardar Configuración"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

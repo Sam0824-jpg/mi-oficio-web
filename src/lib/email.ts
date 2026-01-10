@@ -169,7 +169,7 @@ export async function sendRequestRejectedEmail(to: string, clientName: string, s
     return sendEmail({ to, subject, html });
 }
 
-export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date) {
+export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date, confirmLink?: string) {
     const subject = `¡Cita Confirmada! - ${serviceTitle}`;
     const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
@@ -184,7 +184,7 @@ export async function sendServiceScheduledEmail(to: string, ownerName: string, c
       
       <p>Te recomendamos ponerte en contacto con el cliente si necesitas ultimar detalles.</p>
     `;
-    const html = getHtmlTemplate('¡Cita Agendada!', body, `${APP_URL}/agenda`, 'Ver mi Agenda');
+    const html = getHtmlTemplate('¡Cita Agendada!', body, confirmLink || `${APP_URL}/agenda`, 'Configurar Notificaciones');
     return sendEmail({ to, subject, html });
 }
 

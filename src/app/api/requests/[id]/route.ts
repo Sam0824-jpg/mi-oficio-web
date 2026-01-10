@@ -127,6 +127,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         } else if (status === 'SCHEDULED' && isClient) {
             // Notify Owner (Email + System Notification)
             
+            const agendaLink = `/agenda?date=${scheduledDate}`;
+
             // 1. Send Email
             if (serviceRequest.oficio.owner.email) {
                  const { sendServiceScheduledEmail } = await import("@/lib/email");
@@ -135,7 +137,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     serviceRequest.oficio.owner.name || "Profesional",
                     serviceRequest.client.name || "Un cliente",
                     serviceRequest.oficio.titulo,
-                    new Date(scheduledDate)
+                    new Date(scheduledDate),
+                    process.env.NEXT_PUBLIC_APP_URL + agendaLink
                  );
             }
 
@@ -147,7 +150,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     title: "Servicio Agendado",
                     message: `El cliente ha confirmado la fecha del servicio para el ${new Date(scheduledDate).toLocaleDateString()}.`,
                     type: "SCHEDULE_CONFIRMED",
-                    link: "/agenda"
+                    link: agendaLink
                 }
             });
         }
