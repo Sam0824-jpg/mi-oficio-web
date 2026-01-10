@@ -278,48 +278,47 @@ export default function Home() {
                 posts.map((post) => (
                   <Card key={post.id} className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
                   <CardHeader className="flex flex-row gap-3 p-3 px-4 pb-0 items-start">
-                      <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
-                        {post.oficio?.logo ? (
-                            <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                            <div className="flex items-center justify-center w-full h-full bg-muted text-muted-foreground">
-                                <User className="h-5 w-5" />
+                       {/* 1. Header Clickable (Logo + Name) */}
+                       <Link 
+                          href={`/profile/${post.authorId}`} 
+                          className="flex-1 flex gap-3 items-center group cursor-pointer min-w-0"
+                       >
+                          <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden group-hover:ring-2 ring-primary/20 transition-all">
+                            {post.oficio?.logo ? (
+                                <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+                            ) : (
+                                <div className="flex items-center justify-center w-full h-full bg-muted text-muted-foreground">
+                                    <User className="h-5 w-5" />
+                                </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0 flex flex-col justify-center">
+                            <div className="flex items-center justify-between gap-2">
+                                 {/* Nombre de la empresa */}
+                                <h3 className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                                    {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
+                                </h3>
                             </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-center">
-                        <div className="flex items-center justify-between gap-2">
-                             {/* 1. Nombre de la empresa */}
-                            <h3 className="font-bold text-sm text-foreground truncate">
-                                {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
-                            </h3>
                             
-                            <div className="flex items-center shrink-0 gap-0">
-                                {/* Subscribe Button */}
-                                {post.oficio?.id && (
-                                    <div onClick={(e) => e.stopPropagation()}>
-                                        <SubscribeButton oficioId={post.oficio.id} />
-                                    </div>
-                                )}
+                            <span className="text-[10px] text-muted-foreground/70 flex items-center gap-1 font-medium leading-none mt-0.5">
+                               <Clock className="h-2.5 w-2.5" /> {new Date(post.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                      </Link>
 
-                                {/* Actions */}
-                                {session?.user?.id && String(session.user.id) === String(post.authorId) && (
-                                    <div onClick={(e) => e.stopPropagation()}>
-                                        <PostActions 
-                                            postId={post.id} 
-                                            initialContent={post.content} 
-                                            onPostDeleted={handlePostDeleted}
-                                            onPostUpdated={handlePostUpdated}
-                                        />
-                                    </div>
-                                )}
-                            </div>
+                        <div className="flex items-center shrink-0 gap-0">
+                            {/* Actions (Only for Owner) */}
+                            {session?.user?.id && String(session.user.id) === String(post.authorId) && (
+                                <div onClick={(e) => e.stopPropagation()}>
+                                    <PostActions 
+                                        postId={post.id} 
+                                        initialContent={post.content} 
+                                        onPostDeleted={handlePostDeleted}
+                                        onPostUpdated={handlePostUpdated}
+                                    />
+                                </div>
+                            )}
                         </div>
-                        
-                        <span className="text-[10px] text-muted-foreground/70 flex items-center gap-1 font-medium leading-none -mt-1.5">
-                           <Clock className="h-2.5 w-2.5" /> {new Date(post.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
                     </CardHeader>
                     <CardContent className="pb-3 pt-2 space-y-2">
                       {/* 3. Texto de descripcion */}
@@ -345,9 +344,22 @@ export default function Home() {
                          id={post.id} 
                          initialIsSaved={!!post.savedBy?.length} 
                        />
-                       <Button variant="outline" size="sm" className="rounded-full" asChild>
-                          <Link href={`/profile/${post.authorId}`}>Ver Perfil</Link>
-                       </Button>
+                       
+                       {/* Subscribe / Follow Button */}
+                       {post.oficio?.id ? (
+                           <div onClick={(e) => e.stopPropagation()}>
+                                <SubscribeButton 
+                                   oficioId={post.oficio.id} 
+                                   variant="full" 
+                                   size="sm"
+                                   className="w-auto px-4 h-8 text-xs min-w-[100px]" 
+                               />
+                           </div>
+                       ) : (
+                           <Button variant="outline" size="sm" className="rounded-full" asChild>
+                              <Link href={`/profile/${post.authorId}`}>Ver Perfil</Link>
+                           </Button>
+                       )}
                     </CardFooter>
                   </Card>
                 ))

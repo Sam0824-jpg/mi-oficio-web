@@ -56,7 +56,7 @@ export const SUBSCRIPTION_FEATURES = {
     canPostJobs: true,
     canReceiveReviews: true,
     canHaveGallery: true,
-    galleryLimit: 10,
+    galleryLimit: 999,
     canUseAgenda: true,
     isVerified: true,
     priority: 2,
@@ -66,7 +66,7 @@ export const SUBSCRIPTION_FEATURES = {
     canUseChat: true,
     maxCategories: 999,
     canCreatePosts: true,
-    maxPostsPerWeek: 10,
+    maxPostsPerWeek: 999,
     canVerifyProfile: true,
   },
   [SubscriptionPlans.MERCADITO_FREE]: {

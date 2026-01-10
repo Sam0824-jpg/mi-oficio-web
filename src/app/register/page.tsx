@@ -575,8 +575,8 @@ export default function RegisterPage() {
                             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                                 <li>Perfil Verificado (Palomita Azul)</li>
                                 <li>Prioridad en búsquedas (Aparece primero)</li>
-                                <li>Galería (10 imágenes)</li>
-                                <li>Publicar 10 anuncios/semana</li>
+                                <li>Galería Ilimitada</li>
+                                <li>Publicaciones ilimitadas</li>
                                 <li>Más de 3 Oficios (Ilimitados)</li>
                                 <li>Más de 3 Perfiles por cuenta</li>
                                 <li>Incluye cuenta "Mi Mercadito"</li>

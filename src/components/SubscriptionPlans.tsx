@@ -66,8 +66,8 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM || "",
             features: [
                 { text: "Perfiles Ilimitados", included: true },
-                { text: "10 Anuncios por semana", included: true },
-                { text: "Galería (10 imágenes)", included: true },
+                { text: "Publicaciones ilimitadas", included: true },
+                { text: "Galería Ilimitada", included: true },
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
                 { text: "Prioridad en búsquedas", included: true },
                 { text: "Cuenta Mi Mercadito incluida", included: true },

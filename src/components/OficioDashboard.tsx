@@ -822,7 +822,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                 }}
                                                 maxFiles={galleryLimit}
                                                 onLimitReached={() => {
-                                                    alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir hasta 10 fotos.");
+                                                    alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir imágenes ilimitadas.");
                                                     // Optional: Trigger profile selection or redirect
                                                     // document.getElementById('subscription-trigger')?.click(); 
                                                 }}

@@ -27,9 +27,10 @@ interface SubscribeButtonProps {
   oficioId: number;
   className?: string;
   variant?: "icon" | "full";
+  size?: "default" | "sm" | "lg" | "icon";
 }
 
-export function SubscribeButton({ oficioId, className, variant = "icon" }: SubscribeButtonProps) {
+export function SubscribeButton({ oficioId, className, variant = "icon", size = "default" }: SubscribeButtonProps) {
   const { isFollowing, toggleFollow, getFollowPrefs, updateFollowPrefs } = useFollows();
   const { status } = useSession();
   const router = useRouter();
@@ -154,10 +155,10 @@ export function SubscribeButton({ oficioId, className, variant = "icon" }: Subsc
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
+            size={size === "default" ? "icon" : size} // Default to icon size if no specific size passed, or use passed size
             onClick={handleClick}
             className={cn(
-              "rounded-full h-10 w-10 transition-all active:scale-95", 
+              "rounded-full transition-all active:scale-95", 
               following 
                 ? "text-primary bg-primary/10 hover:bg-primary/20 ring-1 ring-primary/20 shadow-sm" 
                 : "text-muted-foreground hover:bg-primary/5 hover:text-primary",
