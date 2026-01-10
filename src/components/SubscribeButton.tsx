@@ -64,7 +64,7 @@ export function SubscribeButton({ oficioId, className, variant = "icon", size = 
                 variant="ghost"
                 size="sm"
                 className={cn(
-                    "h-auto p-0 px-2 text-blue-600 dark:text-blue-500 font-bold hover:bg-transparent hover:text-blue-700 dark:hover:text-blue-400 transition-colors",
+                    "h-auto p-0 px-1 text-blue-600 dark:text-blue-500 font-bold hover:bg-transparent hover:text-blue-700 dark:hover:text-blue-400 transition-colors",
                     following ? "text-muted-foreground font-medium hover:text-foreground" : "",
                     className
                 )}

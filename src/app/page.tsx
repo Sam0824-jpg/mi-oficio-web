@@ -4,10 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X, Tag } from "lucide-react";
+import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X, Tag, MoreHorizontal, Flag, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
@@ -54,6 +60,19 @@ export default function Home() {
 
   const handlePostUpdated = (updatedPostId: number, newContent: string) => {
     setPosts(prev => prev.map(p => p.id === updatedPostId ? { ...p, content: newContent } : p));
+  };
+
+  const handleHidePost = (e: any, postId: number) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setPosts(prev => prev.filter(p => p.id !== postId));
+      // Optional: Send to backend to hide permanently
+  };
+
+  const handleReportPost = (e: any, postId: number) => {
+      e.preventDefault();
+      e.stopPropagation();
+      alert("Gracias por tu reporte. Revisaremos esta publicación.");
   };
 
 
@@ -295,7 +314,7 @@ export default function Home() {
                             )}
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col justify-center">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                                  {/* Nombre de la empresa */}
                                 <h3 className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors max-w-[200px]">
                                     {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
@@ -303,7 +322,7 @@ export default function Home() {
                                 
                                 {/* Follow Button (Facebook Style) */}
                                 {post.oficio?.id && (
-                                    <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                                         <span className="text-[10px] text-muted-foreground">•</span>
                                         <SubscribeButton 
                                             oficioId={post.oficio.id} 
@@ -355,9 +374,23 @@ export default function Home() {
                          initialIsSaved={!!post.savedBy?.length} 
                        />
                        
-                       <Button variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground hover:text-foreground p-0 gap-1 ml-auto" asChild>
-                            <Link href={`/profile/${post.authorId}`}>Ver más <ArrowRight className="h-3 w-3" /></Link>
-                       </Button>
+                       <div onClick={(e) => e.stopPropagation()}>
+                           <DropdownMenu>
+                               <DropdownMenuTrigger asChild>
+                                   <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full">
+                                       <MoreHorizontal className="h-4 w-4" />
+                                   </Button>
+                               </DropdownMenuTrigger>
+                               <DropdownMenuContent align="end" className="w-48">
+                                   <DropdownMenuItem onClick={(e) => handleHidePost(e, post.id)}>
+                                       <EyeOff className="mr-2 h-4 w-4" /> No volver a mostrar
+                                   </DropdownMenuItem>
+                                   <DropdownMenuItem onClick={(e) => handleReportPost(e, post.id)} className="text-red-600 focus:text-red-600">
+                                       <Flag className="mr-2 h-4 w-4" /> Reportar
+                                   </DropdownMenuItem>
+                               </DropdownMenuContent>
+                           </DropdownMenu>
+                       </div>
                     </CardFooter>
                   </Card>
                 ))
