@@ -19,7 +19,7 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
 
   if (images.length === 1) {
     return (
-      <div className={cn("rounded-lg overflow-hidden border border-border/50 bg-secondary/10 relative aspect-video", className)}>
+      <div className={cn("rounded-lg overflow-hidden border border-border/50 bg-secondary/10 relative aspect-[4/5]", className)}>
         <img 
           src={images[0]} 
           alt={alt} 
@@ -41,7 +41,7 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
   };
 
   return (
-    <div className={cn("relative rounded-lg overflow-hidden border border-border/50 bg-secondary/10 aspect-video group", className)}>
+    <div className={cn("relative rounded-lg overflow-hidden border border-border/50 bg-secondary/10 aspect-[4/5] group", className)}>
       <img
         src={images[currentIndex]}
         alt={`${alt} ${currentIndex + 1}`}

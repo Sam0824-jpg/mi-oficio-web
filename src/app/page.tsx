@@ -63,15 +63,14 @@ export default function Home() {
   };
 
   const handleHidePost = (e: any, postId: number) => {
-      e.preventDefault();
-      e.stopPropagation();
+      e?.preventDefault();
+      e?.stopPropagation();
       setPosts(prev => prev.filter(p => p.id !== postId));
-      // Optional: Send to backend to hide permanently
   };
 
   const handleReportPost = (e: any, postId: number) => {
-      e.preventDefault();
-      e.stopPropagation();
+      e?.preventDefault();
+      e?.stopPropagation();
       alert("Gracias por tu reporte. Revisaremos esta publicación.");
   };
 
@@ -339,17 +338,7 @@ export default function Home() {
                       </Link>
 
                         <div className="flex items-center shrink-0 gap-0">
-                            {/* Actions (Only for Owner) */}
-                            {session?.user?.id && String(session.user.id) === String(post.authorId) && (
-                                <div onClick={(e) => e.stopPropagation()}>
-                                    <PostActions 
-                                        postId={post.id} 
-                                        initialContent={post.content} 
-                                        onPostDeleted={handlePostDeleted}
-                                        onPostUpdated={handlePostUpdated}
-                                    />
-                                </div>
-                            )}
+                            {/* Actions moved to footer */}
                         </div>
                     </CardHeader>
                     <CardContent className="pb-3 pt-2 space-y-2">
@@ -375,21 +364,15 @@ export default function Home() {
                        />
                        
                        <div onClick={(e) => e.stopPropagation()}>
-                           <DropdownMenu>
-                               <DropdownMenuTrigger asChild>
-                                   <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full">
-                                       <MoreHorizontal className="h-4 w-4" />
-                                   </Button>
-                               </DropdownMenuTrigger>
-                               <DropdownMenuContent align="end" className="w-48">
-                                   <DropdownMenuItem onClick={(e) => handleHidePost(e, post.id)}>
-                                       <EyeOff className="mr-2 h-4 w-4" /> No volver a mostrar
-                                   </DropdownMenuItem>
-                                   <DropdownMenuItem onClick={(e) => handleReportPost(e, post.id)} className="text-red-600 focus:text-red-600">
-                                       <Flag className="mr-2 h-4 w-4" /> Reportar
-                                   </DropdownMenuItem>
-                               </DropdownMenuContent>
-                           </DropdownMenu>
+                           <PostActions 
+                                postId={post.id} 
+                                initialContent={post.content} 
+                                isOwner={!!(session?.user?.id && String(session.user.id) === String(post.authorId))}
+                                onPostDeleted={handlePostDeleted}
+                                onPostUpdated={handlePostUpdated}
+                                onHide={() => handleHidePost(null, post.id)}
+                                onReport={() => handleReportPost(null, post.id)}
+                           />
                        </div>
                     </CardFooter>
                   </Card>

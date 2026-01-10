@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal, Pencil, Trash2, Loader2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2, Loader2, EyeOff, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,11 +32,16 @@ import { Textarea } from "@/components/ui/textarea";
 interface PostActionsProps {
   postId: number;
   initialContent: string;
-  onPostDeleted: (id: number) => void;
-  onPostUpdated: (id: number, newContent: string) => void;
+  isOwner?: boolean;
+  onPostDeleted?: (id: number) => void;
+  onPostUpdated?: (id: number, newContent: string) => void;
+  onHide?: () => void;
+  onReport?: () => void;
 }
 
-export function PostActions({ postId, initialContent, onPostDeleted, onPostUpdated }: PostActionsProps) {
+
+
+export function PostActions({ postId, initialContent, isOwner, onPostDeleted, onPostUpdated, onHide, onReport }: PostActionsProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -51,7 +56,7 @@ export function PostActions({ postId, initialContent, onPostDeleted, onPostUpdat
       });
 
       if (res.ok) {
-        onPostDeleted(postId);
+        onPostDeleted?.(postId);
       } else {
         alert("Error al eliminar la publicación");
       }
@@ -75,7 +80,7 @@ export function PostActions({ postId, initialContent, onPostDeleted, onPostUpdat
       });
 
       if (res.ok) {
-        onPostUpdated(postId, editContent);
+        onPostUpdated?.(postId, editContent);
         setShowEditDialog(false);
       } else {
         alert("Error al actualizar la publicación");
@@ -90,22 +95,37 @@ export function PostActions({ postId, initialContent, onPostDeleted, onPostUpdat
 
   return (
     <>
+      <div onClick={(e) => e.stopPropagation()}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-            <MoreHorizontal className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full">
+            <MoreVertical className="h-4 w-4" />
             <span className="sr-only">Opciones</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setShowEditDialog(true)}>
-            <Pencil className="mr-2 h-4 w-4" /> Editar
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-destructive focus:text-destructive">
-            <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-          </DropdownMenuItem>
+        <DropdownMenuContent align="end" className="w-48">
+          {isOwner ? (
+             <>
+                <DropdownMenuItem onClick={() => setShowEditDialog(true)}>
+                    <Pencil className="mr-2 h-4 w-4" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowDeleteDialog(true)} className="text-destructive focus:text-destructive">
+                    <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                </DropdownMenuItem>
+             </>
+          ) : (
+             <>
+                <DropdownMenuItem onClick={onHide}>
+                    <EyeOff className="mr-2 h-4 w-4" /> No volver a mostrar
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={onReport} className="text-red-600 focus:text-red-600">
+                    <Flag className="mr-2 h-4 w-4" /> Reportar
+                </DropdownMenuItem>
+             </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
 
       {/* Delete Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
