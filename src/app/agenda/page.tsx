@@ -5,10 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight, Briefcase } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, Loader2, ChevronLeft, ChevronRight, Briefcase, Bell } from "lucide-react";
 import Link from "next/link";
 import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isSameMonth } from "date-fns";
 import { es } from "date-fns/locale";
+import { NotificationPreferencesDialog } from "@/components/NotificationPreferencesDialog";
 
 interface ScheduledService {
     id: number;
@@ -31,6 +32,41 @@ export default function AgendaPage() {
     const [viewMode, setViewMode] = useState<'DAY' | 'MONTH'>('DAY');
 
     const { data: session, status } = useSession();
+
+    // Notification Dialog State
+    const [notificationServiceId, setNotificationServiceId] = useState<number | null>(null);
+    const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+    const [updating, setUpdating] = useState<number | null>(null);
+
+    const handleUpdateNotifications = async (preferences: string) => {
+        if (!notificationServiceId) return;
+        setUpdating(notificationServiceId);
+        try {
+            // Re-fetch current service to get its schedule date if needed, or just send what we have
+            const service = services.find(s => s.id === notificationServiceId);
+            if (!service) return;
+
+            const res = await fetch(`/api/requests/${notificationServiceId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    status: 'SCHEDULED', // Maintain status
+                    scheduledDate: service.scheduledDate,
+                    notificationPreferences: preferences 
+                })
+            });
+
+            if (res.ok) {
+                 setIsNotificationOpen(false);
+                 setNotificationServiceId(null);
+                 // Optional: Show success toast or feedback
+            }
+        } catch (error) {
+            console.error("Error updating notifications:", error);
+        } finally {
+            setUpdating(null);
+        }
+    };
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -338,9 +374,25 @@ export default function AgendaPage() {
                                                                         {title}
                                                                     </h4>
                                                                 </div>
-                                                                <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
-                                                                    CONFIRMADO
-                                                                </span>
+                                                                <div className="flex items-center gap-1.5">
+                                                                    {userRole === 'OWNER' && (
+                                                                        <Button 
+                                                                            variant="ghost" 
+                                                                            size="icon" 
+                                                                            className="h-6 w-6 rounded-full hover:bg-secondary text-muted-foreground hover:text-primary"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                setNotificationServiceId(service.id);
+                                                                                setIsNotificationOpen(true);
+                                                                            }}
+                                                                        >
+                                                                            <Bell className="h-3.5 w-3.5" />
+                                                                        </Button>
+                                                                    )}
+                                                                    <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
+                                                                        CONFIRMADO
+                                                                    </span>
+                                                                </div>
                                                             </div>
                                                             
                                                             <div className="space-y-2">
@@ -363,6 +415,13 @@ export default function AgendaPage() {
                     </div>
                 </div>
             </div>
+
+            <NotificationPreferencesDialog 
+                open={isNotificationOpen} 
+                onOpenChange={setIsNotificationOpen}
+                onConfirm={handleUpdateNotifications}
+                isLoading={!!updating}
+            />
         </div>
     );
 }
