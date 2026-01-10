@@ -295,11 +295,22 @@ export default function Home() {
                             )}
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col justify-center">
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
                                  {/* Nombre de la empresa */}
-                                <h3 className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                                <h3 className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors max-w-[200px]">
                                     {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
                                 </h3>
+                                
+                                {/* Follow Button (Facebook Style) */}
+                                {post.oficio?.id && (
+                                    <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                        <span className="text-[10px] text-muted-foreground">•</span>
+                                        <SubscribeButton 
+                                            oficioId={post.oficio.id} 
+                                            variant="text" 
+                                        />
+                                    </div>
+                                )}
                             </div>
                             
                             <span className="text-[10px] text-muted-foreground/70 flex items-center gap-1 font-medium leading-none mt-0.5">
@@ -344,21 +355,9 @@ export default function Home() {
                          initialIsSaved={!!post.savedBy?.length} 
                        />
                        
-                       {/* Subscribe / Follow Button */}
-                       {post.oficio?.id ? (
-                           <div onClick={(e) => e.stopPropagation()}>
-                                <SubscribeButton 
-                                   oficioId={post.oficio.id} 
-                                   variant="full" 
-                                   size="sm"
-                                   className="w-auto px-4 h-8 text-xs min-w-[100px]" 
-                               />
-                           </div>
-                       ) : (
-                           <Button variant="outline" size="sm" className="rounded-full" asChild>
-                              <Link href={`/profile/${post.authorId}`}>Ver Perfil</Link>
-                           </Button>
-                       )}
+                       <Button variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground hover:text-foreground p-0 gap-1 ml-auto" asChild>
+                            <Link href={`/profile/${post.authorId}`}>Ver más <ArrowRight className="h-3 w-3" /></Link>
+                       </Button>
                     </CardFooter>
                   </Card>
                 ))

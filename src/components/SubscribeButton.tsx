@@ -26,7 +26,7 @@ import {
 interface SubscribeButtonProps {
   oficioId: number;
   className?: string;
-  variant?: "icon" | "full";
+  variant?: "icon" | "full" | "text";
   size?: "default" | "sm" | "lg" | "icon";
 }
 
@@ -56,6 +56,30 @@ export function SubscribeButton({ oficioId, className, variant = "icon", size = 
       e.preventDefault(); // Prevent closing
       updateFollowPrefs(oficioId, { [prefKey]: checked });
   };
+
+  if (variant === "text") {
+       return (
+            <Button
+                onClick={handleClick}
+                variant="ghost"
+                size="sm"
+                className={cn(
+                    "h-auto p-0 px-2 text-blue-600 dark:text-blue-500 font-bold hover:bg-transparent hover:text-blue-700 dark:hover:text-blue-400 transition-colors",
+                    following ? "text-muted-foreground font-medium hover:text-foreground" : "",
+                    className
+                )}
+                disabled={isLoading}
+            >
+                 {isLoading ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                 ) : following ? (
+                     "Siguiendo"
+                 ) : (
+                     "Seguir"
+                 )}
+            </Button>
+       );
+  }
 
   if (variant === "full") {
       const prefs = following ? getFollowPrefs(oficioId) : { notifyJobs: false, notifyPosts: false };
