@@ -72,7 +72,9 @@ model User {
   savedPosts           SavedPost[]
   savedItems           SavedCatalogItem[]
   savedJobs            SavedVacante[]
+
   notifications        Notification[]
+  scheduledReposts     ScheduledRepost[]
 }
 
 model Account {
@@ -197,6 +199,7 @@ model CatalogItem {
   brand       String?   // Brand of the item
   price       Float?    // Optional price
   imageUrl    String?   // URL image
+  images      String[]  @default([]) // Multiple images support
   isProduct   Boolean   @default(false)
   
   condition   String?   // New, Like New, Used, Old
@@ -205,6 +208,9 @@ model CatalogItem {
 
   
   savedBy     SavedCatalogItem[]
+  scheduledReposts ScheduledRepost[]
+  
+  createdAt   DateTime @default(now())
 }
 
 enum FotoCategory {
@@ -303,6 +309,7 @@ model Post {
   id          Int      @id @default(autoincrement())
   content     String
   imageUrl    String?
+  images      String[] @default([]) // Multiple images support
   createdAt   DateTime @default(now())
   
   author      User     @relation(fields: [authorId], references: [id])
@@ -466,4 +473,28 @@ model JobApplication {
   
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
+}
+
+model ScheduledRepost {
+  id        Int      @id @default(autoincrement())
+  
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  
+  sourceItemId Int
+  sourceItem   CatalogItem @relation(fields: [sourceItemId], references: [id], onDelete: Cascade)
+
+  frequencyValue Int
+  frequencyUnit  FrequencyUnit
+  
+  nextRunAt   DateTime
+  isActive    Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum FrequencyUnit {
+  WEEK
+  MONTH
 }

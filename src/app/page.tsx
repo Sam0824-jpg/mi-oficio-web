@@ -13,11 +13,13 @@ import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { ExpandableText } from "@/components/ExpandableText";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { PostCarousel } from "@/components/PostCarousel";
 
 interface Post {
   id: number;
   content: string;
   imageUrl?: string;
+  images?: string[];
   createdAt: string;
   authorId: number;
   oficio?: {
@@ -327,17 +329,14 @@ export default function Home() {
                       </div>
                       
                       {/* 4. Imagen de publicidad */}
-                      {post.imageUrl && (
-                        <div className="rounded-lg overflow-hidden border border-border/50 bg-secondary/10">
-                          <img 
-                            src={post.imageUrl} 
-                            alt="Publicidad" 
-                            className="w-full h-auto object-cover max-h-[500px] cursor-zoom-in"
-                            referrerPolicy="no-referrer"
-                            onClick={() => setSelectedImage(post.imageUrl || null)}
-                          />
+                      {(post.images?.length || post.imageUrl) ? (
+                        <div className="mt-2">
+                             <PostCarousel 
+                                images={(post.images && post.images.length > 0) ? post.images : (post.imageUrl ? [post.imageUrl] : [])}
+                                onImageClick={setSelectedImage}
+                             />
                         </div>
-                      )}
+                      ) : null}
                     </CardContent>
                     <CardFooter className="pt-0 flex justify-between items-center pb-4 px-6">
                        <PostLikeButton 

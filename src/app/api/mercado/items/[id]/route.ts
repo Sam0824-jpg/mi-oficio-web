@@ -62,7 +62,7 @@ export async function PUT(
         const { id: idStr } = await params;
         const id = parseInt(idStr);
         const body = await req.json();
-        const { name, description, price, imageUrl, condition, status } = body;
+        const { name, description, price, imageUrl, images, condition, status } = body;
 
         const prisma = getPrisma();
 
@@ -94,7 +94,8 @@ export async function PUT(
                 description,
                 // @ts-ignore
                 price: price ? parseFloat(price) : null,
-                imageUrl,
+                imageUrl: (images && images.length > 0) ? images[0] : (imageUrl || item.imageUrl),
+                images: images || item.images,
                 condition,
                 status
             }

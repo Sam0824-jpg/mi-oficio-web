@@ -42,44 +42,63 @@ export default function ImageUpload({
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
 
-    const file = e.target.files[0];
+    const files = Array.from(e.target.files);
     
-    // Create local preview
-    const objectUrl = URL.createObjectURL(file);
-    setLocalPreview(objectUrl);
+    // Check if adding these files exceeds maxFiles
+    if (urls.length + files.length > maxFiles) {
+        alert(`Solo puedes subir un máximo de ${maxFiles} imágenes.`);
+        return;
+    }
+
     setIsUploading(true);
     if (onUploadStart) onUploadStart();
 
-    const formData = new FormData();
-    formData.append("file", file);
+    // Optimistic Preview (only for the first one?) or simpler just spinner
+    // Let's create an array of upload promises
+    const uploadPromises = files.map(async (file) => {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch("/api/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!res.ok) throw new Error("Upload failed");
+            const data = await res.json();
+            return data.url;
+        } catch (error) {
+            console.error("Error uploading file:", error);
+            // Optionally handle individual failures
+            return null;
+        }
+    });
 
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
+        const results = await Promise.all(uploadPromises);
+        const successfulUrls = results.filter((url): url is string => url !== null);
+        
+        if (successfulUrls.length < files.length) {
+            alert("Algunas imágenes no se pudieron subir.");
+        }
 
-      if (!res.ok) {
-        throw new Error("Upload failed");
-      }
+        if (maxFiles === 1) {
+             onChange(successfulUrls[0]); // Should replace if logic dictates, but generally maxFiles=1 implies replacement
+        } else {
+             onChange([...urls, ...successfulUrls]);
+        }
 
-      const data = await res.json();
-      
-      if (maxFiles === 1) {
-        onChange(data.url);
-      } else {
-        onChange([...urls, data.url]);
-      }
     } catch (error) {
-      console.error("Error uploading image:", error);
-      alert("Error al subir la imagen. Inténtalo de nuevo.");
+        console.error("Batch upload error:", error);
+        alert("Error al subir las imágenes.");
     } finally {
-      setIsUploading(false);
-      if (onUploadEnd) onUploadEnd();
-      setLocalPreview(null); // Clear local preview
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+        setIsUploading(false);
+        if (onUploadEnd) onUploadEnd();
+        setLocalPreview(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
     }
   };
 
@@ -142,6 +161,7 @@ export default function ImageUpload({
             <input 
                 type="file" 
                 accept="image/*"
+                multiple={maxFiles > 1}
                 className="hidden"
                 ref={fileInputRef}
                 onChange={handleUpload}

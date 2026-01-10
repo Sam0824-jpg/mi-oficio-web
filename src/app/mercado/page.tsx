@@ -19,6 +19,7 @@ import { AccountSelector } from "@/components/AccountSelector";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { BusinessMap } from "@/components/BusinessMap";
+import { PostCarousel } from "@/components/PostCarousel";
 import { SubscriptionPlans } from "@/lib/permissions";
 
 // Initial items (empty, fetched from API)
@@ -28,6 +29,7 @@ interface MarketItem {
     description: string;
     price: number | null;
     imageUrl: string | null;
+    images?: string[];
     condition: string | null;
     brand?: string | null;
     status: string; // AVAILABLE, SOLD
@@ -80,11 +82,12 @@ export default function MercadoPage() {
         description: "",
         price: "",
         imageUrl: "",
+        images: [] as string[],
         condition: "Nuevo", 
         oficioId: ""
     });
 
-    const [multipleItems, setMultipleItems] = useState<{name: string, brand: string, description: string, price: string, imageUrl: string, condition: string}[]>([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+    const [multipleItems, setMultipleItems] = useState<{name: string, brand: string, description: string, price: string, imageUrl: string, images: string[], condition: string}[]>([{ name: "", brand: "", description: "", price: "", imageUrl: "", images: [], condition: "Nuevo" }]);
     
     // View State
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -95,6 +98,13 @@ export default function MercadoPage() {
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
     const [activeFilters, setActiveFilters] = useState<string[]>([]);
     const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
+
+    // Schedule Repost State
+    const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
+    const [scheduledItemCandidate, setScheduledItemCandidate] = useState<number | null>(null);
+    const [scheduleValue, setScheduleValue] = useState(1);
+    const [scheduleUnit, setScheduleUnit] = useState<'WEEK' | 'MONTH'>('WEEK');
+    const [isScheduling, setIsScheduling] = useState(false);
 
     const handleSortChange = (type: string) => {
         if (type === 'closest' && !userLocation) {
@@ -324,7 +334,9 @@ export default function MercadoPage() {
             brand: item.brand || "",
             description: item.description || "",
             price: item.price !== null ? item.price.toString() : "",
+
             imageUrl: item.imageUrl || "",
+            images: item.images || (item.imageUrl ? [item.imageUrl] : []),
             condition: item.condition || "Nuevo",
             oficioId: item.oficio.id.toString()
         });
@@ -437,6 +449,7 @@ export default function MercadoPage() {
             } else {
                 payload = {
                     ...newItem,
+                    images: newItem.images.length > 0 ? newItem.images : (newItem.imageUrl ? [newItem.imageUrl] : []),
                     oficioId: parseInt(newItem.oficioId),
                 };
             }
@@ -448,6 +461,15 @@ export default function MercadoPage() {
             });
 
             if (res.ok) {
+                const data = await res.json(); // Parse JSON to get the item ID
+
+                if (publishType === 'single' && !Array.isArray(data)) {
+                    // Open Schedule Dialog for single items
+                    setScheduledItemCandidate(data.id);
+                    setScheduleDialogOpen(true);
+                }
+
+                // Reset Forms
                 setPublishOpen(false);
                 setNewItem(prev => ({ 
                     name: "", 
@@ -455,12 +477,13 @@ export default function MercadoPage() {
                     description: "", 
                     price: "", 
                     imageUrl: "", 
+                    images: [],
                     condition: "Nuevo", 
                     oficioId: prev.oficioId 
                 }));
                 // Reset Multiple State
                 setPublishType(null);
-                setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+                setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", images: [], condition: "Nuevo" }]);
                 
                 setEditingId(null);
                 fetchItems(); 
@@ -480,13 +503,14 @@ export default function MercadoPage() {
         if (!open) {
             setEditingId(null);
             setPublishType(null);
-            setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }]);
+            setMultipleItems([{ name: "", brand: "", description: "", price: "", imageUrl: "", images: [], condition: "Nuevo" }]);
             setNewItem({
                 name: "",
                 brand: "",
                 description: "",
                 price: "",
                 imageUrl: "",
+                images: [],
                 condition: "Nuevo",
                 oficioId: newItem.oficioId // Keep context
             });
@@ -527,14 +551,14 @@ export default function MercadoPage() {
                         <div className="flex flex-col">
                             <div 
                                 className="relative aspect-square bg-secondary/20 group cursor-zoom-in"
-                                onClick={() => selectedItem.imageUrl && setSelectedImage(selectedItem.imageUrl)}
+                               onClick={() => selectedItem.imageUrl && setSelectedImage(selectedItem.imageUrl)}
                             >
-                                <img 
-                                    src={selectedItem.imageUrl || "/placeholder.svg"} 
-                                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105" 
-                                    alt={selectedItem.name} 
+                                <PostCarousel 
+                                    images={selectedItem.images && selectedItem.images.length > 0 ? selectedItem.images : (selectedItem.imageUrl ? [selectedItem.imageUrl] : ["/placeholder.svg"])}
+                                    className="h-full w-full"
+                                    onImageClick={setSelectedImage}
                                 />
-                                <div className="absolute top-2 left-2 pointer-events-none">
+                                <div className="absolute top-2 left-2 pointer-events-none z-10">
                                      {selectedItem.status === 'SOLD' ? (
                                         <Badge variant="destructive" className="font-bold shadow-sm h-5 text-[10px] px-2">VENDIDO</Badge>
                                     ) : (
@@ -730,6 +754,7 @@ export default function MercadoPage() {
 
             <div className="flex justify-end w-full mb-4 pr-1">
                 {canPublish && (
+                    <>
                     <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
                         <DialogTrigger asChild>
                             <Button className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", brand: "", description:"", price:"", imageUrl:""})); }}>
@@ -854,25 +879,28 @@ export default function MercadoPage() {
                                                             
                                                             <div className="flex gap-4">
                                                                 {/* Left Column: Image */}
-                                                                <div className="w-24 shrink-0 flex flex-col justify-start">
-                                                                    <ImageUpload 
-                                                                        value={item.imageUrl ? [item.imageUrl] : []} 
-                                                                        onChange={(urls) => {
-                                                                            const newItems = [...multipleItems];
-                                                                            newItems[idx].imageUrl = typeof urls === 'string' ? urls : urls[0];
-                                                                            setMultipleItems(newItems);
-                                                                        }} 
-                                                                        onRemove={() => {
-                                                                            const newItems = [...multipleItems];
-                                                                            newItems[idx].imageUrl = "";
-                                                                            setMultipleItems(newItems);
-                                                                        }}
-                                                                        maxFiles={1}
-                                                                        layout="vertical"
-                                                                        className="w-24 h-24 rounded-2xl object-cover border border-border/50 shadow-sm"
-                                                                        buttonClassName="w-24 h-24 rounded-2xl border border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/20 text-muted-foreground transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]"
-                                                                    />
-                                                                </div>
+                                                                    <div className="w-24 shrink-0 flex flex-col justify-start">
+                                                                        <ImageUpload 
+                                                                            value={item.images} 
+                                                                            onChange={(urls) => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].images = Array.isArray(urls) ? urls : [urls];
+                                                                                // Maintain imageUrl for backward compat or thumbnail
+                                                                                newItems[idx].imageUrl = newItems[idx].images[0] || "";
+                                                                                setMultipleItems(newItems);
+                                                                            }} 
+                                                                            onRemove={(url) => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].images = newItems[idx].images.filter(u => u !== url);
+                                                                                newItems[idx].imageUrl = newItems[idx].images[0] || "";
+                                                                                setMultipleItems(newItems);
+                                                                            }}
+                                                                            maxFiles={5}
+                                                                            layout="vertical"
+                                                                            className="w-24 h-24 rounded-2xl object-cover border border-border/50 shadow-sm"
+                                                                            buttonClassName="w-24 h-24 rounded-2xl border border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/20 text-muted-foreground transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]"
+                                                                        />
+                                                                    </div>
                                                                 {/* Right Column: Inputs */}
                                                                 <div className="space-y-3 flex-1">
                                                                     <Input 
@@ -947,7 +975,7 @@ export default function MercadoPage() {
                                                     <Button 
                                                         variant="ghost" 
                                                         className="w-full h-10 rounded-full bg-secondary/10 hover:bg-secondary/20 text-muted-foreground hover:text-foreground transition-all font-medium text-xs border border-transparent hover:border-border/40" 
-                                                        onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", description: "", price: "", imageUrl: "", condition: "Nuevo" }])}
+                                                        onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", description: "", price: "", imageUrl: "", images: [], condition: "Nuevo" }])}
                                                     >
                                                         <Plus className="h-3.5 w-3.5 mr-2" /> Agregar otro artículo
                                                     </Button>
@@ -1051,15 +1079,15 @@ export default function MercadoPage() {
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-sm font-medium">Foto del Artículo</label>
+                                                    <label className="text-sm font-medium">Fotos del Artículo</label>
                                                     <ImageUpload 
-                                                        value={newItem.imageUrl ? [newItem.imageUrl] : []}
+                                                        value={newItem.images}
                                                         onChange={(res) => {
-                                                            const url = Array.isArray(res) ? res[0] : res;
-                                                            setNewItem({...newItem, imageUrl: url || ""});
+                                                            const urls = Array.isArray(res) ? res : [res];
+                                                            setNewItem({...newItem, images: urls, imageUrl: urls[0] || ""});
                                                         }}
-                                                        onRemove={() => setNewItem({...newItem, imageUrl: ""})}
-                                                        maxFiles={1}
+                                                        onRemove={(url) => setNewItem({...newItem, images: newItem.images.filter(u => u !== url), imageUrl: newItem.images.filter(u => u !== url)[0] || "" })}
+                                                        maxFiles={10}
                                                         className="w-full aspect-[4/5] rounded-xl object-cover"
                                                     />
                                                 </div>
@@ -1071,11 +1099,90 @@ export default function MercadoPage() {
                                         )}
                                     </div>
                                 )}
-                            </DialogContent>
+                        </DialogContent>
                     </Dialog>
 
+            {/* Schedule Repost Dialog */}
+            <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>Publicación Exitosa</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-4">
+                        <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-lg border border-border/50 text-center">
+                            <CheckCircle2 className="h-10 w-10 text-green-500 mb-2" />
+                            <p className="font-medium">¿Deseas volver a publicar automáticamente?</p>
+                            <p className="text-sm text-muted-foreground mt-1">
+                                Tu publicación se volverá a subir al inicio de la lista automáticamente.
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-2 bg-yellow-500/10 text-yellow-600 p-2 rounded border border-yellow-200 dark:border-yellow-900/50">
+                                Nota: Esto consumirá de tu límite de cargas semanal. Si excedes el límite, te notificaremos.
+                            </p>
+                        </div>
+                        
+                        <div className="space-y-3">
+                            <label className="text-sm font-medium">Repetir cada:</label>
+                            <div className="flex gap-2">
+                                <Input 
+                                    type="number" 
+                                    min={1} 
+                                    max={52} 
+                                    value={scheduleValue} 
+                                    onChange={(e) => setScheduleValue(parseInt(e.target.value) || 1)}
+                                    className="w-20"
+                                />
+                                <Select value={scheduleUnit} onValueChange={(v: 'WEEK' | 'MONTH') => setScheduleUnit(v)}>
+                                    <SelectTrigger className="flex-1">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="WEEK">Semana(s)</SelectItem>
+                                        <SelectItem value="MONTH">Mes(es)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setScheduleDialogOpen(false)}>
+                            Solo una vez
+                        </Button>
+                        <Button 
+                            onClick={async () => {
+                                if (!scheduledItemCandidate) return;
+                                setIsScheduling(true);
+                                try {
+                                    const res = await fetch('/api/mercado/schedule', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({
+                                            itemId: scheduledItemCandidate,
+                                            frequencyValue: scheduleValue,
+                                            frequencyUnit: scheduleUnit
+                                        })
+                                    });
+                                    if (res.ok) {
+                                        // Success toast?
+                                        setScheduleDialogOpen(false);
+                                    }
+                                } catch (error) {
+                                    console.error(error);
+                                } finally {
+                                    setIsScheduling(false);
+                                }
+                            }}
+                            disabled={isScheduling}
+                        >
+                            {isScheduling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Programar"}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+            </>
+        )}
 
-                )}
+
+
             </div>
 
             {items.length === 0 ? (
@@ -1342,16 +1449,12 @@ export default function MercadoPage() {
                                         <Badge variant="secondary" className="bg-green-500/90 text-white hover:bg-green-600 font-bold shadow-md backdrop-blur-sm">DISPONIBLE</Badge>
                                     )}
                                 </div>
-                                {item.imageUrl ? (
-                                    <img 
-                                        src={item.imageUrl} 
+                                {item.imageUrl || (item.images && item.images.length > 0) ? (
+                                    <PostCarousel 
+                                        images={item.images && item.images.length > 0 ? item.images : (item.imageUrl ? [item.imageUrl] : [])} 
                                         alt={item.name}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-zoom-in"
-                                        onClick={() => setSelectedImage(item.imageUrl)}
-                                        onError={(e) => {
-                                            e.currentTarget.src = "/placeholder.svg"; 
-                                            e.currentTarget.style.opacity = "0.5";
-                                        }}
+                                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-105 cursor-zoom-in border-none rounded-none aspect-[4/5]"
+                                        onImageClick={setSelectedImage}
                                     />
                                 ) : (
                                     <div className="flex items-center justify-center h-full text-muted-foreground/30">

@@ -21,6 +21,7 @@ export default function PublicarPage() {
   const [formData, setFormData] = useState({
     content: "",
     imageUrl: "",
+    images: [] as string[],
     oficioId: "" 
   });
 
@@ -163,15 +164,15 @@ export default function PublicarPage() {
 
             <div className="space-y-4 flex flex-col items-center">
               <label className="text-xl font-bold text-center w-full">
-                Imagen de la Publicación (Opcional)
+                Imágenes de la Publicación (Opcional)
               </label>
               
               <div className="w-full max-w-md mx-auto">
                 <ImageUpload 
-                    value={formData.imageUrl ? [formData.imageUrl] : []}
-                    onChange={(url) => setFormData({ ...formData, imageUrl: Array.isArray(url) ? url[0] : url || "" })}
-                    onRemove={() => setFormData({ ...formData, imageUrl: "" })}
-                    maxFiles={1}
+                    value={formData.images}
+                    onChange={(urls) => setFormData({ ...formData, images: Array.isArray(urls) ? urls : [urls] })}
+                    onRemove={(url) => setFormData({ ...formData, images: formData.images.filter(u => u !== url) })}
+                    maxFiles={10}
                     className="w-full aspect-video h-auto rounded-xl border-2 border-dashed border-muted-foreground/25"
                     onUploadStart={() => setIsImageUploading(true)}
                     onUploadEnd={() => setIsImageUploading(false)}
@@ -179,7 +180,7 @@ export default function PublicarPage() {
               </div>
 
               <p className="text-sm text-muted-foreground text-center">
-                Sube una imagen para hacer un anuncio.
+                Sube hasta 10 imágenes para tu anuncio.
               </p>
             </div>
 

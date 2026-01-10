@@ -30,6 +30,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxCategories: 1,
     canCreatePosts: false,
     canVerifyProfile: false,
+    maxProductUploadsPerWeek: 2,
   },
   [SubscriptionPlans.PROFESSIONAL_BASIC]: { // $75/mo
     maxOficios: 3,
@@ -49,6 +50,7 @@ export const SUBSCRIPTION_FEATURES = {
     canCreatePosts: true,
     maxPostsPerWeek: 3,
     canVerifyProfile: false,
+    maxProductUploadsPerWeek: 5,
   },
   [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $150/mo
     maxOficios: 999, 
@@ -68,6 +70,7 @@ export const SUBSCRIPTION_FEATURES = {
     canCreatePosts: true,
     maxPostsPerWeek: 999,
     canVerifyProfile: true,
+    maxProductUploadsPerWeek: 999,
   },
   [SubscriptionPlans.MERCADITO_FREE]: {
     maxOficios: 1, 
@@ -88,6 +91,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxCategories: 3,
     canCreatePosts: false,
     canVerifyProfile: false,
+    maxProductUploadsPerWeek: 2,
   },
   [SubscriptionPlans.MERCADITO_BASIC]: { // $50/mo
     maxOficios: 1,
@@ -108,6 +112,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxCategories: 3,
     canCreatePosts: false,
     canVerifyProfile: false,
+    maxProductUploadsPerWeek: 15,
   },
   [SubscriptionPlans.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
@@ -128,6 +133,7 @@ export const SUBSCRIPTION_FEATURES = {
     maxCategories: 3,
     canCreatePosts: true,
     canVerifyProfile: true,
+    maxProductUploadsPerWeek: 999,
   },
 };
 

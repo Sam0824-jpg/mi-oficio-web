@@ -219,3 +219,15 @@ export async function sendAppointmentReminderEmail(to: string, userName: string,
     const html = getHtmlTemplate('Recordatorio de Cita', body, `${APP_URL}/agenda`, 'Ver Detalles de Cita');
     return sendEmail({ to, subject, html });
 }
+
+export async function sendRepostFailedEmail(to: string, userName: string, itemName: string, limit: number) {
+    const subject = `No se pudo republicar tu artículo: ${itemName}`;
+    const body = `
+      <p>Hola <strong>${userName}</strong>,</p>
+      <p>Intentamos republicar automáticamente tu artículo <strong>"${itemName}"</strong> tal como lo programaste.</p>
+      <p>Sin embargo, <strong>has alcanzado tu límite de ${limit} cargas por semana</strong> en tu plan actual.</p>
+      <p>Para asegurar que tus publicaciones sigan visibles y automáticas, te recomendamos mejorar tu plan.</p>
+    `;
+    const html = getHtmlTemplate('Error al Republicar', body, `${APP_URL}/planes`, 'Mejorar mi Plan');
+    return sendEmail({ to, subject, html });
+}

@@ -171,7 +171,8 @@ export async function POST(req: Request) {
                 brand: item.brand || null,
                 // @ts-ignore
                 price: item.price ? parseFloat(item.price) : null,
-                imageUrl: item.imageUrl,
+                imageUrl: (item.images && item.images.length > 0) ? item.images[0] : (item.imageUrl || null),
+                images: item.images || [],
                 condition: item.condition,
                 isProduct: true,
                 status: "AVAILABLE",

@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { content, imageUrl, oficioId } = body;
+    const { content, imageUrl, images, oficioId } = body;
 
     if (!content) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
@@ -107,10 +107,19 @@ export async function POST(req: Request) {
         }
     }
 
+    // Normalize images
+    let finalImages: string[] = [];
+    if (images && Array.isArray(images)) {
+        finalImages = images;
+    } else if (imageUrl) {
+        finalImages = [imageUrl];
+    }
+
     const post = await prisma.post.create({
       data: {
         content,
-        imageUrl,
+        imageUrl: finalImages.length > 0 ? finalImages[0] : null, // Backward compatibility
+        images: finalImages,
         authorId: userId,
         oficioId // Save the selected profile ID
       }
