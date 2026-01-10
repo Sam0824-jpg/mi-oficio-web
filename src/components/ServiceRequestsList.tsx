@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2 } from "lucide-react";
+import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2, Plus } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -12,6 +12,16 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NotificationPreferencesDialog } from "./NotificationPreferencesDialog";
@@ -34,9 +44,9 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     const [deleting, setDeleting] = useState<number | null>(null);
     
     // Proposal State
+    // Proposal State
     const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
-    const [proposedDateOne, setProposedDateOne] = useState("");
-    const [proposedDateTwo, setProposedDateTwo] = useState("");
+    const [proposedDates, setProposedDates] = useState<string[]>([""]);
     const [isProposalDialogOpen, setIsProposalDialogOpen] = useState(false);
 
     const [error, setError] = useState("");
@@ -119,31 +129,32 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
         }
     };
 
-    const handleDelete = async (id: number) => {
-        if (!confirm("¿Estás seguro de eliminar esta solicitud del historial?")) return;
-        setDeleting(id);
+    const [requestToDelete, setRequestToDelete] = useState<number | null>(null);
+
+    const confirmDelete = async () => {
+        if (!requestToDelete) return;
+        setDeleting(requestToDelete);
         try {
-            const res = await fetch(`/api/requests/${id}`, {
+            const res = await fetch(`/api/requests/${requestToDelete}`, {
                 method: 'DELETE'
             });
 
             if (res.ok) {
-                setRequests(prev => prev.filter(r => r.id !== id));
+                setRequests(prev => prev.filter(r => r.id !== requestToDelete));
             }
         } catch (error) {
             console.error("Error deleting request:", error);
         } finally {
             setDeleting(null);
+            setRequestToDelete(null);
         }
     };
 
     const handleSendProposal = async () => {
-        if (!selectedRequest || !proposedDateOne) return;
+        const validDates = proposedDates.filter(d => d.trim() !== "");
+        if (!selectedRequest || validDates.length === 0) return;
         
-        const dates = [proposedDateOne];
-        if (proposedDateTwo) dates.push(proposedDateTwo);
-
-        await handleStatusUpdate(selectedRequest.id, 'PROPOSED', { proposedDates: JSON.stringify(dates) });
+        await handleStatusUpdate(selectedRequest.id, 'PROPOSED', { proposedDates: JSON.stringify(validDates) });
     };
 
     if (loading) {
@@ -209,17 +220,15 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                      req.status === 'REJECTED' ? 'RECHAZADO' : 'PENDIENTE'}
                                 </div>
 
-                                {/* DELETE OPTION: Only for finished states */}
-                                {(req.status === 'REJECTED' || req.status === 'SCHEDULED' || req.status === 'CANCELLED') && (
+                                {/* DELETE OPTION: Always available */}
                                     <button 
-                                        onClick={() => handleDelete(req.id)}
+                                        onClick={() => setRequestToDelete(req.id)}
                                         disabled={deleting === req.id}
                                         className="text-muted-foreground hover:text-red-500 transition-colors p-1"
                                         title="Eliminar del historial"
                                     >
                                         {deleting === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                                     </button>
-                                )}
                             </div>
                         </div>
                         
@@ -356,53 +365,68 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 Selecciona 1 o 2 opciones de fechas y horas disponibles.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-6 py-4">
-                            {/* Option 1 */}
-                            <div className="space-y-2">
-                                <Label className="font-semibold ml-1">Opción 1</Label>
-                                <div className="relative">
-                                    <Input 
-                                        type="datetime-local" 
-                                        value={proposedDateOne}
-                                        onChange={(e) => setProposedDateOne(e.target.value)}
-                                        className="rounded-2xl h-12 pr-10 border-muted/60 shadow-sm focus:ring-primary/20"
-                                    />
-                                    {proposedDateOne && (
-                                        <button 
-                                            onClick={() => setProposedDateOne("")}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-muted transition-colors"
-                                        >
-                                            <X className="h-4 w-4" />
-                                        </button>
-                                    )}
+                        <div className="py-4 space-y-4">
+                            {proposedDates.map((date, index) => (
+                                <div key={index} className="space-y-2">
+                                    <Label className="font-semibold ml-1">Opción {index + 1}</Label>
+                                    <div className="relative flex items-center gap-2">
+                                        <div className="relative flex-1">
+                                            <Input 
+                                                type="datetime-local" 
+                                                value={date}
+                                                onChange={(e) => {
+                                                    const newDates = [...proposedDates];
+                                                    newDates[index] = e.target.value;
+                                                    setProposedDates(newDates);
+                                                }}
+                                                className="rounded-2xl h-12 pr-10 border-muted/60 shadow-sm focus:ring-primary/20"
+                                            />
+                                            {date && (
+                                                <button 
+                                                    onClick={() => {
+                                                        const newDates = [...proposedDates];
+                                                        newDates[index] = "";
+                                                        setProposedDates(newDates);
+                                                    }}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-muted transition-colors"
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
+                                            )}
+                                        </div>
+                                        
+                                        {/* Remove Option Button (if more than 1) */}
+                                        {proposedDates.length > 1 && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => {
+                                                    const newDates = proposedDates.filter((_, i) => i !== index);
+                                                    setProposedDates(newDates);
+                                                }}
+                                                className="text-red-500 hover:text-red-600 hover:bg-red-50 h-12 w-12 shrink-0 rounded-xl"
+                                                title="Eliminar opción"
+                                            >
+                                                <Trash2 className="h-5 w-5" />
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
+                            ))}
 
-                            {/* Option 2 */}
-                            <div className="space-y-2">
-                                <Label className="font-semibold ml-1">Opción 2 (Opcional)</Label>
-                                <div className="relative">
-                                    <Input 
-                                        type="datetime-local" 
-                                        value={proposedDateTwo}
-                                        onChange={(e) => setProposedDateTwo(e.target.value)}
-                                        className="rounded-2xl h-12 pr-10 border-muted/60 shadow-sm focus:ring-primary/20"
-                                    />
-                                    {proposedDateTwo && (
-                                        <button 
-                                            onClick={() => setProposedDateTwo("")}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-muted transition-colors"
-                                        >
-                                            <X className="h-4 w-4" />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                            {/* Add Option Button */}
+                            <Button
+                                variant="outline"
+                                onClick={() => setProposedDates([...proposedDates, ""])}
+                                className="w-full rounded-2xl h-12 border-dashed border-2 text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-primary/5 transition-all gap-2"
+                            >
+                                <Plus className="h-4 w-4" /> Agregar otra opción
+                            </Button>
                         </div>
                         <DialogFooter className="flex-col gap-2 sm:gap-0">
                             <Button 
                                 onClick={handleSendProposal} 
-                                disabled={!proposedDateOne || updating === selectedRequest?.id}
+                                disabled={proposedDates.filter(d => d.trim() !== "").length === 0 || updating === selectedRequest?.id}
                                 className="w-full rounded-full h-12 text-base font-semibold shadow-md"
                             >
                                 {updating === selectedRequest?.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -425,6 +449,27 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                     onConfirm={handleFinalConfirm}
                     isLoading={updating === pendingRequestId}
                 />
+
+                <AlertDialog open={!!requestToDelete} onOpenChange={(open) => !open && setRequestToDelete(null)}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>¿Eliminar solicitud?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta acción eliminará permanentemente la solicitud de tu historial. Esta acción no se puede deshacer.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction 
+                                onClick={(e) => { e.preventDefault(); confirmDelete(); }} 
+                                className="bg-red-600 text-white hover:bg-red-700"
+                                disabled={!!deleting}
+                            >
+                                {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Eliminar"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </CardContent>
         </Card>
     );

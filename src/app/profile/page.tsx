@@ -650,7 +650,13 @@ export default function ProfilePage() {
                                 setIsRequestsOpen(true);
                                 setProfileSelectionType(null);
                             }}>
-                                <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                {oficio.logo ? (
+                                    <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                                ) : (
+                                    <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                        <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                    </span>
+                                )}
                                 <span className="flex-1 text-left">{oficio.titulo}</span>
                             </Button>
                         ))}
@@ -665,7 +671,7 @@ export default function ProfilePage() {
                          <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                             <Link href="/agenda">
                                 <User className="h-5 w-5 text-muted-foreground" />
-                                <span className="flex-1 text-left">Agenda Personal</span>
+                                <span className="flex-1 text-left">Agenda Personal (Como Cliente)</span>
                             </Link>
                         </Button>
 
@@ -676,13 +682,19 @@ export default function ProfilePage() {
                                 <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                     <Link href="/agenda">
                                         <Calendar className="h-5 w-5 text-muted-foreground" />
-                                        <span className="flex-1 text-left">Ver Agenda Completa (Negocios)</span>
+                                        <span className="flex-1 text-left">Ver Agenda Completa (Todos)</span>
                                     </Link>
                                 </Button>
                                 {oficios.map(oficio => (
                                     <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                        <Link href={`/agenda?oficioId=${oficio.id}`}>
-                                           <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                            {oficio.logo ? (
+                                                <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                                            ) : (
+                                                <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                                    <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                                </span>
+                                            )}
                                            <span className="flex-1 text-left">{oficio.titulo}</span>
                                        </Link>
                                    </Button>
