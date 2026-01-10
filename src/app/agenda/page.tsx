@@ -25,9 +25,10 @@ export default function AgendaPage() {
     const searchParams = useSearchParams();
     const oficioId = searchParams.get('oficioId');
     
+    const dateParam = searchParams.get('date');
     const [services, setServices] = useState<ScheduledService[]>([]);
     const [loading, setLoading] = useState(true);
-    const [selectedDate, setSelectedDate] = useState(new Date());
+    const [selectedDate, setSelectedDate] = useState(dateParam ? new Date(dateParam) : new Date());
 
     const [viewMode, setViewMode] = useState<'DAY' | 'MONTH'>('DAY');
 

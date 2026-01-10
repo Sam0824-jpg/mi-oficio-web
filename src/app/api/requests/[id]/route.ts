@@ -91,6 +91,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         });
 
         // NOTIFICATIONS LOGIC
+        // Only send SCHEDULED notifications if the status CHANGED to SCHEDULED. 
+        // If it was already scheduled and we are just updating preferences, skip.
+        const wasAlreadyScheduled = serviceRequest.status === 'SCHEDULED';
+
         if (status === 'REJECTED' && isOwner) {
             // Notify Client via Email
             if (serviceRequest.client.email) {
@@ -124,7 +128,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     serviceRequest.oficio.owner.name || "Profesional"
                 );
             }
-        } else if (status === 'SCHEDULED' && isClient) {
+        } else if (status === 'SCHEDULED' && isClient && !wasAlreadyScheduled) {
             // Notify Owner (Email + System Notification)
             
             const agendaLink = `/agenda?date=${scheduledDate}`;
