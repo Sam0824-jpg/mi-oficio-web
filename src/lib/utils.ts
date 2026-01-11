@@ -20,3 +20,24 @@ export function optimizeImage(url: string, width: number = 500) {
 export function normalizeText(text: string) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
+
+export async function shareContent({ title, text, url }: { title: string, text?: string, url: string }) {
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return true;
+    } catch (error) {
+      console.error('Error sharing:', error);
+      return false;
+    }
+  } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(url);
+      alert("Enlace copiado al portapapeles");
+      return true;
+    } catch (error) {
+      console.error('Error copying to clipboard:', error);
+      return false;
+    }
+  }
+}

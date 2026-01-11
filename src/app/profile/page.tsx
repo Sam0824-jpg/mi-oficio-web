@@ -299,7 +299,7 @@ export default function ProfilePage() {
                         className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
                         onClick={() => setProfileSelectionType('JOBS')}
                     >
-                        <Briefcase className="h-4 w-4" /> Mis Empleos
+                        <Briefcase className="h-4 w-4" /> Mis Empleos Publicados
                     </Button>
                 )}
 
@@ -621,7 +621,13 @@ export default function ProfilePage() {
                         {oficios.map(oficio => (
                              <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                                 <Link href={`/messages?oficioId=${oficio.id}`}>
-                                    <Briefcase className="h-5 w-5 text-muted-foreground" />
+                                    {oficio.logo ? (
+                                        <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                                    ) : (
+                                        <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                            <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                        </span>
+                                    )}
                                     <span className="flex-1 text-left">{oficio.titulo}</span>
                                 </Link>
                             </Button>
@@ -712,7 +718,13 @@ export default function ProfilePage() {
                             setIsJobsOpen(true);
                             setProfileSelectionType(null);
                         }}>
-                               <Briefcase className="h-5 w-5 text-muted-foreground" />
+                               {oficio.logo ? (
+                                    <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                                ) : (
+                                    <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                        <Briefcase className="h-3.5 w-3.5 text-primary" />
+                                    </span>
+                                )}
                                <span className="flex-1 text-left">{oficio.titulo}</span>
                        </Button>
                    ))

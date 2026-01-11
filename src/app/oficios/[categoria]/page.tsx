@@ -180,70 +180,7 @@ export default function SearchResultsPage() {
 
             {/* Barra de Búsqueda y Ordenamiento Unificada */}
             <div className={`mb-10 max-w-4xl mx-auto transition-all duration-300 ${showMap ? 'opacity-50 pointer-events-none scale-95 hidden' : ''}`}>
-                <div className="flex flex-col gap-4 max-w-lg mx-auto">
-                    
-                    {/* Search Input */}
-                    <div className="relative w-full">
-                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input 
-                            placeholder="¿Qué servicio buscas?" 
-                            value={query}
-                            onChange={(e) => {
-                                setQuery(e.target.value);
-                                setShowDropdown(true);
-                            }}
-                            onFocus={() => setShowDropdown(true)}
-                            onKeyDown={(e) => { 
-                                if (e.key === 'Enter') { 
-                                    setDebouncedQuery(query); // Force update immediately
-                                    setShowDropdown(false); 
-                                } 
-                            }}
-                            className="pl-12 h-14 bg-secondary/40 border border-border text-lg rounded-full shadow-sm hover:border-primary/50 focus-visible:bg-background focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/20 placeholder:text-muted-foreground/60 w-full transition-all"
-                        />
-                        
-                        {/* Live Search Dropdown */}
-                        {showDropdown && query && (
-                            <div className="absolute z-20 w-full mt-2 bg-card rounded-2xl shadow-xl border border-border/40 max-h-60 overflow-y-auto left-0 top-full">
-                                {loading ? (
-                                    <div className="p-5 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
-                                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
-                                        Buscando...
-                                    </div>
-                                ) : (
-                                    <>
-                                        {results
-                                            .filter(r => normalizeText(r.titulo).includes(normalizeText(query)))
-                                            .map((r) => (
-                                                <button
-                                                    key={r.id}
-                                                    className="w-full text-left px-5 py-3.5 hover:bg-accent/5 transition-colors flex items-center gap-3 border-b border-border/20 last:border-0"
-                                                    onClick={() => {
-                                                        setQuery(r.titulo);
-                                                        setDebouncedQuery(r.titulo); // Update logic
-                                                        setShowDropdown(false);
-                                                    }}
-                                                >
-                                                    <Search className="h-4 w-4 text-muted-foreground" />
-                                                    {r.titulo}
-                                                </button>
-                                            ))}
-                                        {results.filter(r => normalizeText(r.titulo).includes(normalizeText(query))).length === 0 && (
-                                            <div className="p-5 text-center text-muted-foreground text-sm">
-                                                No se encontraron coincidencias
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                            </div>
-                        )}
-                    </div>
 
-                    {/* Search Button */}
-                    <Button onClick={() => { setShowDropdown(false); fetchResults(); }} className="w-full rounded-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-md">
-                        Buscar
-                    </Button>
-                </div>
 
                 {/* New Filters Section */}
                 <div className="flex flex-wrap gap-3 mt-6 justify-center">
@@ -362,7 +299,7 @@ export default function SearchResultsPage() {
                                         </div>
                                         <div className="shrink-0">
                                             <Button variant="default" asChild className="rounded-full bg-zinc-800 hover:bg-zinc-700 text-white h-10 px-5 font-medium text-sm shadow-sm border border-transparent transition-colors">
-                                                <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
+                                                <Link href={`/profile/${oficio.ownerId}?oficioId=${oficio.id}`}>Ver Perfil</Link>
                                             </Button>
                                         </div>
                                     </CardFooter>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star } from "lucide-react";
+import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { shareContent } from "@/lib/utils";
 
 import ImageUpload from "@/components/ImageUpload";
 import { AccountSelector } from "@/components/AccountSelector";
@@ -1218,6 +1219,9 @@ export default function MercadoPage() {
                                                                 </Button>
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                                                <DropdownMenuItem onClick={() => shareContent({ title: `Colección de ${item.batchItems!.length} artículos`, text: "Mira estos artículos en Mi Mercadito", url: `${window.location.origin}/mercado` })}>
+                                                                    <Share2 className="mr-2 h-4 w-4" /> Compartir
+                                                                </DropdownMenuItem>
                                                                 {isOwner ? (
                                                                     <>
                                                                         <DropdownMenuItem 
@@ -1406,6 +1410,9 @@ export default function MercadoPage() {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                            <DropdownMenuItem onClick={() => shareContent({ title: item.name, text: item.description, url: `${window.location.origin}/mercado/${item.id}` })}>
+                                                <Share2 className="mr-2 h-4 w-4" /> Compartir
+                                            </DropdownMenuItem>
                                             {isOwner ? (
                                                 <>
                                                     <DropdownMenuItem 

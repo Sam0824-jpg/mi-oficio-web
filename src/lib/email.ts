@@ -231,3 +231,14 @@ export async function sendRepostFailedEmail(to: string, userName: string, itemNa
     const html = getHtmlTemplate('Error al Republicar', body, `${APP_URL}/planes`, 'Mejorar mi Plan');
     return sendEmail({ to, subject, html });
 }
+
+export async function sendRateProfessionalEmail(to: string, clientName: string, serviceTitle: string, professionalName: string, oficioId: number, confirmLink?: string) {
+    const subject = `¿Cómo estuvo tu servicio de ${serviceTitle}?`;
+    const body = `
+      <p>Hola <strong>${clientName}</strong>,</p>
+      <p>Esperamos que tu servicio de <strong>${serviceTitle}</strong> con <strong>${professionalName}</strong> haya sido excelente.</p>
+      <p>Tu opinión es muy importante para nosotros y ayuda a otros usuarios a tomar mejores decisiones. Por favor, tómate un momento para calificar tu experiencia.</p>
+    `;
+    const html = getHtmlTemplate('¡Califica tu Servicio!', body, confirmLink || `${APP_URL}/profile/${oficioId}`, 'Calificar Ahora');
+    return sendEmail({ to, subject, html });
+}

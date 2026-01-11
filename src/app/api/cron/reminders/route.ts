@@ -86,6 +86,74 @@ export async function GET(request: Request) {
             }
         }
 
+        // =================================================================
+        // PART 2: POST-SERVICE RATING REMINDERS (1 Day After)
+        // =================================================================
+        
+        // Find services scheduled for YESTERDAY (and rating reminder not sent)
+        const yesterday = addDays(now, -1);
+        const startOfYesterday = startOfDay(yesterday);
+        const endOfYesterday = endOfDay(yesterday);
+
+        const pastRequests = await prisma.serviceRequest.findMany({
+            where: {
+                status: 'SCHEDULED', // Or COMPLETED if you manually mark them
+                scheduledDate: {
+                   gte: startOfYesterday,
+                   lte: endOfYesterday
+                },
+                ratingReminderSent: false
+            },
+            include: {
+                client: {
+                    select: { name: true, email: true }
+                },
+                oficio: {
+                    select: {
+                        id: true,
+                        titulo: true,
+                        owner: {
+                            select: { id: true, name: true }
+                        }
+                    }
+                }
+            }
+        });
+
+        const { sendRateProfessionalEmail } = await import('@/lib/email');
+
+        for (const req of pastRequests) {
+            try {
+                // Send email to client only
+                await sendRateProfessionalEmail(
+                    req.client.email,
+                    req.client.name,
+                    req.oficio.titulo,
+                    req.oficio.owner.name,
+                    req.oficio.owner.id, // We need Owner ID for profile URL: /profile/[ownerId]
+                                         // Or Oficio ID if the link uses ?oficioId param. 
+                                         // sendRateProfessionalEmail template uses /profile/${oficioId}, 
+                                         // but usually it's /profile/${ownerId}?oficioId=${oficioId}.
+                                         // Let's adjust the call or the email function. 
+                                         // The email function I just wrote uses /profile/${oficioId} as the link param.
+                                         // But profiles are /profile/[userId].
+                                         // I should pass the construct URL: `${APP_URL}/profile/${req.oficio.owner.id}?oficioId=${req.oficio.id}`
+                    `${process.env.NEXT_PUBLIC_APP_URL}/profile/${req.oficio.owner.id}?oficioId=${req.oficio.id}`
+                );
+
+                // Mark as sent
+                await prisma.serviceRequest.update({
+                    where: { id: req.id },
+                    data: { ratingReminderSent: true }
+                });
+
+                sentCount++;
+            } catch (error) {
+                console.error(`Failed to send rating reminder for request ${req.id}:`, error);
+                errors.push({ id: req.id, type: 'rating_reminder', error: String(error) });
+            }
+        }
+
         return NextResponse.json({
             success: true,
             processed: upcomingRequests.length,

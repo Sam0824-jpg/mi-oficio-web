@@ -216,7 +216,7 @@ export default function Home() {
                     
                     <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full -mx-4 px-4 md:mx-0 md:px-0" style={{ overscrollBehaviorX: 'contain' }}>
                         {recommendedPosts.map((post) => (
-                             <Card key={post.id} className="min-w-[200px] max-w-[200px] snap-start border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col h-full rounded-2xl group cursor-pointer" onClick={() => router.push(`/profile/${post.authorId}`)}>
+                             <Card key={post.id} className="min-w-[200px] max-w-[200px] snap-start border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col h-full rounded-2xl group cursor-pointer" onClick={() => router.push(`/profile/${post.authorId}${post.oficio?.id ? `?oficioId=${post.oficio.id}` : ''}`)}>
                                   <CardHeader className="p-4 pb-2 flex-row gap-3 items-center space-y-0">
                                       <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
                                         {post.oficio?.logo ? (
@@ -300,7 +300,7 @@ export default function Home() {
                   <CardHeader className="flex flex-row gap-3 p-3 px-4 pb-0 items-start">
                        {/* 1. Header Clickable (Logo + Name) */}
                        <Link 
-                          href={`/profile/${post.authorId}`} 
+                          href={`/profile/${post.authorId}${post.oficio?.id ? `?oficioId=${post.oficio.id}` : ''}`} 
                           className="flex-1 flex gap-3 items-center group cursor-pointer min-w-0"
                        >
                           <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden group-hover:ring-2 ring-primary/20 transition-all">

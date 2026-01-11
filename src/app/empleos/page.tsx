@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight, MoreVertical, Pencil, Trash2, Loader2 } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight, MoreVertical, Pencil, Trash2, Loader2, Share2 } from "lucide-react";
 import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { shareContent } from "@/lib/utils";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import {
   Dialog,
@@ -401,35 +402,46 @@ export default function EmpleosPage() {
                         )}
                     </Button>
 
-                    {myUserId === empleo.oficio.ownerId && (
+
+                    
+                    {/* Menu for Everyone (Share) + Owner Options */}
+                    <div onClick={(e) => e.stopPropagation()}>
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full shrink-0 -mr-2">
-                                    <MoreVertical className="h-5 w-5 text-muted-foreground" />
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full shrink-0 -mr-2 text-muted-foreground hover:text-foreground">
+                                    <MoreVertical className="h-5 w-5" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={(e) => {
-                                    e.stopPropagation();
-                                    window.location.href = `/profile/editar-empleo/${empleo.id}`;
-                                }}>
-                                    <Pencil className="mr-2 h-4 w-4" /> Editar
+                                <DropdownMenuItem onClick={() => shareContent({ title: empleo.titulo, text: `Mira esta vacante en FyNe: ${empleo.titulo}`, url: `${window.location.origin}/empleos/${empleo.id}` })}>
+                                    <Share2 className="mr-2 h-4 w-4" /> Compartir
                                 </DropdownMenuItem>
-                                <DropdownMenuItem 
-                                    className="text-red-600 focus:text-red-600"
-                                    onClick={(e) => handleDelete(e, empleo.id)}
-                                    disabled={deletingId === empleo.id}
-                                >
-                                    {deletingId === empleo.id ? (
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                    )}
-                                    Eliminar
-                                </DropdownMenuItem>
+                                
+                                {myUserId === empleo.oficio.ownerId && (
+                                    <>
+                                        <DropdownMenuItem onClick={(e) => {
+                                            e.stopPropagation();
+                                            window.location.href = `/profile/editar-empleo/${empleo.id}`;
+                                        }}>
+                                            <Pencil className="mr-2 h-4 w-4" /> Editar
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem 
+                                            className="text-red-600 focus:text-red-600"
+                                            onClick={(e) => handleDelete(e, empleo.id)}
+                                            disabled={deletingId === empleo.id}
+                                        >
+                                            {deletingId === empleo.id ? (
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            ) : (
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                            )}
+                                            Eliminar
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
                             </DropdownMenuContent>
                         </DropdownMenu>
-                    )}
+                    </div>
                 </CardFooter>
             </Card>
             ))}
