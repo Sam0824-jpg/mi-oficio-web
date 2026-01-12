@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +61,8 @@ const normalizeText = (text: string) => {
 export default function MercadoPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const itemIdParam = searchParams.get('itemId');
 
     const [items, setItems] = useState<MarketItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -140,6 +142,18 @@ export default function MercadoPage() {
         }
     };
     
+    };
+    
+    // Handle Deep Link for itemId
+    useEffect(() => {
+        if (itemIdParam && items.length > 0) {
+            const found = items.find(i => i.id === Number(itemIdParam));
+            if (found) {
+                setSelectedItem(found);
+            }
+        }
+    }, [itemIdParam, items]);
+
     // Load recent searches
     useEffect(() => {
         const stored = localStorage.getItem('mercado_recent_searches');
@@ -1418,7 +1432,7 @@ export default function MercadoPage() {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
-                                            <DropdownMenuItem onClick={() => shareContent({ title: item.name, text: item.description, url: `${window.location.origin}/mercado/${item.id}` })}>
+                                            <DropdownMenuItem onClick={() => shareContent({ title: item.name, text: item.description, url: `${window.location.origin}/mercado?itemId=${item.id}` })}>
                                                 <Share2 className="mr-2 h-4 w-4" /> Compartir
                                             </DropdownMenuItem>
                                             {isOwner ? (
@@ -1567,6 +1581,56 @@ export default function MercadoPage() {
                     )})}
                 </div>
             )}
+
+             {/* Item Detail Dialog */}
+             <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
+                <DialogContent className="max-w-lg overflow-y-auto max-h-[90vh]">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">{selectedItem?.name}</DialogTitle>
+                         {/* @ts-ignore */}
+                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                             Vendido por <span className="font-semibold text-primary cursor-pointer hover:underline" onClick={() => router.push(`/profile/${selectedItem?.oficio.owner.id}`)}>{selectedItem?.oficio.titulo}</span>
+                         </div>
+                    </DialogHeader>
+                    {selectedItem && (
+                        <div className="space-y-4">
+                            <PostCarousel 
+                                images={selectedItem.images && selectedItem.images.length > 0 ? selectedItem.images : (selectedItem.imageUrl ? [selectedItem.imageUrl] : [])}
+                                className="aspect-[4/3] object-contain bg-black/5 rounded-xl"
+                            />
+                            
+                            <div className="flex justify-between items-end">
+                                <div className="text-2xl font-bold text-green-700">
+                                    ${selectedItem.price?.toLocaleString() || "0"}
+                                </div>
+                                <Badge variant="outline">{selectedItem.condition}</Badge>
+                            </div>
+
+                            <div className="bg-secondary/10 p-3 rounded-xl text-sm whitespace-pre-wrap">
+                                {selectedItem.description}
+                            </div>
+
+                            {selectedItem.brand && (
+                                <div className="flex gap-2">
+                                    <Badge variant="secondary">{selectedItem.brand}</Badge>
+                                </div>
+                            )}
+                            
+                            <div className="flex gap-3 border-t pt-4 items-center">
+                                <Button className="flex-1 rounded-full font-bold" onClick={() => handleMessage(selectedItem)}>
+                                    <MessageCircle className="mr-2 h-4 w-4" /> Enviar Mensaje
+                                </Button>
+                                <Button variant="outline" size="icon" className="rounded-full shrink-0" onClick={() => shareContent({ title: selectedItem.name, text: selectedItem.description, url: `${window.location.origin}/mercado?itemId=${selectedItem.id}` })}>
+                                    <Share2 className="h-4 w-4" />
+                                </Button>
+                                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                                    <PostLikeButton id={selectedItem.id} type="item" initialIsSaved={!!selectedItem.savedBy?.length} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

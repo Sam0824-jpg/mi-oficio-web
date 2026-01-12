@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight, MoreVertical, Pencil, Trash2, Loader2, Share2 } from "lucide-react";
@@ -50,6 +51,8 @@ interface Vacante {
 
 export default function EmpleosPage() {
   const { data: session } = useSession();
+  const searchParams = useSearchParams();
+  const vacanteIdParam = searchParams.get('vacanteId');
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
@@ -93,6 +96,21 @@ export default function EmpleosPage() {
         .catch(err => console.error(err));
     }
   }, [session]);
+
+  // Scroll to vacante if params exist
+  useEffect(() => {
+    if (vacanteIdParam && empleos.length > 0) {
+        // slight delay to ensure render
+        setTimeout(() => {
+            const element = document.getElementById(`vacante-${vacanteIdParam}`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                element.classList.add('ring-2', 'ring-primary'); // Highlight
+                setTimeout(() => element.classList.remove('ring-2', 'ring-primary'), 3000);
+            }
+        }, 500);
+    }
+  }, [vacanteIdParam, empleos]);
 
   const handleDelete = async (e: React.MouseEvent, id: number) => {
     e.stopPropagation(); 

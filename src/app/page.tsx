@@ -370,6 +370,7 @@ export default function Home() {
                                 postId={post.id} 
                                 initialContent={post.content} 
                                 isOwner={!!(session?.user?.id && String(session.user.id) === String(post.authorId))}
+                                authorId={post.authorId}
                                 onPostDeleted={handlePostDeleted}
                                 onPostUpdated={handlePostUpdated}
                                 onHide={() => handleHidePost(null, post.id)}
