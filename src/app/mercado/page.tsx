@@ -1652,7 +1652,7 @@ export default function MercadoPage() {
                         <div className="space-y-4">
                             <PostCarousel 
                                 images={selectedItem.images && selectedItem.images.length > 0 ? selectedItem.images : (selectedItem.imageUrl ? [selectedItem.imageUrl] : [])}
-                                className="aspect-[4/3] object-contain bg-black/5 rounded-xl"
+                                className="aspect-[4/5] w-full object-cover bg-black/5 rounded-xl border border-border/10 shadow-sm"
                             />
                             
                             <div className="flex justify-between items-end">
