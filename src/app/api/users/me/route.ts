@@ -94,7 +94,7 @@ export async function GET(req: Request) {
     const recentMercaditoItems = user.oficios.length > 0 ? await prisma.catalogItem.findMany({
         where: {
             oficioId: user.oficios[0].id,
-            isProduct: true,
+
             isProduct: true,
             createdAt: { gte: startOfWeek }
         },
