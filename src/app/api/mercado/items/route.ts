@@ -136,7 +136,18 @@ export async function POST(req: Request) {
 
     // --- PRODUCT LIMIT CHECK ---
     const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
-    const plan = getUserActivePlan(user); // user is verified to be OWNER and has oficios
+
+    // @ts-ignore
+    let plan = getUserActivePlan(user); // user is verified to be OWNER and has oficios
+
+    // FIX: If user is verified as Mercadito (hasTrade) but has no subscription (defaults to PROFESSIONAL_FREE),
+    // treat them as MERCADITO_FREE so they get the correct limits (maxProducts: 5 instead of 0).
+    // @ts-ignore
+    if (plan === 'PROFESSIONAL_FREE' && hasTrade) {
+        // @ts-ignore
+        plan = 'MERCADITO_FREE';
+    }
+
     const features = getSubscriptionFeatures(plan);
     // Casting to any to avoid type error if interface not yet updated (though we just updated the object)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
