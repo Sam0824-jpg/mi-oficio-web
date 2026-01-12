@@ -24,7 +24,7 @@ import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { BusinessMap } from "@/components/BusinessMap";
 import { PostCarousel } from "@/components/PostCarousel";
-import { SubscriptionPlans, getSubscriptionFeatures } from "@/lib/permissions";
+import { SubscriptionPlans, getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 
 // Initial items (empty, fetched from API)
 interface MarketItem {
@@ -244,9 +244,8 @@ export default function MercadoPage() {
                 const data = await res.json();
                 
                 // Check Plan
-                if (data.user && data.user.subscriptions) {
-                    const activeSub = data.user.subscriptions.find((s: any) => s.status === 'active' || s.status === 'trialing');
-                    const plan = activeSub ? activeSub.planType : SubscriptionPlans.PROFESSIONAL_FREE;
+                if (data.user) {
+                    const plan = getUserActivePlan(data.user);
                     setCurrentUserPlan(plan);
                     const features = getSubscriptionFeatures(plan);
                      // @ts-ignore
