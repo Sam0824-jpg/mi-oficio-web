@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2 } from "lucide-react";
+import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2, AlertTriangle, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -107,15 +107,20 @@ export default function MercadoPage() {
     const [scheduledItemCandidate, setScheduledItemCandidate] = useState<number | null>(null);
     const [scheduleValue, setScheduleValue] = useState(1);
     const [scheduleUnit, setScheduleUnit] = useState<'WEEK' | 'MONTH'>('WEEK');
-    const [isScheduling, setIsScheduling] = useState(false);
-
-    // Get Limits
+    // Limit State
+    const [postsThisWeek, setPostsThisWeek] = useState(0);
+    const [maxPostsPerWeek, setMaxPostsPerWeek] = useState(999);
+    
+    // Get Image Limit
     const imageLimit = useMemo(() => {
         if (!currentUserPlan) return 10;
         const features = getSubscriptionFeatures(currentUserPlan);
         // @ts-ignore
         return features.imagesPerPost ?? 10;
     }, [currentUserPlan]);
+
+    // Check Weekly Limit
+    const limitReached = postsThisWeek >= maxPostsPerWeek;
 
     const handleSortChange = (type: string) => {
         if (type === 'closest' && !userLocation) {
@@ -236,9 +241,17 @@ export default function MercadoPage() {
                 // Check Plan
                 if (data.user && data.user.subscriptions) {
                     const activeSub = data.user.subscriptions.find((s: any) => s.status === 'active' || s.status === 'trialing');
-                    setCurrentUserPlan(activeSub ? activeSub.planType : SubscriptionPlans.PROFESSIONAL_FREE);
+                    const plan = activeSub ? activeSub.planType : SubscriptionPlans.PROFESSIONAL_FREE;
+                    setCurrentUserPlan(plan);
+                    const features = getSubscriptionFeatures(plan);
+                     // @ts-ignore
+                    setMaxPostsPerWeek(features.maxPostsPerWeek ?? 999);
                 } else {
                     setCurrentUserPlan(SubscriptionPlans.PROFESSIONAL_FREE);
+                }
+
+                if (data.usage?.mercaditoItemsLastWeek !== undefined) {
+                    setPostsThisWeek(data.usage.mercaditoItemsLastWeek);
                 }
 
                 if (data.oficios && data.oficios.length > 0) {

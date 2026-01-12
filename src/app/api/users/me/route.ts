@@ -84,6 +84,20 @@ export async function GET(req: Request) {
             createdAt: { gte: oneWeekAgo }
         }
     });
+    
+    // Count Mercadito Items (Batches + Singles)
+    const recentMercaditoItems = user.oficios.length > 0 ? await prisma.catalogItem.findMany({
+        where: {
+            oficioId: user.oficios[0].id,
+            isProduct: true,
+            createdAt: { gte: oneWeekAgo }
+        },
+        select: { batchId: true, id: true }
+    }) : [];
+    
+    const uniqueBatches = new Set(recentMercaditoItems.filter(i => i.batchId).map(i => i.batchId));
+    const singles = recentMercaditoItems.filter(i => !i.batchId).length;
+    const mercaditoCount = uniqueBatches.size + singles;
 
     return NextResponse.json({
       user: {
@@ -96,7 +110,9 @@ export async function GET(req: Request) {
       },
       usage: {
         jobsLastWeek: recentJobsCount,
-        postsLastWeek: recentPostsCount
+        jobsLastWeek: recentJobsCount,
+        postsLastWeek: recentPostsCount,
+        mercaditoItemsLastWeek: mercaditoCount
       },
       oficio: oficio, // Deprecated, use oficios
       oficios: oficios
