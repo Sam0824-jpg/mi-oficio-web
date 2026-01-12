@@ -200,13 +200,13 @@ export async function sendProposalReceivedEmail(to: string, clientName: string, 
     return sendEmail({ to, subject, html });
 }
 
-export async function sendAppointmentReminderEmail(to: string, userName: string, serviceTitle: string, date: Date, otherPartyName: string) {
-    const subject = `Recordatorio: Cita Mañana - ${serviceTitle}`;
+export async function sendAppointmentReminderEmail(to: string, userName: string, serviceTitle: string, date: Date, otherPartyName: string, label?: string) {
+    const subject = `Recordatorio${label ? `: ${label}` : ''}: Cita Próxima - ${serviceTitle}`;
     const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
-      <p>Este es un recordatorio de que tienes una cita programada para mañana con <strong>${otherPartyName}</strong>.</p>
+      <p>Este es un recordatorio de que tienes una cita programada${label ? ` (${label})` : ''} para ${label === '1 hora' || label === '5 minutos' ? 'HOY' : 'mañana'} con <strong>${otherPartyName}</strong>.</p>
       
       <div class="quote">
         <strong>Servicio:</strong> ${serviceTitle}<br/>
