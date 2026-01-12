@@ -53,6 +53,7 @@ export default function Home() {
   const [hasOficios, setHasOficios] = useState(false);
   const [maxPostsPerWeek, setMaxPostsPerWeek] = useState(0);
   const [postsCreatedCount, setPostsCreatedCount] = useState(0);
+  const [userPlan, setUserPlan] = useState<string | null>(null);
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
@@ -88,6 +89,7 @@ export default function Home() {
                 }
                 if (data.user) {
                     const activePlan = getUserActivePlan(data.user);
+                    setUserPlan(activePlan);
                     const features = getSubscriptionFeatures(activePlan);
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     setMaxPostsPerWeek((features as any).maxPostsPerWeek || 0);
@@ -269,7 +271,7 @@ export default function Home() {
             <div className="space-y-6">
               {/* Anuncios Fijos (Ejemplo) */}
               {/* Anuncios Fijos (Ejemplo) */}
-              {!isOwner && !hasOficios && (
+              {!isOwner && !hasOficios && (!userPlan || !userPlan.includes('MERCADITO')) && (
                   <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
                       <CardContent className="p-6">
                           <div className="flex items-start gap-4">

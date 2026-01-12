@@ -421,6 +421,7 @@ export default function ProfilePage() {
                                     canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
                                     galleryLimit={user ? getSubscriptionFeatures(getUserActivePlan(user)).galleryLimit : 0}
                                     otherVerifiedProfiles={oficios.filter(o => o.verified && o.id !== oficio.id).map(o => ({ id: o.id, titulo: o.titulo }))}
+                                    isMercadito={isMercaditoUser}
                                 />
                             </div>
                         </AccordionContent>

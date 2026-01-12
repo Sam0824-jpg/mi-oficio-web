@@ -80,10 +80,11 @@ interface OficioDashboardProps {
     canVerifyProfile?: boolean;
     galleryLimit?: number;
     otherVerifiedProfiles?: { id: number; titulo: string }[];
+    isMercadito?: boolean;
 }
 
 
-export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10, otherVerifiedProfiles = [] }: OficioDashboardProps) {
+export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10, otherVerifiedProfiles = [], isMercadito = false }: OficioDashboardProps) {
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
     const [editDescription, setEditDescription] = useState(oficio.descripcion);
@@ -548,6 +549,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             )}
                         </div>
 
+                        {!isMercadito && (
                         <div className="space-y-2">
                              <div className="flex items-center gap-2 mb-2">
                                 <h4 className="font-medium flex items-center gap-2 text-lg">
@@ -563,6 +565,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 />
                              </div>
                         </div>
+                        )}
 
                         <div className="space-y-1">
                             <label className="text-sm font-medium text-muted-foreground">Teléfono de Contacto</label>
