@@ -103,9 +103,8 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "MERCADITO_BASIC",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "",
             features: [
-                { text: "Sin publicación de empleos", included: true },
-                { text: "Sin acceso directo a publicación en inicio", included: true },
-                { text: "Carga de 10 imágenes semanales", included: true },
+                { text: "5 Imágenes por publicación", included: true },
+                { text: "3 Publicaciones semanales", included: true },
                 { text: "Galería de perfil (3 imágenes)", included: true },
             ]
         },
@@ -119,8 +118,9 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
                 { text: "Prioridad destacada en búsquedas", included: true },
-                { text: "Carga de 20 imágenes semanales", included: true },
-                { text: "Galería de perfil (6 imágenes)", included: true },
+                { text: "Publicaciones ilimitadas", included: true },
+                { text: "Imágenes ilimitadas por publicación", included: true },
+                { text: "Galería de perfil ilimitada", included: true },
             ]
         }
     ];
