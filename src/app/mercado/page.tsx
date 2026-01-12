@@ -791,12 +791,34 @@ export default function MercadoPage() {
             <div className="flex justify-end w-full mb-4 pr-1">
                 {canPublish && (
                     <>
+                    {/* Publish Button with Limit Check */}
+                    <div>
+                         {limitReached && (
+                             <div className="flex items-center gap-2 mb-2 justify-end text-xs text-amber-600">
+                                 <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">
+                                    <AlertTriangle className="h-3 w-3" />
+                                    <span>Límite semanal alcanzado ({maxPostsPerWeek})</span>
+                                 </div>
+                             </div>
+                        )}
+                        <Button 
+                            className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" 
+                            onClick={() => { 
+                                if (limitReached) {
+                                    alert(`Has alcanzado el límite de ${maxPostsPerWeek} publicación(es) por semana de tu plan.`);
+                                    return;
+                                }
+                                setEditingId(null); 
+                                setNewItem(prev => ({...prev, name:"", brand: "", description:"", price:"", imageUrl:"", images: []})); 
+                                setPublishOpen(true);
+                            }}
+                        >
+                            <Plus className="h-4 w-4" /> Publicar Artículo
+                        </Button>
+                    </div>
+
                     <Dialog open={publishOpen} onOpenChange={handleDialogChange}>
-                        <DialogTrigger asChild>
-                            <Button className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" onClick={() => { setEditingId(null); setNewItem(prev => ({...prev, name:"", brand: "", description:"", price:"", imageUrl:""})); }}>
-                                <Plus className="h-4 w-4" /> Publicar Artículo
-                            </Button>
-                        </DialogTrigger>
+                        {/* No Trigger, controlled by state */}
                         <DialogContent className="sm:max-w-[500px]">
                                 <DialogHeader>
                                     <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
