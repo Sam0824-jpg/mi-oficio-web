@@ -69,13 +69,21 @@ export async function GET(req: Request) {
     const oficio = oficios.length > 0 ? oficios[0] : null; // Keep for backward compat if needed temporarily
 
     // Calculate usage stats 
-    // Calculate usage stats (Calendar Week starting Monday)
+    // Calendar Week Reset (Monday, Mexico City Time UTC-6)
     const now = new Date();
-    const day = now.getDay(); // 0 (Sun) - 6 (Sat)
-    const diff = day === 0 ? 6 : day - 1; // Adjust so Monday is 0, Sunday is 6
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - diff);
-    startOfWeek.setHours(0, 0, 0, 0);
+    const MEXICO_OFFSET = 6 * 60 * 60 * 1000; // 6 hours
+    const nowMexico = new Date(now.getTime() - MEXICO_OFFSET);
+    
+    const day = nowMexico.getUTCDay(); // 0 (Sun) - 6 (Sat)
+    const diff = day === 0 ? 6 : day - 1; 
+
+    // Start of Week in Mexico Time (Epoch)
+    const startOfWeekMexico = new Date(nowMexico);
+    startOfWeekMexico.setUTCDate(nowMexico.getUTCDate() - diff);
+    startOfWeekMexico.setUTCHours(0, 0, 0, 0);
+
+    // Convert back to UTC for DB Query
+    const startOfWeek = new Date(startOfWeekMexico.getTime() + MEXICO_OFFSET);
     const recentJobsCount = await prisma.vacante.count({
         where: {
             oficio: { ownerId: user.id },

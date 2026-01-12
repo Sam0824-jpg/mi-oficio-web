@@ -180,13 +180,21 @@ export async function POST(req: Request) {
     // --- WEEKLY POST LIMIT CHECK ---
     const maxPostsPerWeek = (features as any).maxPostsPerWeek ?? 999;
     if (maxPostsPerWeek < 999) { // Optimization: Don't check if unlimited
-        // Calendar Week Reset (Monday)
+        // Calendar Week Reset (Monday, Mexico City Time UTC-6)
         const now = new Date();
-        const day = now.getDay();
-        const diff = day === 0 ? 6 : day - 1;
-        const startOfWeek = new Date(now);
-        startOfWeek.setDate(now.getDate() - diff);
-        startOfWeek.setHours(0, 0, 0, 0);
+        const MEXICO_OFFSET = 6 * 60 * 60 * 1000; // 6 hours
+        const nowMexico = new Date(now.getTime() - MEXICO_OFFSET);
+        
+        const day = nowMexico.getUTCDay(); // 0 (Sun) - 6 (Sat)
+        const diff = day === 0 ? 6 : day - 1; 
+
+        // Start of Week in Mexico Time (Epoch)
+        const startOfWeekMexico = new Date(nowMexico);
+        startOfWeekMexico.setUTCDate(nowMexico.getUTCDate() - diff);
+        startOfWeekMexico.setUTCHours(0, 0, 0, 0);
+
+        // Convert back to UTC for DB Query
+        const startOfWeek = new Date(startOfWeekMexico.getTime() + MEXICO_OFFSET);
         
         const recentItems = await prisma.catalogItem.findMany({
             where: {
