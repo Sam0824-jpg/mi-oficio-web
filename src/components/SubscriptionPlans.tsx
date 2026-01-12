@@ -108,7 +108,6 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                 { text: "Recepción de reseñas y calificaciones", included: true },
                 { text: "Galería de perfil (3 imágenes)", included: true },
             ]
-            ]
         },
         {
             name: "Premium",
