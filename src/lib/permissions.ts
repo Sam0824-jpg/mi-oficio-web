@@ -83,7 +83,7 @@ export const SUBSCRIPTION_FEATURES = {
     isVerified: false,
     priority: 0,
     mercaditoEnabled: true,
-    canReceiveReviews: true,
+    canReceiveReviews: false,
     canUseAgenda: false,
     canHaveGallery: false,
     maxProducts: 5,

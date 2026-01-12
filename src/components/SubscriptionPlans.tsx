@@ -86,6 +86,7 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                 { text: "1 Publicación por semana", included: true },
                 { text: "2 Imágenes por publicación", included: true },
                 { text: "Sin galería de perfil", included: false },
+                { text: "Sin Reseñas", included: false },
             ]
         },
         {
