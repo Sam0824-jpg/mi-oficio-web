@@ -6,7 +6,22 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User, MessageCircle } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User, MessageCircle, AlertTriangle } from "lucide-react";
+
+// ... (skipping unchanged parts)
+
+                                    <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
+                                    
+                                    <div className="bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 p-3 rounded-lg flex gap-3 text-sm border border-yellow-500/20">
+                                        <AlertTriangle className="h-5 w-5 shrink-0" />
+                                        <p>
+                                            <strong>Importante:</strong> Investiga bien antes de agregar una categoría. Si no es correcta o ya existe una similar, será eliminada o sustituida por la que corresponda.
+                                        </p>
+                                    </div>
+
+                                    <p className="text-sm text-muted-foreground">
+                                        ¿No encuentras tu oficio? Agrégalo y ayúdanos a crecer.
+                                    </p>
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -655,6 +670,14 @@ export default function CompleteProfilePage() {
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                                 <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
                                     <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
+                                    
+                                    <div className="bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 p-3 rounded-lg flex gap-3 text-sm border border-yellow-500/20">
+                                        <AlertTriangle className="h-5 w-5 shrink-0" />
+                                        <p>
+                                            <strong>Importante:</strong> Investiga bien antes de agregar una categoría. Si no es correcta o ya existe una similar, será eliminada o sustituida por la que corresponda.
+                                        </p>
+                                    </div>
+
                                     <p className="text-sm text-muted-foreground">
                                         ¿No encuentras tu oficio? Agrégalo y ayúdanos a crecer.
                                     </p>
