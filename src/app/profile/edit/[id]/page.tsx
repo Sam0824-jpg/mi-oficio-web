@@ -353,7 +353,8 @@ export default function EditProfilePage() {
                             </div>
                         </div>
 
-                        {/* Categorías */}
+                        {/* Categorías - Hidden for Mi Mercadito */}
+                        {(!userPlan?.includes("MERCADITO")) && (
                         <div className="space-y-2">
                             <label className="text-sm font-medium">
                                 Categorías ({maxCategories >= 999 ? "Ilimitadas" : `Máx ${maxCategories}`})
@@ -388,6 +389,7 @@ export default function EditProfilePage() {
                                 ))}
                             </div>
                         </div>
+                        )}
 
                         {/* Datos Básicos */}
                         <div className="grid gap-4 md:grid-cols-2">
