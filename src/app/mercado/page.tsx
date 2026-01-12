@@ -142,8 +142,6 @@ export default function MercadoPage() {
         }
     };
     
-    };
-    
     // Handle Deep Link for itemId
     useEffect(() => {
         if (itemIdParam && items.length > 0) {
