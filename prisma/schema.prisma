@@ -376,6 +376,7 @@ model ServiceRequest {
   scheduledDate DateTime? // Final agreed date
   
   reminderSent Boolean @default(false)
+  remindersLog String[] @default([]) // Log of specific reminders sent (e.g. "1_day", "1_hour")
   ratingReminderSent Boolean @default(false)
   
   // JSON string: { options: ["1_week", "custom"], custom: { value: 3, unit: "hours" } }

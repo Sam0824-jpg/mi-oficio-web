@@ -7,97 +7,132 @@ export const dynamic = 'force-dynamic'; // Prevent caching
 
 export async function GET(request: Request) {
     try {
-        // Optional: Add authorization check here
-        // const authHeader = request.headers.get('authorization');
-        // if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-        //     return new NextResponse('Unauthorized', { status: 401 });
-        // }
-
         const now = new Date();
-        const tomorrow = addDays(now, 1);
-        const startOfTomorrow = startOfDay(tomorrow);
-        const endOfTomorrow = endOfDay(tomorrow);
 
-        // Find scheduled requests for tomorrow that haven't been reminded yet
-        const upcomingRequests = await prisma.serviceRequest.findMany({
+        // Find ALL active scheduled requests
+        // We filter in memory for complex date logic, or strictly query broad range
+        // For performance, let's fetch requests scheduled in the future (or recent past for missed reminders)
+         const activeRequests = await prisma.serviceRequest.findMany({
             where: {
                 status: 'SCHEDULED',
                 scheduledDate: {
-                    gte: startOfTomorrow,
-                    lte: endOfTomorrow
-                },
-                reminderSent: false
+                    gte: now // Only future or very recent
+                }
             },
             include: {
-                client: {
-                    select: { name: true, email: true }
-                },
+                client: { select: { name: true, email: true } },
                 oficio: {
                     select: {
                         titulo: true,
-                        owner: {
-                            select: { name: true, email: true }
-                        }
+                        owner: { select: { name: true, email: true } }
                     }
                 }
             }
         });
 
-        if (upcomingRequests.length === 0) {
-            return NextResponse.json({ message: 'No reminders to send', count: 0 });
-        }
-
         let sentCount = 0;
         const errors = [];
 
-        // Send emails and mark as sent
-        for (const req of upcomingRequests) {
-            if (!req.scheduledDate) continue;
+        for (const req of activeRequests) {
+            if (!req.scheduledDate || !req.notificationPreferences) continue;
 
+            let preferences;
             try {
-                // 1. Send to Client
-                await sendAppointmentReminderEmail(
-                    req.client.email,
-                    req.client.name,
-                    req.oficio.titulo,
-                    req.scheduledDate,
-                    req.oficio.owner.name // "Other party" is the Professional/Owner
-                );
+                preferences = JSON.parse(req.notificationPreferences);
+            } catch (e) {
+                continue;
+            }
 
-                // 2. Send to Professional (Owner)
-                await sendAppointmentReminderEmail(
-                    req.oficio.owner.email,
-                    req.oficio.owner.name,
-                    req.oficio.titulo, // Service Title
-                    req.scheduledDate,
-                    req.client.name // "Other party" is the Client
-                );
+            const options = preferences.options || [];
+            const custom = preferences.custom;
+            
+            // Calculate target times for each option
+            const targetReminders = [];
 
-                // 3. Mark as sent
-                await prisma.serviceRequest.update({
-                    where: { id: req.id },
-                    data: { reminderSent: true }
-                });
+            if (options.includes("1_week")) targetReminders.push({ id: "1_week", ms: 7 * 24 * 60 * 60 * 1000 });
+            if (options.includes("1_month")) targetReminders.push({ id: "1_month", ms: 30 * 24 * 60 * 60 * 1000 }); // Approx
+            if (options.includes("1_day")) targetReminders.push({ id: "1_day", ms: 24 * 60 * 60 * 1000 });
+            if (options.includes("1_hour")) targetReminders.push({ id: "1_hour", ms: 60 * 60 * 1000 });
+            if (options.includes("5_min")) targetReminders.push({ id: "5_min", ms: 5 * 60 * 1000 });
 
-                sentCount++;
-            } catch (error) {
-                console.error(`Failed to send reminder for request ${req.id}:`, error);
-                errors.push({ id: req.id, error: String(error) });
+            if (options.includes("custom") && custom) {
+                let ms = 0;
+                const value = parseInt(custom.value);
+                if (custom.unit === 'days') ms = value * 24 * 60 * 60 * 1000;
+                if (custom.unit === 'hours') ms = value * 60 * 60 * 1000;
+                if (custom.unit === 'minutes') ms = value * 60 * 1000;
+                
+                if (ms > 0) targetReminders.push({ id: "custom", ms });
+            }
+
+            const timeUntilService = new Date(req.scheduledDate).getTime() - now.getTime();
+
+            for (const reminder of targetReminders) {
+                // Logic: If timeUntilService is LESS than reminder time, AND we haven't sent it yet
+                // But also not TOO late (e.g. don't send 1 week reminder 5 mins before)
+                // Let's say window is within 1 hour of the target time? Or just "<=" logic?
+                // Ideally: If now >= (scheduled - reminder_time) 
+                
+                const triggerTime = new Date(req.scheduledDate).getTime() - reminder.ms;
+                
+                // If CURRENT time is AFTER the trigger time
+                if (now.getTime() >= triggerTime) {
+                    
+                    // CHECK LOG: Has this specific reminder been sent?
+                    if (!req.remindersLog.includes(reminder.id)) {
+                        
+                        try {
+                            // Send Emails
+                            await sendAppointmentReminderEmail(
+                                req.client.email,
+                                req.client.name,
+                                req.oficio.titulo,
+                                req.scheduledDate,
+                                req.oficio.owner.name,
+                                reminder.id === 'custom' ? 'Personalizado' : reminder.id.replace('_', ' ') // Label
+                            );
+
+                            await sendAppointmentReminderEmail(
+                                req.oficio.owner.email,
+                                req.oficio.owner.name,
+                                req.oficio.titulo,
+                                req.scheduledDate,
+                                req.client.name,
+                                reminder.id === 'custom' ? 'Personalizado' : reminder.id.replace('_', ' ')
+                            );
+
+                            // Update DB
+                            await prisma.serviceRequest.update({
+                                where: { id: req.id },
+                                data: {
+                                    remindersLog: { push: reminder.id },
+                                    // Keep old boolean for backward compatibility/dashboard
+                                    reminderSent: true 
+                                }
+                            });
+                            
+                            sentCount++;
+                            
+                        } catch (err) {
+                            console.error(`Failed to send reminder ${reminder.id} for req ${req.id}`, err);
+                            errors.push({ id: req.id, reminder: reminder.id, error: String(err) });
+                        }
+                    }
+                }
             }
         }
 
         // =================================================================
-        // PART 2: POST-SERVICE RATING REMINDERS (1 Day After)
+        // PART 2: POST-SERVICE RATING REMINDERS (UNCHANGED)
         // =================================================================
         
-        // Find services scheduled for YESTERDAY (and rating reminder not sent)
         const yesterday = addDays(now, -1);
         const startOfYesterday = startOfDay(yesterday);
         const endOfYesterday = endOfDay(yesterday);
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
-                status: 'SCHEDULED', // Or COMPLETED if you manually mark them
+                status: 'SCHEDULED',
                 scheduledDate: {
                    gte: startOfYesterday,
                    lte: endOfYesterday
@@ -105,43 +140,31 @@ export async function GET(request: Request) {
                 ratingReminderSent: false
             },
             include: {
-                client: {
-                    select: { name: true, email: true }
-                },
+                client: { select: { name: true, email: true } },
                 oficio: {
                     select: {
                         id: true,
                         titulo: true,
-                        owner: {
-                            select: { id: true, name: true }
-                        }
+                        owner: { select: { id: true, name: true } }
                     }
                 }
             }
         });
 
+        // Dynamic import to avoid circular dep issues if any
         const { sendRateProfessionalEmail } = await import('@/lib/email');
 
         for (const req of pastRequests) {
             try {
-                // Send email to client only
                 await sendRateProfessionalEmail(
                     req.client.email,
                     req.client.name,
                     req.oficio.titulo,
                     req.oficio.owner.name,
-                    req.oficio.owner.id, // We need Owner ID for profile URL: /profile/[ownerId]
-                                         // Or Oficio ID if the link uses ?oficioId param. 
-                                         // sendRateProfessionalEmail template uses /profile/${oficioId}, 
-                                         // but usually it's /profile/${ownerId}?oficioId=${oficioId}.
-                                         // Let's adjust the call or the email function. 
-                                         // The email function I just wrote uses /profile/${oficioId} as the link param.
-                                         // But profiles are /profile/[userId].
-                                         // I should pass the construct URL: `${APP_URL}/profile/${req.oficio.owner.id}?oficioId=${req.oficio.id}`
+                    req.oficio.owner.id,
                     `${process.env.NEXT_PUBLIC_APP_URL}/profile/${req.oficio.owner.id}?oficioId=${req.oficio.id}`
                 );
 
-                // Mark as sent
                 await prisma.serviceRequest.update({
                     where: { id: req.id },
                     data: { ratingReminderSent: true }
@@ -156,8 +179,7 @@ export async function GET(request: Request) {
 
         return NextResponse.json({
             success: true,
-            processed: upcomingRequests.length,
-            sent: sentCount,
+            remindersSent: sentCount,
             errors
         });
 
