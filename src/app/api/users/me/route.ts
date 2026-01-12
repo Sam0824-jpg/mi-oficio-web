@@ -110,7 +110,7 @@ export async function GET(req: Request) {
       },
       usage: {
         jobsLastWeek: recentJobsCount,
-        jobsLastWeek: recentJobsCount,
+
         postsLastWeek: recentPostsCount,
         mercaditoItemsLastWeek: mercaditoCount
       },
