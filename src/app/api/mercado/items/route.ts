@@ -113,6 +113,7 @@ export async function POST(req: Request) {
     const user = await prisma.user.findUnique({
         where: { email: session.user.email },
         include: {
+            subscriptions: true,
             oficios: {
                 where: { id: parseInt(String(targetOficioId)) }, // Only fetch the selected one
                 include: {
