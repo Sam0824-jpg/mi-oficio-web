@@ -502,7 +502,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                             <X className="h-3 w-3" />
                                         </Button>
                                     </div>
-                                )}
+                                ) : null}
                             </div>
                             
                             {!isEditingCategories ? (
