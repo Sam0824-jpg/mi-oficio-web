@@ -486,14 +486,14 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
                                 <label className="text-sm font-medium text-muted-foreground">Categorías</label>
-                                {!isEditingCategories ? (
+                                {!isEditingCategories && !isMercadito ? (
                                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => {
                                         setEditCategories(oficio.categories);
                                         setIsEditingCategories(true);
                                     }}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
                                     </Button>
-                                ) : (
+                                ) : isEditingCategories ? (
                                     <div className="flex items-center gap-1">
                                         <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
                                             <Check className="h-3 w-3" />
