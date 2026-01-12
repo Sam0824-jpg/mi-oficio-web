@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
+import { getUserActivePlan } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 
@@ -37,12 +38,15 @@ export default function SubscriptionPage() {
                     setUser(data.user);
                     
                     // Check if Mercadito User
-                    if (data.oficios && data.oficios.length > 0) {
-                        const isMercadito = data.oficios.every((o: OficioProfile) => 
+                    const activePlan = getUserActivePlan(data.user);
+                    let isMercadito = activePlan.includes('MERCADITO');
+
+                    if (!isMercadito && data.oficios && data.oficios.length > 0) {
+                        isMercadito = data.oficios.every((o: OficioProfile) => 
                             o.categories.some(c => c.slug === 'mi-mercadito')
                         );
-                        setIsMercaditoUser(isMercadito);
                     }
+                    setIsMercaditoUser(isMercadito);
                 } else {
                     if (res.status === 401) router.push('/login');
                     setError("No se pudo cargar la información de suscripción.");
