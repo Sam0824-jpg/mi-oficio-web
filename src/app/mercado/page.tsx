@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2, AlertTriangle, PlusCircle } from "lucide-react";
+import { Plus, Search, Tag, ShoppingBag, X, MessageCircle, MoreVertical, Edit, AlertTriangle, Layers, XCircle, Loader2, CheckCircle2, DollarSign, ImagePlus, User, Building, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
