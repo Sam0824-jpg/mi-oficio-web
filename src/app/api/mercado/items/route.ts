@@ -154,6 +154,44 @@ export async function POST(req: Request) {
             error: `Has alcanzado el límite de ${maxProducts} productos de tu plan. Actualiza a Premium para ilimitados.` 
         }, { status: 403 });
     }
+
+    // --- IMAGES PER POST LIMIT CHECK ---
+    const maxImages = (features as any).imagesPerPost ?? 10;
+    const hasExcessImages = itemsToCreate.some((item: any) => 
+        (item.images && item.images.length > maxImages)
+    );
+    if (hasExcessImages) {
+        return NextResponse.json({
+            error: `Tu plan solo permite ${maxImages} imágenes por publicación.`
+        }, { status: 403 });
+    }
+
+    // --- WEEKLY POST LIMIT CHECK ---
+    const maxPostsPerWeek = (features as any).maxPostsPerWeek ?? 999;
+    if (maxPostsPerWeek < 999) { // Optimization: Don't check if unlimited
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        
+        const recentItems = await prisma.catalogItem.findMany({
+            where: {
+                oficioId: oficio.id,
+                createdAt: { gte: oneWeekAgo }
+            },
+            select: { batchId: true, id: true, createdAt: true }
+        });
+
+        // Count "Publications" (Unique Batches + Singles)
+        const uniqueBatches = new Set(recentItems.filter(i => i.batchId).map(i => i.batchId));
+        const singles = recentItems.filter(i => !i.batchId).length;
+        const postsThisWeek = uniqueBatches.size + singles;
+
+        if (postsThisWeek >= maxPostsPerWeek) {
+            return NextResponse.json({
+                error: `Has alcanzado el límite de ${maxPostsPerWeek} publicación(es) por semana de tu plan.`
+            }, { status: 403 });
+        }
+    }
+    // ---------------------------
     // ---------------------------
 
     // 3. Create Items

@@ -21,7 +21,7 @@ import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { BusinessMap } from "@/components/BusinessMap";
 import { PostCarousel } from "@/components/PostCarousel";
-import { SubscriptionPlans } from "@/lib/permissions";
+import { SubscriptionPlans, getSubscriptionFeatures } from "@/lib/permissions";
 
 // Initial items (empty, fetched from API)
 interface MarketItem {
@@ -106,6 +106,14 @@ export default function MercadoPage() {
     const [scheduleValue, setScheduleValue] = useState(1);
     const [scheduleUnit, setScheduleUnit] = useState<'WEEK' | 'MONTH'>('WEEK');
     const [isScheduling, setIsScheduling] = useState(false);
+
+    // Get Limits
+    const imageLimit = useMemo(() => {
+        if (!currentUserPlan) return 10;
+        const features = getSubscriptionFeatures(currentUserPlan);
+        // @ts-ignore
+        return features.imagesPerPost ?? 10;
+    }, [currentUserPlan]);
 
     const handleSortChange = (type: string) => {
         if (type === 'closest' && !userLocation) {
@@ -896,7 +904,7 @@ export default function MercadoPage() {
                                                                                 newItems[idx].imageUrl = newItems[idx].images[0] || "";
                                                                                 setMultipleItems(newItems);
                                                                             }}
-                                                                            maxFiles={5}
+                                                                            maxFiles={imageLimit}
                                                                             layout="vertical"
                                                                             className="w-24 h-24 rounded-2xl object-cover border border-border/50 shadow-sm"
                                                                             buttonClassName="w-24 h-24 rounded-2xl border border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/20 text-muted-foreground transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]"
@@ -1088,7 +1096,7 @@ export default function MercadoPage() {
                                                             setNewItem({...newItem, images: urls, imageUrl: urls[0] || ""});
                                                         }}
                                                         onRemove={(url) => setNewItem({...newItem, images: newItem.images.filter(u => u !== url), imageUrl: newItem.images.filter(u => u !== url)[0] || "" })}
-                                                        maxFiles={10}
+                                                        maxFiles={imageLimit}
                                                         className="w-full aspect-[4/5] rounded-xl object-cover"
                                                     />
                                                 </div>

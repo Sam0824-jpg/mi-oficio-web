@@ -866,6 +866,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 if (item.id === 'showGallery' && !canHaveGallery) {
                                     return false;
                                 }
+                                // Hide showCatalog toggle if isMercadito (handled in Mercado)
+                                if (item.id === 'showCatalog' && isMercadito) {
+                                    return false;
+                                }
                                 return true;
                             }).map((item) => (
                                 <div key={item.id} className="flex items-center justify-between">
