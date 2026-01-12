@@ -78,12 +78,23 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
     >
-      <img
-        src={images[currentIndex]}
-        alt={`${alt} ${currentIndex + 1}`}
-        className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in select-none"
-        onClick={() => onImageClick?.(images[currentIndex])}
-      />
+      {/* Slider Container */}
+      <div 
+        className="flex w-full h-full transition-transform duration-300 ease-out"
+        style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+      >
+        {images.map((src, index) => (
+          <div key={index} className="w-full h-full flex-shrink-0 relative">
+             <img
+                src={src}
+                alt={`${alt} ${index + 1}`}
+                className="w-full h-full object-cover cursor-zoom-in select-none"
+                onClick={() => onImageClick?.(src)}
+                draggable={false}
+              />
+          </div>
+        ))}
+      </div>
 
       {/* Navigation Buttons */}
       <div className="absolute inset-0 flex items-center justify-between p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
@@ -106,16 +117,20 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
       </div>
 
       {/* Dots Indicator */}
-      <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 pointer-events-none z-20">
-        {images.map((_, idx) => (
-          <div
-            key={idx}
-            className={cn(
-              "h-1.5 rounded-full transition-all shadow-sm backdrop-blur-[2px]",
-              idx === currentIndex ? "w-4 bg-white shadow-md" : "w-1.5 bg-white/60 hover:bg-white/80"
-            )}
-          />
-        ))}
+      <div className="absolute bottom-4 left-0 right-0 flex justify-center pointer-events-none z-20">
+         <div className="flex gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm">
+            {images.map((_, idx) => (
+            <div
+                key={idx}
+                className={cn(
+                "h-2 rounded-full transition-all duration-300 shadow-sm",
+                idx === currentIndex 
+                    ? "w-6 bg-white shadow-md scale-100" 
+                    : "w-2 bg-white/50 hover:bg-white/80"
+                )}
+            />
+            ))}
+         </div>
       </div>
     </div>
   );
