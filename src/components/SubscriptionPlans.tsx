@@ -105,7 +105,9 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             features: [
                 { text: "5 Imágenes por publicación", included: true },
                 { text: "3 Publicaciones semanales", included: true },
+                { text: "Recepción de reseñas y calificaciones", included: true },
                 { text: "Galería de perfil (3 imágenes)", included: true },
+            ]
             ]
         },
         {
