@@ -237,6 +237,17 @@ export async function DELETE(req: Request) {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     await prisma.follow.deleteMany({ where: { userId: user.id } });
+    
+    // 8.6 Delete Notifications
+    await prisma.notification.deleteMany({ where: { userId: user.id } });
+
+    // 8.7 Delete Saved Content
+    await prisma.savedPost.deleteMany({ where: { userId: user.id } });
+    await prisma.savedCatalogItem.deleteMany({ where: { userId: user.id } });
+    await prisma.savedVacante.deleteMany({ where: { userId: user.id } });
+
+    // 8.8 Delete Scheduled Reposts
+    await prisma.scheduledRepost.deleteMany({ where: { userId: user.id } });
 
     // 9. Delete Oficios and related data
     for (const oficio of user.oficios) {
