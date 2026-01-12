@@ -106,13 +106,18 @@ export async function POST(req: Request) {
 
     // Check Weekly Limit
     if (safeFeatures.maxJobsPerWeek < 999) { // 999 = unlimited
-        const oneWeekAgo = new Date();
-        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        // Calendar Week Reset (Monday)
+        const now = new Date();
+        const day = now.getDay();
+        const diff = day === 0 ? 6 : day - 1;
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - diff);
+        startOfWeek.setHours(0, 0, 0, 0);
         
         const recentJobsCount = await prisma.vacante.count({
             where: {
                 oficio: { ownerId: userId },
-                creadoEn: { gte: oneWeekAgo }
+                creadoEn: { gte: startOfWeek }
             }
         });
 

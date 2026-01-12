@@ -180,13 +180,18 @@ export async function POST(req: Request) {
     // --- WEEKLY POST LIMIT CHECK ---
     const maxPostsPerWeek = (features as any).maxPostsPerWeek ?? 999;
     if (maxPostsPerWeek < 999) { // Optimization: Don't check if unlimited
-        const oneWeekAgo = new Date();
-        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        // Calendar Week Reset (Monday)
+        const now = new Date();
+        const day = now.getDay();
+        const diff = day === 0 ? 6 : day - 1;
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - diff);
+        startOfWeek.setHours(0, 0, 0, 0);
         
         const recentItems = await prisma.catalogItem.findMany({
             where: {
                 oficioId: oficio.id,
-                createdAt: { gte: oneWeekAgo }
+                createdAt: { gte: startOfWeek }
             },
             select: { batchId: true, id: true, createdAt: true }
         });

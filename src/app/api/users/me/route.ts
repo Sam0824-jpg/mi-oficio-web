@@ -69,19 +69,24 @@ export async function GET(req: Request) {
     const oficio = oficios.length > 0 ? oficios[0] : null; // Keep for backward compat if needed temporarily
 
     // Calculate usage stats 
-    const oneWeekAgo = new Date();
-    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    // Calculate usage stats (Calendar Week starting Monday)
+    const now = new Date();
+    const day = now.getDay(); // 0 (Sun) - 6 (Sat)
+    const diff = day === 0 ? 6 : day - 1; // Adjust so Monday is 0, Sunday is 6
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - diff);
+    startOfWeek.setHours(0, 0, 0, 0);
     const recentJobsCount = await prisma.vacante.count({
         where: {
             oficio: { ownerId: user.id },
-            creadoEn: { gte: oneWeekAgo }
+            creadoEn: { gte: startOfWeek }
         }
     });
 
     const recentPostsCount = await prisma.post.count({
         where: {
             authorId: user.id,
-            createdAt: { gte: oneWeekAgo }
+            createdAt: { gte: startOfWeek }
         }
     });
     
@@ -90,7 +95,8 @@ export async function GET(req: Request) {
         where: {
             oficioId: user.oficios[0].id,
             isProduct: true,
-            createdAt: { gte: oneWeekAgo }
+            isProduct: true,
+            createdAt: { gte: startOfWeek }
         },
         select: { batchId: true, id: true }
     }) : [];
