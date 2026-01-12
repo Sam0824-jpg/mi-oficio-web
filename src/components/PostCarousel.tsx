@@ -70,22 +70,17 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
       </div>
 
       {/* Dots Indicator */}
-      <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 pointer-events-none">
+      <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 pointer-events-none z-20">
         {images.map((_, idx) => (
           <div
             key={idx}
             className={cn(
-              "h-1.5 rounded-full transition-all shadow-sm",
-              idx === currentIndex ? "w-4 bg-white" : "w-1.5 bg-white/50"
+              "h-1.5 rounded-full transition-all shadow-sm backdrop-blur-[2px]",
+              idx === currentIndex ? "w-4 bg-white shadow-md" : "w-1.5 bg-white/60 hover:bg-white/80"
             )}
           />
         ))}
       </div>
-      
-       {/* Counter Badge */}
-       <div className="absolute top-3 right-3 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-full pointer-events-none">
-            {currentIndex + 1} / {images.length}
-       </div>
     </div>
   );
 }
