@@ -35,6 +35,7 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             description: "Para empezar tu presencia digital",
             planType: "PROFESSIONAL_FREE",
             priceId: "", // Free
+            features: [
                 { text: "Cuenta Profesional Básica", included: true },
                 { text: "Visibilidad en resultados de búsqueda", included: true },
                 { text: "1 Oficio por perfil", included: true },
