@@ -39,6 +39,56 @@ export default function ImageUpload({
 
   const urls = Array.isArray(value) ? value : (value ? [value] : []);
 
+  // Helper to compress image
+  const compressImage = async (file: File): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) {
+            resolve(file);
+            return;
+        }
+
+        const img = document.createElement('img');
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+            img.src = e.target?.result as string;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                const MAX_WIDTH = 1280;
+
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    resolve(file);
+                    return;
+                }
+
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve(blob);
+                    } else {
+                        resolve(file); // Fallback
+                    }
+                }, 'image/jpeg', 0.8); // Compress to JPEG 80%
+            };
+            img.onerror = (err) => resolve(file); // Fallback on error
+        };
+        reader.onerror = (err) => resolve(file); // Fallback
+        reader.readAsDataURL(file);
+    });
+  };
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
 
@@ -56,8 +106,18 @@ export default function ImageUpload({
     // Optimistic Preview (only for the first one?) or simpler just spinner
     // Let's create an array of upload promises
     const uploadPromises = files.map(async (file) => {
+        
+        let fileToUpload = file;
+        try {
+            const compressedBlob = await compressImage(file);
+            // Create a new File from the Blob to keep metadata if needed, or just append blob
+            fileToUpload = new File([compressedBlob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
+        } catch (err) {
+            console.warn("Compression failed, using original", err);
+        }
+
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", fileToUpload);
 
         try {
             const res = await fetch("/api/upload", {
@@ -80,7 +140,7 @@ export default function ImageUpload({
         const successfulUrls = results.filter((url): url is string => url !== null);
         
         if (successfulUrls.length < files.length) {
-            alert("Algunas imágenes no se pudieron subir.");
+            alert("Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
         }
 
         if (maxFiles === 1) {
