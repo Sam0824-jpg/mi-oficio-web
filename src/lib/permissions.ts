@@ -143,11 +143,34 @@ export function getSubscriptionFeatures(plan: string) {
 
 // Ensure migration for existing users defaults to FREE
 
+const PLAN_PRIORITY: Record<string, number> = {
+  [SubscriptionPlans.MERCADITO_PREMIUM]: 50,
+  [SubscriptionPlans.PROFESSIONAL_PREMIUM]: 40,
+  [SubscriptionPlans.MERCADITO_BASIC]: 30,
+  [SubscriptionPlans.PROFESSIONAL_BASIC]: 20,
+  [SubscriptionPlans.MERCADITO_FREE]: 10,
+  [SubscriptionPlans.PROFESSIONAL_FREE]: 0,
+};
+
 export function getUserActivePlan(user: any): SubscriptionPlanType {
   if (!user || !user.subscriptions || user.subscriptions.length === 0) {
     return SubscriptionPlans.PROFESSIONAL_FREE;
   }
   
-  const activeSub = user.subscriptions.find((s: any) => s.status === 'active');
-  return activeSub ? (activeSub.planType as SubscriptionPlanType) : SubscriptionPlans.PROFESSIONAL_FREE;
+  // Get all active subscriptions
+  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing');
+
+  if (activeSubs.length === 0) {
+    return SubscriptionPlans.PROFESSIONAL_FREE;
+  }
+
+  // Sort by priority (descending)
+  activeSubs.sort((a: any, b: any) => {
+    const priorityA = PLAN_PRIORITY[a.planType] || 0;
+    const priorityB = PLAN_PRIORITY[b.planType] || 0;
+    return priorityB - priorityA;
+  });
+
+  // Return the plan type of the highest priority subscription
+  return activeSubs[0].planType as SubscriptionPlanType;
 }
