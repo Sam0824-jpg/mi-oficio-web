@@ -107,6 +107,8 @@ export default function MercadoPage() {
     const [scheduledItemCandidate, setScheduledItemCandidate] = useState<number | null>(null);
     const [scheduleValue, setScheduleValue] = useState(1);
     const [scheduleUnit, setScheduleUnit] = useState<'WEEK' | 'MONTH'>('WEEK');
+    const [isScheduling, setIsScheduling] = useState(false);
+
     // Limit State
     const [postsThisWeek, setPostsThisWeek] = useState(0);
     const [maxPostsPerWeek, setMaxPostsPerWeek] = useState(999);
