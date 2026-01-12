@@ -793,14 +793,7 @@ export default function MercadoPage() {
                     <>
                     {/* Publish Button with Limit Check */}
                     <div>
-                         {limitReached && (
-                             <div className="flex items-center gap-2 mb-2 justify-end text-xs text-amber-600">
-                                 <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">
-                                    <AlertTriangle className="h-3 w-3" />
-                                    <span>Límite semanal alcanzado ({maxPostsPerWeek})</span>
-                                 </div>
-                             </div>
-                        )}
+
                         <Button 
                             className="rounded-full gap-2 shadow-sm h-8 px-4 text-xs font-semibold" 
                             onClick={() => { 
