@@ -14,6 +14,37 @@ interface PostCarouselProps {
 
 export function PostCarousel({ images, alt = "Post content", className, onImageClick }: PostCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+  // Minimum swipe distance (in px)
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null); // Reset
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe) {
+      // Next
+      setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    }
+    if (isRightSwipe) {
+      // Prev
+      setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    }
+  };
 
   if (!images || images.length === 0) return null;
 
@@ -41,11 +72,16 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
   };
 
   return (
-    <div className={cn("relative rounded-lg overflow-hidden border border-border/50 bg-secondary/10 aspect-[4/5] group", className)}>
+    <div 
+        className={cn("relative rounded-lg overflow-hidden border border-border/50 bg-secondary/10 aspect-[4/5] group touch-pan-y", className)}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+    >
       <img
         src={images[currentIndex]}
         alt={`${alt} ${currentIndex + 1}`}
-        className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
+        className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in select-none"
         onClick={() => onImageClick?.(images[currentIndex])}
       />
 
