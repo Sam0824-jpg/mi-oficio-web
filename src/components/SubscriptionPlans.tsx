@@ -36,11 +36,14 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "PROFESSIONAL_FREE",
             priceId: "", // Free
             features: [
-                { text: "1 Perfil de Oficio", included: true },
-                { text: "Aparecer en búsquedas", included: true },
-                { text: "Sin Galería de imágenes", included: false },
-                { text: "Sin Publicar anuncios", included: false },
-                { text: "Sin Reseñas ni Agenda", included: false },
+                { text: "Creación de cuenta profesional (Se bloqueará la opción de subir o agregar productos o servicios)", included: true },
+                { text: "Que aparezca tu usuario en el buscador si te buscan", included: true },
+                { text: "Solo un oficio en el perfil", included: true },
+                { text: "Solo un perfil en la cuenta", included: true },
+                { text: "No puede publicar anuncios", included: true },
+                { text: "No puede recibir calificaciones ni reseñas este perfil", included: true },
+                { text: "No puede agregar imágenes en el perfil (Solo la foto de perfil)", included: true },
+                { text: "No tiene habilitada la función de la agenda", included: true },
             ]
         },
         {
@@ -51,11 +54,14 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC || "", 
             recommended: true,
             features: [
-                { text: "3 Perfiles de Oficio", included: true },
-                { text: "3 Anuncios por semana", included: true },
-                { text: "Galería (5 imágenes)", included: true },
-                { text: "Reseñas y Calificaciones", included: true },
-                { text: "Agenda habilitada", included: true },
+                { text: "Se habilita la función de publicar empleo", included: true },
+                { text: "Se habilita la función de poner 3 oficios por perfil de la cuenta", included: true },
+                { text: "Se habilita la función para poder publicar 3 anuncios por semana", included: true },
+                { text: "Se habilita la función de habilitar calificaciones y comentarios en el perfil creado", included: true },
+                { text: "Se habilita la función para agregar 5 imágenes en el perfil habilitada (Galería)", included: true },
+                { text: "Se habilita la función para tener 2 perfiles por cuenta", included: true },
+                { text: "Se habilita la función de la agenda", included: true },
+                { text: "Se habilita la función para que puedan agregar Servicios / Productos en el perfil", included: true },
             ]
         },
         {
@@ -65,12 +71,13 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "PROFESSIONAL_PREMIUM",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM || "",
             features: [
-                { text: "Perfiles Ilimitados", included: true },
-                { text: "Publicaciones ilimitadas", included: true },
-                { text: "Galería Ilimitada", included: true },
-                { text: "Perfil Verificado (Palomita Azul)", included: true },
-                { text: "Prioridad en búsquedas", included: true },
-                { text: "Cuenta Mi Mercadito incluida", included: true },
+                { text: "Tendrá la verificación del perfil (Con datos como INE, etc) y aparecerá el perfil como Verificado y una palomita azul", included: true },
+                { text: "Tendrá preferencia al hacer publicaciones (Que aparezcan primero)", included: true },
+                { text: "Se habilita el agregar imágenes ilimitadas en la galería del perfil", included: true },
+                { text: "Se habilita la función para publicar anuncios ilimitadas por semana", included: true },
+                { text: "Se habilita la función para poner oficios ilimitados por perfil", included: true },
+                { text: "Se habilita la función para tener perfiles ilimitados por cuenta", included: true },
+                { text: "Se habilita la función para poder agregar una cuenta de Mi Mercadito en el perfil (plan Mi Mercadito Básico)", included: true },
             ]
         }
     ];
@@ -83,10 +90,10 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "MERCADITO_FREE",
             priceId: "",
             features: [
-                { text: "1 Publicación por semana", included: true },
-                { text: "2 Imágenes por publicación", included: true },
-                { text: "Sin galería de perfil", included: false },
-                { text: "Sin Reseñas", included: false },
+                { text: "Creación de cuenta profesional (No podrá subir imágenes al perfil)", included: true },
+                { text: "Tampoco puede recibir calificaciones ni reseñas", included: true },
+                { text: "Solo podrá hacer 1 publicación por semana", included: true },
+                { text: "Solo podrá subir 2 imágenes por publicación", included: true },
             ]
         },
         {
@@ -96,9 +103,10 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "MERCADITO_BASIC",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "",
             features: [
-                { text: "10 Imágenes por semana (Upload)", included: true },
-                { text: "Galería (3 imágenes)", included: true },
-                { text: "Sin botón de empleo", included: true },
+                { text: "No tendrá el botón para publicar empleo", included: true },
+                { text: "No tendrá el botón de Publicar en el inicio", included: true },
+                { text: "Podrá subir 10 imágenes por semana (Pueden ser todas en un día pero solo 10 por semana)", included: true },
+                { text: "Tendrá la opción de subir 3 imágenes en el perfil (Galería)", included: true },
             ]
         },
         {
@@ -109,10 +117,10 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM || "",
             recommended: true,
             features: [
-                { text: "20 Imágenes por semana", included: true },
-                { text: "Galería (6 imágenes)", included: true },
-                { text: "Perfil Verificado", included: true },
-                { text: "Prioridad en búsquedas", included: true },
+                { text: "Tendrá la verificación del perfil (Con datos como INE, etc) y aparecerá el perfil como Verificado y una palomita azul", included: true },
+                { text: "Tendrá preferencia al hacer publicaciones (Que aparezcan primero)", included: true },
+                { text: "Podrá subir 20 imágenes por semana", included: true },
+                { text: "Tendrá la opción de subir 6 imágenes en el perfil (Galería)", included: true },
             ]
         }
     ];
