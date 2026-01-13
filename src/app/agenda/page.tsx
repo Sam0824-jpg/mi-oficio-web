@@ -18,6 +18,7 @@ interface ScheduledService {
     status: string;
     client: { name: string; email: string };
     oficio: { titulo: string };
+    notificationPreferences?: string | null;
 }
 
 export default function AgendaPage() {
@@ -422,7 +423,9 @@ export default function AgendaPage() {
                 onOpenChange={setIsNotificationOpen}
                 onConfirm={handleUpdateNotifications}
                 isLoading={!!updating}
+                initialPreferences={services.find(s => s.id === notificationServiceId)?.notificationPreferences}
             />
         </div>
     );
 }
+

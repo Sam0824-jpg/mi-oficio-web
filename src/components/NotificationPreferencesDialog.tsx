@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,9 +14,10 @@ interface NotificationPreferencesDialogProps {
     onOpenChange: (open: boolean) => void;
     onConfirm: (preferences: any) => void;
     isLoading: boolean;
+    initialPreferences?: string | null;
 }
 
-export function NotificationPreferencesDialog({ open, onOpenChange, onConfirm, isLoading }: NotificationPreferencesDialogProps) {
+export function NotificationPreferencesDialog({ open, onOpenChange, onConfirm, isLoading, initialPreferences }: NotificationPreferencesDialogProps) {
     const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
     const [customValue, setCustomValue] = useState("1");
     const [customUnit, setCustomUnit] = useState("hours");
@@ -28,6 +29,35 @@ export function NotificationPreferencesDialog({ open, onOpenChange, onConfirm, i
         { id: "1_hour", label: "1 hora antes" },
         { id: "5_min", label: "5 minutos antes" },
     ];
+
+    useEffect(() => {
+        if (open) {
+            if (initialPreferences) {
+                try {
+                    const parsed = JSON.parse(initialPreferences);
+                    const savedOptions = parsed.options || [];
+                    setSelectedOptions(savedOptions);
+                    
+                    if (parsed.custom) {
+                        setCustomValue(parsed.custom.value.toString());
+                        setCustomUnit(parsed.custom.unit);
+                    } else if (!savedOptions.includes("custom")) {
+                        // Reset defaults if custom not present
+                        setCustomValue("1");
+                        setCustomUnit("hours"); 
+                    }
+                } catch (e) {
+                    console.error("Failed to parse preferences", e);
+                    setSelectedOptions([]);
+                }
+            } else {
+                setSelectedOptions([]);
+                setCustomValue("1");
+                setCustomUnit("hours");
+            }
+        }
+    }, [open, initialPreferences]);
+
 
     const toggleOption = (id: string) => {
         if (id === "none") {
