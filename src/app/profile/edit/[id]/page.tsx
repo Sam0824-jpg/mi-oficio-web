@@ -449,11 +449,11 @@ export default function EditProfilePage() {
                                     <MessageCircle className="h-4 w-4 text-green-600" /> WhatsApp (Opcional)
                                 </label>
                                 <Input 
-                                    placeholder="Ej. https://wa.me/5215512345678 o 5512345678"
+                                    placeholder="https://wa.me/521..."
                                     value={oficioData.whatsapp}
                                     onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
                                 />
-                                <p className="text-xs text-muted-foreground">Te recomendamos usar el formato de enlace corto (wa.me) o solo el número.</p>
+                                <p className="text-xs text-muted-foreground">Ingresa el enlace directo a tu WhatsApp.</p>
                             </div>
                         </div>
 

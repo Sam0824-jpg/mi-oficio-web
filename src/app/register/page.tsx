@@ -823,7 +823,7 @@ export default function RegisterPage() {
                     <label htmlFor="whatsapp" className="text-sm font-medium leading-none">WhatsApp (Opcional)</label>
                     <Input 
                       id="whatsapp" 
-                      placeholder="Número o Link" 
+                      placeholder="https://wa.me/521..." 
                       value={oficioData.whatsapp}
                       onChange={handleOficioChange}
                     />
