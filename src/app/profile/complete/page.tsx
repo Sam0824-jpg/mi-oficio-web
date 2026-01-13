@@ -16,7 +16,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
-import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
+import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 import { LocationSection } from "@/components/profile/LocationSection";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 
@@ -99,28 +99,20 @@ export default function CompleteProfilePage() {
                     setExistingOficios(data.oficios);
                 }
                 // Store active plan
-                if (data.user && data.user.subscriptions && data.user.subscriptions.length > 0) {
-                    // Sort by date desc to get the latest
-                    const sortedSubs = data.user.subscriptions.sort((a: any, b: any) => 
-                        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-                    );
-                    const latest = sortedSubs[0]; 
-                    
-                    if (latest) {
-                        const plan = latest.planType;
-                        setUserPlan(plan);
+                if (data.user) {
+                    const plan = getUserActivePlan(data.user);
+                    setUserPlan(plan);
 
-                        // If Professional Premium, force type selection (Step 0) but they skip plan later
-                        if (plan === 'PROFESSIONAL_PREMIUM') {
-                             setStep(0);
-                        } 
-                        else if (plan.includes("MERCADITO")) {
-                            setIsMercadito(true);
-                            setStep(2);
-                        } else if (plan.includes("PROFESSIONAL")) {
-                            setIsMercadito(false);
-                            setStep(2);
-                        }
+                    // If Professional Premium, force type selection (Step 0) but they skip plan later
+                    if (plan === 'PROFESSIONAL_PREMIUM') {
+                            setStep(0);
+                    } 
+                    else if (plan.includes("MERCADITO")) {
+                        setIsMercadito(true);
+                        setStep(2);
+                    } else if (plan.includes("PROFESSIONAL")) {
+                        setIsMercadito(false);
+                        setStep(2);
                     }
                 }
             })
