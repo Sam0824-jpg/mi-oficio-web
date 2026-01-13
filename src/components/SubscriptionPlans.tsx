@@ -90,10 +90,11 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "MERCADITO_FREE",
             priceId: "",
             features: [
-                { text: "Cuenta de Vendedor Básica", included: true },
-                { text: "Sin reseñas ni calificaciones", included: true },
-                { text: "1 Publicación semanal", included: true },
-                { text: "Máx. 2 imágenes por publicación", included: true },
+                { text: "Publica hasta 5 productos", included: true },
+                { text: "Perfil básico", included: true },
+                { text: "1 Publicación por semana", included: true },
+                { text: "Máx 2 imágenes por publicación", included: true },
+                { text: "Sin galería de perfil", included: true },
             ]
         },
         {
@@ -103,10 +104,10 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             planType: "MERCADITO_BASIC",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "",
             features: [
-                { text: "5 Imágenes por publicación", included: true },
-                { text: "3 Publicaciones semanales", included: true },
-                { text: "Recepción de reseñas y calificaciones", included: true },
-                { text: "Galería de perfil (3 imágenes)", included: true },
+                { text: "Sin botón de empleos/inicio", included: true },
+                { text: "10 imágenes por semana", included: true },
+                { text: "Galería de 3 imágenes", included: true },
+                { text: "Publica hasta 20 productos", included: true },
             ]
         },
         {
@@ -118,10 +119,10 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
             recommended: true,
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
-                { text: "Prioridad destacada en búsquedas", included: true },
-                { text: "Publicaciones ilimitadas", included: true },
-                { text: "Imágenes ilimitadas por publicación", included: true },
-                { text: "Galería de perfil ilimitada", included: true },
+                { text: "Preferencia en publicaciones", included: true },
+                { text: "20 imágenes por semana", included: true },
+                { text: "Galería de 6 imágenes", included: true },
+                { text: "Productos ilimitados", included: true },
             ]
         }
     ];
