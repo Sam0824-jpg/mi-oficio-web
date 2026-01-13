@@ -366,11 +366,18 @@ export default function RegisterPage() {
                     return; // Stop execution to allow redirect
                 } else {
                     console.error("No Stripe URL returned");
+                    throw new Error("Error al iniciar el pago: No se recibió enlace de pago.");
                 }
             } catch (stripeError) {
                 console.error("Stripe Checkout Error:", stripeError);
-                // Fallback to profile but warn? or just go to profile (user will be unpaid)
+                // If payment fails, we shouldn't just redirect to profile for paid plans
+                // We should probably alert the user
+                throw new Error("Error al procesar el pago. Por favor intenta más tarde o contacta soporte.");
             }
+        } else if (plan && plan !== "PROFESSIONAL_FREE" && plan !== "MERCADITO_FREE") {
+            // Paid plan selected but no Price ID configured
+            console.error("Missing Stripe Price ID for plan:", plan);
+            throw new Error("Error de configuración del sistema de pagos. Por favor selecione un plan gratuito por ahora o contacte soporte.");
         }
 
         // Default Redirect (Free plans or error)
