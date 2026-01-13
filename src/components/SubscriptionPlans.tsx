@@ -189,39 +189,84 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                         </ul>
 
                         <div className="mt-auto pt-4">
-                            {onSelect ? (
-                                <Button 
-                                    className={cn(
-                                        "w-full rounded-full h-12 text-base font-bold shadow-md transition-all",
-                                        isRecommended 
-                                            ? "bg-primary hover:bg-primary/90 hover:scale-105 active:scale-95" 
-                                            : "bg-secondary/50 hover:bg-secondary text-foreground hover:scale-105 active:scale-95"
-                                    )}
-                                    variant={isRecommended ? "default" : "secondary"}
-                                    onClick={() => onSelect(plan.planType)}
-                                >
-                                    Seleccionar Plan
-                                </Button>
-                            ) : (
-                                plan.priceId ? (
-                                    <div className={cn("w-full transition-transform", isRecommended && "hover:scale-105 active:scale-95")}>
-                                        <SubscriptionButton 
-                                            planType={plan.planType} 
-                                            priceId={plan.priceId} 
-                                            currentPlan={isCurrent ? plan.planType : undefined}
-                                            isCurrent={isCurrent}
-                                        />
-                                    </div>
-                                ) : (
+                            {/* Logic for button display: 
+                                1. Current Plan -> "Plan Actual" (Disabled)
+                                2. Higher Plan than Current -> "Seleccionar Plan" (or Subscribe)
+                                3. Lower Plan than Current -> "Incluido" (Disabled)
+                            */}
+                            {(() => {
+                                const PLAN_LEVELS: Record<string, number> = {
+                                    'PROFESSIONAL_FREE': 0, 
+                                    'PROFESSIONAL_BASIC': 1,
+                                    'PROFESSIONAL_PREMIUM': 2,
+                                    'MERCADITO_FREE': 0,
+                                    'MERCADITO_BASIC': 1,
+                                    'MERCADITO_PREMIUM': 2
+                                };
+                                
+                                const currentLevel = currentPlan ? (PLAN_LEVELS[currentPlan] ?? -1) : -1;
+                                const thisLevel = PLAN_LEVELS[plan.planType] ?? -1;
+                                const isIncluded = thisLevel < currentLevel && (plan.planType.split('_')[0] === currentPlan?.split('_')[0]);
+
+                                if (isCurrent) {
+                                    return (
+                                        <Button 
+                                            variant="outline" 
+                                            className="w-full rounded-full h-12 border-green-500 text-green-600 bg-green-50 font-bold"
+                                            disabled
+                                        >
+                                            Plan Actual
+                                        </Button>
+                                    );
+                                }
+
+                                if (isIncluded) {
+                                  return (
+                                        <Button 
+                                            variant="outline" 
+                                            className="w-full rounded-full h-12 border-dashed border-2 font-bold text-muted-foreground bg-transparent"
+                                            disabled
+                                        >
+                                            Incluido
+                                        </Button>
+                                    );
+                                }
+
+                                // Default Action Button
+                                return onSelect ? (
                                     <Button 
-                                        variant="outline" 
-                                        className="w-full rounded-full h-12 border-dashed border-2 font-bold text-muted-foreground bg-transparent" 
-                                        disabled
+                                        className={cn(
+                                            "w-full rounded-full h-12 text-base font-bold shadow-md transition-all",
+                                            isRecommended 
+                                                ? "bg-primary hover:bg-primary/90 hover:scale-105 active:scale-95" 
+                                                : "bg-secondary/50 hover:bg-secondary text-foreground hover:scale-105 active:scale-95"
+                                        )}
+                                        variant={isRecommended ? "default" : "secondary"}
+                                        onClick={() => onSelect(plan.planType)}
                                     >
-                                        {isCurrent ? "Plan Actual" : "Incluido"}
+                                        Seleccionar Plan
                                     </Button>
-                                )
-                            )}
+                                ) : (
+                                    plan.priceId ? (
+                                        <div className={cn("w-full transition-transform", isRecommended && "hover:scale-105 active:scale-95")}>
+                                            <SubscriptionButton 
+                                                planType={plan.planType} 
+                                                priceId={plan.priceId} 
+                                                currentPlan={undefined} 
+                                                isCurrent={false}
+                                            />
+                                        </div>
+                                    ) : (
+                                         <Button 
+                                            variant="outline" 
+                                            className="w-full rounded-full h-12 border-dashed border-2 font-bold text-muted-foreground bg-transparent" 
+                                            disabled
+                                        >
+                                            Incluido
+                                        </Button>
+                                    )
+                                );
+                            })()}
                         </div>
                     </div>
                 );
