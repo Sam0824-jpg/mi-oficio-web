@@ -2,7 +2,7 @@
 
 # FyNe - Find your need
 
-<!-- Trigger deployment -->
+<!-- Last Deployment Trigger: 2026-01-13 -->
 
 Plataforma para conectar profesionales y oficios con clientes en tu ciudad.
 
