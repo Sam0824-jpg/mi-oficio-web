@@ -87,43 +87,42 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
         {
             name: "Gratis",
             price: "$0",
-            description: "Ventas ocasionales",
+            description: "Para empezar a vender",
             planType: "MERCADITO_FREE",
             priceId: "",
             features: [
-                { text: "Publica hasta 5 productos", included: true },
-                { text: "Perfil básico", included: true },
+                { text: "Cuenta Profesional Básica (Sin imágenes de perfil)", included: true },
+                { text: "Sin recepción de reseñas", included: true },
                 { text: "1 Publicación por semana", included: true },
-                { text: "Máx 2 imágenes por publicación", included: true },
-                { text: "Sin galería de perfil", included: true },
+                { text: "2 Imágenes por publicación", included: true },
             ]
         },
         {
             name: "Básico",
             price: "$50/mes",
-            description: "Vendedor constante",
+            description: "Para vendedores constantes",
             planType: "MERCADITO_BASIC",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "",
             features: [
-                { text: "Sin botón de empleos/inicio", included: true },
-                { text: "10 imágenes por semana", included: true },
-                { text: "Galería de 3 imágenes", included: true },
-                { text: "Publica hasta 20 productos", included: true },
+                { text: "5 Imágenes por publicación", included: true },
+                { text: "3 Publicaciones por semana", included: true },
+                { text: "Galería de perfil (3 imágenes)", included: true },
+                { text: "Recepción de reseñas y calificaciones", included: true },
             ]
         },
         {
             name: "Premium",
             price: "$100/mes",
-            description: "Vendedor profesional",
+            description: "Para vendedores profesionales",
             planType: "MERCADITO_PREMIUM",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM || "",
             recommended: true,
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
-                { text: "Preferencia en publicaciones", included: true },
-                { text: "20 imágenes por semana", included: true },
-                { text: "Galería de 6 imágenes", included: true },
-                { text: "Productos ilimitados", included: true },
+                { text: "Prioridad en publicaciones", included: true },
+                { text: "Publicaciones ilimitadas", included: true },
+                { text: "Imágenes ilimitadas por publicación", included: true },
+                { text: "Galería de perfil ilimitada", included: true },
             ]
         }
     ];
