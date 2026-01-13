@@ -72,6 +72,46 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (existingUser) {
           console.log("SignIn: User exists, allowing login");
+
+          // CHECK FOR UPGRADE/PLAN SELECTION FOR EXISTING USERS
+          const { cookies } = await import("next/headers");
+          const cookieStore = await cookies();
+          const authMode = cookieStore.get("auth_mode")?.value;
+
+          if (authMode === "register") {
+              const role = cookieStore.get("registration_role")?.value;
+              const plan = cookieStore.get("registration_plan")?.value;
+              
+              if (role === "OWNER" && plan) {
+                   console.log("SignIn: Upgrading existing user to OWNER with plan", plan);
+                   
+                   // Update Role if needed
+                   if (existingUser.role !== "OWNER") {
+                        await prisma.user.update({
+                            where: { id: existingUser.id },
+                            data: { role: "OWNER" }
+                        });
+                   }
+                   
+                   // Check active subscription
+                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                   const activeSub = await prisma.subscription.findFirst({
+                       where: { userId: existingUser.id, status: 'active', planType: plan as any }
+                   });
+                   
+                   if (!activeSub) {
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        await prisma.subscription.create({
+                            data: {
+                                userId: existingUser.id,
+                                planType: plan as any,
+                                status: 'active'
+                            }
+                        });
+                   }
+              }
+          }
+          
           return true; // User exists, allow login
         }
 
