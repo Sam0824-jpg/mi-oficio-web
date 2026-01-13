@@ -129,63 +129,102 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
     const plans = type === 'PROFESSIONAL' ? PROFESSIONAL_PLANS : MERCADITO_PLANS;
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-6">
-            {plans.map((plan) => (
-                <Card key={plan.name} className={cn("flex flex-col relative", plan.recommended && "border-primary shadow-md scale-105 z-10")}>
-                    {plan.recommended && (
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-                            RECOMENDADO
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-8 px-4">
+            {plans.map((plan) => {
+                const isRecommended = plan.recommended;
+                const isCurrent = currentPlan === plan.planType;
+                
+                return (
+                    <div 
+                        key={plan.name} 
+                        className={cn(
+                            "relative flex flex-col p-6 md:p-8 rounded-[2rem] transition-all duration-300",
+                            "bg-background border", 
+                            isRecommended 
+                                ? "border-primary/50 shadow-2xl shadow-primary/10 scale-105 z-10 bg-gradient-to-b from-primary/5 to-background" 
+                                : "border-border/40 shadow-xl shadow-black/5 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/10"
+                        )}
+                    >
+                        {isRecommended && (
+                            <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-black tracking-widest uppercase px-4 py-1.5 rounded-full shadow-lg">
+                                Más Popular
+                            </div>
+                        )}
+                        
+                        <div className="mb-6 space-y-2 text-center md:text-left">
+                            <h3 className="text-lg font-medium text-muted-foreground">{plan.name}</h3>
+                            <div className="flex items-baseline justify-center md:justify-start gap-1">
+                                <span className="text-4xl md:text-5xl font-black tracking-tighter text-foreground">
+                                    {plan.price.includes('/') ? plan.price.split('/')[0] : plan.price}
+                                </span>
+                                {plan.price.includes('/') && (
+                                    <span className="text-sm font-medium text-muted-foreground/80">/mes</span>
+                                )}
+                            </div>
+                            <p className="text-sm text-foreground/80 font-medium">{plan.description}</p>
                         </div>
-                    )}
-                    <CardHeader>
-                        <CardTitle className="text-xl">{plan.name}</CardTitle>
-                        <div className="text-3xl font-bold mt-2">{plan.price}</div>
-                        <CardDescription>{plan.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1">
-                        <ul className="space-y-3">
+                        
+                        <div className="w-full h-px bg-border/50 mb-6" />
+
+                        <ul className="space-y-4 flex-1 mb-8">
                             {plan.features.map((feature, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm">
-                                    {feature.included ? (
-                                        <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
-                                    ) : (
-                                        <X className="h-4 w-4 text-muted-foreground/50 mt-0.5 shrink-0" />
-                                    )}
-                                    <span className={cn(!feature.included && "text-muted-foreground line-through decoration-muted-foreground/50")}>
+                                <li key={i} className="flex items-start gap-3 text-sm group">
+                                    <div className={cn(
+                                        "mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0 transition-colors",
+                                        feature.included 
+                                            ? (isRecommended ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary") 
+                                            : "bg-muted text-muted-foreground/50 opacity-40"
+                                    )}>
+                                        {feature.included ? <Check className="h-3 w-3 stroke-[3]" /> : <X className="h-3 w-3" />}
+                                    </div>
+                                    <span className={cn(
+                                        "leading-tight transition-opacity",
+                                        !feature.included && "text-muted-foreground line-through decoration-muted-foreground/30 opacity-60"
+                                    )}>
                                         {feature.text}
                                     </span>
                                 </li>
                             ))}
                         </ul>
-                    </CardContent>
-                    <CardFooter>
-                        {onSelect ? (
-                            <Button 
-                                className="w-full" 
-                                variant={plan.recommended ? "default" : "outline"}
-                                onClick={() => onSelect(plan.planType)}
-                            >
-                                Seleccionar Plan
-                            </Button>
-                        ) : (
-                            plan.priceId ? (
-                                <SubscriptionButton 
-                                    planType={plan.planType} 
-                                    priceId={plan.priceId} 
-                                    currentPlan={currentPlan === plan.planType ? plan.planType : undefined}
-                                    isCurrent={currentPlan === plan.planType}
-                                />
+
+                        <div className="mt-auto pt-4">
+                            {onSelect ? (
+                                <Button 
+                                    className={cn(
+                                        "w-full rounded-full h-12 text-base font-bold shadow-md transition-all",
+                                        isRecommended 
+                                            ? "bg-primary hover:bg-primary/90 hover:scale-105 active:scale-95" 
+                                            : "bg-secondary/50 hover:bg-secondary text-foreground hover:scale-105 active:scale-95"
+                                    )}
+                                    variant={isRecommended ? "default" : "secondary"}
+                                    onClick={() => onSelect(plan.planType)}
+                                >
+                                    Seleccionar Plan
+                                </Button>
                             ) : (
-                               currentPlan === plan.planType || !currentPlan ? (
-                                   <Button variant="outline" className="w-full" disabled>Plan Actual</Button>
-                               ) : (
-                                   <Button variant="outline" className="w-full" disabled>Incluido</Button>
-                               )
-                            )
-                        )}
-                    </CardFooter>
-                </Card>
-            ))}
+                                plan.priceId ? (
+                                    <div className={cn("w-full transition-transform", isRecommended && "hover:scale-105 active:scale-95")}>
+                                        <SubscriptionButton 
+                                            planType={plan.planType} 
+                                            priceId={plan.priceId} 
+                                            currentPlan={isCurrent ? plan.planType : undefined}
+                                            isCurrent={isCurrent}
+                                        />
+                                    </div>
+                                ) : (
+                                    <Button 
+                                        variant="outline" 
+                                        className="w-full rounded-full h-12 border-dashed border-2 font-bold text-muted-foreground bg-transparent" 
+                                        disabled
+                                    >
+                                        {isCurrent ? "Plan Actual" : "Incluido"}
+                                    </Button>
+                                )
+                            )}
+                        </div>
+                    </div>
+                );
+            })}
         </div>
     );
 }
