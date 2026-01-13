@@ -36,11 +36,16 @@ export default function SubscriptionPage() {
                     const data = await res.json();
                     setUser(data.user);
                     
+                    console.log('[SUSCRIPCION] User data:', data.user);
+                    console.log('[SUSCRIPCION] Subscriptions:', data.user?.subscriptions);
+                    
                     // Check if Mercadito User
                     // Priority 1: Active Subscription Type
                     const activeSub = data.user?.subscriptions?.find((s: any) => 
                         (s.status === 'active' || s.status === 'trialing')
                     );
+
+                    console.log('[SUSCRIPCION] Active subscription found:', activeSub);
 
                     let isMercadito = false;
 
@@ -55,6 +60,8 @@ export default function SubscriptionPage() {
                             );
                         }
                     }
+                    
+                    console.log('[SUSCRIPCION] isMercaditoUser:', isMercadito);
                     
                     setIsMercaditoUser(isMercadito);
                     setLoading(false);
@@ -152,17 +159,27 @@ export default function SubscriptionPage() {
         if (!user) return undefined;
         const targetType = isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL';
         
+        console.log('[getRelevantPlan] targetType:', targetType);
+        console.log('[getRelevantPlan] user.subscriptions:', user.subscriptions);
+        
         // Check for explicit active subscription of this type
         const explicitSub = user.subscriptions?.find(s => 
             (s.status === 'active' || s.status === 'trialing') && 
             s.planType.includes(targetType)
         );
         
-        if (explicitSub) return explicitSub.planType;
+        console.log('[getRelevantPlan] explicitSub:', explicitSub);
+        
+        if (explicitSub) {
+            console.log('[getRelevantPlan] Returning planType:', explicitSub.planType);
+            return explicitSub.planType;
+        }
         
         // Default fallback: If I am in Mercadito mode, default is Free Mercadito. 
         // If Professional mode, default is Free Professional.
-        return isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+        const fallbackPlan = isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+        console.log('[getRelevantPlan] Returning fallback:', fallbackPlan);
+        return fallbackPlan;
     };
 
     return (
