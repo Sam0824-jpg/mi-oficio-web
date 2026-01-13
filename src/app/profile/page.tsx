@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck } from "lucide-react";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { cn, optimizeImage } from "@/lib/utils";
@@ -108,7 +108,10 @@ export default function ProfilePage() {
   const oficio = oficios.find(o => o.id === selectedOficioId) || null;
   
   const activePlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
-  const isMercaditoUser = activePlan.includes('MERCADITO') || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')));
+  
+  // Check for ANY Mercadito subscription (even incomplete) to show correct label
+  const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
+  const isMercaditoUser = activePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')));
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -335,8 +338,10 @@ export default function ProfilePage() {
           </div>
           <div className="space-y-1">
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-sm font-medium">
-              {isMercaditoUser ? 'Mi Mercadito' : user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
+            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${isMercaditoUser ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' : 'bg-secondary text-secondary-foreground'}`}>
+               {isMercaditoUser 
+                ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
+                : user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
             </div>
           </div>
           <div className="space-y-1">
@@ -432,20 +437,27 @@ export default function ProfilePage() {
       )}
 
       {/* INCOMPLETE PROFILE CARD */}
-      {user?.role === 'OWNER' && oficios.length === 0 && (
+      {((user?.role === 'OWNER' || isMercaditoUser) && oficios.length === 0) && (
         <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
           <CardContent className="p-6 flex flex-col items-center text-center gap-4">
             <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
-              <Briefcase className="h-6 w-6" />
+              {isMercaditoUser ? <Store className="h-6 w-6" /> : <Briefcase className="h-6 w-6" />}
             </div>
             <div>
-              <h3 className="font-bold text-lg">Perfil Incompleto</h3>
+              <h3 className="font-bold text-lg">
+                  {isMercaditoUser ? "Configura tu Mercadito" : "Perfil Incompleto"}
+              </h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                Eres un usuario profesional pero aún no has registrado los datos de tu servicio.
+                {isMercaditoUser 
+                    ? "Ya tienes tu membresía. Ahora configura tu tienda para empezar a vender."
+                    : "Eres un usuario profesional pero aún no has registrado los datos de tu servicio."
+                }
               </p>
             </div>
             <Button className="rounded-full" asChild>
-                <Link href="/profile/complete">Completar Perfil de Negocio</Link>
+                <Link href="/profile/complete">
+                    {isMercaditoUser ? "Completar Perfil de Mercadito" : "Completar Perfil de Negocio"}
+                </Link>
             </Button>
           </CardContent>
         </Card>

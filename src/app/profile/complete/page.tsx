@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User, MessageCircle, AlertTriangle } from "lucide-react";
+import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, Plus, Store, User, MessageCircle, AlertTriangle, Phone, Check, BadgeCheck } from "lucide-react";
 
 
 import dynamic from "next/dynamic";
@@ -434,207 +434,140 @@ export default function CompleteProfilePage() {
         );
     }
 
-    // STEP 2: PROFILE FORM
+    // Wizard logic removed
+    // const [wizardStep, setWizardStep] = useState(1);
+    // ...
+
     return (
-        <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-            <Button variant="ghost" className="mb-4" onClick={() => userPlan ? router.push('/profile') : setStep(1)}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Volver
-            </Button>
-            
-            <Card className="rounded-3xl shadow-lg border-muted/60">
-                <CardHeader>
-                    <CardTitle className="text-2xl flex items-center gap-2">
-                        {isMercadito ? <Store className="h-6 w-6 text-primary" /> : <Briefcase className="h-6 w-6 text-primary" />}
-                        {isMercadito ? "Configurar Mi Mercadito" : "Completar Perfil Profesional"}
-                    </CardTitle>
-                    <CardDescription>
-                        {isMercadito ? "Ingresa los datos de tu tienda o puesto." : "Ingresa los datos de tu negocio para que los clientes puedan encontrarte."}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Logo Upload */}
-                        <div className="flex flex-col items-center space-y-4 mb-6">
-                            <Label className="text-base font-medium">{isMercadito ? "Foto de Perfil / Logo" : "Logo del Negocio"}</Label>
-                            <div className="w-32 h-32">
-                                <ImageUpload 
-                                    value={oficioData.logo}
-                                    onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
-                                    onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
-                                    className="h-32 w-32 rounded-full"
-                                />
-                            </div>
-                        </div>
+        <div className="container mx-auto p-4 md:p-8 max-w-3xl min-h-screen">
+            <div className="mb-8 flex items-center justify-between">
+                <h1 className="text-3xl font-bold">Completar Perfil</h1>
+                <Button variant="ghost" asChild>
+                    <Link href="/profile">Cancelar</Link>
+                </Button>
+            </div>
 
-                        {/* Categorías - Hidden for Mi Mercadito */}
-                        {!isMercadito && (
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Categorías (Máx {maxCategories})</label>
-                            
-                            {/* Search Input */}
-                             <Input 
-                                placeholder="Buscar categoría..." 
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="mb-2"
-                            />
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                {filteredGroups.map(group => (
-                                    <div key={group}>
-                                        <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
-                                        <div className="space-y-1">
-                                            {filteredCategories.filter(c => c.group === group).map(cat => (
-                                                <div key={cat.id} className="flex items-center space-x-2">
-                                                    <input 
-                                                        type="checkbox" 
-                                                        checked={oficioData.categorySlugs.includes(cat.slug)}
-                                                        onChange={() => toggleCategory(cat.slug)}
-                                                        className="rounded border-gray-300 text-primary focus:ring-primary"
-                                                    />
-                                                    <span className="text-sm">{cat.name}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            
-                            <div className="pt-2">
-                                <Button 
-                                    type="button" 
-                                    variant="ghost" 
-                                    size="sm" 
-                                    className="w-full text-primary hover:bg-primary/5 hover:text-primary font-medium flex items-center justify-center gap-2 h-11 rounded-xl transition-all border border-transparent hover:border-primary/10"
-                                    onClick={() => setShowCustomCategoryModal(true)}
-                                >
-                                    <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo aquí
-                                </Button>
-                            </div>
-                        </div>
-                        )}
-
-                        {/* Servicios / Productos (Only if allowed by plan and not Mi Mercadito) */}
-                        {!isMercadito && (featurePlan?.maxProducts || 0) > 0 && (
-                            <div className="space-y-3 pt-4 border-t">
-                                <label className="text-sm font-medium flex items-center gap-2">
-                                    <Store className="h-4 w-4 text-primary" /> ¿Qué servicios o productos ofreces?
-                                </label>
-                                <p className="text-xs text-muted-foreground">
-                                    Agrega palabras clave para que te encuentren más fácil (Máx {featurePlan?.maxProducts}).
-                                </p>
-                                <div className="bg-secondary/10 p-4 rounded-xl border border-border/50">
-                                    <ServiceKeywordsEditor 
-                                        initialKeywords={catalogItems}
-                                        onUpdate={setCatalogItems}
-                                        mode="controlled"
-                                        maxItems={featurePlan?.maxProducts}
+            <Card className="rounded-3xl shadow-xl border-muted/60 overflow-hidden">
+                <CardContent className="p-6 md:p-8">
+                    <form onSubmit={handleSubmit} className="space-y-10">
+                        
+                        {/* SECTION 1: IDENTIDAD */}
+                        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                            <h3 className="text-xl font-bold border-b pb-2">1. Identidad del Negocio</h3>
+                            <div className="flex flex-col items-center space-y-4">
+                                <Label className="text-lg font-medium">
+                                    {isMercadito ? "Logo de tu Tienda / Puesto" : "Logo del Negocio"}
+                                </Label>
+                                <div className="w-40 h-40 relative">
+                                    <ImageUpload 
+                                        value={oficioData.logo}
+                                        onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
+                                        onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
+                                        className="h-40 w-40 rounded-full border-4 border-dashed border-muted hover:border-primary transition-colors"
                                     />
                                 </div>
                             </div>
-                        )}
 
-                        {/* Datos Básicos */}
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">
-                                    {isMercadito ? "Nombre de tu Puesto / Tienda" : "Nombre del Negocio / Título"}
-                                </label>
-                                <Input 
-                                    required 
-                                    placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
-                                    value={oficioData.titulo}
-                                    onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium">Teléfono de Contacto</label>
-                                <Input 
-                                    required 
-                                    placeholder="Ej. 55 1234 5678"
-                                    value={oficioData.telefono}
-                                    onChange={e => setOficioData({...oficioData, telefono: e.target.value})}
-                                />
-                            </div>
-                        </div>
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">
+                                        {isMercadito ? "Nombre de tu Puesto / Tienda" : "Nombre del Negocio / Título"} <span className="text-red-500">*</span>
+                                    </label>
+                                    <Input 
+                                        required 
+                                        className="h-12 text-lg"
+                                        placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
+                                        value={oficioData.titulo}
+                                        onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
+                                    />
+                                </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Descripción</label>
-                            <Input 
-                                placeholder={isMercadito ? "Vendo ropa y accesorios..." : "Describe tus servicios..."}
-                                value={oficioData.descripcion}
-                                onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
-                            />
-                        </div>
-
-                        {/* Redes Sociales */}
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium flex items-center gap-2">
-                                    <Facebook className="h-4 w-4 text-blue-600" /> Facebook (Opcional)
-                                </label>
-                                <Input 
-                                    placeholder="https://facebook.com/tu-pagina"
-                                    value={oficioData.facebook}
-                                    onChange={e => setOficioData({...oficioData, facebook: e.target.value})}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-sm font-medium flex items-center gap-2">
-                                    <Instagram className="h-4 w-4 text-pink-600" /> Instagram (Opcional)
-                                </label>
-                                <Input 
-                                    placeholder="https://instagram.com/tu-usuario"
-                                    value={oficioData.instagram}
-                                    onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
-                                />
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Descripción Corta</label>
+                                    <Input 
+                                        className="h-12"
+                                        placeholder={isMercadito ? "Venta de ropa, accesorios y más..." : "Expertos en reparaciones del hogar..."}
+                                        value={oficioData.descripcion}
+                                        onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
+                                    />
+                                </div>
                             </div>
                         </div>
 
-                        {/* WhatsApp */}
-                        <div className="space-y-2">
-                             <label className="text-sm font-medium flex items-center gap-2">
-                                <MessageCircle className="h-4 w-4 text-green-600" /> WhatsApp (Opcional)
-                            </label>
-                            <Input 
-                                placeholder="Ej. 55 1234 5678"
-                                value={oficioData.whatsapp}
-                                onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
-                            />
-                        </div>
-
-                        {/* Servicio a Domicilio */}
-                        <div className="flex items-center space-x-2 border p-4 rounded-lg bg-secondary/10">
-                            <Switch 
-                                id="servicio-domicilio"
-                                checked={oficioData.servicioDomicilio}
-                                onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, servicioDomicilio: checked }))}
-                            />
-                            <Label htmlFor="servicio-domicilio" className="flex items-center gap-2 cursor-pointer">
-                                <Home className="h-4 w-4" /> {isMercadito ? "Hago entregas a domicilio" : "Ofrezco Servicio a Domicilio"}
-                            </Label>
-                        </div>
-
-                        {/* Métodos de Pago */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Métodos de Pago Aceptados</label>
-                            <div className="flex gap-4 flex-wrap">
-                                {['Efectivo', 'Tarjeta', 'Transferencia'].map(method => (
-                                    <div key={method} className="flex items-center space-x-2">
-                                        <input 
-                                            type="checkbox"
-                                            checked={oficioData.paymentMethods.includes(method)}
-                                            onChange={() => togglePaymentMethod(method)}
-                                            className="rounded border-gray-300 text-primary focus:ring-primary"
+                        {/* SECTION 2: CONTACTO */}
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
+                            <h3 className="text-xl font-bold border-b pb-2">2. Datos de Contacto</h3>
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Teléfono Principal <span className="text-red-500">*</span></label>
+                                    <div className="relative">
+                                        <Phone className="absolute left-3 top-3.5 h-5 w-5 text-muted-foreground" />
+                                        <Input 
+                                            required 
+                                            className="pl-10 h-12"
+                                            placeholder="Ej. 55 1234 5678"
+                                            value={oficioData.telefono}
+                                            onChange={e => setOficioData({...oficioData, telefono: e.target.value})}
                                         />
-                                        <span className="text-sm">{method}</span>
                                     </div>
-                                ))}
+                                </div>
+
+                                <div className="space-y-2">
+                                        <label className="text-sm font-medium">WhatsApp (Recomendado)</label>
+                                        <div className="relative">
+                                        <MessageCircle className="absolute left-3 top-3.5 h-5 w-5 text-green-600" />
+                                        <Input 
+                                            className="pl-10 h-12"
+                                            placeholder="Ej. 55 1234 5678"
+                                            value={oficioData.whatsapp}
+                                            onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
+                                        />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">Tus clientes podrán contactarte directamente por WhatsApp.</p>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-2 pt-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Facebook (Link)</label>
+                                    <div className="relative">
+                                        <Facebook className="absolute left-3 top-3.5 h-5 w-5 text-blue-600" />
+                                        <Input 
+                                            className="pl-10 h-12"
+                                            placeholder="facebook.com/pagina"
+                                            value={oficioData.facebook}
+                                            onChange={e => setOficioData({...oficioData, facebook: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium">Instagram (Link)</label>
+                                    <div className="relative">
+                                        <Instagram className="absolute left-3 top-3.5 h-5 w-5 text-pink-600" />
+                                        <Input 
+                                            className="pl-10 h-12"
+                                            placeholder="instagram.com/usuario"
+                                            value={oficioData.instagram}
+                                            onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        {/* Ubicación */}
-                        <div className="space-y-3 border-t pt-4">
+                        {/* SECTION 3: UBICACIÓN */}
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
+                             <h3 className="text-xl font-bold border-b pb-2">3. Ubicación</h3>
+                             <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl flex items-start gap-3">
+                                <MapPin className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
+                                <div>
+                                    <h4 className="font-bold text-blue-700 dark:text-blue-300">¿Dónde te encuentran?</h4>
+                                    <p className="text-sm text-blue-600/80 dark:text-blue-400">
+                                        Si no tienes local, pon una ubicación aproximada de tu zona de trabajo.
+                                    </p>
+                                </div>
+                            </div>
+
                             <LocationSection 
                                 lat={oficioData.lat} 
                                 lng={oficioData.lng} 
@@ -642,74 +575,184 @@ export default function CompleteProfilePage() {
                                 googleMapsUrl={oficioData.googleMapsUrl}
                                 onLocationChange={(data) => setOficioData(prev => ({ ...prev, ...data }))}
                             />
+
+                            <div className="flex items-center space-x-3 border-2 border-dashed p-4 rounded-xl hover:bg-secondary/10 transition-colors cursor-pointer" onClick={() => setOficioData(prev => ({ ...prev, servicioDomicilio: !prev.servicioDomicilio }))}>
+                                <Switch 
+                                    id="servicio-domicilio"
+                                    checked={oficioData.servicioDomicilio}
+                                    onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, servicioDomicilio: checked }))}
+                                />
+                                <div className="flex-1">
+                                    <Label htmlFor="servicio-domicilio" className="font-bold cursor-pointer">
+                                        {isMercadito ? "Hago entregas a domicilio" : "Ofrezco Servicio a Domicilio"}
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground">Activa esto si vas a casa del cliente.</p>
+                                </div>
+                                <Home className={`h-6 w-6 ${oficioData.servicioDomicilio ? 'text-primary' : 'text-muted-foreground'}`} />
+                            </div>
                         </div>
 
-                        {/* Modal Custom Category */}
-                        {showCustomCategoryModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                                <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
-                                    <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
-                                    
-                                    <div className="bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 p-3 rounded-lg flex gap-3 text-sm border border-yellow-500/20">
-                                        <AlertTriangle className="h-5 w-5 shrink-0" />
-                                        <p>
-                                            <strong>Importante:</strong> Investiga bien antes de agregar una categoría. Si no es correcta o ya existe una similar, será eliminada o sustituida por la que corresponda.
-                                        </p>
-                                    </div>
-
-                                    <p className="text-sm text-muted-foreground">
-                                        ¿No encuentras tu oficio? Agrégalo y ayúdanos a crecer.
-                                    </p>
-                                    
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Nombre del Servicio</label>
-                                        <Input 
-                                            placeholder="Ej. Paseador de Perros" 
-                                            value={newCategoryName}
-                                            onChange={(e) => setNewCategoryName(e.target.value)}
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Categoría Principal (Grupo)</label>
-                                        <select 
-                                            className="w-full p-2 border rounded-md bg-background"
-                                            value={newCategoryGroup}
-                                            onChange={(e) => setNewCategoryGroup(e.target.value)}
+                        {/* SECTION 4: DETALLES */}
+                        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-300">
+                            <h3 className="text-xl font-bold border-b pb-2">4. Detalles y Servicios</h3>
+                            
+                            {/* CATEGORIAS (Only Non-Mercadito) */}
+                            {!isMercadito && (
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <h3 className="font-bold text-lg">Categorías</h3>
+                                            <p className="text-sm text-muted-foreground">Selecciona hasta {maxCategories}.</p>
+                                        </div>
+                                        <Button 
+                                            type="button" 
+                                            variant="outline" 
+                                            size="sm"
+                                            onClick={() => setShowCustomCategoryModal(true)}
                                         >
-                                            <option value="">Selecciona un grupo...</option>
-                                            {availableGroups.map(g => (
-                                                <option key={g} value={g}>{g}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex justify-end gap-2 pt-2">
-                                        <Button variant="outline" onClick={() => setShowCustomCategoryModal(false)}>Cancelar</Button>
-                                        <Button onClick={handleCreateCategory} disabled={isCreatingCategory}>
-                                            {isCreatingCategory ? <Loader2 className="animate-spin" /> : "Agregar"}
+                                            <Plus className="h-4 w-4 mr-1" /> Nueva
                                         </Button>
                                     </div>
+
+                                    <Input 
+                                        placeholder="Buscar categoría..." 
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                    />
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 h-64 overflow-y-auto p-2 border rounded-xl bg-secondary/5">
+                                        {filteredGroups.map(group => (
+                                            <div key={group} className="space-y-2">
+                                                <h5 className="font-bold text-xs text-primary uppercase tracking-wider sticky top-0 bg-background/95 p-1 backdrop-blur-sm">{group}</h5>
+                                                <div className="space-y-1 pl-2 border-l-2 border-muted">
+                                                    {filteredCategories.filter(c => c.group === group).map(cat => (
+                                                        <div 
+                                                            key={cat.id} 
+                                                            className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer transition-colors ${oficioData.categorySlugs.includes(cat.slug) ? 'bg-primary/10' : 'hover:bg-secondary'}`}
+                                                            onClick={() => toggleCategory(cat.slug)}
+                                                        >
+                                                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${oficioData.categorySlugs.includes(cat.slug) ? 'bg-primary border-primary' : 'border-muted-foreground'}`}>
+                                                                {oficioData.categorySlugs.includes(cat.slug) && <Check className="h-3 w-3 text-white" />}
+                                                            </div>
+                                                            <span className="text-sm font-medium">{cat.name}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* PALABRAS CLAVE */}
+                            {!isMercadito && (featurePlan?.maxProducts || 0) > 0 && (
+                                <div className="space-y-3 pt-6 border-t">
+                                    <label className="font-bold flex items-center gap-2">
+                                        <Store className="h-5 w-5 text-primary" /> Servicios Específicos
+                                    </label>
+                                    <p className="text-sm text-muted-foreground">
+                                        Escribe palabras clave (ej. "Instalación de gas", "Fugas", "Boilers") y presiona Enter.
+                                    </p>
+                                    <div className="bg-secondary/10 p-4 rounded-xl border border-border/50">
+                                        <ServiceKeywordsEditor 
+                                            initialKeywords={catalogItems}
+                                            onUpdate={setCatalogItems}
+                                            mode="controlled"
+                                            maxItems={featurePlan?.maxProducts}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* METODOS DE PAGO */}
+                            <div className="space-y-3 pt-6 border-t">
+                                <label className="font-bold">Métodos de Pago</label>
+                                <div className="flex gap-3 flex-wrap">
+                                    {['Efectivo', 'Tarjeta', 'Transferencia', 'Depósito'].map(method => (
+                                        <div 
+                                            key={method} 
+                                            className={`px-4 py-2 rounded-full border cursor-pointer transition-all ${oficioData.paymentMethods.includes(method) ? 'bg-primary text-primary-foreground border-primary' : 'hover:border-primary/50'}`}
+                                            onClick={() => togglePaymentMethod(method)}
+                                        >
+                                            <span className="text-sm font-medium">{method}</span>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                        )}
+                        </div>
 
-                        {/* Horario */}
-                        <div className="pt-2">
-                            <label className="text-sm font-medium mb-2 block">Horario de Atención</label>
-                            <SchedulePicker 
+                        {/* SECTION 5: HORARIO */}
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-400">
+                             <h3 className="text-xl font-bold border-b pb-2">5. Horario de Atención</h3>
+                             <p className="text-muted-foreground">Define tus días y horas laborales.</p>
+                             
+                             <SchedulePicker 
                                 value={oficioData.schedule as unknown as Schedule}
                                 onChange={(newSchedule) => setOficioData(prev => ({ ...prev, schedule: newSchedule }))}
                             />
                         </div>
 
-                        <Button type="submit" className="w-full" disabled={isLoading}>
-                            {isLoading ? <Loader2 className="animate-spin mr-2" /> : null}
-                            Guardar Perfil
-                        </Button>
+                        {/* SUBMIT BUTTON */}
+                        <div className="pt-8 border-t flex justify-end">
+                            <Button 
+                                type="submit" 
+                                size="lg"
+                                className="w-full md:w-auto text-lg px-8" 
+                                disabled={isLoading}
+                            >
+                                {isLoading ? <Loader2 className="animate-spin mr-2" /> : <BadgeCheck className="mr-2 h-5 w-5" />}
+                                Guardar y Crear Perfil
+                            </Button>
+                        </div>
                     </form>
                 </CardContent>
             </Card>
+
+            {/* Modal Custom Category (Keep Existing) */}
+            {showCustomCategoryModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4 animate-in zoom-in-95">
+                        <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
+                        
+                        <div className="bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 p-3 rounded-lg flex gap-3 text-sm border border-yellow-500/20">
+                            <AlertTriangle className="h-5 w-5 shrink-0" />
+                            <p>
+                                <strong>Importante:</strong> Investiga bien antes de agregar una categoría.
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Nombre del Servicio</label>
+                            <Input 
+                                placeholder="Ej. Paseador de Perros" 
+                                value={newCategoryName}
+                                onChange={(e) => setNewCategoryName(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Categoría Principal (Grupo)</label>
+                            <select 
+                                className="w-full p-2 border rounded-md bg-background"
+                                value={newCategoryGroup}
+                                onChange={(e) => setNewCategoryGroup(e.target.value)}
+                            >
+                                <option value="">Selecciona un grupo...</option>
+                                {availableGroups.map(g => (
+                                    <option key={g} value={g}>{g}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-2">
+                            <Button variant="outline" onClick={() => setShowCustomCategoryModal(false)}>Cancelar</Button>
+                            <Button onClick={handleCreateCategory} disabled={isCreatingCategory}>
+                                {isCreatingCategory ? <Loader2 className="animate-spin" /> : "Agregar"}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

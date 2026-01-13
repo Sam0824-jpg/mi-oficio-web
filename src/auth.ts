@@ -100,12 +100,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                    });
                    
                    if (!activeSub) {
+                        const isFreePlan = plan === "PROFESSIONAL_FREE" || plan === "MERCADITO_FREE";
+                        const status = isFreePlan ? 'active' : 'incomplete';
+
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         await prisma.subscription.create({
                             data: {
                                 userId: existingUser.id,
                                 planType: plan as any,
-                                status: 'active'
+                                status: status
                             }
                         });
                    }
@@ -154,7 +157,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
       }
       return session;
-    }
+    },
   },
   events: {
     async createUser({ user }) {
@@ -180,16 +183,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             if (!initialPlan) {
                 // Fallback defaults
                 if (role === "OWNER") initialPlan = "PROFESSIONAL_FREE";
-                // Note: We can't easily distinguish Mercadito vs Owner here without the specific cookie/plan
-                // But users who chose Mercadito should have set the plan cookie.
             }
 
             if (initialPlan) {
+                 const isFreePlan = initialPlan === "PROFESSIONAL_FREE" || initialPlan === "MERCADITO_FREE";
+                 const status = isFreePlan ? 'active' : 'incomplete';
+
                  await prisma.subscription.create({
                     data: {
                         userId: parseInt(user.id!),
                         planType: initialPlan as any, // Cast to enum
-                        status: 'active'
+                        status: status
                     }
                 });
             }

@@ -282,7 +282,7 @@ export default function Home() {
                                   <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
                                   <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
                                   <Button variant="secondary" className="rounded-full font-bold text-blue-900 h-auto py-2 px-6 whitespace-normal text-center leading-tight" asChild>
-                                      <Link href={session ? "/profile/complete" : "/register"}>
+                                      <Link href={session ? "/suscripcion" : "/register"}>
                                           Registrarme como Profesional o Mi Mercadito
                                       </Link>
                                   </Button>

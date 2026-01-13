@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { SubscriptionButton } from "./SubscriptionButton";
 import { cn } from "@/lib/utils";
 
@@ -230,4 +231,4 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
     );
 }
 
-import { Button } from "@/components/ui/button";
+
