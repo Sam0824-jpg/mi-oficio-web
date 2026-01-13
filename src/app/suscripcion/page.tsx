@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
-import { getUserActivePlan } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 
@@ -38,14 +37,25 @@ export default function SubscriptionPage() {
                     setUser(data.user);
                     
                     // Check if Mercadito User
-                    const activePlan = data.user ? getUserActivePlan(data.user) : 'PROFESSIONAL_FREE';
-                    let isMercadito = activePlan.includes('MERCADITO');
+                    // Priority 1: Active Subscription Type
+                    const activeSub = data.user?.subscriptions?.find((s: any) => 
+                        (s.status === 'active' || s.status === 'trialing')
+                    );
 
-                    if (!isMercadito && data.oficios && data.oficios.length > 0) {
-                        isMercadito = data.oficios.every((o: OficioProfile) => 
-                            o.categories.some(c => c.slug === 'mi-mercadito')
-                        );
+                    let isMercadito = false;
+
+                    if (activeSub) {
+                        // If they have an active sub, show that sub's family
+                        isMercadito = activeSub.planType.includes('MERCADITO');
+                    } else {
+                        // Priority 2: Category (if no active paid/explicit sub)
+                        if (data.oficios && data.oficios.length > 0) {
+                            isMercadito = data.oficios.every((o: OficioProfile) => 
+                                o.categories.some(c => c.slug === 'mi-mercadito')
+                            );
+                        }
                     }
+                    
                     setIsMercaditoUser(isMercadito);
                     setLoading(false);
                 } else {
