@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { getUserActivePlan } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft, CreditCard, Store, Briefcase } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 
 interface UserProfile {
     id: number;
@@ -67,7 +66,7 @@ export default function SubscriptionPage() {
         fetchProfile();
     }, [router]);
 
-    const [activeTab, setActiveTab] = useState("professional");
+
 
     if (loading) {
         return (
@@ -154,37 +153,13 @@ export default function SubscriptionPage() {
                 </div>
             </div>
 
-            <Tabs defaultValue="professional" value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <div className="flex justify-center mb-8">
-                    <TabsList className="grid w-full max-w-md grid-cols-2 h-auto p-1 bg-muted/50 rounded-full">
-                        <TabsTrigger value="professional" className="rounded-full py-3 data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all duration-300">
-                             <Briefcase className="w-4 h-4 mr-2"/> Profesional
-                        </TabsTrigger>
-                        <TabsTrigger value="mercadito" className="rounded-full py-3 data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all duration-300">
-                             <Store className="w-4 h-4 mr-2"/> Mi Mercadito
-                        </TabsTrigger>
-                    </TabsList>
-                </div>
-
-                <TabsContent value="professional" className="mt-0">
-                    <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
-                        <SubscriptionPlans 
-                            type='PROFESSIONAL' 
-                            currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
-                            onSelect={handlePlanSelect}
-                        />
-                    </div>
-                </TabsContent>
-                <TabsContent value="mercadito" className="mt-0">
-                    <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
-                        <SubscriptionPlans 
-                            type='MERCADITO' 
-                            currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
-                            onSelect={handlePlanSelect}
-                        />
-                    </div>
-                </TabsContent>
-            </Tabs>
+            <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
+                <SubscriptionPlans 
+                    type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
+                    currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
+                    onSelect={handlePlanSelect}
+                />
+            </div>
         </div>
     );
 }
