@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+// Force TS re-check
 import { prisma } from '@/lib/prisma';
 import { sendAppointmentReminderEmail } from '@/lib/email';
 import { addDays, startOfDay, endOfDay } from 'date-fns';
@@ -10,6 +11,8 @@ export async function GET(request: Request) {
         const now = new Date();
 
         // Find ALL active scheduled requests
+        console.log(`[Cron] Checking reminders at ${now.toISOString()}...`);
+        
         // We filter in memory for complex date logic, or strictly query broad range
         // For performance, let's fetch requests scheduled in the future (or recent past for missed reminders)
          const activeRequests = await prisma.serviceRequest.findMany({
@@ -75,6 +78,16 @@ export async function GET(request: Request) {
                 
                 const triggerTime = new Date(req.scheduledDate).getTime() - reminder.ms;
                 
+                // Debug log
+                // console.log(`[Cron] Req ${req.id} (${req.scheduledDate}) - Reminder ${reminder.id} - Trigger: ${new Date(triggerTime).toISOString()} - Now: ${now.toISOString()}`);
+
+                // Skip if trigger was more than 24 hours ago (Stale/Missed)
+                // This prevents sending "1 week before" reminders if the appointment was created yesterday for tomorrow.
+                if (now.getTime() - triggerTime > 24 * 60 * 60 * 1000) {
+                     // console.log(`[Cron] Skipping stale reminder ${reminder.id} for req ${req.id}`);
+                     continue;
+                }
+
                 // If CURRENT time is AFTER the trigger time
                 if (now.getTime() >= triggerTime) {
                     
