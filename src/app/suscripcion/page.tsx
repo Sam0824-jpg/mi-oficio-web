@@ -156,7 +156,7 @@ export default function SubscriptionPage() {
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 <SubscriptionPlans 
                     type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
-                    currentPlan={user?.subscriptions?.find(s => s.status === 'active')?.planType}
+                    currentPlan={getUserActivePlan(user)}
                     onSelect={handlePlanSelect}
                 />
             </div>
