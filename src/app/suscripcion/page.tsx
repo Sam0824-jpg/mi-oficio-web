@@ -67,6 +67,8 @@ export default function SubscriptionPage() {
         fetchProfile();
     }, [router]);
 
+    const [activeTab, setActiveTab] = useState("professional");
+
     if (loading) {
         return (
             <div className="container mx-auto flex items-center justify-center min-h-[60vh]">
@@ -89,7 +91,6 @@ export default function SubscriptionPage() {
         return null;
     }
 
-    const [activeTab, setActiveTab] = useState("professional");
     // Add Tabs Imports if not present at top (will do in separate step or assume I need to replace imports too? I can do it here if I replace whole file or large chunk)
     // Actually, I'll replace the main component body logic.
 
