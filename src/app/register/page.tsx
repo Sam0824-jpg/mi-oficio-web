@@ -348,7 +348,11 @@ export default function RegisterPage() {
             "MERCADITO_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM,
         };
 
+        console.log("DEBUG: Plan Selected:", plan);
+        console.log("DEBUG: Env Var MERCADITO_BASIC:", process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC);
+        
         const priceId = planPriceMap[plan];
+        console.log("DEBUG: Resolved PriceID:", priceId);
 
         if (priceId) {
             try {
