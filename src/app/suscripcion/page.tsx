@@ -14,7 +14,7 @@ interface UserProfile {
     subscriptions?: {
         id: number;
         planType: string;
-        status: 'active' | 'inactive' | 'cancelled';
+        status: 'active' | 'inactive' | 'cancelled' | 'trialing';
     }[];
 }
 
@@ -138,6 +138,23 @@ export default function SubscriptionPage() {
         }
     };
 
+    const getRelevantPlan = () => {
+        if (!user) return undefined;
+        const targetType = isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL';
+        
+        // Check for explicit active subscription of this type
+        const explicitSub = user.subscriptions?.find(s => 
+            (s.status === 'active' || s.status === 'trialing') && 
+            s.planType.includes(targetType)
+        );
+        
+        if (explicitSub) return explicitSub.planType;
+        
+        // Default fallback: If I am in Mercadito mode, default is Free Mercadito. 
+        // If Professional mode, default is Free Professional.
+        return isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+    };
+
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
             <div className="mb-8 flex items-center gap-4">
@@ -156,7 +173,7 @@ export default function SubscriptionPage() {
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 <SubscriptionPlans 
                     type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
-                    currentPlan={getUserActivePlan(user)}
+                    currentPlan={getRelevantPlan()}
                     onSelect={handlePlanSelect}
                 />
             </div>
