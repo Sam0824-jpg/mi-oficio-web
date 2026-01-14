@@ -25,13 +25,19 @@ export async function POST(req: Request) {
         
         if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
-        // Create subscription
-        await prisma.subscription.create({
-            data: {
+        // Upate or Create subscription
+        await prisma.subscription.upsert({
+            where: {
+                userId: user.id
+            },
+            update: {
+                planType: planType,
+                status: 'active'
+            },
+            create: {
                 userId: user.id,
                 planType: planType,
-                status: 'active',
-                // endDate? Free plans might be indefinite or handled elsewhere
+                status: 'active'
             }
         });
 
