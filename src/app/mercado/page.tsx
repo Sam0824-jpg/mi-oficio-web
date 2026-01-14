@@ -256,6 +256,7 @@ export default function MercadoPage() {
                     activeSubs.forEach((sub: any) => {
                         const f = getSubscriptionFeatures(sub.planType);
                         if (f.mercaditoEnabled) mercaditoEnabled = true;
+                        // @ts-ignore
                         if (f.maxPostsPerWeek && f.maxPostsPerWeek > maxPosts) maxPosts = f.maxPostsPerWeek;
                     });
 
