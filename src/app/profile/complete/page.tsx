@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { LocationSection } from "@/components/profile/LocationSection";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
+import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 
 interface Category {
@@ -65,7 +66,7 @@ export default function CompleteProfilePage() {
         },
         servicioDomicilio: false,
         paymentMethods: [] as string[],
-        catalog: [], // Initial empty catalog
+        catalog: [] as CatalogItem[], // Initial empty catalog
         // Visibility Settings (Defaults)
         showOwnerName: true,
         showContact: true,
@@ -351,6 +352,24 @@ export default function CompleteProfilePage() {
                                 onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
                             />
                         </div>
+
+                        {/* Servicios / Productos (Solo Planes Profesionales de Pago) */}
+                        {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM') && !isMercadito) && (
+                            <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                    Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 5})
+                                </Label>
+                                <p className="text-xs text-muted-foreground mb-2">
+                                    Agrega palabras clave de tus servicios principales.
+                                </p>
+                                <ServiceKeywordsEditor 
+                                    initialKeywords={oficioData.catalog as CatalogItem[]}
+                                    onUpdate={(items) => setOficioData(prev => ({ ...prev, catalog: items }))}
+                                    mode="controlled"
+                                    maxItems={featurePlan?.maxProducts || 5}
+                                />
+                            </div>
+                        )}
 
                          {/* Redes Sociales */}
                          <div className="grid gap-4 md:grid-cols-2">

@@ -388,6 +388,15 @@ export default function EditProfilePage() {
                                     </div>
                                 ))}
                             </div>
+
+                            {/* Custom Category Button */}
+                            <button
+                                type="button"
+                                onClick={() => setShowCustomCategoryModal(true)}
+                                className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mt-2"
+                            >
+                                <Plus className="mr-2 h-4 w-4" /> ¿No encuentras tu producto? Agrégalo
+                            </button>
                         </div>
                         )}
 
@@ -421,6 +430,24 @@ export default function EditProfilePage() {
                                 onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
                             />
                         </div>
+
+                        {/* Servicios / Productos (Solo Planes Profesionales de Pago) */}
+                        {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM') && !userPlan?.includes("MERCADITO")) && (
+                            <div className="space-y-2">
+                                <Label className="text-sm font-medium">
+                                    Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 5})
+                                </Label>
+                                <p className="text-xs text-muted-foreground mb-2">
+                                    Agrega palabras clave de tus servicios principales.
+                                </p>
+                                <ServiceKeywordsEditor 
+                                    initialKeywords={oficioData.catalog as CatalogItem[]}
+                                    onUpdate={(items) => setOficioData(prev => ({ ...prev, catalog: items }))}
+                                    mode="controlled"
+                                    maxItems={featurePlan?.maxProducts || 5}
+                                />
+                            </div>
+                        )}
 
                         {/* Redes Sociales */}
                         <div className="grid gap-4 md:grid-cols-2">
