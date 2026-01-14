@@ -243,18 +243,33 @@ export default function MercadoPage() {
             if (res.ok) {
                 const data = await res.json();
                 
+                let mercaditoEnabled = false;
+                let maxPosts = 0;
                 let features: any = {};
-                // Check Plan
-                if (data.user) {
-                    const plan = getUserActivePlan(data.user);
-                    setCurrentUserPlan(plan);
-                    features = getSubscriptionFeatures(plan);
-                     // @ts-ignore
-                    setMaxPostsPerWeek(features.maxPostsPerWeek ?? 999);
+
+                if (data.user && data.user.subscriptions) {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const activeSubs = data.user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing');
+                    
+                    // Check if ANY active plan enables Mercadito
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    activeSubs.forEach((sub: any) => {
+                        const f = getSubscriptionFeatures(sub.planType);
+                        if (f.mercaditoEnabled) mercaditoEnabled = true;
+                        if (f.maxPostsPerWeek && f.maxPostsPerWeek > maxPosts) maxPosts = f.maxPostsPerWeek;
+                    });
+
+                    // Still set currentUserPlan for general UI, but use aggregated permissions for logic
+                    const mainPlan = getUserActivePlan(data.user);
+                    setCurrentUserPlan(mainPlan);
+                    features = getSubscriptionFeatures(mainPlan); // Fallback features
                 } else {
-                    setCurrentUserPlan(SubscriptionPlans.PROFESSIONAL_FREE);
-                    features = getSubscriptionFeatures(SubscriptionPlans.PROFESSIONAL_FREE);
+                     setCurrentUserPlan(SubscriptionPlans.PROFESSIONAL_FREE);
+                     features = getSubscriptionFeatures(SubscriptionPlans.PROFESSIONAL_FREE);
                 }
+
+                // @ts-ignore
+                setMaxPostsPerWeek(maxPosts > 0 ? maxPosts : (features.maxPostsPerWeek || 999));
 
                 if (data.usage?.mercaditoItemsLastWeek !== undefined) {
                     setPostsThisWeek(data.usage.mercaditoItemsLastWeek);
@@ -262,10 +277,11 @@ export default function MercadoPage() {
 
                 if (data.oficios && data.oficios.length > 0) {
                     setOficioList(data.oficios);
-                    const canUseMercadito = features.mercaditoEnabled || false;
-                    setCanPublish(canUseMercadito);
+                    // Use calculated permission from ALL plans
+                    setCanPublish(mercaditoEnabled);
 
                     // Default selection logic: Prefer Mercadito profile, but allow any if none specific found (Plan check handles permission)
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado"));
                      if (mercadoProfile) {
                         setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
