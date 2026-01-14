@@ -19,16 +19,6 @@ import { OficioDashboard } from "@/components/OficioDashboard";
 import { EmployerJobPosts } from "@/components/EmployerJobPosts"; // Added import
 import { MessageCircle } from "lucide-react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -43,6 +33,16 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface UserProfile {
@@ -133,6 +133,9 @@ export default function ProfilePage() {
   const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
 
   const [searchParams, setSearchParams] = useState<any>(null);
+
+  // Add Profile Selection Logic
+  const [showProfileTypeDialog, setShowProfileTypeDialog] = useState(false);
 
   useEffect(() => {
       // Client-side search params
@@ -363,11 +366,67 @@ export default function ProfilePage() {
       {user?.role === 'OWNER' && !isMercaditoUser && (
         <div className="flex justify-start items-center gap-4">
             {oficios.length < (user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1) ? (
-                <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all" asChild>
-                    <Link href="/profile/complete">
+                <>
+                    <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all"
+                        onClick={(e) => {
+                            // Check logic for Premium users
+                            const plan = getUserActivePlan(user);
+                            const hasMercadito = oficios.some(o => o.categories.some(c => c.slug === 'mi-mercadito')); // Simple slug check or use metadata if available
+                            
+                            if (plan === 'PROFESSIONAL_PREMIUM' && !hasMercadito) {
+                                e.preventDefault();
+                                setShowProfileTypeDialog(true);
+                            } else {
+                                // Default behavior (Link)
+                                router.push("/profile/complete");
+                            }
+                        }}
+                    >
                         <Plus className="h-4 w-4" /> Agregar Perfil
-                    </Link>
-                </Button>
+                    </Button>
+
+                     <Dialog open={showProfileTypeDialog} onOpenChange={setShowProfileTypeDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Selecciona el tipo de perfil</DialogTitle>
+                                <DialogDescription>
+                                    Como usuario Premium, puedes agregar un perfil de Mercadito incluido en tu plan.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                                <Button 
+                                    size="lg" 
+                                    className="w-full justify-start gap-4 h-auto py-4"
+                                    onClick={() => router.push("/profile/complete")}
+                                >
+                                    <Briefcase className="h-6 w-6 text-primary" />
+                                    <div className="flex flex-col items-start">
+                                        <span className="font-semibold">Perfil Profesional</span>
+                                        <span className="text-xs font-normal opacity-80">Para ofrecer tus servicios profesionales</span>
+                                    </div>
+                                </Button>
+                                <Button 
+                                    size="lg" 
+                                    variant="outline"
+                                    className="w-full justify-start gap-4 h-auto py-4 border-orange-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300"
+                                    onClick={() => router.push("/profile/complete?type=MERCADITO")}
+                                >
+                                    <Store className="h-6 w-6 text-orange-500" />
+                                    <div className="flex flex-col items-start text-left">
+                                        <span className="font-semibold">Mi Mercadito</span>
+                                        <span className="text-xs font-normal opacity-80">Para vender productos y antojos</span>
+                                    </div>
+                                </Button>
+                            </div>
+                            <DialogFooter>
+                                <Button variant="ghost" onClick={() => setShowProfileTypeDialog(false)}>Cancelar</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </>
             ) : (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-dashed border-muted-foreground/30">
                      <span className="text-xs font-medium">Límite de perfiles alcanzado ({oficios.length}/{user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1})</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,9 +123,11 @@ export default function CompleteProfilePage() {
     }, [status, router]);
 
     // Derived State
+    const searchParams = useSearchParams();
+    const typeParam = searchParams.get('type');
     const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as keyof typeof SUBSCRIPTION_FEATURES] : SUBSCRIPTION_FEATURES['PROFESSIONAL_FREE'];
     const maxCategories = featurePlan?.maxCategories || 3;
-    const isMercadito = userPlan?.includes("MERCADITO");
+    const isMercadito = userPlan?.includes("MERCADITO") || typeParam === 'MERCADITO';
 
     const groupCounts = useMemo(() => {
         const counts: Record<string, number> = {};
