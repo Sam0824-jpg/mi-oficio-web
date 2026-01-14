@@ -44,6 +44,7 @@ export async function POST(req: Request) {
     const checkoutSession = await stripe.checkout.sessions.create({
       customer: stripeCustomerId,
       mode: "subscription",
+      allow_promotion_codes: true,
       payment_method_types: ["card"],
       line_items: [
         {
