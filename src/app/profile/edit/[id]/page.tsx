@@ -422,8 +422,8 @@ export default function EditProfilePage() {
                             />
                         </div>
 
-                        {/* Servicios / Productos (Solo Planes Profesionales de Pago) */}
-                        {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM') && !userPlan?.includes("MERCADITO")) && (
+                        {/* Servicios / Productos (Solo Planes de Pago: Profesional y Mercadito) */}
+                        {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_BASIC' || userPlan === 'MERCADITO_PREMIUM')) && (
                             <div className="space-y-2">
                                 <Label className="text-sm font-medium">
                                     Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 5})
