@@ -217,28 +217,20 @@ export default function CompleteProfilePage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // Manual Validation for "No funciona" debugging
-        if (!oficioData.titulo?.trim()) {
-            alert("Por favor ingresa el Nombre del Negocio.");
-            return;
-        }
-        if (!oficioData.telefono?.trim()) {
-            alert("Por favor ingresa un Teléfono de Contacto.");
-            return;
-        }
-        
-        // Optionally check categories if required (though not enforced by schema strictly always)
-        // if (oficioData.categorySlugs.length === 0 && !isMercadito) {
-        //     alert("Selecciona al menos una categoría.");
-        //     return;
-        // }
+        // Removed manual validation as per user request (all fields optional)
 
         setIsSaving(true);
         try {
+            // Ensure title has at least a fallback if empty string provided
+            const finalData = {
+                ...oficioData,
+                titulo: oficioData.titulo || "Sin Título", // Fallback for DB requirement
+            };
+
             const res = await fetch("/api/oficios", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(oficioData)
+                body: JSON.stringify(finalData)
             });
 
             if (res.ok) {
@@ -345,7 +337,6 @@ export default function CompleteProfilePage() {
                             <div className="space-y-2">
                                 <Label className="text-sm font-medium">Nombre del Negocio / Título</Label>
                                 <Input 
-                                    required 
                                     placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
                                     value={oficioData.titulo}
                                     onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
@@ -354,7 +345,6 @@ export default function CompleteProfilePage() {
                             <div className="space-y-2">
                                 <Label className="text-sm font-medium">Teléfono de Contacto</Label>
                                 <Input 
-                                    required 
                                     placeholder="Ej. 55 1234 5678"
                                     value={oficioData.telefono}
                                     onChange={e => setOficioData({...oficioData, telefono: e.target.value})}

@@ -398,7 +398,6 @@ export default function EditProfilePage() {
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Nombre del Negocio / Título</label>
                                 <Input 
-                                    required 
                                     placeholder="Ej. Plomería Express"
                                     value={oficioData.titulo}
                                     onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
@@ -407,7 +406,6 @@ export default function EditProfilePage() {
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Teléfono de Contacto</label>
                                 <Input 
-                                    required 
                                     placeholder="Ej. 55 1234 5678"
                                     value={oficioData.telefono}
                                     onChange={e => setOficioData({...oficioData, telefono: e.target.value})}

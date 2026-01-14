@@ -29,9 +29,10 @@ export async function POST(req: Request) {
         catalogItems
     } = body;
 
-    if (!titulo || !telefono || (!categorySlugs || categorySlugs.length === 0)) {
-        return NextResponse.json({ error: "Faltan datos obligatorios" }, { status: 400 });
-    }
+    // Relaxed validation: Allow empty submissions as per user request
+    // if (!titulo || !telefono || (!categorySlugs || categorySlugs.length === 0)) {
+    //     return NextResponse.json({ error: "Faltan datos obligatorios" }, { status: 400 });
+    // }
 
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({ 
