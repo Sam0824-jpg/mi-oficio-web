@@ -40,13 +40,13 @@ export function AccountSelector({
   // Helper to checking if allowed in Mercado
   const isAllowed = (account: Account) => {
     if (!isMercadoMode) {
-        // In "Publicar" (Main Feed), Market accounts are NOT allowed (per original logic)
-        // Original logic: "Este perfil es de Compra/Venta... selecciona otro"
-        const isMarket = account.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
+        // In "Publicar" (Main Feed), Market accounts are NOT allowed
+        const isMarket = account.categories?.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado");
         return !isMarket;
     } else {
-        // In "Mi Mercado", ONLY Market accounts are allowed
-        const isMarket = account.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
+        // In "Mi Mercado", Market accounts are preferred
+        // We relax this to simple substring check OR just allow typical variants
+        const isMarket = account.categories?.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado");
         return !!isMarket;
     }
   };

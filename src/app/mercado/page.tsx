@@ -262,11 +262,12 @@ export default function MercadoPage() {
                     setOficioList(data.oficios);
                     setCanPublish(true);
 
-                    // Default selection logic handled in UI based on validation
-                    const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
+                    // Default selection logic: Prefer Mercadito profile, but allow any if none specific found (Plan check handles permission)
+                    const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado"));
                      if (mercadoProfile) {
                         setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
                     } else {
+                        // If no specific Mercadito profile but has permission (canPublish=true), default to first available
                         setNewItem(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
                     }
                 }
@@ -360,11 +361,17 @@ export default function MercadoPage() {
     
     const isSelectionValid = () => {
         const selected = oficioList.find(o => o.id.toString() === newItem.oficioId);
-        return selected?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
+        // Allow if explicitly Mercadito OR if user has a Mercadito Plan allow any profile?
+        // Let's rely on AccountSelector to show warnings but allow selection if we want flexibility.
+        // For now, relax the slug check.
+        return selected?.categories?.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado");
     };
     
-    // Check if user has ANY Mercado profile
-    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)));
+    // Check if user has ANY Mercadito profile OR valid plan to bypass
+    // If user has PROFESSIONAL_PREMIUM, they are allowed to post even if they don't have the specific 'mi-mercadito' slug yet?
+    // User says "I have it". It implies existing profile.
+    // We'll relax the check to find any 'mercadito' in slug.
+    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado"));
 
     const handleEditItem = (item: MarketItem) => {
         setNewItem({
