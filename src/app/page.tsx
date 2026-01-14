@@ -281,8 +281,8 @@ export default function Home() {
                               <div>
                                   <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
                                   <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
-                                  <Button variant="secondary" className="rounded-full font-bold text-blue-900 h-auto py-2 px-6 whitespace-normal text-center leading-tight" asChild>
-                                      <Link href={session ? "/suscripcion" : "/register"}>
+                                  <Button className="rounded-full font-bold bg-white text-blue-900 hover:bg-blue-50 border-0 h-auto py-3 px-6 whitespace-normal text-center leading-tight shadow-lg" asChild>
+                                      <Link href="/register">
                                           Registrarme como Profesional o Mi Mercadito
                                       </Link>
                                   </Button>
