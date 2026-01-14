@@ -389,40 +389,44 @@ export default function ProfilePage() {
                     </Button>
 
                      <Dialog open={showProfileTypeDialog} onOpenChange={setShowProfileTypeDialog}>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>Selecciona el tipo de perfil</DialogTitle>
-                                <DialogDescription>
+                        <DialogContent className="sm:max-w-md rounded-2xl">
+                            <DialogHeader className="mb-2">
+                                <DialogTitle className="text-xl text-center">Selecciona el tipo de perfil</DialogTitle>
+                                <DialogDescription className="text-center">
                                     Como usuario Premium, puedes agregar un perfil de Mercadito incluido en tu plan.
                                 </DialogDescription>
                             </DialogHeader>
-                            <div className="grid gap-4 py-4">
+                            <div className="grid gap-3 py-2">
                                 <Button 
                                     size="lg" 
-                                    className="w-full justify-start gap-4 h-auto py-4"
+                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl hover:scale-[1.02] transition-transform shadow-md"
                                     onClick={() => router.push("/profile/complete")}
                                 >
-                                    <Briefcase className="h-6 w-6 text-primary" />
+                                    <div className="p-2 bg-white/20 rounded-full">
+                                        <Briefcase className="h-6 w-6 text-white" />
+                                    </div>
                                     <div className="flex flex-col items-start">
-                                        <span className="font-semibold">Perfil Profesional</span>
-                                        <span className="text-xs font-normal opacity-80">Para ofrecer tus servicios profesionales</span>
+                                        <span className="font-bold text-base">Perfil Profesional</span>
+                                        <span className="text-xs font-normal opacity-90 text-left leading-tight">Para ofrecer tus servicios profesionales</span>
                                     </div>
                                 </Button>
                                 <Button 
                                     size="lg" 
                                     variant="outline"
-                                    className="w-full justify-start gap-4 h-auto py-4 border-orange-200 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300"
+                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl border-orange-200 hover:bg-orange-50 hover:text-orange-900 hover:border-orange-300 hover:scale-[1.02] transition-all shadow-sm"
                                     onClick={() => router.push("/profile/complete?type=MERCADITO")}
                                 >
-                                    <Store className="h-6 w-6 text-orange-500" />
+                                    <div className="p-2 bg-orange-100 rounded-full">
+                                        <Store className="h-6 w-6 text-orange-600" />
+                                    </div>
                                     <div className="flex flex-col items-start text-left">
-                                        <span className="font-semibold">Mi Mercadito</span>
-                                        <span className="text-xs font-normal opacity-80">Para vender productos y antojos</span>
+                                        <span className="font-bold text-base">Mi Mercadito</span>
+                                        <span className="text-xs font-normal opacity-80 leading-tight">Para vender productos y antojos</span>
                                     </div>
                                 </Button>
                             </div>
                             <DialogFooter>
-                                <Button variant="ghost" onClick={() => setShowProfileTypeDialog(false)}>Cancelar</Button>
+                                <Button variant="ghost" onClick={() => setShowProfileTypeDialog(false)} className="rounded-full w-full sm:w-auto">Cancelar</Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>
