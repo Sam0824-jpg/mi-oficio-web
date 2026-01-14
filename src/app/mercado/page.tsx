@@ -371,7 +371,15 @@ export default function MercadoPage() {
     // If user has PROFESSIONAL_PREMIUM, they are allowed to post even if they don't have the specific 'mi-mercadito' slug yet?
     // User says "I have it". It implies existing profile.
     // We'll relax the check to find any 'mercadito' in slug.
-    const hasAnyMercadoProfile = oficioList.some(o => o.categories.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado"));
+    const hasAnyMercadoProfile = oficioList.some(o => 
+        o.categories.some((c: any) => {
+            const slug = (c.slug || "").toLowerCase();
+            const name = (c.name || "").toLowerCase();
+            const group = (c.group || "").toLowerCase();
+            const keywords = ["mercadito", "mercado", "tienda", "ventas", "comercio", "store", "shop"];
+            return keywords.some(k => slug.includes(k) || name.includes(k) || group.includes(k));
+        })
+    );
 
     const handleEditItem = (item: MarketItem) => {
         setNewItem({
@@ -826,7 +834,7 @@ export default function MercadoPage() {
                                     <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
                                 </DialogHeader>
                                 
-                                {!oficioList || oficioList.length === 0 ? (
+                                {!hasAnyMercadoProfile ? (
                                     <div className="py-6 text-center space-y-4">
                                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
                                             <ShoppingBag className="h-8 w-8 text-red-600" />
