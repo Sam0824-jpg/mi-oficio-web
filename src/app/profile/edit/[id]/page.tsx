@@ -106,17 +106,8 @@ export default function EditProfilePage() {
                     
                     const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
                     
-                    // Calculate total categories per group
-                    const groupCounts: Record<string, number> = {};
-                    availableCategories.forEach((c: any) => {
-                        const g = c.group;
-                        if (g) {
-                            groupCounts[g] = (groupCounts[g] || 0) + 1;
-                        }
-                    });
-
-                    // Sort groups by total count of categories (descending)
-                    groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
+                    // Sort groups alphabetically
+                    groups.sort((a, b) => a.localeCompare(b));
 
                     setAvailableGroups(groups);
                 }

@@ -98,12 +98,8 @@ export default function CompleteProfilePage() {
                      setCategories(availableCategories);
                      const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
                      
-                     // Helper to sort groups by count would go here, omitting for brevity/speed as per Edit page
-                     const groupCounts: Record<string, number> = {};
-                     availableCategories.forEach((c: any) => {
-                         if (c.group) groupCounts[c.group] = (groupCounts[c.group] || 0) + 1;
-                     });
-                     groups.sort((a, b) => (groupCounts[b] || 0) - (groupCounts[a] || 0));
+                     // Sort groups alphabetically
+                     groups.sort((a, b) => a.localeCompare(b));
                      
                      setAvailableGroups(groups);
                 }
