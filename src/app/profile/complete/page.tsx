@@ -282,23 +282,12 @@ export default function CompleteProfilePage() {
                             </Label>
                             
                             {/* Search Input */}
-                             <div className="flex gap-2">
-                                <Input 
-                                    placeholder="Buscar categoría..." 
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="mb-2"
-                                />
-                                <Button 
-                                    type="button" 
-                                    variant="outline" 
-                                    size="icon" 
-                                    onClick={() => setShowCustomCategoryModal(true)}
-                                    title="Agregar nueva categoría"
-                                >
-                                    <Plus className="h-4 w-4" />
-                                </Button>
-                             </div>
+                            <Input 
+                                placeholder="Buscar categoría..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="mb-2"
+                            />
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
                                 {filteredGroups.map(group => (
@@ -320,6 +309,15 @@ export default function CompleteProfilePage() {
                                     </div>
                                 ))}
                             </div>
+
+                            {/* Custom Category Button */}
+                            <button
+                                type="button"
+                                onClick={() => setShowCustomCategoryModal(true)}
+                                className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mt-2"
+                            >
+                                <Plus className="mr-2 h-4 w-4" /> ¿No encuentras tu producto? Agrégalo
+                            </button>
                         </div>
                         )}
 
