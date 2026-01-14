@@ -77,26 +77,26 @@ export function SchedulePicker({ value, onChange }: SchedulePickerProps) {
               </div>
               
               {schedule.active && (
-                <div className="grid grid-cols-2 gap-4 animate-in slide-in-from-top-2 fade-in duration-200">
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-muted-foreground">Apertura</label>
+                <div className="grid grid-cols-2 gap-6 pt-2 animate-in slide-in-from-top-2 fade-in duration-200">
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground ml-1">Apertura</label>
                     <div className="relative">
                       <Input
                         type="time"
                         value={schedule.open}
                         onChange={(e) => handleTimeChange(day.key, "open", e.target.value)}
-                        className="bg-secondary/20 border-0 focus-visible:ring-1 focus-visible:ring-primary/50 h-9 text-sm"
+                        className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-10 text-sm rounded-full text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors"
                       />
                     </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-muted-foreground">Cierre</label>
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground ml-1">Cierre</label>
                     <div className="relative">
                       <Input
                         type="time"
                         value={schedule.close}
                         onChange={(e) => handleTimeChange(day.key, "close", e.target.value)}
-                        className="bg-secondary/20 border-0 focus-visible:ring-1 focus-visible:ring-primary/50 h-9 text-sm"
+                        className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-10 text-sm rounded-full text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors"
                       />
                     </div>
                   </div>

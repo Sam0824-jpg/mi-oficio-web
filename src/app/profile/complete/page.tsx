@@ -216,6 +216,23 @@ export default function CompleteProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        
+        // Manual Validation for "No funciona" debugging
+        if (!oficioData.titulo?.trim()) {
+            alert("Por favor ingresa el Nombre del Negocio.");
+            return;
+        }
+        if (!oficioData.telefono?.trim()) {
+            alert("Por favor ingresa un Teléfono de Contacto.");
+            return;
+        }
+        
+        // Optionally check categories if required (though not enforced by schema strictly always)
+        // if (oficioData.categorySlugs.length === 0 && !isMercadito) {
+        //     alert("Selecciona al menos una categoría.");
+        //     return;
+        // }
+
         setIsSaving(true);
         try {
             const res = await fetch("/api/oficios", {
@@ -229,11 +246,12 @@ export default function CompleteProfilePage() {
                 router.refresh();
             } else {
                 const data = await res.json();
-                alert(data.error || "Error al crear perfil");
+                console.error("Submission error:", data);
+                alert(data.error || "Error al crear perfil. Revisa los datos.");
             }
         } catch (error) {
-            console.error(error);
-            alert("Error de conexión");
+            console.error("Network error:", error);
+            alert("Error de conexión al guardar el perfil.");
         } finally {
             setIsSaving(false);
         }
