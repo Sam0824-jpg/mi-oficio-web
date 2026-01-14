@@ -14,7 +14,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
-import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
+import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 
@@ -125,8 +125,8 @@ export default function EditProfilePage() {
                 const userRes = await fetch("/api/users/me");
                 const userData = await userRes.json();
                 
-                if (userData.user?.subscriptions?.[0]?.planType) {
-                    setUserPlan(userData.user.subscriptions[0].planType);
+                if (userData.user) {
+                    setUserPlan(getUserActivePlan(userData.user));
                 }
 
                 // Fetch oficio data
