@@ -62,9 +62,40 @@ export default function LocationPickerMap({ initialLat, initialLng, onLocationSe
     initialLat && initialLng ? { lat: initialLat, lng: initialLng } : null
   );
 
-  // Default center (Mexico City roughly, or user's location if available)
-  const defaultCenter = { lat: 19.4326, lng: -99.1332 }; 
-  const center = position || defaultCenter;
+  // Default center (Mexico City roughly) fallback
+  const fallbackCenter = { lat: 19.4326, lng: -99.1332 }; 
+  const [center, setCenter] = useState(position || fallbackCenter);
+
+  // If no initial position, try to get current location on mount
+  useEffect(() => {
+    if (!initialLat && !initialLng && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const newCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                setCenter(newCenter);
+                // Optionally set position automatically? User requested "start search where user is"
+                // Let's set the center so they see it, but maybe not mark it until they click? 
+                // Or maybe mark it for convenience. Let's start with just centering.
+                // Actually, centering is handled by MapContainer 'center' prop which is static after mount unless changed?
+                // We need a component to flyTo the new center.
+            }, 
+            (err) => {
+                console.warn("Geolocation error:", err);
+            }
+        );
+    }
+  }, [initialLat, initialLng]);
+
+  // Component to handle map center updates
+  function MapUpdater({ center }: { center: { lat: number; lng: number } }) {
+      const map = useMapEvents({});
+      
+      useEffect(() => {
+          map.flyTo(center, map.getZoom());
+      }, [center, map]);
+      
+      return null;
+  }
 
   const handleSelect = (lat: number, lng: number) => {
     setPosition({ lat, lng });
@@ -77,6 +108,7 @@ export default function LocationPickerMap({ initialLat, initialLng, onLocationSe
         Haz clic para marcar la ubicación de tu negocio
       </div>
       <MapContainer center={center} zoom={13} scrollWheelZoom={true} style={{ height: "100%", width: "100%" }}>
+        <MapUpdater center={center} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
           url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
