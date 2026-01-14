@@ -1,8 +1,8 @@
-"use client";
-
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { X, Plus, Tag, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge"; // Ensure this import works
+import { X, Plus, Tag, Check, Sparkles, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface CatalogItem {
     id: number;
@@ -28,16 +28,23 @@ export function ServiceKeywordsEditor({
     const [newItemName, setNewItemName] = useState("");
     const [adding, setAdding] = useState(false);
     const [loading, setLoading] = useState(false);
-
-    const [showSuccess, setShowSuccess] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const isLimitReached = initialKeywords.length >= maxItems;
 
+    useEffect(() => {
+        if (adding && inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, [adding]);
+
     const handleAdd = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
+        setError(null);
         
         if (isLimitReached) {
-            alert(`Has alcanzado el límite de ${maxItems} servicios para tu plan.`);
+            setError(`Límite de ${maxItems} alcanzado.`);
             return;
         }
 
@@ -46,20 +53,20 @@ export function ServiceKeywordsEditor({
 
         // Check duplicates
         if (initialKeywords.some(k => k.name.toLowerCase() === name.toLowerCase())) {
-            alert("Este servicio ya está en tu lista.");
+            setError("Ya existe en tu lista.");
             return;
         }
 
         if (mode === "controlled") {
-            // Local update only
             const tempItem: CatalogItem = {
-                id: Date.now(), // Temp ID
+                id: Date.now(),
                 name: name,
                 isTemp: true
             };
             onUpdate([...initialKeywords, tempItem]);
             setNewItemName("");
-            setAdding(false);
+            // Keep input open for rapid entry
+            inputRef.current?.focus();
             return;
         }
 
@@ -77,15 +84,13 @@ export function ServiceKeywordsEditor({
                 const newItem = await res.json();
                 onUpdate([...initialKeywords, newItem]);
                 setNewItemName("");
-                setAdding(false);
-                setShowSuccess(true);
-                setTimeout(() => setShowSuccess(false), 3000);
+                inputRef.current?.focus();
             } else {
-                alert("Error al agregar el servicio");
+                setError("Error al guardar.");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            setError("Error de conexión.");
         } finally {
             setLoading(false);
         }
@@ -100,7 +105,6 @@ export function ServiceKeywordsEditor({
         if (!confirm("¿Eliminar este servicio?")) return;
         if (!oficioId) return;
 
-        // Optimistic update
         const previous = [...initialKeywords];
         onUpdate(initialKeywords.filter(i => i.id !== itemId));
 
@@ -108,7 +112,6 @@ export function ServiceKeywordsEditor({
             const res = await fetch(`/api/oficios/${oficioId}/catalog?itemId=${itemId}`, {
                 method: "DELETE"
             });
-
             if (!res.ok) {
                 onUpdate(previous);
                 alert("Error al eliminar");
@@ -116,103 +119,123 @@ export function ServiceKeywordsEditor({
         } catch (error) {
             console.error(error);
             onUpdate(previous);
-            alert("Error de conexión");
         }
     };
 
     return (
-        <div className="space-y-4">
-             <div className="flex flex-wrap gap-2">
+        <div className="bg-card border rounded-xl p-4 shadow-sm space-y-4 transition-all hover:border-primary/20">
+             {/* Header / Counter */}
+             <div className="flex justify-between items-center text-xs text-muted-foreground px-1">
+                <span className="flex items-center gap-1 font-medium">
+                    <Sparkles className="h-3 w-3 text-yellow-500" />
+                    Tus Servicios Destacados
+                </span>
+                <span className={cn("px-2 py-0.5 rounded-full border", 
+                    isLimitReached ? "bg-red-50 text-red-600 border-red-100" : "bg-secondary text-secondary-foreground border-transparent"
+                )}>
+                    {initialKeywords.length} / {maxItems}
+                </span>
+             </div>
+
+             {/* Tags Area */}
+             <div className="flex flex-wrap gap-2 min-h-[60px] content-start">
                 {initialKeywords.length > 0 ? (
                     initialKeywords.map((item) => (
-                        <div key={item.id} className="flex items-center gap-1 bg-primary/10 text-primary px-3 py-1.5 rounded-full text-sm font-medium border border-primary/20 transition-all hover:bg-primary/20">
-                            <span>{item.name}</span>
+                        <Badge 
+                            key={item.id} 
+                            variant="secondary"
+                            className="pl-3 pr-1 py-1.5 h-auto text-sm font-normal rounded-lg gap-2 hover:bg-secondary/80 group transition-all"
+                        >
+                            {item.name}
                             <button 
                                 type="button" 
                                 onClick={() => handleDelete(item.id)}
-                                className="ml-1 text-primary/60 hover:text-red-500 transition-colors p-0.5"
-                                aria-label="Eliminar"
+                                className="h-5 w-5 rounded-full flex items-center justify-center text-muted-foreground/50 hover:bg-background/80 hover:text-red-500 transition-colors"
                             >
                                 <X className="h-3 w-3" />
                             </button>
-                        </div>
+                        </Badge>
                     ))
                 ) : (
-                    <p className="text-sm text-muted-foreground italic">
-                        No hay servicios agregados.
-                    </p>
-                )}
-                
-                {!adding && (
-                    <div className="flex items-center gap-2">
-                        {isLimitReached ? (
-                             <span className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full flex items-center gap-2">
-                                <Tag className="h-3 w-3" /> Límite alcanzado ({maxItems})
-                             </span>
-                        ) : (
-                            <Button 
-                                type="button" 
-                                variant="outline" 
-                                size="sm" 
-                                className="rounded-full gap-1 border-dashed text-muted-foreground hover:text-foreground"
-                                onClick={() => setAdding(true)}
-                            >
-                                <Plus className="h-3 w-3" /> Agregar
-                            </Button>
-                        )}
-                        {showSuccess && (
-                            <span className="text-green-600 text-xs font-medium flex items-center gap-1 animate-in fade-in zoom-in duration-300">
-                                <Check className="h-3 w-3" /> Guardado
-                            </span>
-                        )}
+                    <div className="w-full h-full flex flex-col items-center justify-center py-6 border-2 border-dashed rounded-lg text-muted-foreground/60 bg-muted/20 gap-2">
+                        <Tag className="h-8 w-8 opacity-20" />
+                        <p className="text-sm">Aún no has agregado servicios.</p>
+                        <Button 
+                            variant="link" 
+                            size="sm" 
+                            className="text-primary h-auto p-0"
+                            onClick={() => setAdding(true)}
+                        >
+                            Comenzar a agregar
+                        </Button>
                     </div>
                 )}
             </div>
 
-            {adding && (
-                 <div className="flex gap-2 items-center animate-in fade-in zoom-in duration-200">
-                    <div className="relative flex-1 max-w-sm">
-                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <input 
-                            autoFocus
-                            type="text"
-                            value={newItemName}
-                            onChange={(e) => setNewItemName(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleAdd();
-                                }
-                            }}
-                            placeholder="Ej. Manicura, Frenos..."
-                            className="w-full pl-9 pr-4 py-2 rounded-full border border-input bg-background/50 focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
-                        />
+            {/* Input Area */}
+            <div className="relative">
+                {error && (
+                    <div className="absolute -top-8 left-0 right-0 flex justify-center animate-in fade-in slide-in-from-bottom-2">
+                         <span className="bg-red-100 text-red-600 text-xs px-3 py-1 rounded-full flex items-center gap-1 shadow-sm border border-red-200">
+                             <AlertCircle className="h-3 w-3" /> {error}
+                         </span>
                     </div>
-                    <div className="flex gap-1">
-                        <Button 
-                            type="button" 
-                            onClick={(e) => handleAdd(e)} 
-                            size="sm" 
-                            className="rounded-full" 
-                            disabled={loading || !newItemName.trim()}
-                        >
-                            {loading ? "..." : "Agregar"}
-                        </Button>
-                        <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="sm" 
-                            className="rounded-full w-8 h-8 p-0 text-muted-foreground hover:text-red-500"
-                            onClick={() => {
-                                setAdding(false);
+                )}
+
+                <div className="relative group">
+                    <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                        <Plus className={cn("h-4 w-4 transition-colors", adding ? "text-primary" : "text-muted-foreground")} />
+                    </div>
+                    <input 
+                        ref={inputRef}
+                        type="text"
+                        value={newItemName}
+                        onChange={(e) => {
+                            setNewItemName(e.target.value);
+                            setError(null);
+                        }}
+                        onFocus={() => setAdding(true)}
+                        onBlur={() => !newItemName && setAdding(false)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAdd();
+                            }
+                            if (e.key === 'Escape') {
                                 setNewItemName("");
-                            }}
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
+                                setAdding(false);
+                                inputRef.current?.blur();
+                            }
+                        }}
+                        placeholder={initialKeywords.length === 0 ? "Escribe un servicio (ej. Corte de Pelo)" : "Agregar otro..."}
+                        className={cn(
+                            "w-full pl-9 pr-20 py-2.5 rounded-full bg-secondary/30 border border-transparent transition-all outline-none",
+                            "focus:bg-background focus:border-primary/30 focus:ring-4 focus:ring-primary/10",
+                            "placeholder:text-muted-foreground/70 text-sm"
+                        )}
+                        disabled={isLimitReached}
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                        {newItemName && (
+                             <Button 
+                                type="button"
+                                size="sm" 
+                                className="h-7 w-7 rounded-full p-0" 
+                                onClick={handleAdd}
+                                disabled={loading}
+                             >
+                                 {loading ? <span className="animate-spin text-xs">...</span> : <Check className="h-3.5 w-3.5" />}
+                             </Button>
+                        )}
                     </div>
-                 </div>
-            )}
+                </div>
+                
+                {adding && (
+                    <p className="text-[10px] text-muted-foreground text-center mt-2 animate-in fade-in">
+                        Presiona <kbd className="font-sans px-1 rounded bg-muted border">Enter</kbd> para guardar
+                    </p>
+                )}
+            </div>
         </div>
     );
 }
