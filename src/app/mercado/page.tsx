@@ -855,7 +855,7 @@ export default function MercadoPage() {
                                                         alert("Debes mejorar tu plan para crear una cuenta de Mi Mercadito.");
                                                         return;
                                                     }
-                                                    router.push('/profile/complete');
+                                                    router.push('/profile/complete?type=MERCADITO');
                                                 }} 
                                                 className="w-full rounded-full"
                                             >
