@@ -396,32 +396,33 @@ export default function ProfilePage() {
                                     Como usuario Premium, puedes agregar un perfil de Mercadito incluido en tu plan.
                                 </DialogDescription>
                             </DialogHeader>
-                            <div className="grid gap-3 py-2">
+                            <div className="grid gap-4 py-4 px-2">
                                 <Button 
                                     size="lg" 
-                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl hover:scale-[1.02] transition-transform shadow-md"
+                                    variant="outline"
+                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl hover:scale-[1.02] transition-transform shadow-sm border-border hover:border-primary/30"
                                     onClick={() => router.push("/profile/complete")}
                                 >
-                                    <div className="p-2 bg-white/20 rounded-full">
-                                        <Briefcase className="h-6 w-6 text-white" />
+                                    <div className="p-2.5 bg-blue-100 dark:bg-blue-900/30 rounded-full shrink-0">
+                                        <Briefcase className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                                     </div>
-                                    <div className="flex flex-col items-start">
-                                        <span className="font-bold text-base">Perfil Profesional</span>
-                                        <span className="text-xs font-normal opacity-90 text-left leading-tight">Para ofrecer tus servicios profesionales</span>
+                                    <div className="flex flex-col items-start leading-snug">
+                                        <span className="font-bold text-base text-foreground">Perfil Profesional</span>
+                                        <span className="text-xs font-normal text-muted-foreground text-left">Para ofrecer tus servicios profesionales</span>
                                     </div>
                                 </Button>
                                 <Button 
                                     size="lg" 
                                     variant="outline"
-                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl border-orange-200 hover:bg-orange-50 hover:text-orange-900 hover:border-orange-300 hover:scale-[1.02] transition-all shadow-sm"
+                                    className="w-full justify-start items-center gap-5 h-auto py-5 px-6 rounded-xl border-orange-200 hover:bg-orange-50 hover:text-orange-900 hover:border-orange-300 dark:border-orange-900/30 dark:hover:bg-orange-900/10 dark:hover:text-orange-100 hover:scale-[1.02] transition-all shadow-sm"
                                     onClick={() => router.push("/profile/complete?type=MERCADITO")}
                                 >
-                                    <div className="p-2 bg-orange-100 rounded-full">
-                                        <Store className="h-6 w-6 text-orange-600" />
+                                    <div className="p-2.5 bg-orange-100 dark:bg-orange-900/30 rounded-full shrink-0">
+                                        <Store className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                                     </div>
-                                    <div className="flex flex-col items-start text-left">
+                                    <div className="flex flex-col items-start text-left leading-snug">
                                         <span className="font-bold text-base">Mi Mercadito</span>
-                                        <span className="text-xs font-normal opacity-80 leading-tight">Para vender productos y antojos</span>
+                                        <span className="text-xs font-normal opacity-80">Para vender productos y antojos</span>
                                     </div>
                                 </Button>
                             </div>

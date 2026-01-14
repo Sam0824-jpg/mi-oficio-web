@@ -287,26 +287,50 @@ export default function RegisterPage() {
 
           {/* STEP 2: ROLE SELECTION */}
           {step === 2 && (
-            <div className="grid gap-5">
+            <div className="grid gap-4">
                 {[
-                    { id: 'USER', icon: User, title: 'Cliente', desc: 'Solo quiero buscar servicios y productos.' },
-                    { id: 'OWNER', icon: Briefcase, title: 'Profesional / Negocio', desc: 'Ofrezco servicios (ej. Plomero, Abogado, etc.).' },
-                    { id: 'MERCADITO', icon: Store, title: 'Mi Mercadito', desc: 'Quiero vender productos (ej. Ropa, Comida, etc.).' }
+                    { 
+                        id: 'USER', 
+                        icon: User, 
+                        title: 'Cliente', 
+                        desc: 'Solo quiero buscar servicios y productos.',
+                        iconClass: 'text-blue-600',
+                        bgClass: 'bg-blue-100 dark:bg-blue-900/20'
+                    },
+                    { 
+                        id: 'OWNER', 
+                        icon: Briefcase, 
+                        title: 'Profesional / Negocio', 
+                        desc: 'Ofrezco servicios (ej. Plomero, Abogado, etc.).',
+                         iconClass: 'text-purple-600',
+                        bgClass: 'bg-purple-100 dark:bg-purple-900/20'
+                    },
+                    { 
+                        id: 'MERCADITO', 
+                        icon: Store, 
+                        title: 'Mi Mercadito', 
+                        desc: 'Quiero vender productos (ej. Ropa, Comida, etc.).',
+                        iconClass: 'text-orange-600',
+                        bgClass: 'bg-orange-100 dark:bg-orange-900/20'
+                    }
                 ].map((option) => (
                     <button
                         key={option.id}
                         onClick={() => handleRoleSelect(option.id as "USER" | "OWNER" | "MERCADITO")}
-                        className="flex items-center p-5 border border-white/10 rounded-2xl bg-black/40 hover:bg-white/5 hover:border-primary/50 transition-all duration-300 gap-5 text-left group relative overflow-hidden"
+                        className="flex items-center p-5 border border-border rounded-xl bg-card hover:bg-accent/50 hover:border-primary/50 transition-all duration-300 gap-5 text-left group relative shadow-sm hover:shadow-md"
                     >
-                        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                        
-                        <div className="p-4 rounded-full bg-white/5 border border-white/10 group-hover:scale-110 group-hover:border-primary/30 transition-all shrink-0 z-10">
-                            <option.icon className="h-6 w-6 text-foreground group-hover:text-primary transition-colors" />
+                        <div className={`p-3 rounded-full ${option.bgClass} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
+                            <option.icon className={`h-6 w-6 ${option.iconClass}`} />
                         </div>
                         
                         <div className="z-10">
                             <h3 className="font-bold text-lg mb-1">{option.title}</h3>
-                            <p className="text-sm text-muted-foreground group-hover:text-muted-foreground/80">{option.desc}</p>
+                            <p className="text-xs text-muted-foreground group-hover:text-foreground/80 leading-relaxed">{option.desc}</p>
+                        </div>
+                        
+                        {/* Selected Indicator (Optional, but nice) */}
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                             <Check className="h-5 w-5 text-primary" />
                         </div>
                     </button>
                 ))}
