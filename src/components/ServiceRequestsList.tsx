@@ -446,23 +446,16 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 <Check className="h-6 w-6 text-green-600" />
                             </div>
                             <AlertDialogTitle className="text-center text-xl">¡Cita Agendada!</AlertDialogTitle>
-                            <AlertDialogDescription className="text-center">
-                                Tu cita ha sido confirmada correctamente. ¿Deseas configurar recordatorios para esta fecha?
+                            <AlertDialogDescription className="text-center text-muted-foreground">
+                                Tu cita ha sido confirmada correctamente. Se enviará un recordatorio automático un día antes.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter className="flex-col gap-2 sm:gap-0 mt-4">
-                             <Button
-                                onClick={() => router.push(`/agenda?date=${successDate}`)}
-                                className="w-full rounded-full h-11"
-                            >
-                                <Bell className="mr-2 h-4 w-4" /> Configurar Recordatorios
-                            </Button>
                             <Button
-                                variant="outline"
-                                 onClick={() => setIsSuccessDialogOpen(false)}
-                                className="w-full rounded-full h-11 border-muted/50 mt-2 sm:mt-0"
+                                onClick={() => setIsSuccessDialogOpen(false)}
+                                className="w-full rounded-full h-11 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
-                                Ahora no
+                                Entendido
                             </Button>
                         </AlertDialogFooter>
                     </AlertDialogContent>

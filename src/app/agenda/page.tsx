@@ -377,20 +377,6 @@ export default function AgendaPage() {
                                                                     </h4>
                                                                 </div>
                                                                 <div className="flex items-center gap-1.5">
-                                                                    {userRole === 'OWNER' && (
-                                                                        <Button 
-                                                                            variant="ghost" 
-                                                                            size="icon" 
-                                                                            className="h-6 w-6 rounded-full hover:bg-secondary text-muted-foreground hover:text-primary"
-                                                                            onClick={(e) => {
-                                                                                e.stopPropagation();
-                                                                                setNotificationServiceId(service.id);
-                                                                                setIsNotificationOpen(true);
-                                                                            }}
-                                                                        >
-                                                                            <Bell className="h-3.5 w-3.5" />
-                                                                        </Button>
-                                                                    )}
                                                                     <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-200">
                                                                         CONFIRMADO
                                                                     </span>
