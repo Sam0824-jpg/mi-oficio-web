@@ -826,7 +826,7 @@ export default function MercadoPage() {
                                     <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
                                 </DialogHeader>
                                 
-                                {!hasAnyMercadoProfile ? (
+                                {!oficioList || oficioList.length === 0 ? (
                                     <div className="py-6 text-center space-y-4">
                                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
                                             <ShoppingBag className="h-8 w-8 text-red-600" />
