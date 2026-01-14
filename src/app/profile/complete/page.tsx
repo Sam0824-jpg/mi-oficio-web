@@ -308,13 +308,15 @@ export default function CompleteProfilePage() {
                             </div>
 
                             {/* Custom Category Button */}
-                            <button
-                                type="button"
-                                onClick={() => setShowCustomCategoryModal(true)}
-                                className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mt-2"
-                            >
-                                <Plus className="mr-2 h-4 w-4" /> ¿No encuentras tu producto? Agrégalo
-                            </button>
+                                                         <Button
+                                 type="button"
+                                 onClick={() => setShowCustomCategoryModal(true)}
+                                 variant="link"
+                                 size="sm"
+                                 className="flex items-center gap-1 text-primary hover:underline mt-2"
+                             >
+                                 <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo
+                             </Button>
                         </div>
                         )}
 
