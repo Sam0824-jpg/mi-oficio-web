@@ -501,7 +501,13 @@ export default function ProfilePage() {
       )}
 
       {/* INCOMPLETE PROFILE CARD */}
-      {((user?.role === 'OWNER' || isMercaditoUser) && oficios.length === 0) && (
+      {/* Show if:
+          1. Role is OWNER (Explicit Professional)
+          2. OR is Mercadito User (Any Mercadito plan)
+          3. OR has a PAID Professional plan (Basic/Premium) even if role update lagged
+          AND has no profiles yet
+      */}
+      {((user?.role === 'OWNER' || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0) && (
         <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
           <CardContent className="p-6 flex flex-col items-center text-center gap-4">
             <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
