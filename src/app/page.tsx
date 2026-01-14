@@ -198,7 +198,7 @@ export default function Home() {
               Encuentra <span className="text-primary">lo que necesitas</span> cerca de ti
             </h1>
             <p className="text-xl text-muted-foreground md:px-10 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-100">
-              Conectamos a profesionales con personas que buscan soluciones rápidas y confiables.
+              Conectamos a profesionales contigo
             </p>
             
 
