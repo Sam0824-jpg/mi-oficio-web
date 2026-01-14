@@ -243,15 +243,17 @@ export default function MercadoPage() {
             if (res.ok) {
                 const data = await res.json();
                 
+                let features: any = {};
                 // Check Plan
                 if (data.user) {
                     const plan = getUserActivePlan(data.user);
                     setCurrentUserPlan(plan);
-                    const features = getSubscriptionFeatures(plan);
+                    features = getSubscriptionFeatures(plan);
                      // @ts-ignore
                     setMaxPostsPerWeek(features.maxPostsPerWeek ?? 999);
                 } else {
                     setCurrentUserPlan(SubscriptionPlans.PROFESSIONAL_FREE);
+                    features = getSubscriptionFeatures(SubscriptionPlans.PROFESSIONAL_FREE);
                 }
 
                 if (data.usage?.mercaditoItemsLastWeek !== undefined) {
@@ -260,7 +262,8 @@ export default function MercadoPage() {
 
                 if (data.oficios && data.oficios.length > 0) {
                     setOficioList(data.oficios);
-                    setCanPublish(true);
+                    const canUseMercadito = features.mercaditoEnabled || false;
+                    setCanPublish(canUseMercadito);
 
                     // Default selection logic: Prefer Mercadito profile, but allow any if none specific found (Plan check handles permission)
                     const mercadoProfile = data.oficios.find((o: any) => o.categories.some((c: any) => c.slug.includes("mercadito") || c.slug === "mercado"));
