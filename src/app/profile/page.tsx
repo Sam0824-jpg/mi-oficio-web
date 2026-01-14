@@ -555,7 +555,7 @@ export default function ProfilePage() {
                         </ul>
                     </DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="gap-2 sm:gap-0">
+                <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
                     <DialogClose asChild>
                         <Button variant="outline" className="rounded-full border-gray-200 hover:bg-gray-100 hover:text-gray-900">Cancelar</Button>
                     </DialogClose>
