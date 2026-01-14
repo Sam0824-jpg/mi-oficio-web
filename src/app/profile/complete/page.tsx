@@ -227,6 +227,11 @@ export default function CompleteProfilePage() {
                 titulo: oficioData.titulo || "Sin Título", // Fallback for DB requirement
             };
 
+            // Force 'mi-mercadito' category if creating a Mercadito profile (selected via type=MERCADITO or Plan)
+            if (isMercadito && !finalData.categorySlugs.includes('mi-mercadito')) {
+                finalData.categorySlugs.push('mi-mercadito');
+            }
+
             const res = await fetch("/api/oficios", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

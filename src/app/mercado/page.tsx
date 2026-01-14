@@ -285,16 +285,10 @@ export default function MercadoPage() {
                     // Robust detection logic
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const isMercadoProfile = (o: any) => {
-                         const keywords = ["mercadito", "mercado", "tienda", "ventas", "comercio", "store", "shop"];
-                         
-                         // Check Categories
+                         // Strict check: User must have the 'mi-mercadito' category slug (injected upon creation via type=MERCADITO)
+                         // We rely on the core 'mi-mercadito' slug.
                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                         return o.categories.some((c: any) => {
-                            const slug = (c.slug || "").toLowerCase();
-                            const name = (c.name || "").toLowerCase();
-                            const group = (c.group || "").toLowerCase();
-                            return keywords.some(k => slug.includes(k) || name.includes(k) || group.includes(k));
-                         });
+                         return o.categories.some((c: any) => c.slug === 'mi-mercadito' || c.slug === 'mercadito');
                     };
 
                     const mercadoProfile = data.oficios.find(isMercadoProfile);
@@ -414,17 +408,10 @@ export default function MercadoPage() {
     const hasAnyMercadoProfile = useMemo(() => {
         if (!oficioList || oficioList.length === 0) return false;
 
-         const keywords = ["mercadito", "mercado", "tienda", "ventas", "comercio", "store", "shop"];
-
+         // Strict check: User must have the 'mi-mercadito' category slug (injected upon creation via type=MERCADITO)
          return oficioList.some(o => 
-             // Check Categories
              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-             o.categories.some((c: any) => {
-                const slug = (c.slug || "").toLowerCase();
-                const name = (c.name || "").toLowerCase();
-                const group = (c.group || "").toLowerCase();
-                return keywords.some(k => slug.includes(k) || name.includes(k) || group.includes(k));
-             })
+             o.categories.some((c: any) => c.slug === 'mi-mercadito' || c.slug === 'mercadito')
          );
     }, [oficioList]);
 
