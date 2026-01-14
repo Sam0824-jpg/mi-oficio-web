@@ -246,6 +246,7 @@ export default function MercadoPage() {
                 let mercaditoEnabled = false;
                 let maxPosts = 0;
                 let features: any = {};
+                let mainPlan: string | undefined;
 
                 if (data.user && data.user.subscriptions) {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -261,7 +262,7 @@ export default function MercadoPage() {
                     });
 
                     // Still set currentUserPlan for general UI, but use aggregated permissions for logic
-                    const mainPlan = getUserActivePlan(data.user);
+                    mainPlan = getUserActivePlan(data.user);
                     setCurrentUserPlan(mainPlan);
                     features = getSubscriptionFeatures(mainPlan); // Fallback features
                 } else {
@@ -297,12 +298,17 @@ export default function MercadoPage() {
                     };
 
                     const mercadoProfile = data.oficios.find(isMercadoProfile);
+                    
+                    // Logic update:
+                    // 1. If has strict Mercadito Profile -> Use it (Preferred)
+                    // 2. If has 'MERCADITO' plan AND has any profile -> Use first one (Allow generic)
+                    // 3. Otherwise (Professional Plan without Mercadito Profile) -> Blocked (newItem.oficioId not set)
 
-                    // If user has 'mercaditoEnabled' (Premium/Mercadito Plan), we ONLY allow if they have a matching profile
-                    // User explicitly requested NOT to fallback to generic profiles.
                      if (mercadoProfile) {
                         setNewItem(prev => ({ ...prev, oficioId: mercadoProfile.id.toString() }));
-                    } 
+                    } else if (mainPlan?.includes('MERCADITO') && data.oficios.length > 0) {
+                        setNewItem(prev => ({ ...prev, oficioId: data.oficios[0].id.toString() }));
+                    }
                 }
             }
         } catch (error) {
@@ -875,7 +881,7 @@ export default function MercadoPage() {
                                     <DialogTitle>{editingId ? "Editar Publicación" : "Publicar en Mi Mercado"}</DialogTitle>
                                 </DialogHeader>
                                 
-                                {!hasAnyMercadoProfile ? (
+                                {!hasAnyMercadoProfile && !(currentUserPlan?.includes('MERCADITO') && oficioList && oficioList.length > 0) ? (
                                     <div className="py-6 text-center space-y-4">
                                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
                                             <ShoppingBag className="h-8 w-8 text-red-600" />
