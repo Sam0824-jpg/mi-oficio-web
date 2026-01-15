@@ -85,7 +85,7 @@ export default function CheckoutPage() {
                     <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/20 rounded-full blur-3xl opacity-50 dark:opacity-20 pointer-events-none" />
                     <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl opacity-50 dark:opacity-20 pointer-events-none" />
 
-                    <div id="checkout" className="relative z-10 w-full bg-white dark:bg-zinc-900 rounded-[2rem] shadow-2xl shadow-black/5 dark:shadow-black/20 border border-black/5 dark:border-white/5 overflow-hidden min-h-[500px] flex flex-col">
+                    <div id="checkout" className="relative z-10 w-full bg-white dark:bg-zinc-900 rounded-[2rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.08)] border border-black/[0.03] dark:border-white/10 overflow-hidden min-h-[600px] flex flex-col">
                         {errorMessage ? (
                             <div className="p-12 text-center flex flex-col items-center justify-center flex-1">
                                 <div className="h-16 w-16 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-full flex items-center justify-center mb-4">
@@ -98,7 +98,58 @@ export default function CheckoutPage() {
                         ) : clientSecret ? (
                             <EmbeddedCheckoutProvider
                                 stripe={stripePromise}
-                                options={{ clientSecret }}
+                                options={{ 
+                                    clientSecret,
+                                    appearance: {
+                                        theme: 'flat',
+                                        variables: {
+                                            colorPrimary: '#16a34a',
+                                            colorBackground: '#ffffff',
+                                            colorText: '#1f2937',
+                                            colorDanger: '#ef4444',
+                                            fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+                                            spacingUnit: '5px',
+                                            borderRadius: '16px',
+                                            fontSizeBase: '15px'
+                                        },
+                                        rules: {
+                                            '.Input': {
+                                                padding: '16px',
+                                                backgroundColor: '#f9fafb',
+                                                borderColor: '#e5e7eb',
+                                                transition: 'all 0.2s ease',
+                                                boxShadow: 'none'
+                                            },
+                                            '.Input:hover': {
+                                                backgroundColor: '#f3f4f6',
+                                                borderColor: '#d1d5db'
+                                            },
+                                            '.Input:focus': {
+                                                borderColor: '#16a34a',
+                                                boxShadow: '0 0 0 2px rgba(22, 163, 74, 0.1)',
+                                                backgroundColor: '#ffffff'
+                                            },
+                                            '.Label': {
+                                                fontWeight: '500',
+                                                color: '#4b5563',
+                                                marginBottom: '8px'
+                                            },
+                                            '.Tab': {
+                                                borderColor: '#e5e7eb',
+                                                backgroundColor: '#ffffff',
+                                                padding: '12px'
+                                            },
+                                            '.Tab:hover': {
+                                                backgroundColor: '#f9fafb'
+                                            },
+                                            '.Tab--selected': {
+                                                borderColor: '#16a34a',
+                                                backgroundColor: '#f0fdf4',
+                                                color: '#16a34a'
+                                            }
+                                        }
+                                    }
+                                } as any}
                             >
                                 <div className="p-4 md:p-6 flex-1 w-full flex flex-col">
                                     <EmbeddedCheckout className="w-full h-full flex-1" />
