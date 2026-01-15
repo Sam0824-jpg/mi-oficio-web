@@ -124,15 +124,8 @@ export default function SubscriptionPage() {
             const priceId = planPriceMap[planType];
 
             if (priceId) {
-                // Paid Plan -> Stripe
-                const res = await fetch("/api/stripe/checkout", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ priceId, planType })
-                });
-                const data = await res.json();
-                if (data.url) window.location.href = data.url;
-                else throw new Error("Error iniciando pago");
+                // Paid Plan -> Redirect to Embedded Checkout
+                window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
             } else {
                 // Free Plan -> API Upgrade
                 const res = await fetch("/api/users/upgrade", {
