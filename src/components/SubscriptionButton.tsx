@@ -14,32 +14,10 @@ interface SubscriptionButtonProps {
 export function SubscriptionButton({ planType, priceId, currentPlan, isCurrent }: SubscriptionButtonProps) {
     const [loading, setLoading] = useState(false);
 
-    const handleSubscribe = async () => {
+    const handleSubscribe = () => {
         setLoading(true);
-        try {
-            const res = await fetch("/api/stripe/checkout", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    priceId,
-                    planType
-                })
-            });
-
-            const data = await res.json();
-            
-            if (data.url) {
-                window.location.href = data.url;
-            } else {
-                throw new Error("No URL returned");
-            }
-
-        } catch (error) {
-            console.error(error);
-            alert("Error al iniciar suscripción");
-        } finally {
-            setLoading(false);
-        }
+        // Redirect to Embedded Checkout Page
+        window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
     };
 
     if (isCurrent) {

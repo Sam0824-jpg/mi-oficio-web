@@ -309,14 +309,31 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     const handleStartVeriff = async () => {
         setSaving(true);
         try {
+            // Dynamic import to ensure client-side execution
+            // @ts-ignore
+            const veriff = await import('@veriff/js-sdk');
+            const createVeriffFrame = veriff.createVeriffFrame || veriff.default;
+            const MESSAGES = veriff.MESSAGES || { FINISHED: 'FINISHED' };
+
             const res = await fetch("/api/veriff/session", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ oficioId: oficio.id }) 
             });
             const data = await res.json();
+            
             if (res.ok && data.url) {
-                window.location.href = data.url;
+                createVeriffFrame({
+                    url: data.url,
+                    onEvent: (msg: any) => {
+                        if (msg === MESSAGES.FINISHED) {
+                             // Verification finished, maybe trigger a reload or check status
+                             alert("Verificación enviada. Tu perfil se actualizará en breve.");
+                             window.location.reload();
+                        }
+                    }
+                });
+                setSaving(false);
             } else {
                 alert(data.error || "Error al iniciar verificación con Veriff.");
                 setSaving(false);

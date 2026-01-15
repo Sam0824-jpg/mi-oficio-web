@@ -44,6 +44,7 @@ export async function POST(req: Request) {
     const checkoutSession = await stripe.checkout.sessions.create({
       customer: stripeCustomerId,
       mode: "subscription",
+      ui_mode: "embedded", // Enable Embedded Checkout
       allow_promotion_codes: true,
       payment_method_types: ["card"],
       line_items: [
@@ -62,11 +63,10 @@ export async function POST(req: Request) {
             planType: planType,
         }
       },
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/profile?success=true`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/profile?canceled=true`,
+      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/return?session_id={CHECKOUT_SESSION_ID}`,
     });
 
-    return NextResponse.json({ url: checkoutSession.url });
+    return NextResponse.json({ clientSecret: checkoutSession.client_secret });
   } catch (error) {
     console.error("[STRIPE_CHECKOUT]", error);
     return new NextResponse("Internal Error", { status: 500 });
