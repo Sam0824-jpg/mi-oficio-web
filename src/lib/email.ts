@@ -247,7 +247,7 @@ export async function sendTrialEndingEmail(to: string, userName: string) {
     const subject = `Acción Requerida: Tu periodo de prueba está por finalizar`;
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
-      <p>Tu periodo de prueba de 90 días está a punto de concluir.</p>
+      <p>Tu periodo de prueba está a punto de concluir.</p>
       <div class="quote" style="text-align: center; font-weight: bold; font-size: 18px;">
         ¿Deseas continuar con el plan actual o cambiar al plan gratuito?
       </div>
