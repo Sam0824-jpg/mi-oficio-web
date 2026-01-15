@@ -339,7 +339,7 @@ export default function ProfilePage() {
               <Mail className="h-4 w-4 text-muted-foreground shrink-0" /> {user?.email}
             </div>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-3">
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${isMercaditoUser ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' : 'bg-secondary text-secondary-foreground'}`}>
                {isMercaditoUser 
