@@ -1084,24 +1084,23 @@ export default function MercadoPage() {
                                                                             {item.images.length} / {remainingQuota} disponibles
                                                                         </span>
                                                                     </label>
-                                                                    <ImageUpload 
-                                                                        value={item.images} 
-                                                                        onChange={(urls) => {
-                                                                            const newItems = [...multipleItems];
-                                                                            newItems[idx].images = Array.isArray(urls) ? urls : [urls];
-                                                                            newItems[idx].imageUrl = newItems[idx].images[0] || "";
-                                                                            setMultipleItems(newItems);
-                                                                        }} 
-                                                                        onRemove={(url) => {
-                                                                            const newItems = [...multipleItems];
-                                                                            newItems[idx].images = newItems[idx].images.filter(u => u !== url);
-                                                                            newItems[idx].imageUrl = newItems[idx].images[0] || "";
-                                                                            setMultipleItems(newItems);
-                                                                        }}
-                                                                        maxFiles={remainingQuota}
-                                                                        className="w-full aspect-[4/3] sm:aspect-[3/1] rounded-xl object-cover border border-border/50 shadow-sm transition-all hover:shadow-md"
-                                                                        buttonClassName="w-full h-32 rounded-xl border-dashed border-2 border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/50 text-muted-foreground transition-all flex flex-col items-center justify-center gap-2"
-                                                                    />
+                                                                        <ImageUpload 
+                                                                            value={item.images} 
+                                                                            onChange={(urls) => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].images = Array.isArray(urls) ? urls : [urls];
+                                                                                newItems[idx].imageUrl = newItems[idx].images[0] || "";
+                                                                                setMultipleItems(newItems);
+                                                                            }} 
+                                                                            onRemove={(url) => {
+                                                                                const newItems = [...multipleItems];
+                                                                                newItems[idx].images = newItems[idx].images.filter(u => u !== url);
+                                                                                newItems[idx].imageUrl = newItems[idx].images[0] || "";
+                                                                                setMultipleItems(newItems);
+                                                                            }}
+                                                                            maxFiles={remainingQuota}
+                                                                            className="w-full aspect-[4/3] sm:aspect-[3/1] rounded-xl object-cover border border-border/50 shadow-sm transition-all hover:shadow-md"
+                                                                        />
                                                                 </div>
 
                                                             </div>
