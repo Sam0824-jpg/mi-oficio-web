@@ -234,29 +234,43 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     const [uploadCategory, setUploadCategory] = useState("");
 
     const handleUpload = async (url: string | string[]) => {
-        // ImageUpload component returns the new URL(s).
-        // We need to save it to the gallery.
-        const newUrl = Array.isArray(url) ? url[url.length - 1] : url;
-        if (!newUrl) return;
+        // ImageUpload passes all current URLs (existing + new).
+        // We need to filter for the ones that are NOT already in our gallery state.
+        const incomingUrls = Array.isArray(url) ? url : [url];
+        const newUrls = incomingUrls.filter(u => u && !oficio.fotos.some(f => f.url === u));
 
-        // Check if it's already in the list (ImageUpload might return all)
-        if (oficio.fotos.some(f => f.url === newUrl)) return;
+        if (newUrls.length === 0) return;
 
         setUploading(true);
         try {
-            const res = await fetch("/api/oficios/gallery", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url: newUrl, oficioId: oficio.id, category: uploadCategory }) 
-            });
+            // Upload all new images in parallel
+            const savePromises = newUrls.map(u => 
+                fetch("/api/oficios/gallery", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: u, oficioId: oficio.id, category: uploadCategory }) 
+                }).then(async res => {
+                    if (!res.ok) throw new Error("Error saving photo");
+                    return res.json();
+                })
+            );
 
-            if (!res.ok) throw new Error("Error guardando en base de datos");
-            const newPhoto = await res.json();
+            const results = await Promise.allSettled(savePromises);
+            const successfulPhotos = results
+                .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
+                .map(r => r.value);
 
-            onUpdate({ ...oficio, fotos: [...oficio.fotos, newPhoto] });
+            if (successfulPhotos.length > 0) {
+                onUpdate({ ...oficio, fotos: [...oficio.fotos, ...successfulPhotos] });
+            }
+            
+            if (results.some(r => r.status === 'rejected')) {
+                alert("Algunas imágenes no se pudieron guardar en la galería.");
+            }
+
         } catch (error) {
             console.error(error);
-            alert("Error al guardar la foto");
+            alert("Error al procesar las imágenes");
         } finally {
             setUploading(false);
         }

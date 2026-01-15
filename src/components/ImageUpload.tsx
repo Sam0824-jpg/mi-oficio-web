@@ -95,15 +95,15 @@ export default function ImageUpload({
     const files = Array.from(e.target.files);
     
     // Check if adding these files exceeds maxFiles
-    let filesToUpload = files;
     const remainingSlots = maxFiles - urls.length;
 
     if (files.length > remainingSlots) {
-        alert(`Solo se subirán las primeras ${remainingSlots} imágenes para respetar tu límite de ${maxFiles}.`);
-        filesToUpload = files.slice(0, remainingSlots);
+        alert(`No puedes seleccionar ${files.length} imágenes. Tu plan solo permite ${remainingSlots} más (Límite total: ${maxFiles}).`);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
     }
     
-    if (filesToUpload.length === 0) return;
+    const filesToUpload = files;
 
     setIsUploading(true);
     if (onUploadStart) onUploadStart();
