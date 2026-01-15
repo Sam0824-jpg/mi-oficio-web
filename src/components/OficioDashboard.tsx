@@ -830,7 +830,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                     
                                     {uploadCategory ? (
                                         <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-                                            <div className="p-1 rounded-2xl border-2 border-dashed border-primary/20 hover:border-primary/40 transition-colors bg-background/50">
+                                            <div className="p-1 rounded-2xl transition-colors bg-background/50">
                                                 <ImageUpload 
                                                     value={(oficio.fotos || [])
                                                         .filter((f: any) => (f.category || "WORK") === uploadCategory)
@@ -850,7 +850,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="h-40 border-2 border-dashed border-muted-foreground/20 rounded-3xl flex flex-col items-center justify-center text-center p-6 bg-background/50 transition-colors hover:bg-muted/30 hover:border-primary/30 group cursor-not-allowed">
+                                        <div className="h-40 rounded-3xl flex flex-col items-center justify-center text-center p-6 bg-background/50 transition-colors hover:bg-muted/30 group cursor-not-allowed border border-border/40">
                                             <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                                                 <Upload className="h-6 w-6 text-muted-foreground/60 group-hover:text-primary/60" />
                                             </div>

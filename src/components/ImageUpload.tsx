@@ -95,17 +95,22 @@ export default function ImageUpload({
     const files = Array.from(e.target.files);
     
     // Check if adding these files exceeds maxFiles
-    if (urls.length + files.length > maxFiles) {
-        alert(`Solo puedes subir un máximo de ${maxFiles} imágenes.`);
-        return;
+    let filesToUpload = files;
+    const remainingSlots = maxFiles - urls.length;
+
+    if (files.length > remainingSlots) {
+        alert(`Solo se subirán las primeras ${remainingSlots} imágenes para respetar tu límite de ${maxFiles}.`);
+        filesToUpload = files.slice(0, remainingSlots);
     }
+    
+    if (filesToUpload.length === 0) return;
 
     setIsUploading(true);
     if (onUploadStart) onUploadStart();
 
     // Optimistic Preview (only for the first one?) or simpler just spinner
     // Let's create an array of upload promises
-    const uploadPromises = files.map(async (file) => {
+    const uploadPromises = filesToUpload.map(async (file) => {
         
         let fileToUpload = file;
         try {
