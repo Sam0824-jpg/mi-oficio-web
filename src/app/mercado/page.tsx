@@ -956,7 +956,22 @@ export default function MercadoPage() {
                                                 />
 
                                                 <div className="space-y-4">
-                                                    {multipleItems.map((item, idx) => (
+                                                    {/* Global Limit Indicator */}
+                                                    <div className="bg-secondary/10 px-4 py-2 rounded-lg flex justify-between items-center text-xs font-medium text-muted-foreground border border-border/50">
+                                                        <span>Límite de imágenes por publicación (Plan Actual)</span>
+                                                        <span className={cn(
+                                                            multipleItems.reduce((acc, i) => acc + i.images.length, 0) >= imageLimit ? "text-red-500 font-bold" : "text-primary"
+                                                        )}>
+                                                            {multipleItems.reduce((acc, i) => acc + i.images.length, 0)} / {imageLimit}
+                                                        </span>
+                                                    </div>
+
+                                                    {multipleItems.map((item, idx) => {
+                                                        const totalImages = multipleItems.reduce((acc, i) => acc + i.images.length, 0);
+                                                        const otherImagesCount = totalImages - item.images.length;
+                                                        const remainingQuota = Math.max(0, imageLimit - otherImagesCount);
+
+                                                        return (
                                                         <div key={idx} className="bg-card border border-border/40 rounded-xl p-5 shadow-sm relative group space-y-4 hover:shadow-md transition-all">
                                                             
                                                             {/* Header Row */}
@@ -1073,6 +1088,9 @@ export default function MercadoPage() {
                                                                 <div className="space-y-2 pt-2 border-t border-border/30">
                                                                     <label className="text-sm font-semibold flex items-center gap-2">
                                                                         <ImagePlus className="h-4 w-4" /> Fotos del Artículo
+                                                                        <span className="text-xs font-normal text-muted-foreground ml-auto">
+                                                                            {item.images.length} / {remainingQuota} disponibles
+                                                                        </span>
                                                                     </label>
                                                                     <ImageUpload 
                                                                         value={item.images} 
@@ -1088,7 +1106,7 @@ export default function MercadoPage() {
                                                                             newItems[idx].imageUrl = newItems[idx].images[0] || "";
                                                                             setMultipleItems(newItems);
                                                                         }}
-                                                                        maxFiles={imageLimit}
+                                                                        maxFiles={remainingQuota}
                                                                         className="w-full aspect-[4/3] sm:aspect-[3/1] rounded-xl object-cover border border-border/50 shadow-sm transition-all hover:shadow-md"
                                                                         buttonClassName="w-full h-32 rounded-xl border-dashed border-2 border-border/40 bg-secondary/5 hover:bg-secondary/10 hover:border-primary/50 text-muted-foreground transition-all flex flex-col items-center justify-center gap-2"
                                                                     />
@@ -1096,13 +1114,15 @@ export default function MercadoPage() {
 
                                                             </div>
                                                         </div>
-                                                    ))}
+                                                        );
+                                                    })}
                                                  </div>
                                                  
                                                  <div className="flex flex-col gap-3 pt-4">
                                                     <Button 
                                                         variant="ghost" 
                                                         className="w-full h-10 rounded-full bg-secondary/10 hover:bg-secondary/20 text-muted-foreground hover:text-foreground transition-all font-medium text-xs border border-transparent hover:border-border/40" 
+                                                        disabled={multipleItems.reduce((acc, i) => acc + i.images.length, 0) >= imageLimit}
                                                         onClick={() => setMultipleItems([...multipleItems, { name: "", brand: "", description: "", price: "", imageUrl: "", images: [], condition: "Nuevo" }])}
                                                     >
                                                         <Plus className="h-3.5 w-3.5 mr-2" /> Agregar otro artículo
