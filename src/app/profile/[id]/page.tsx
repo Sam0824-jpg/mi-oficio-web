@@ -13,6 +13,7 @@ import { optimizeImage } from "@/lib/utils";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RequestServiceButton } from "@/components/RequestServiceButton";
 import { PublicFeed } from "@/components/PublicFeed";
 import dynamic from 'next/dynamic';
 
@@ -289,35 +290,13 @@ export default function PublicProfilePage() {
                         
                         {/* Botón Solicitar Servicio - Solo Planes Profesional Básico/Premium */}
                         {enableServiceRequest && (
-                             <Button 
-                                className="w-full rounded-full h-10 text-sm font-semibold shadow-sm transition-all hover:scale-[1.01] bg-primary text-primary-foreground hover:bg-primary/90"
-                                onClick={async () => {
-                                    if (!session?.user) {
-                                        router.push('/login');
-                                        return;
-                                    }
-                                    
-                                    // Start Chat / Service Request
-                                    try {
-                                        const res = await fetch("/api/conversations", {
-                                            method: "POST",
-                                            headers: { "Content-Type": "application/json" },
-                                            body: JSON.stringify({ 
-                                                targetUserId: user.id,
-                                                oficioId: oficio?.id 
-                                            })
-                                        });
-                                        
-                                        if (res.ok) {
-                                            router.push("/messages");
-                                        }
-                                    } catch (error) {
-                                        console.error("Error starting chat", error);
-                                    }
-                                }}
-                             >
-                                 Solicitar Servicio
-                             </Button>
+                             <RequestServiceButton 
+                                oficioId={oficio.id}
+                                oficioName={oficio.titulo}
+                                ownerId={user.id}
+                                canReceiveRequest={true}
+                                className="w-full h-10 text-sm shadow-sm"
+                             />
                         )}
                     </div>
                 </div>
