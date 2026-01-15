@@ -113,7 +113,8 @@ export default function CheckoutPage() {
                                 <div className="p-4 md:p-6 flex-1 w-full flex flex-col">
                                     <EmbeddedCheckout className="w-full h-full flex-1" />
                                 </div>
-                            </EmbeddedCheckoutProvider>
+                                </EmbeddedCheckoutProvider>
+                            </>
                         ) : (
                             <div className="flex flex-col items-center justify-center h-[500px] text-muted-foreground">
                                 <Loader2 className="h-12 w-12 animate-spin mb-6 text-foreground/20" />
