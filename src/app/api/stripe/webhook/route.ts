@@ -87,6 +87,14 @@ export async function POST(req: Request) {
             } as any
         });
         console.log(`[WEBHOOK] Oficios updated:`, updateResult);
+
+        // Update User Role to match the plan
+        const newRole = planStr.includes('MERCADITO') ? 'MERCADITO' : 'PROFESSIONAL';
+        await prisma.user.update({
+            where: { id: userId },
+            data: { role: newRole }
+        });
+        console.log(`[WEBHOOK] User role updated to: ${newRole}`);
         
     } catch (dbError) {
         console.error("[WEBHOOK] Database Error:", dbError);
