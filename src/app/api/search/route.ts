@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/prisma';
 import { Category, Oficio, CatalogItem } from '@prisma/client';
+import { getUserActivePlan } from '@/lib/permissions';
 
 const EARTH_RADIUS_KM = 6371; // Radio de la Tierra en kilómetros
 
@@ -194,34 +195,18 @@ export async function GET(req: Request) {
             const calculatedIsOpen = isBusinessOpen(oficio.schedule);
             
             // Calculate if user can accept requests (Agenda)
-            // Use 'owner' relation, but need to cast or access via 'any' temporarily if type is complex,
-            // or better yet, assume 'owner' is present due to include.
-            // Use 'owner' relation, but need to cast or access via 'any' temporarily if type is complex,
-            // or better yet, assume 'owner' is present due to include.
             const owner = (oficio as any).owner;
             let canReceiveRequest = false;
-            let activePlan = 'PROFESSIONAL_FREE';
-
-            // Only check plan permissions if owner exists
-            if (owner) {
-                if (owner.subscriptions && owner.subscriptions.length > 0) {
-                     const activeSub = owner.subscriptions.find((s: any) => s.status === 'active');
-                     if (activeSub) activePlan = activeSub.planType;
-                     
-                     // DEBUG: Log subscription details
-                     console.log(`[SearchAPI] User ${owner.id} (${owner.name}): SubStatus=${activeSub?.status}, Plan=${activeSub?.planType}, ActivePlan=${activePlan}, VerifiedDB=${owner.verified}`);
-                } else {
-                     console.log(`[SearchAPI] User ${owner.id} (${owner.name}): No subscriptions. VerifiedDB=${owner.verified}`);
-                }
-                
-                // Agenda blocked for FREE plans
-                if (activePlan !== 'PROFESSIONAL_FREE' && activePlan !== 'MERCADITO_FREE' && activePlan !== 'MERCADITO_BASIC') {
-                     // Normally allow for Paid
-                }
-
-                if (activePlan === 'PROFESSIONAL_BASIC' || activePlan === 'PROFESSIONAL_PREMIUM') {
-                    canReceiveRequest = true;
-                }
+            
+            // Check permissions using shared logic
+            // Note: We import dynamically or standard if acceptable. 
+            // Since this is a route handler, standard import is fine if lib is safe.
+            // But for consistency with local manual logic removal:
+            
+            const activePlan = getUserActivePlan(owner); // Helper handling priority and status
+            
+            if (activePlan === 'PROFESSIONAL_BASIC' || activePlan === 'PROFESSIONAL_PREMIUM') {
+                canReceiveRequest = true;
             }
 
             // Calculate Reviews Permission
