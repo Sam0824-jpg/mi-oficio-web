@@ -136,6 +136,10 @@ export async function GET(
       },
       oficio: oficio,
       canReceiveReviews, // Include this so public profile knows if reviews are allowed
+      enableServiceRequest: [
+          'PROFESSIONAL_BASIC', 
+          'PROFESSIONAL_PREMIUM'
+      ].includes(activePlan), // Strict check as requested
     });
 
   } catch (error) {

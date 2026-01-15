@@ -76,6 +76,7 @@ export default function PublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [canReceiveReviews, setCanReceiveReviews] = useState(false);
+  const [enableServiceRequest, setEnableServiceRequest] = useState(false);
 
   // Calculate Open/Closed Status
   const [isOpen, setIsOpen] = useState(false);
@@ -125,6 +126,7 @@ export default function PublicProfilePage() {
           setUser(data.user);
           setOficio(data.oficio);
           setCanReceiveReviews(data.canReceiveReviews || false); // Get from API
+          setEnableServiceRequest(data.enableServiceRequest || false);
         } else {
           setError('Usuario no encontrado.');
         }
@@ -285,10 +287,10 @@ export default function PublicProfilePage() {
                              <SubscribeButton oficioId={oficio.id} variant="full" className="w-fit min-w-[140px]" />
                         </div>
                         
-                        {/* Botón Solicitar Servicio - Solo Planes Básico/Premium */}
-                        {canReceiveReviews && (
+                        {/* Botón Solicitar Servicio - Solo Planes Profesional Básico/Premium */}
+                        {enableServiceRequest && (
                              <Button 
-                                className="w-full rounded-xl h-12 text-base font-semibold shadow-sm transition-all hover:scale-[1.01] bg-primary text-primary-foreground hover:bg-primary/90"
+                                className="w-full rounded-full h-10 text-sm font-semibold shadow-sm transition-all hover:scale-[1.01] bg-primary text-primary-foreground hover:bg-primary/90"
                                 onClick={async () => {
                                     if (!session?.user) {
                                         router.push('/login');
