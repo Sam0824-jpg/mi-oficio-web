@@ -145,7 +145,7 @@ export async function GET(request: Request) {
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
-                status: 'SCHEDULED',
+                status: { in: ['SCHEDULED', 'COMPLETED'] },
                 scheduledDate: {
                    gte: startOfYesterday,
                    lte: endOfYesterday
