@@ -465,10 +465,8 @@ export default function EditProfilePage() {
                             <div className="space-y-2 col-span-2">
                                 <label className="text-sm font-medium flex items-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-green-600">
-                                      {/* MessageCircle Path (Bubble) */}
-                                      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                                      {/* Simple Phone Path (Handset) - Scaled and Centered */}
-                                      <path d="M10 9v1a4 4 0 0 0 4 4h1" />
+                                      <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
+                                      <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 -1 0" />
                                     </svg> WhatsApp (Opcional)
                                 </label>
                                 <Input 
