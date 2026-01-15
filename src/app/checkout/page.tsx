@@ -101,52 +101,10 @@ export default function CheckoutPage() {
                                 options={{ 
                                     clientSecret,
                                     appearance: {
-                                        theme: 'flat',
+                                        theme: 'stripe',
                                         variables: {
                                             colorPrimary: '#16a34a',
-                                            colorBackground: '#ffffff',
-                                            colorText: '#1f2937',
-                                            colorDanger: '#ef4444',
-                                            fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-                                            spacingUnit: '5px',
                                             borderRadius: '16px',
-                                            fontSizeBase: '15px'
-                                        },
-                                        rules: {
-                                            '.Input': {
-                                                padding: '16px',
-                                                backgroundColor: '#f9fafb',
-                                                borderColor: '#e5e7eb',
-                                                transition: 'all 0.2s ease',
-                                                boxShadow: 'none'
-                                            },
-                                            '.Input:hover': {
-                                                backgroundColor: '#f3f4f6',
-                                                borderColor: '#d1d5db'
-                                            },
-                                            '.Input:focus': {
-                                                borderColor: '#16a34a',
-                                                boxShadow: '0 0 0 2px rgba(22, 163, 74, 0.1)',
-                                                backgroundColor: '#ffffff'
-                                            },
-                                            '.Label': {
-                                                fontWeight: '500',
-                                                color: '#4b5563',
-                                                marginBottom: '8px'
-                                            },
-                                            '.Tab': {
-                                                borderColor: '#e5e7eb',
-                                                backgroundColor: '#ffffff',
-                                                padding: '12px'
-                                            },
-                                            '.Tab:hover': {
-                                                backgroundColor: '#f9fafb'
-                                            },
-                                            '.Tab--selected': {
-                                                borderColor: '#16a34a',
-                                                backgroundColor: '#f0fdf4',
-                                                color: '#16a34a'
-                                            }
                                         }
                                     }
                                 } as any}
