@@ -85,9 +85,9 @@ export default function CheckoutPage() {
                     <div className="absolute -top-20 -left-20 w-64 h-64 bg-primary/20 rounded-full blur-3xl opacity-50 dark:opacity-20 pointer-events-none" />
                     <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl opacity-50 dark:opacity-20 pointer-events-none" />
 
-                    <div id="checkout" className="relative z-10 w-full bg-white dark:bg-zinc-900 rounded-[2rem] shadow-2xl shadow-black/5 dark:shadow-black/20 border border-black/5 dark:border-white/5 overflow-hidden min-h-[500px]">
+                    <div id="checkout" className="relative z-10 w-full bg-white dark:bg-zinc-900 rounded-[2rem] shadow-2xl shadow-black/5 dark:shadow-black/20 border border-black/5 dark:border-white/5 overflow-hidden min-h-[500px] flex flex-col">
                         {errorMessage ? (
-                            <div className="p-12 text-center flex flex-col items-center justify-center h-[500px]">
+                            <div className="p-12 text-center flex flex-col items-center justify-center flex-1">
                                 <div className="h-16 w-16 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-full flex items-center justify-center mb-4">
                                     <ShieldCheck className="h-8 w-8 text-red-500" />
                                 </div>
@@ -98,21 +98,10 @@ export default function CheckoutPage() {
                         ) : clientSecret ? (
                             <EmbeddedCheckoutProvider
                                 stripe={stripePromise}
-                                options={{ 
-                                    clientSecret,
-                                    // @ts-ignore
-                                    appearance: {
-                                        theme: 'stripe',
-                                        variables: {
-                                            borderRadius: '16px',
-                                            colorPrimary: '#0f172a', // zinc-900
-                                            fontFamily: '"Inter", system-ui, sans-serif',
-                                        },
-                                    } 
-                                }}
+                                options={{ clientSecret }}
                             >
-                                <div className="p-2 md:p-4 h-full">
-                                    <EmbeddedCheckout className="h-full w-full" />
+                                <div className="p-4 md:p-6 flex-1 w-full flex flex-col">
+                                    <EmbeddedCheckout className="w-full h-full flex-1" />
                                 </div>
                             </EmbeddedCheckoutProvider>
                         ) : (
