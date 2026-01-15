@@ -96,9 +96,19 @@ export default function CheckoutPage() {
                                 <Button onClick={() => window.location.reload()}>Reintentar</Button>
                             </div>
                         ) : clientSecret ? (
-                            <EmbeddedCheckoutProvider
-                                stripe={stripePromise}
-                                options={{ clientSecret }}
+                            <>
+                                {planType === 'PROFESSIONAL_BASIC' && (
+                                    <div className="mx-6 mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl flex items-start gap-3">
+                                        <ShieldCheck className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
+                                        <div className="text-sm text-muted-foreground">
+                                            <p className="font-medium text-foreground mb-1">Tu tarjeta no será cobrada hoy</p>
+                                            <p>Se requiere registrar un método de pago para activar tu periodo de prueba gratis. <strong>Puedes cancelar en cualquier momento</strong> antes de que termine el periodo y no se te cobrará nada.</p>
+                                        </div>
+                                    </div>
+                                )}
+                                <EmbeddedCheckoutProvider
+                                    stripe={stripePromise}
+                                    options={{ clientSecret }}
                             >
                                 <div className="p-4 md:p-6 flex-1 w-full flex flex-col">
                                     <EmbeddedCheckout className="w-full h-full flex-1" />
