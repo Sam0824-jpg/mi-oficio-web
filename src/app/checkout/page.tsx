@@ -100,21 +100,14 @@ export default function CheckoutPage() {
                                 stripe={stripePromise}
                                 options={{ 
                                     clientSecret,
-                                    // @ts-ignore - Appearance is valid but types might be outdated
+                                    // @ts-ignore
                                     appearance: {
                                         theme: 'stripe',
                                         variables: {
                                             borderRadius: '16px',
-                                            colorPrimary: '#000000', 
+                                            colorPrimary: '#0f172a', // zinc-900
                                             fontFamily: '"Inter", system-ui, sans-serif',
-                                            colorBackground: 'transparent', 
                                         },
-                                        rules: {
-                                            '.Input': {
-                                                boxShadow: 'none',
-                                                border: '1px solid #e2e8f0'
-                                            }
-                                        }
                                     } 
                                 }}
                             >
