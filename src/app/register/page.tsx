@@ -145,23 +145,9 @@ export default function RegisterPage() {
           
           if (!priceId) throw new Error("Error de configuración de pagos");
 
-          const stripeRes = await fetch("/api/stripe/checkout", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ 
-                  priceId, 
-                  planType,
-                  successUrl: `${window.location.origin}/profile?success=true`,
-                  cancelUrl: `${window.location.origin}/register`
-              })
-          });
-          
-          const stripeData = await stripeRes.json();
-          if (stripeData.url) {
-              window.location.href = stripeData.url;
-          } else {
-              throw new Error("No se recibió enlace de pago");
-          }
+          // Redirect to Embedded Checkout Page
+          window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
+          return;
 
       } catch (err: any) {
           console.error(err);
