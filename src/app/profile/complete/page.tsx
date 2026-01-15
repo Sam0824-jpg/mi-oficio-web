@@ -410,7 +410,7 @@ export default function CompleteProfilePage() {
                                 <Label className="text-sm font-medium flex items-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-green-600">
                                       <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
-                                      <path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 -1 0" />
+                                      <path d="M16.6 14c-.2-.6-1.1-.9-1.5-1-.9-.2-2.2.4-4.2 2.4-2 2-2.6 3.3-2.4 4.2.1.4.4 1.3 1 1.5.4.1.9 0 1.3-.3.1-.1.3-.3.5-.5.2-.2.2-.4.1-.6-.5-.9-1-1.7-1.6-2.4-.1-.1-.3-.2-.5-.1l-.6.4c-.8-1.5-1.7-2.4-3.2-3.2l.4-.6c.1-.1.1-.4-.1-.5-.7-.6-1.4-1.1-2.4-1.6-.1-.1-.4-.1-.5.1-.1.1-.3.3-.5.5-.3.4-.4.8-.3 1.2" />
                                     </svg> WhatsApp (Opcional)
                                 </Label>
                                 <Input 
