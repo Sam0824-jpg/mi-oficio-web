@@ -789,72 +789,73 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
                     {/* Gallery Section - Only for plans that support it */}
                     {canHaveGallery && (
-                    <div className="pt-4 border-t space-y-4">
+                    <div className="pt-6 border-t space-y-6">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-lg flex items-center gap-2">
                                 <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos
                             </h3>
                         </div>
                         
-                            <div className="flex flex-col md:flex-row gap-6 items-start bg-muted/30 p-6 rounded-xl border border-border/50">
-                                <div className="w-full md:w-1/3 space-y-3">
-                                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">1</div>
+                            <div className="flex flex-col md:flex-row gap-8 items-start bg-muted/30 p-8 rounded-3xl border border-border/60 shadow-sm transition-all hover:shadow-md hover:border-border/80">
+                                <div className="w-full md:w-1/3 space-y-5">
+                                    <label className="text-base font-semibold flex items-center gap-3 text-foreground">
+                                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold shadow-sm">1</div>
                                         Elige la categoría
                                     </label>
                                     <Select 
                                         value={uploadCategory} 
                                         onValueChange={setUploadCategory}
                                     >
-                                        <SelectTrigger className="w-full h-11 bg-background border-border/60 focus:ring-primary/20 transition-all">
+                                        <SelectTrigger className="w-full h-12 rounded-full px-4 bg-background border-border/60 focus:ring-primary/20 transition-all shadow-sm text-base">
                                             <SelectValue placeholder="Selecciona una opción..." />
                                         </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="WORK">📸 Trabajos Realizados</SelectItem>
-                                            <SelectItem value="MENU">ℹ️ Información</SelectItem>
-                                            <SelectItem value="CERTIFICATION">🎓 Certificaciones</SelectItem>
+                                        <SelectContent className="rounded-2xl border-border/60 shadow-xl">
+                                            <SelectItem value="WORK" className="rounded-xl my-1 cursor-pointer focus:bg-primary/10 focus:text-primary">📸 Trabajos Realizados</SelectItem>
+                                            <SelectItem value="MENU" className="rounded-xl my-1 cursor-pointer focus:bg-primary/10 focus:text-primary">ℹ️ Información</SelectItem>
+                                            <SelectItem value="CERTIFICATION" className="rounded-xl my-1 cursor-pointer focus:bg-primary/10 focus:text-primary">🎓 Certificaciones</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p className="text-xs text-muted-foreground leading-relaxed pl-8">
+                                    <p className="text-sm text-muted-foreground leading-relaxed pl-11">
                                         Selecciona correctamente para que aparezca en la pestaña adecuada de tu perfil.
                                     </p>
                                 </div>
                                 
                                 <div className="hidden md:block w-px bg-border/60 self-stretch my-2"></div>
                                 
-                                <div className="w-full md:flex-1 space-y-3">
-                                    <label className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">2</div>
+                                <div className="w-full md:flex-1 space-y-5">
+                                    <label className="text-base font-semibold flex items-center gap-3 text-foreground">
+                                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold shadow-sm">2</div>
                                         Sube tu imagen
                                     </label>
                                     
                                     {uploadCategory ? (
                                         <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-                                            <ImageUpload 
-                                                value={(oficio.fotos || [])
-                                                    .filter((f: any) => (f.category || "WORK") === uploadCategory)
-                                                    .map(f => f.url)
-                                                } 
-                                                onChange={handleUpload} 
-                                                onRemove={(url) => {
-                                                    const photo = oficio.fotos.find(f => f.url === url);
-                                                    if (photo) handleDeletePhoto(photo.id);
-                                                }}
-                                                maxFiles={galleryLimit}
-                                                onLimitReached={() => {
-                                                    alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir imágenes ilimitadas.");
-                                                    // Optional: Trigger profile selection or redirect
-                                                    // document.getElementById('subscription-trigger')?.click(); 
-                                                }}
-                                            />
+                                            <div className="p-1 rounded-2xl border-2 border-dashed border-primary/20 hover:border-primary/40 transition-colors bg-background/50">
+                                                <ImageUpload 
+                                                    value={(oficio.fotos || [])
+                                                        .filter((f: any) => (f.category || "WORK") === uploadCategory)
+                                                        .map(f => f.url)
+                                                    } 
+                                                    onChange={handleUpload} 
+                                                    onRemove={(url) => {
+                                                        const photo = oficio.fotos.find(f => f.url === url);
+                                                        if (photo) handleDeletePhoto(photo.id);
+                                                    }}
+                                                    maxFiles={galleryLimit}
+                                                    onLimitReached={() => {
+                                                        alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir imágenes ilimitadas.");
+                                                    }}
+                                                    buttonClassName="rounded-xl" // Ensure inner button matches if possible, or wrapper handles it
+                                                />
+                                            </div>
                                         </div>
                                     ) : (
-                                        <div className="h-32 border-2 border-dashed border-muted-foreground/20 rounded-xl flex flex-col items-center justify-center text-center p-4 bg-background transition-colors hover:bg-muted/30">
-                                            <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center mb-3">
-                                                <Upload className="h-5 w-5 text-muted-foreground/60" />
+                                        <div className="h-40 border-2 border-dashed border-muted-foreground/20 rounded-3xl flex flex-col items-center justify-center text-center p-6 bg-background/50 transition-colors hover:bg-muted/30 hover:border-primary/30 group cursor-not-allowed">
+                                            <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                                <Upload className="h-6 w-6 text-muted-foreground/60 group-hover:text-primary/60" />
                                             </div>
-                                            <p className="text-sm font-medium text-muted-foreground">Esperando selección...</p>
-                                            <p className="text-xs text-muted-foreground/60 mt-1">Elige una categoría a la izquierda para habilitar la subida.</p>
+                                            <p className="text-sm font-semibold text-muted-foreground group-hover:text-primary/80 transition-colors">Esperando selección...</p>
+                                            <p className="text-xs text-muted-foreground/60 mt-1 max-w-[200px]">Elige una categoría a la izquierda para habilitar la subida.</p>
                                         </div>
                                     )}
                                 </div>
