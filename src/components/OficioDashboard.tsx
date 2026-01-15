@@ -811,7 +811,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="WORK">📸 Trabajos Realizados</SelectItem>
-                                            <SelectItem value="MENU">🍽️ Menús y Cartas</SelectItem>
+                                            <SelectItem value="MENU">ℹ️ Información</SelectItem>
                                             <SelectItem value="CERTIFICATION">🎓 Certificaciones</SelectItem>
                                         </SelectContent>
                                     </Select>

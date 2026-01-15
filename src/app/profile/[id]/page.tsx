@@ -615,7 +615,7 @@ export default function PublicProfilePage() {
                 <Tabs defaultValue="WORK" className="w-full">
                      <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
                         <TabsTrigger value="WORK" className="rounded-lg">Trabajos</TabsTrigger>
-                        <TabsTrigger value="MENU" className="rounded-lg">Menús</TabsTrigger>
+                        <TabsTrigger value="MENU" className="rounded-lg">Información</TabsTrigger>
                         <TabsTrigger value="CERTIFICATION" className="rounded-lg">Certificaciones</TabsTrigger>
                     </TabsList>
 
@@ -626,7 +626,7 @@ export default function PublicProfilePage() {
                                 {photos.length > 0 ? (
                                     <div className="space-y-4">
                                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-4">
-                                            <ImageIcon className="h-5 w-5 text-primary" /> {category === 'WORK' ? 'Trabajos Realizados' : category === 'MENU' ? 'Menús y Cartas' : 'Certificaciones y Diplomas'}
+                                            <ImageIcon className="h-5 w-5 text-primary" /> {category === 'WORK' ? 'Trabajos Realizados' : category === 'MENU' ? 'Información' : 'Certificaciones y Diplomas'}
                                         </h3>
                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                             {photos.map((foto: any) => (
