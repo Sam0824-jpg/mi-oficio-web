@@ -310,8 +310,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
         setSaving(true);
         try {
             // Dynamic import to ensure client-side execution
-            // @ts-ignore
-            const veriff = await import('@veriff/js-sdk');
+            // Dynamic import to ensure client-side execution
+            const veriff: any = await import('@veriff/js-sdk');
             const createVeriffFrame = veriff.createVeriffFrame || veriff.default;
             const MESSAGES = veriff.MESSAGES || { FINISHED: 'FINISHED' };
 
