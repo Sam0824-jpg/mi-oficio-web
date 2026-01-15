@@ -408,9 +408,9 @@ export default function CompleteProfilePage() {
                             </div>
                             <div className="space-y-2 col-span-2">
                                 <Label className="text-sm font-medium flex items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-green-600">
-                                      <path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9" />
-                                      <path d="M9 10a5 5 0 0 0 5 5" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-green-600">
+                                      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                                      <path d="M17.38 14.93c-.3.98-1.51 1.42-2.11 1.46-1.1.07-2.73-.6-5.07-2.94-2.34-2.34-3.01-3.97-2.94-5.07.04-.6.48-1.8 1.46-2.11.41-.12.83.2 1 .55l1.09 2.18c.2.39.06.87-.26 1.11l-1.01.76c-.08.06-.11.17-.06.26.43 1.12 1.54 2.87 3.51 3.51.09.05.2-.02.26-.1l.76-1.01c.24-.32.72-.46 1.11-.26l2.18 1.09c.35.17.67.59.55 1h.01Z" />
                                     </svg> WhatsApp (Opcional)
                                 </Label>
                                 <Input 
