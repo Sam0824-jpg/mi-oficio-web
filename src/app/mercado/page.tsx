@@ -956,15 +956,7 @@ export default function MercadoPage() {
                                                 />
 
                                                 <div className="space-y-4">
-                                                    {/* Global Limit Indicator */}
-                                                    <div className="bg-secondary/10 px-4 py-2 rounded-lg flex justify-between items-center text-xs font-medium text-muted-foreground border border-border/50">
-                                                        <span>Límite de imágenes por publicación (Plan Actual)</span>
-                                                        <span className={cn(
-                                                            multipleItems.reduce((acc, i) => acc + i.images.length, 0) >= imageLimit ? "text-red-500 font-bold" : "text-primary"
-                                                        )}>
-                                                            {multipleItems.reduce((acc, i) => acc + i.images.length, 0)} / {imageLimit}
-                                                        </span>
-                                                    </div>
+
 
                                                     {multipleItems.map((item, idx) => {
                                                         const totalImages = multipleItems.reduce((acc, i) => acc + i.images.length, 0);
