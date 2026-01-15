@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { sendTrialEndingEmail } from "@/lib/email";
 import Stripe from "stripe";
 
 export async function POST(req: Request) {
@@ -115,6 +116,31 @@ export async function POST(req: Request) {
           },
         });
     }
+  } else if (event.type === "customer.subscription.trial_will_end") {
+      // Sent 3 days before trial ends
+      const subscription = event.data.object as Stripe.Subscription;
+      const stripeCustomerId = subscription.customer as string;
+      
+      console.log(`[WEBHOOK] Trial will end for customer: ${stripeCustomerId}`);
+
+      // TODO: Implement user notification logic here
+      // 1. Fetch user email from DB using stripeCustomerId
+      // 2. Send email via Resend asking to "Keep" or "Cancel/Downgrade"
+      
+      const dbSub = await prisma.subscription.findFirst({
+        where: { stripeCustomerId },
+        include: { user: true }
+      });
+
+      if (dbSub?.user?.email) {
+          console.log(`[WEBHOOK] Sending trial ending email to: ${dbSub.user.email}`);
+          // Send notification
+          try {
+            await sendTrialEndingEmail(dbSub.user.email, dbSub.user.name || 'Usuario');
+          } catch (emailErr) {
+            console.error("[WEBHOOK] Failed to send email:", emailErr);
+          }
+      }
   } else if (event.type === "customer.subscription.deleted") {
       const subscription = event.data.object as Stripe.Subscription;
       

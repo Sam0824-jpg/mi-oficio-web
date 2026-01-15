@@ -61,7 +61,9 @@ export async function POST(req: Request) {
         metadata: {
             userId: userIdStr,
             planType: planType,
-        }
+        },
+        // 90-day free trial for Professional Basic as requested
+        trial_period_days: planType === 'PROFESSIONAL_BASIC' ? 90 : undefined,
       },
       return_url: `${process.env.NEXT_PUBLIC_APP_URL}/return?session_id={CHECKOUT_SESSION_ID}`,
     });
