@@ -98,7 +98,7 @@ export default function ImageUpload({
     const remainingSlots = maxFiles - urls.length;
 
     if (files.length > remainingSlots) {
-        alert(`No puedes seleccionar ${files.length} imágenes. Tu plan solo permite ${remainingSlots} más (Límite total: ${maxFiles}).`);
+        alert("Has excedido el límite de imágenes de tu plan. Por favor, actualiza tu plan para subir más fotos.");
         if (fileInputRef.current) fileInputRef.current.value = "";
         return;
     }

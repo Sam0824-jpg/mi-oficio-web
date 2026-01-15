@@ -580,7 +580,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             )}
                         </div>
 
-                        {!isMercadito && (
                         <div className="space-y-2">
                              <div className="flex items-center gap-2 mb-2">
                                 <h4 className="font-medium flex items-center gap-2 text-lg">
@@ -596,7 +595,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 />
                              </div>
                         </div>
-                        )}
 
                         <div className="space-y-1">
                             <label className="text-sm font-medium text-muted-foreground">Teléfono de Contacto</label>
@@ -898,10 +896,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 if (item.id === 'showGallery' && !canHaveGallery) {
                                     return false;
                                 }
-                                // Hide showCatalog toggle if isMercadito (handled in Mercado)
-                                if (item.id === 'showCatalog' && isMercadito) {
-                                    return false;
-                                }
+                                // Hide showCatalog toggle if isMercadito (handled in Mercado) - ENABLED as per request
+                                // if (item.id === 'showCatalog' && isMercadito) {
+                                //    return false;
+                                // }
                                 return true;
                             }).map((item) => (
                                 <div key={item.id} className="flex items-center justify-between">
