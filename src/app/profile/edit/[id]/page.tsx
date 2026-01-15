@@ -465,8 +465,8 @@ export default function EditProfilePage() {
                             <div className="space-y-2 col-span-2">
                                 <label className="text-sm font-medium flex items-center gap-2">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-green-600">
-                                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                      <path d="M14 10l-3 3-2-2" />
+                                      <circle cx="12" cy="12" r="10" />
+                                      <path d="M9.5 9.5c.5-1 2-1 2.5 0s-1 2.5 0 3.5 2.5 0 3.5 0" />
                                     </svg> WhatsApp (Opcional)
                                 </label>
                                 <Input 
