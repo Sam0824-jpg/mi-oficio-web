@@ -279,9 +279,44 @@ export default function PublicProfilePage() {
                         </div>
                     )}
                     
-                    {/* Botón de Seguir */}
-                    <div className="w-full flex justify-start">
-                         <SubscribeButton oficioId={oficio.id} variant="full" className="w-fit min-w-[140px]" />
+                    {/* Botón de Seguir y Solicitar Servicio */}
+                    <div className="flex flex-col gap-4 w-full mt-2">
+                        <div className="w-full flex justify-start">
+                             <SubscribeButton oficioId={oficio.id} variant="full" className="w-fit min-w-[140px]" />
+                        </div>
+                        
+                        {/* Botón Solicitar Servicio - Solo Planes Básico/Premium */}
+                        {canReceiveReviews && (
+                             <Button 
+                                className="w-full rounded-xl h-12 text-base font-semibold shadow-sm transition-all hover:scale-[1.01] bg-primary text-primary-foreground hover:bg-primary/90"
+                                onClick={async () => {
+                                    if (!session?.user) {
+                                        router.push('/login');
+                                        return;
+                                    }
+                                    
+                                    // Start Chat / Service Request
+                                    try {
+                                        const res = await fetch("/api/conversations", {
+                                            method: "POST",
+                                            headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ 
+                                                targetUserId: user.id,
+                                                oficioId: oficio?.id 
+                                            })
+                                        });
+                                        
+                                        if (res.ok) {
+                                            router.push("/messages");
+                                        }
+                                    } catch (error) {
+                                        console.error("Error starting chat", error);
+                                    }
+                                }}
+                             >
+                                 Solicitar Servicio
+                             </Button>
+                        )}
                     </div>
                 </div>
              </div>
