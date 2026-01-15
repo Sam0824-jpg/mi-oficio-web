@@ -339,9 +339,15 @@ export default function ProfilePage() {
               <Mail className="h-4 w-4 text-muted-foreground shrink-0" /> {user?.email}
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2 items-start">
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
-            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${isMercaditoUser ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' : 'bg-secondary text-secondary-foreground'}`}>
+            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                isMercaditoUser 
+                    ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
+                    : user?.role === 'OWNER'
+                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+                        : 'bg-secondary text-secondary-foreground'
+            }`}>
                {isMercaditoUser 
                 ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
                 : user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
