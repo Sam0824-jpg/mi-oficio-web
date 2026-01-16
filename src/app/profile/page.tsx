@@ -111,8 +111,6 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   // Dialog States for Top Carousel buttons
   const [isJobsOpen, setIsJobsOpen] = useState(false);
