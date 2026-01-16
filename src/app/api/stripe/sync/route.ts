@@ -20,34 +20,56 @@ export async function POST(req: Request) {
 
     if (!user) return new NextResponse("User not found", { status: 404 });
 
-    // 1. Find Stripe Customer
-    let stripeCustomerId = user.subscriptions.find(s => s.stripeCustomerId)?.stripeCustomerId;
-
-    if (!stripeCustomerId) {
-        const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-        if (customers.data.length > 0) {
-            stripeCustomerId = customers.data[0].id;
-        }
+    // 1. Find Stripe Customer(s)
+    let customersToCheck: string[] = [];
+    
+    // First, check if we have a stored ID
+    const storedStripeCustomerId = user.subscriptions.find(s => s.stripeCustomerId)?.stripeCustomerId;
+    if (storedStripeCustomerId) {
+        customersToCheck.push(storedStripeCustomerId);
     }
 
-    if (!stripeCustomerId) {
+    // Always fetch by email to find potential new customers (e.g. created by fresh checkout)
+    const customers = await stripe.customers.list({ email: user.email, limit: 10 });
+    customers.data.forEach(c => {
+        if (!customersToCheck.includes(c.id)) {
+            customersToCheck.push(c.id);
+        }
+    });
+
+    if (customersToCheck.length === 0) {
         return NextResponse.json({ message: "No stripe customer found" });
     }
 
-    // 2. List Active Subscriptions
-    const subscriptions = await stripe.subscriptions.list({
-        customer: stripeCustomerId,
-        status: 'all', // Fetch all to include 'trialing'
-        limit: 10,
-        expand: ['data.items.data.price']
-    });
+    // 2. Scan all candidates for an ACTIVE subscription
+    let activeSub: any = null;
+    let foundStripeCustomerId: string | null = null;
 
-    const activeSub = subscriptions.data.find(sub => sub.status === 'active' || sub.status === 'trialing');
+    console.log(`[STRIPE_SYNC] Scanning ${customersToCheck.length} customers for email ${user.email}...`);
 
-    if (!activeSub) {
+    for (const customerId of customersToCheck) {
+        const subscriptions = await stripe.subscriptions.list({
+            customer: customerId,
+            status: 'all', 
+            limit: 5, // Check recent subs
+            expand: ['data.items.data.price']
+        });
+
+        const match = subscriptions.data.find(sub => sub.status === 'active' || sub.status === 'trialing');
+        if (match) {
+            activeSub = match;
+            foundStripeCustomerId = customerId;
+            console.log(`[STRIPE_SYNC] Found active subscription ${match.id} for customer ${customerId}`);
+            break; // Stop looking
+        }
+    }
+
+    if (!activeSub || !foundStripeCustomerId) {
+        console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.email} across ${customersToCheck.length} customers.`);
         return NextResponse.json({ message: "No active or trialing subscription found in Stripe" });
     }
 
+    const stripeCustomerId = foundStripeCustomerId; // Proceed with the WINNER
     const priceId = activeSub.items.data[0].price.id;
 
     // 3. Map Price ID to Plan Type
