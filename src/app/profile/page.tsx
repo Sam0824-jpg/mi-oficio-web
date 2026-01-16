@@ -345,12 +345,13 @@ export default function ProfilePage() {
                 isMercaditoUser 
                     ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
                     : user?.role === 'OWNER'
+                : user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
                         : 'bg-secondary text-secondary-foreground'
             }`}>
                {isMercaditoUser 
                 ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
-                : user?.role === 'OWNER' ? 'Profesional / Negocio' : 'Cliente / Usuario'}
+                : user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') ? 'Profesional / Negocio' : 'Cliente / Usuario'}
             </div>
           </div>
           <div className="space-y-1">
