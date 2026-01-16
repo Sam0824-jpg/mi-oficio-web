@@ -224,46 +224,64 @@ export async function DELETE(req: Request) {
     
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
+    // 0. Cancel Stripe Subscriptions (CRITICAL)
+    const activeSubscriptions = await prisma.subscription.findMany({
+        where: { userId: user.id, status: { in: ['active', 'trialing'] } }
+    });
+    
+    for (const sub of activeSubscriptions) {
+        if (sub.stripeCustomerId) {
+             try {
+                 // We need the subscription ID, but we only stored customer ID.
+                 // So we list subs for customer and cancel them.
+                 const stripesubs = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all' });
+                 for (const ss of stripesubs.data) {
+                     if (ss.status === 'active' || ss.status === 'trialing') {
+                         await stripe.subscriptions.cancel(ss.id);
+                     }
+                 }
+             } catch (e) {
+                 console.error("Failed to cancel stripe subscription for user", user.id, e);
+                 // Continue deletion anyway, but log it.
+             }
+        }
+    }
+
     // Manual Cascade Delete
     // 1. Delete Messages sent by user
     await prisma.message.deleteMany({ where: { senderId: user.id } });
 
-    // 2. Delete Conversations (messages in them will be deleted if we didn't do step 1, but step 1 only deleted sent messages)
-    // We need to delete messages in conversations where user is a participant but NOT the sender (received messages)
-    // Actually, if we delete the conversation, we must delete ALL messages in it first.
-    
-    // Find conversations
+    // 2. Delete Conversations (User involved)
     const conversations = await prisma.conversation.findMany({
         where: { OR: [{ participant1Id: user.id }, { participant2Id: user.id }] },
         select: { id: true }
     });
     const conversationIds = conversations.map((c: { id: number }) => c.id);
-
-    // Delete ALL messages in these conversations
     await prisma.message.deleteMany({ where: { conversationId: { in: conversationIds } } });
-    
-    // Delete conversations
     await prisma.conversation.deleteMany({ where: { id: { in: conversationIds } } });
 
-    // 3. Delete Service Requests
+    // 3. Delete Service Requests (Sent by user)
     await prisma.serviceRequest.deleteMany({ where: { clientId: user.id } });
 
     // 4. Delete Reviews given
     await prisma.review.deleteMany({ where: { authorId: user.id } });
 
-    // 5. Delete Job Applications
+    // 5. Delete Job Applications (Sent by user)
     await prisma.jobApplication.deleteMany({ where: { applicantId: user.id } });
 
     // 6. Delete Job Alerts
     await prisma.jobAlert.deleteMany({ where: { userId: user.id } });
 
-    // 7. Delete Posts
+    // 7. Delete Posts and related SavedPosts (Incoming)
+    const userPosts = await prisma.post.findMany({ where: { authorId: user.id }, select: { id: true } });
+    const userPostIds = userPosts.map(p => p.id);
+    await prisma.savedPost.deleteMany({ where: { postId: { in: userPostIds } } }); // Delete others saving my posts
     await prisma.post.deleteMany({ where: { authorId: user.id } });
 
-    // 8. Delete Subscriptions
+    // 8. Delete Subscriptions (DB records)
     await prisma.subscription.deleteMany({ where: { userId: user.id } });
     
-    // 8.5 Delete Follows (as follower)
+    // 8.5 Delete Follows 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     await prisma.follow.deleteMany({ where: { userId: user.id } });
@@ -271,7 +289,7 @@ export async function DELETE(req: Request) {
     // 8.6 Delete Notifications
     await prisma.notification.deleteMany({ where: { userId: user.id } });
 
-    // 8.7 Delete Saved Content
+    // 8.7 Delete Saved Content (Outgoing)
     await prisma.savedPost.deleteMany({ where: { userId: user.id } });
     await prisma.savedCatalogItem.deleteMany({ where: { userId: user.id } });
     await prisma.savedVacante.deleteMany({ where: { userId: user.id } });
@@ -281,10 +299,21 @@ export async function DELETE(req: Request) {
 
     // 9. Delete Oficios and related data
     for (const oficio of user.oficios) {
-        // Delete related data for each oficio
+        // Find Vacancies to clear incoming relations
+        const vacantes = await prisma.vacante.findMany({ where: { oficioId: oficio.id }, select: { id: true } });
+        const vacanteIds = vacantes.map(v => v.id);
+        
+        // Delete Applications received for these vacancies
+        await prisma.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
+        
+        // Delete SavedVacantes for these vacancies
+        await prisma.savedVacante.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
+
+        // Now safe to delete Vacantes
         await prisma.vacante.deleteMany({ where: { oficioId: oficio.id } });
+        
         await prisma.foto.deleteMany({ where: { oficioId: oficio.id } });
-        await prisma.catalogItem.deleteMany({ where: { oficioId: oficio.id } });
+        await prisma.catalogItem.deleteMany({ where: { oficioId: oficio.id } }); // SavedCatalogItem cascades automatically
         await prisma.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); // Requests received
         await prisma.review.deleteMany({ where: { oficioId: oficio.id } }); // Reviews received
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -307,8 +336,9 @@ export async function DELETE(req: Request) {
 
   } catch (error) {
     console.error("Error DELETE /api/users/me:", error);
+    // return detailed error for debugging
     return NextResponse.json(
-      { error: "Error al eliminar cuenta" },
+      { error: `Error al eliminar cuenta: ${(error as Error).message}` },
       { status: 500 }
     );
   }
