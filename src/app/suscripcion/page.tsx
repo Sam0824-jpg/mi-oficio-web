@@ -205,6 +205,36 @@ export default function SubscriptionPage() {
         return fallbackPlan;
     };
 
+    const formatPlanName = (plan: string) => {
+        const map: Record<string, string> = {
+            'PROFESSIONAL_FREE': 'Profesional Gratuito',
+            'PROFESSIONAL_BASIC': 'Profesional Básico',
+            'PROFESSIONAL_PREMIUM': 'Profesional Premium',
+            'MERCADITO_FREE': 'Mercadito Gratuito',
+            'MERCADITO_BASIC': 'Mercadito Básico',
+            'MERCADITO_PREMIUM': 'Mercadito Premium',
+        };
+        return map[plan] || plan.replace(/_/g, " ");
+    };
+
+    const formatStatus = (status: string) => {
+        const map: Record<string, string> = {
+            'active': 'Activo',
+            'trialing': 'En Prueba',
+            'past_due': 'Vencido',
+            'canceled': 'Cancelado',
+            'unpaid': 'Impago',
+            'incomplete': 'Incompleto',
+            'incomplete_expired': 'Expirado',
+            'paused': 'Pausado',
+        };
+        return map[status] || status;
+    };
+
+    const activeSub = getActiveSubscription();
+    const isPremium = activeSub?.planType.includes('PREMIUM');
+    const basicPlanType = isMercaditoUser ? 'MERCADITO_BASIC' : 'PROFESSIONAL_BASIC';
+
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
             <div className="mb-8 flex items-center gap-4">
@@ -221,33 +251,44 @@ export default function SubscriptionPage() {
             </div>
 
 
-
             {/* ACTIVE PLAN DETAILS CARD */}
-            {user && getActiveSubscription() && (
+            {user && activeSub && (
                 <div className="bg-card rounded-3xl border shadow-sm p-6 mb-8">
                     <h2 className="text-xl font-semibold mb-4">Tu Plan Actual</h2>
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
-                            <div className="text-lg font-medium text-primary">
-                                {getActiveSubscription()?.planType.replace(/_/g, " ")}
+                            <div className="text-lg font-bold text-primary uppercase tracking-wide">
+                                {formatPlanName(activeSub.planType)}
                             </div>
-                            <div className="text-sm text-muted-foreground">
-                                Estado: <span className="capitalize">{getActiveSubscription()?.status}</span>
+                            <div className="text-sm text-muted-foreground mt-1">
+                                Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
                             </div>
-                            {getActiveSubscription()?.currentPeriodEnd && (
-                                <div className="text-sm text-muted-foreground mt-1">
-                                    Vence el: {new Date(getActiveSubscription()!.currentPeriodEnd!).toLocaleDateString()}
+                            {activeSub.currentPeriodEnd && (
+                                <div className="text-sm text-muted-foreground mt-0.5">
+                                    Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
                                 </div>
                             )}
                         </div>
                         
-                        <Button 
-                            variant="outline"
-                            className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" 
-                            onClick={() => setShowCancelDialog(true)}
-                        >
-                            Cancelar Suscripción
-                        </Button>
+                        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                            {/* Downgrade Button logic */}
+                            {isPremium && (
+                                <Button 
+                                    variant="outline"
+                                    onClick={() => handlePlanSelect(basicPlanType)}
+                                >
+                                    Cambiar a Básico
+                                </Button>
+                            )}
+
+                            <Button 
+                                variant="outline"
+                                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300" 
+                                onClick={() => setShowCancelDialog(true)}
+                            >
+                                Cancelar Suscripción
+                            </Button>
+                        </div>
                     </div>
                 </div>
             )}
