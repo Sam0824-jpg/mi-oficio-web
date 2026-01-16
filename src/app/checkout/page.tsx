@@ -40,7 +40,7 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
              const result = await stripe.confirmSetup({
                 elements,
                 confirmParams: {
-                    return_url: `${window.location.origin}/return`,
+                    return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`,
                 },
             });
             error = result.error;
@@ -48,7 +48,7 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
             const result = await stripe.confirmPayment({
                 elements,
                 confirmParams: {
-                    return_url: `${window.location.origin}/return`,
+                    return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`,
                 },
             });
             error = result.error;
