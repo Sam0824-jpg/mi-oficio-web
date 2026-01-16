@@ -4,15 +4,74 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import {
-  EmbeddedCheckoutProvider,
-  EmbeddedCheckout
+  Elements,
+  PaymentElement,
+  useStripe,
+  useElements
 } from '@stripe/react-stripe-js';
-import { Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Loader2, ArrowLeft, ShieldCheck, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // Make sure to call loadStripe outside of a component’s render to avoid
 // recreating the Stripe object on every render.
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+
+function CheckoutForm({ planType }: { planType: string | null }) {
+    const stripe = useStripe();
+    const elements = useElements();
+    const [message, setMessage] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!stripe || !elements) {
+            return;
+        }
+
+        setIsLoading(true);
+
+        const { error } = await stripe.confirmPayment({
+            elements,
+            confirmParams: {
+                return_url: `${window.location.origin}/return`,
+            },
+        });
+
+        if (error.type === "card_error" || error.type === "validation_error") {
+            setMessage(error.message || "Ocurrió un error.");
+        } else {
+            setMessage("Ocurrió un error inesperado.");
+        }
+
+        setIsLoading(false);
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="w-full">
+            <PaymentElement 
+                options={{
+                    layout: "tabs",
+                }} 
+            />
+            {message && <div className="text-red-500 text-sm mt-4 text-center bg-red-50 p-2 rounded-lg">{message}</div>}
+            
+            <Button 
+                disabled={isLoading || !stripe || !elements} 
+                className="w-full mt-8 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 rounded-xl h-12 font-medium text-base shadow-lg shadow-black/5 transaction-all"
+            >
+                {isLoading ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Procesando...
+                    </>
+                ) : (
+                    "Suscribirse"
+                )}
+            </Button>
+        </form>
+    );
+}
 
 export default function CheckoutPage() {
     const searchParams = useSearchParams();
@@ -29,7 +88,7 @@ export default function CheckoutPage() {
             return;
         }
 
-        // Create a Checkout Session as soon as the page loads
+        // Create a Subscription as soon as the page loads
         fetch("/api/stripe/checkout", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -58,6 +117,45 @@ export default function CheckoutPage() {
         );
     }
 
+    const appearance = {
+        theme: 'flat',
+        variables: {
+            colorPrimary: '#10b981',
+            borderRadius: '16px',
+            fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+        },
+        rules: {
+            '.Input': {
+                backgroundColor: '#f4f4f5', // zinc-100
+                border: '1px solid transparent',
+                paddingTop: '12px',
+                paddingBottom: '12px',
+            },
+            '.Input:focus': {
+                border: '1px solid #10b981',
+                backgroundColor: '#ffffff',
+                boxShadow: '0 2px 8px rgba(16, 185, 129, 0.1)',
+            },
+            '.Label': {
+                fontWeight: '500',
+                color: '#71717a', // zinc-500
+                marginBottom: '4px',
+            },
+            '.Tab': {
+                backgroundColor: '#f4f4f5',
+                border: '1px solid transparent',
+            },
+            '.Tab:hover': {
+                backgroundColor: '#e4e4e7',
+            },
+            '.Tab--selected': {
+                backgroundColor: '#ffffff',
+                borderColor: '#10b981',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+            }
+        }
+    };
+
     return (
         <div className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-gray-100 dark:from-zinc-950 dark:to-zinc-900 flex flex-col">
             {/* Minimal Transparent Header */}
@@ -80,74 +178,56 @@ export default function CheckoutPage() {
             </div>
 
             <div className="flex-1 flex flex-col items-center pt-4 pb-12 px-4">
-                <div className="w-full max-w-3xl relative">
+                <div className="w-full max-w-xl relative">
                     {/* Decorative gradient orbs */}
                     <div className="absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-green-400/30 to-emerald-600/20 rounded-full blur-3xl opacity-60 dark:opacity-30 pointer-events-none animate-pulse" />
                     <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-gradient-to-tl from-blue-400/30 to-cyan-600/20 rounded-full blur-3xl opacity-60 dark:opacity-30 pointer-events-none animate-pulse" style={{ animationDelay: '1s' }} />
 
                     {/* Main Card */}
-                    <div id="checkout" className="relative z-10 w-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-black/5 dark:shadow-black/20 border border-black/5 dark:border-white/5 overflow-hidden">
+                    <div id="checkout" className="relative z-10 w-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-black/5 dark:shadow-black/20 border border-black/5 dark:border-white/5 overflow-hidden p-8">
                         
                         {errorMessage ? (
-                            <div className="p-12 text-center flex flex-col items-center justify-center min-h-[500px]">
+                            <div className="p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
                                 <div className="h-20 w-20 bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 text-red-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
                                     <ShieldCheck className="h-10 w-10" />
                                 </div>
-                                <h3 className="text-2xl font-bold mb-3">Error de Inicialización</h3>
-                                <p className="text-muted-foreground mb-8 max-w-md">{errorMessage}</p>
+                                <h3 className="text-xl font-bold mb-3">Error de Inicialización</h3>
+                                <p className="text-muted-foreground mb-8 max-w-sm">{errorMessage}</p>
                                 <Button size="lg" onClick={() => window.location.reload()}>Reintentar</Button>
                             </div>
                         ) : clientSecret ? (
                             <div className="flex flex-col">
                                 {/* Trust Banner for Trial */}
                                 {planType === 'PROFESSIONAL_BASIC' && (
-                                    <div className="mx-8 mt-8 p-5 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/10 border border-green-200/60 dark:border-green-800/40 rounded-2xl flex items-start gap-4 shadow-sm">
-                                        <div className="h-10 w-10 bg-green-500 rounded-xl flex items-center justify-center shrink-0 shadow-md">
-                                            <ShieldCheck className="h-6 w-6 text-white" />
+                                    <div className="mb-8 p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/10 border border-green-200/60 dark:border-green-800/40 rounded-2xl flex items-start gap-3 shadow-sm">
+                                        <div className="h-8 w-8 bg-green-500 rounded-lg flex items-center justify-center shrink-0 shadow-md">
+                                            <ShieldCheck className="h-5 w-5 text-white" />
                                         </div>
                                         <div className="text-sm flex-1">
-                                            <p className="font-semibold text-foreground mb-1.5 text-base">🎉 Prueba gratis - Sin cargo inmediato</p>
-                                            <p className="text-muted-foreground leading-relaxed">Solo necesitamos validar tu método de pago. <strong className="text-foreground">No se realizará ningún cargo hoy</strong>. Cancela cuando quieras antes de que termine tu periodo de prueba.</p>
+                                            <p className="font-semibold text-foreground mb-1">Prueba gratis - Sin cargo inmediato</p>
+                                            <p className="text-muted-foreground text-xs leading-relaxed">Solo validamos tu tarjeta. <strong className="text-foreground">No cobramos hoy</strong>.</p>
                                         </div>
                                     </div>
                                 )}
                                 
-                                {/* Stripe Checkout Container */}
-                                <div className="px-8 pt-6 pb-8">
-                                    <EmbeddedCheckoutProvider
-                                        stripe={stripePromise}
-                                        options={{ clientSecret }}
-                                    >
-                                        <div className="w-full">
-                                            <EmbeddedCheckout />
-                                        </div>
-                                    </EmbeddedCheckoutProvider>
-                                </div>
+                                <Elements stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
+                                    <CheckoutForm planType={planType} />
+                                </Elements>
 
                                 {/* Footer Note */}
-                                <div className="px-8 pb-6 pt-2">
-                                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground/70 bg-muted/30 rounded-xl py-3 px-4">
-                                        <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
-                                        <span>Procesamiento seguro mediante <strong className="text-foreground">Stripe</strong></span>
-                                    </div>
+                                <div className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground/50">
+                                    <ShieldCheck className="h-3 w-3" />
+                                    <span>Encriptación SSL de 256-bits</span>
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center min-h-[600px] text-muted-foreground p-12">
-                                <div className="relative mb-8">
-                                    <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl animate-pulse" />
-                                    <Loader2 className="h-16 w-16 animate-spin text-primary relative z-10" />
-                                </div>
-                                <p className="text-base font-medium tracking-wide">Preparando tu compra segura...</p>
-                                <p className="text-sm text-muted-foreground/60 mt-2">Un momento por favor</p>
+                            <div className="flex flex-col items-center justify-center min-h-[400px] text-muted-foreground">
+                                <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+                                <p className="text-sm font-medium">Cargando pasarela segura...</p>
                             </div>
                         )}
                     </div>
                 </div>
-                
-                <p className="mt-8 text-xs text-muted-foreground/50 text-center max-w-md leading-relaxed">
-                    Al completar el pago, aceptas nuestros <span className="underline">términos y condiciones</span>. La renovación es automática y puedes cancelar cuando desees.
-                </p>
             </div>
         </div>
     )

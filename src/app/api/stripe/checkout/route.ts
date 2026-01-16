@@ -40,35 +40,36 @@ export async function POST(req: Request) {
         stripeCustomerId = customer.id;
     }
 
-    // 3. Create Checkout Session
-    const checkoutSession = await stripe.checkout.sessions.create({
-      customer: stripeCustomerId,
-      mode: "subscription",
-      ui_mode: "embedded", // Enable Embedded Checkout
-      allow_promotion_codes: true,
-      payment_method_types: ["card"],
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
-      metadata: {
-        userId: userIdStr,
-        planType: planType, 
-      },
-      subscription_data: {
+    // 3. Create Subscription (instead of Checkout Session)
+    // This allows us to use Custom Payment Flow (Elements)
+    const subscription = await stripe.subscriptions.create({
+        customer: stripeCustomerId,
+        items: [{
+            price: priceId,
+        }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: { save_default_payment_method: 'on_subscription' },
+        expand: ['latest_invoice.payment_intent'],
+        // Add metadata to the SUBSCRIPTION so webhooks can find it easily
         metadata: {
             userId: userIdStr,
             planType: planType,
         },
-        // 7-day free trial for Professional Basic (Testing Phase)
+        // 7-day free trial for Professional Basic
         trial_period_days: planType === 'PROFESSIONAL_BASIC' ? 7 : undefined,
-      },
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/return?session_id={CHECKOUT_SESSION_ID}`,
     });
 
-    return NextResponse.json({ clientSecret: checkoutSession.client_secret });
+    const latestInvoice = subscription.latest_invoice as any;
+    const clientSecret = latestInvoice?.payment_intent?.client_secret;
+
+    if (!clientSecret) {
+        throw new Error("Failed to generate client secret for subscription");
+    }
+
+    return NextResponse.json({ 
+        subscriptionId: subscription.id, 
+        clientSecret: clientSecret 
+    });
   } catch (error) {
     console.error("[STRIPE_CHECKOUT]", error);
     return new NextResponse("Internal Error", { status: 500 });

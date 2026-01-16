@@ -25,104 +25,40 @@ export async function POST(req: Request) {
   const session = event.data.object as Stripe.Checkout.Session;
 
   if (event.type === "checkout.session.completed") {
-    const subscription = await stripe.subscriptions.retrieve(
-      session.subscription as string
-    );
-
-    console.log(`[WEBHOOK] checkout.session.completed: ${session.id}`);
-    console.log(`[WEBHOOK] metadata:`, session.metadata);
-    console.log(`[WEBHOOK] subscription status: ${subscription.status}`);
-
-    if (!session?.metadata?.userId) {
-      console.error("[WEBHOOK] Error: User id is required in metadata");
-      return new NextResponse("User id is required", { status: 400 });
-    }
-
-    const planType = session.metadata.planType as any; // Cast to any to avoid runtime import issues
-    const userId = parseInt(session.metadata.userId);
-
-    console.log(`[WEBHOOK] Updating subscription for userId: ${userId}, plan: ${planType}`);
-
-    // Safe parsing for fields that might be missing or differently named
-    const subAny = subscription as any;
-    const periodEnd = subAny.current_period_end || subAny.currentPeriodEnd; // Handle snake or camel case
-    // Fallback to 30 days from now if date is missing (should not happen, but prevents crash)
-    const expiryDate = periodEnd ? new Date(periodEnd * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
-
-    try {
-        // Upsert Subscription
-        const sub = await prisma.subscription.upsert({
-          where: {
-            userId: userId,
-          },
-          update: {
-            stripeCustomerId: subAny.customer as string,
-            planType: planType,
-            status: subAny.status,
-            currentPeriodEnd: expiryDate,
-          },
-          create: {
-            userId: userId,
-            stripeCustomerId: subAny.customer as string,
-            planType: planType,
-            status: subAny.status,
-            currentPeriodEnd: expiryDate,
-          },
-        });
-        console.log(`[WEBHOOK] Subscription upserted:`, sub);
-
-        // Update User/Oficio Verification/Priority based on Plan
-        // Safe string checks
-        const planStr = String(planType);
-        // const isPremium = planStr === 'PROFESSIONAL_PREMIUM' || planStr === 'MERCADITO_PREMIUM'; // DEPRECATED: Auto-verify disabled
-        const priorityLevel = (planStr.includes('PREMIUM')) ? 2 : (planStr.includes('BASIC') ? 1 : 0);
-
-        // Update all oficios owned by user
-        // Note: verified is NOT updated here anymore, as it requires manual verification step.
-        const updateResult = await prisma.oficio.updateMany({
-            where: { ownerId: userId },
-            data: {
-                // verified: isPremium, // REMOVED
-                priority: priorityLevel
-            } as any
-        });
-        console.log(`[WEBHOOK] Oficios updated:`, updateResult);
-
-        // Update User Role to OWNER (since they have a subscription)
-        // The detailed plan type is stored in the Subscription model
-        await prisma.user.update({
-            where: { id: userId },
-            data: { role: 'OWNER' }
-        });
-        console.log(`[WEBHOOK] User role updated to: OWNER`);
-        
-    } catch (dbError) {
-        console.error("[WEBHOOK] Database Error:", dbError);
-        return new NextResponse(`Database Error: ${(dbError as Error).message}`, { status: 500 });
+    const session = event.data.object as Stripe.Checkout.Session;
+    // Check if subscription exists (it should for embedded/old flow)
+    if (session.subscription) {
+        await handleSubscriptionSuccess(session.subscription as string, session.metadata?.userId, session.metadata?.planType);
     }
   } else if (event.type === "invoice.payment_succeeded") {
-    // Retrieve subscription from invoice event
-    // invoice.payment_succeeded event data object IS the invoice
     const invoice = event.data.object as Stripe.Invoice;
-    
-    // cast to any because TS definition might be missing subscription property in some versions or strictness
     const subscriptionId = (invoice as any).subscription;
 
     if (subscriptionId) {
-        const subscription = await stripe.subscriptions.retrieve(
-           subscriptionId as string
-        );
+        // We need to fetch the subscription to get the metadata if it wasn't on the invoice
+        // But usually we put metadata on subscription creation, so we can fetch it from there.
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId as string);
+        
+        // If this is the first invoice (billing_reason: subscription_create), we might need to provision.
+        // OR generally just ensure the user is set up.
+        // The metadata should be on the subscription object.
+        const userId = subscription.metadata?.userId;
+        const planType = subscription.metadata?.planType;
 
-        // Update expiry
-        await prisma.subscription.updateMany({
-          where: {
-            stripeCustomerId: (subscription as any).customer as string,
-          },
-          data: {
-            status: (subscription as any).status,
-            currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
-          },
-        });
+        if (userId && planType) {
+            console.log(`[WEBHOOK] Handling invoice success for userId: ${userId}`);
+            await handleSubscriptionSuccess(subscriptionId as string, userId, planType);
+        } else {
+             // Routine renewal or missing metadata (legacy)
+             // Just update expiry
+             await prisma.subscription.updateMany({
+                where: { stripeCustomerId: subscription.customer as string },
+                data: {
+                    status: subscription.status,
+                    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+                },
+            });
+        }
     }
   } else if (event.type === "customer.subscription.trial_will_end") {
       // Sent 3 days before trial ends
@@ -178,4 +114,71 @@ export async function POST(req: Request) {
   }
 
   return new NextResponse(null, { status: 200 });
+}
+
+// Helper to centralize provisioning logic
+async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: string | undefined, planType: string | undefined) {
+    if (!userIdStr) {
+        console.log(`[WEBHOOK] No user ID provided for subscription ${subscriptionId}, skipping provision.`);
+        return;
+    }
+
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    console.log(`[WEBHOOK] metadata:`, { userIdStr, planType });
+    console.log(`[WEBHOOK] subscription status: ${subscription.status}`);
+
+    const userId = parseInt(userIdStr);
+
+    console.log(`[WEBHOOK] Updating subscription for userId: ${userId}, plan: ${planType}`);
+
+    // Safe parsing for fields that might be missing or differently named
+    const subAny = subscription as any;
+    const periodEnd = subAny.current_period_end || subAny.currentPeriodEnd; 
+    const expiryDate = periodEnd ? new Date(periodEnd * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
+
+    try {
+        // Upsert Subscription
+        const sub = await prisma.subscription.upsert({
+          where: {
+            userId: userId,
+          },
+          update: {
+            stripeCustomerId: subAny.customer as string,
+            planType: planType || 'PROFESSIONAL_BASIC', // Fallback
+            status: subAny.status,
+            currentPeriodEnd: expiryDate,
+          },
+          create: {
+            userId: userId,
+            stripeCustomerId: subAny.customer as string,
+            planType: planType || 'PROFESSIONAL_BASIC',
+            status: subAny.status,
+            currentPeriodEnd: expiryDate,
+          },
+        });
+        console.log(`[WEBHOOK] Subscription upserted:`, sub);
+
+        // Update User/Oficio Verification/Priority based on Plan
+        const planStr = String(planType);
+        const priorityLevel = (planStr.includes('PREMIUM')) ? 2 : (planStr.includes('BASIC') ? 1 : 0);
+
+        // Update all oficios owned by user
+        const updateResult = await prisma.oficio.updateMany({
+            where: { ownerId: userId },
+            data: {
+                priority: priorityLevel
+            } as any
+        });
+        console.log(`[WEBHOOK] Oficios updated:`, updateResult);
+
+        // Update User Role to OWNER (since they have a subscription)
+        await prisma.user.update({
+            where: { id: userId },
+            data: { role: 'OWNER' }
+        });
+        console.log(`[WEBHOOK] User role updated to: OWNER`);
+        
+    } catch (dbError) {
+        console.error("[WEBHOOK] Database Error:", dbError);
+    }
 }

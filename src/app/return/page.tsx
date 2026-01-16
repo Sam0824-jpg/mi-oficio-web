@@ -14,8 +14,17 @@ export default function ReturnPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!sessionId) {
+    const paymentIntent = searchParams.get('payment_intent');
+    const redirectStatus = searchParams.get('redirect_status');
+
+    if (!sessionId && !paymentIntent) {
         setStatus('missing_session');
+        return;
+    }
+    
+    if (paymentIntent && redirectStatus === 'succeeded') {
+        setStatus('complete');
+        fetch('/api/stripe/sync', { method: 'POST' }).catch(console.error);
         return;
     }
 
