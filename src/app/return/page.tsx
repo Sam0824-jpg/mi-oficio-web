@@ -15,14 +15,16 @@ export default function ReturnPage() {
 
   useEffect(() => {
     const paymentIntent = searchParams.get('payment_intent');
+    const setupIntent = searchParams.get('setup_intent');
     const redirectStatus = searchParams.get('redirect_status');
 
-    if (!sessionId && !paymentIntent) {
+    if (!sessionId && !paymentIntent && !setupIntent) {
         setStatus('missing_session');
         return;
     }
     
-    if (paymentIntent && redirectStatus === 'succeeded') {
+    // Check for payment_intent OR setup_intent success
+    if ((paymentIntent || setupIntent) && redirectStatus === 'succeeded') {
         setStatus('complete');
         fetch('/api/stripe/sync', { method: 'POST' }).catch(console.error);
         return;

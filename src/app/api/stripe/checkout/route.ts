@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         }],
         payment_behavior: 'default_incomplete',
         payment_settings: { save_default_payment_method: 'on_subscription' },
-        expand: ['latest_invoice.payment_intent'],
+        expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
         // Add metadata to the SUBSCRIPTION so webhooks can find it easily
         metadata: {
             userId: userIdStr,
@@ -59,16 +59,28 @@ export async function POST(req: Request) {
         trial_period_days: planType === 'PROFESSIONAL_BASIC' ? 7 : undefined,
     });
 
-    const latestInvoice = subscription.latest_invoice as any;
-    const clientSecret = latestInvoice?.payment_intent?.client_secret;
+    let clientSecret = '';
+    let flowType = 'payment';
 
-    if (!clientSecret) {
-        throw new Error("Failed to generate client secret for subscription");
+    const pendingSetupIntent = subscription.pending_setup_intent as any;
+    const latestInvoice = subscription.latest_invoice as any;
+
+    if (pendingSetupIntent && pendingSetupIntent.client_secret) {
+        // Case: Trial, we need to setup the card
+        clientSecret = pendingSetupIntent.client_secret;
+        flowType = 'setup';
+    } else if (latestInvoice?.payment_intent?.client_secret) {
+        // Case: Immediate Payment
+        clientSecret = latestInvoice.payment_intent.client_secret;
+        flowType = 'payment';
+    } else {
+        throw new Error("Failed to generate client secret for subscription (No PaymentIntent or SetupIntent)");
     }
 
     return NextResponse.json({ 
         subscriptionId: subscription.id, 
-        clientSecret: clientSecret 
+        clientSecret: clientSecret,
+        flowType: flowType
     });
   } catch (error) {
     console.error("[STRIPE_CHECKOUT]", error);

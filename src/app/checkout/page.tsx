@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 // recreating the Stripe object on every render.
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
-function CheckoutForm({ planType }: { planType: string | null }) {
+function CheckoutForm({ planType, flowType }: { planType: string | null, flowType: 'payment' | 'setup' }) {
     const stripe = useStripe();
     const elements = useElements();
     const [message, setMessage] = useState<string | null>(null);
@@ -31,17 +31,32 @@ function CheckoutForm({ planType }: { planType: string | null }) {
 
         setIsLoading(true);
 
-        const { error } = await stripe.confirmPayment({
-            elements,
-            confirmParams: {
-                return_url: `${window.location.origin}/return`,
-            },
-        });
-
-        if (error.type === "card_error" || error.type === "validation_error") {
-            setMessage(error.message || "Ocurrió un error.");
+        let error;
+        
+        if (flowType === 'setup') {
+             const result = await stripe.confirmSetup({
+                elements,
+                confirmParams: {
+                    return_url: `${window.location.origin}/return`,
+                },
+            });
+            error = result.error;
         } else {
-            setMessage("Ocurrió un error inesperado.");
+            const result = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                    return_url: `${window.location.origin}/return`,
+                },
+            });
+            error = result.error;
+        }
+
+        if (error) {
+            if (error.type === "card_error" || error.type === "validation_error") {
+                setMessage(error.message || "Ocurrió un error.");
+            } else {
+                setMessage("Ocurrió un error inesperado.");
+            }
         }
 
         setIsLoading(false);
@@ -66,7 +81,7 @@ function CheckoutForm({ planType }: { planType: string | null }) {
                         Procesando...
                     </>
                 ) : (
-                    "Suscribirse"
+                    planType === 'PROFESSIONAL_BASIC' ? "Iniciar Prueba Gratis" : "Suscribirse"
                 )}
             </Button>
         </form>
@@ -80,6 +95,7 @@ export default function CheckoutPage() {
     const planType = searchParams.get('planType');
     
     const [clientSecret, setClientSecret] = useState('');
+    const [flowType, setFlowType] = useState<'payment' | 'setup'>('payment');
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
@@ -98,6 +114,7 @@ export default function CheckoutPage() {
         .then((data) => {
             if (data.clientSecret) {
                 setClientSecret(data.clientSecret);
+                if (data.flowType) setFlowType(data.flowType);
             } else {
                 setErrorMessage("No se pudo iniciar la sesión de pago.");
             }
@@ -211,7 +228,7 @@ export default function CheckoutPage() {
                                 )}
                                 
                                 <Elements stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
-                                    <CheckoutForm planType={planType} />
+                                    <CheckoutForm planType={planType} flowType={flowType} />
                                 </Elements>
 
                                 {/* Footer Note */}
