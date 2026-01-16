@@ -92,7 +92,7 @@ export default function SubscriptionPage() {
         const syncAndFetch = async () => {
              // 1. Kick off sync
              try {
-                const res = await fetch('/api/stripe/sync');
+                const res = await fetch('/api/stripe/sync', { method: 'POST' }); // FIX: POST method required
                 const text = await res.text(); // Read raw text first
                 
                 if (!res.ok) {
