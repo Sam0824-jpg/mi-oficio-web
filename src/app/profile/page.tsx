@@ -108,10 +108,11 @@ export default function ProfilePage() {
   const oficio = oficios.find(o => o.id === selectedOficioId) || null;
   
   const activePlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+  const effectivePlan = optimisticPlan || activePlan;
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
-  const isMercaditoUser = activePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')));
+  const isMercaditoUser = effectivePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')));
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -387,9 +388,10 @@ export default function ProfilePage() {
       {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
-      {user?.role === 'OWNER' && !isMercaditoUser && (
+      {/* 'Agregar Perfil' Button - Restored Location */}
+      {(user?.role === 'OWNER' || !!optimisticPlan) && !isMercaditoUser && (
         <div className="flex justify-start items-center gap-4">
-            {oficios.length < (user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1) ? (
+            {oficios.length < (getSubscriptionFeatures(effectivePlan).maxProfiles) ? (
                 <>
                     <Button 
                         variant="outline" 
@@ -525,13 +527,14 @@ export default function ProfilePage() {
       )}
 
       {/* INCOMPLETE PROFILE CARD */}
+      {/* INCOMPLETE PROFILE CARD */}
       {/* Show if:
-          1. Role is OWNER (Explicit Professional)
+          1. Role is OWNER (Explicit Professional) OR Optimistic Plan is present
           2. OR is Mercadito User (Any Mercadito plan)
           3. OR has a PAID Professional plan (Basic/Premium) even if role update lagged
           AND has no profiles yet
       */}
-      {((user?.role === 'OWNER' || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0) && (
+      {((user?.role === 'OWNER' || !!optimisticPlan || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0) && (
         <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
           <CardContent className="p-6 flex flex-col items-center text-center gap-4">
             <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
