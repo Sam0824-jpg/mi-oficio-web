@@ -14,6 +14,7 @@ interface UserProfile {
         id: number;
         planType: string;
         status: 'active' | 'inactive' | 'cancelled' | 'trialing';
+        currentPeriodEnd?: string; // Prisma returns ISO string
     }[];
 }
 
@@ -27,6 +28,11 @@ export default function SubscriptionPage() {
     const [user, setUser] = useState<UserProfile | null>(null);
     const [isMercaditoUser, setIsMercaditoUser] = useState(false);
     const [error, setError] = useState("");
+
+    // Cancellation State
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [showCancelDialog, setShowCancelDialog] = useState(false);
+    const [cancelSuccess, setCancelSuccess] = useState(false);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -148,6 +154,30 @@ export default function SubscriptionPage() {
         }
     };
 
+    const handleCancelSubscription = async () => {
+        setIsCancelling(true);
+        try {
+            const res = await fetch("/api/stripe/cancel", { method: "POST" });
+            if (!res.ok) throw new Error("Error al cancelar");
+            
+            setCancelSuccess(true);
+            // Reload after 2 seconds or let user close dialog
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+
+        } catch (err) {
+            console.error(err);
+            alert("No se pudo cancelar la suscripción. Intenta nuevamente.");
+            setIsCancelling(false);
+            setShowCancelDialog(false);
+        }
+    };
+
+    const getActiveSubscription = () => {
+         return user?.subscriptions?.find(s => s.status === 'active' || s.status === 'trialing');
+    };
+
     const getRelevantPlan = () => {
         if (!user) return undefined;
         const targetType = isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL';
@@ -189,6 +219,72 @@ export default function SubscriptionPage() {
                     <p className="text-muted-foreground text-sm">Gestiona tu plan y accede a mejores características</p>
                 </div>
             </div>
+
+            </div>
+
+            {/* ACTIVE PLAN DETAILS CARD */}
+            {user && getActiveSubscription() && (
+                <div className="bg-card rounded-3xl border shadow-sm p-6 mb-8">
+                    <h2 className="text-xl font-semibold mb-4">Tu Plan Actual</h2>
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <div className="text-lg font-medium text-primary">
+                                {getActiveSubscription()?.planType.replace(/_/g, " ")}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                                Estado: <span className="capitalize">{getActiveSubscription()?.status}</span>
+                            </div>
+                            {getActiveSubscription()?.currentPeriodEnd && (
+                                <div className="text-sm text-muted-foreground mt-1">
+                                    Vence el: {new Date(getActiveSubscription()!.currentPeriodEnd!).toLocaleDateString()}
+                                </div>
+                            )}
+                        </div>
+                        
+                        <Button 
+                            variant="destructive" 
+                            variant="outline"
+                            className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" 
+                            onClick={() => setShowCancelDialog(true)}
+                        >
+                            Cancelar Suscripción
+                        </Button>
+                    </div>
+                </div>
+            )}
+            
+            {/* CANCEL DIALOG */}
+             {showCancelDialog && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl">
+                        {!cancelSuccess ? (
+                            <>
+                                <h3 className="text-lg font-bold text-red-600 mb-2">¿Estás seguro?</h3>
+                                <p className="text-muted-foreground mb-4">
+                                    Si cancelas ahora, mantendrás tus beneficios hasta el final del periodo actual. Después de eso, tu cuenta pasará al plan gratuito y perderás características exclusivas.
+                                </p>
+                                <div className="flex justify-end gap-3">
+                                    <Button variant="ghost" onClick={() => setShowCancelDialog(false)} disabled={isCancelling}>
+                                        Volver
+                                    </Button>
+                                    <Button variant="destructive" onClick={handleCancelSubscription} disabled={isCancelling}>
+                                        {isCancelling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                        Sí, Cancelar
+                                    </Button>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="text-center py-4">
+                                <div className="mx-auto w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
+                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <h3 className="text-lg font-medium">Suscripción Cancelada</h3>
+                                <p className="text-muted-foreground mt-2">Tu baja ha sido programada. La página se recargará...</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 <SubscriptionPlans 
