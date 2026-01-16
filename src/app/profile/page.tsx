@@ -344,8 +344,7 @@ export default function ProfilePage() {
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                 isMercaditoUser 
                     ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-                    : user?.role === 'OWNER'
-                : user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')
+                    : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM'))
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
                         : 'bg-secondary text-secondary-foreground'
             }`}>
