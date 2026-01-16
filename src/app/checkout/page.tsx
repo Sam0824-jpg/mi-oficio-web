@@ -246,8 +246,14 @@ export default function CheckoutPage() {
                                             <ShieldCheck className="h-5 w-5 text-white" />
                                         </div>
                                         <div className="text-sm flex-1">
-                                            <p className="font-semibold text-foreground mb-1">Prueba gratis - Sin cargo inmediato</p>
-                                            <p className="text-muted-foreground text-xs leading-relaxed">Solo validamos tu tarjeta. <strong className="text-foreground">No cobramos hoy</strong>.</p>
+                                            <p className="font-semibold text-foreground mb-1">Prueba gratis por 7 días - Sin cargo inmediato</p>
+                                            <p className="text-muted-foreground text-xs leading-relaxed">
+                                                Disfruta de todos los beneficios sin costo hoy. Se te cobrará automáticamente el <strong className="text-foreground">{(() => {
+                                                    const date = new Date();
+                                                    date.setDate(date.getDate() + 7);
+                                                    return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' }).format(date);
+                                                })()}</strong> si no cancelas antes. Puedes cancelar en cualquier momento.
+                                            </p>
                                         </div>
                                     </div>
                                 )}
