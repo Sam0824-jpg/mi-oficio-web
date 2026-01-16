@@ -74,7 +74,7 @@ export default function ReturnPage() {
             </div>
 
             <Button size="lg" className="w-full rounded-full font-bold shadow-lg shadow-primary/20" asChild>
-                <Link href="/profile">
+                <Link href="/profile?success=true">
                     Ir a mi Perfil
                 </Link>
             </Button>
