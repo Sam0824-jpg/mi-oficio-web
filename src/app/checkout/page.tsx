@@ -123,39 +123,7 @@ export default function CheckoutPage() {
                                             variables: {
                                                 colorPrimary: '#10b981',
                                                 borderRadius: '16px',
-                                                fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-                                                // colorBackground: '#ffffff', // Keeping default to blend with container, inputs will pop
                                             },
-                                            rules: {
-                                                '.Input': {
-                                                    backgroundColor: '#f4f4f5', // zinc-100
-                                                    border: '1px solid transparent', // softer look
-                                                    paddingTop: '12px',
-                                                    paddingBottom: '12px',
-                                                },
-                                                '.Input:focus': {
-                                                    border: '1px solid #10b981',
-                                                    backgroundColor: '#ffffff',
-                                                    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.1)',
-                                                },
-                                                '.Label': {
-                                                    fontWeight: '500',
-                                                    color: '#71717a', // zinc-500
-                                                    marginBottom: '4px',
-                                                },
-                                                '.Tab': {
-                                                    backgroundColor: '#f4f4f5',
-                                                    border: '1px solid transparent',
-                                                },
-                                                '.Tab:hover': {
-                                                    backgroundColor: '#e4e4e7',
-                                                },
-                                                '.Tab--selected': {
-                                                    backgroundColor: '#ffffff',
-                                                    borderColor: '#10b981',
-                                                    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                                                }
-                                            }
                                         }
                                     } as any}
                                     >
