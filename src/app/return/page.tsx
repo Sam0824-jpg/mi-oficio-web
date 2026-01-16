@@ -74,7 +74,7 @@ export default function ReturnPage() {
             </div>
 
             <Button size="lg" className="w-full rounded-full font-bold shadow-lg shadow-primary/20" asChild>
-                <Link href="/profile?success=true">
+                <Link href={`/profile?success=true${searchParams.get('planType') ? `&planType=${searchParams.get('planType')}` : ''}`}>
                     Ir a mi Perfil
                 </Link>
             </Button>
