@@ -116,16 +116,7 @@ export default function CheckoutPage() {
                                 <div className="px-8 pt-6 pb-8">
                                     <EmbeddedCheckoutProvider
                                         stripe={stripePromise}
-                                        options={{ 
-                                        clientSecret,
-                                        appearance: {
-                                            theme: 'flat',
-                                            variables: {
-                                                colorPrimary: '#10b981',
-                                                borderRadius: '16px',
-                                            },
-                                        }
-                                    } as any}
+                                        options={{ clientSecret }}
                                     >
                                         <div className="w-full">
                                             <EmbeddedCheckout />
