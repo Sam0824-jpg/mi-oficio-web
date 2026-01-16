@@ -142,7 +142,7 @@ export default function ProfilePage() {
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
-  const isMercaditoUser = effectivePlan && (effectivePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito'))));
+  const isMercaditoUser = !!(effectivePlan && (effectivePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')))));
 
   useEffect(() => {
       // Client-side search params
