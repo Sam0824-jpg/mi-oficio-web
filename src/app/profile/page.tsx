@@ -367,7 +367,7 @@ export default function ProfilePage() {
                {isMercaditoUser 
                 ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
                 : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') || optimisticPlan) 
-                    ? (optimisticPlan ? 'Profesional / Negocio (Activando...)' : 'Profesional / Negocio') 
+                    ? 'Profesional / Negocio' 
                     : 'Cliente / Usuario'}
             </div>
           </div>
