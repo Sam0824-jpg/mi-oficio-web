@@ -243,17 +243,21 @@ export async function sendRateProfessionalEmail(to: string, clientName: string, 
     return sendEmail({ to, subject, html });
 }
 
-export async function sendTrialEndingEmail(to: string, userName: string) {
-    const subject = `Acción Requerida: Tu periodo de prueba está por finalizar`;
+export async function sendTrialEndingEmail(to: string, userName: string, trialEndDate: Date) {
+    const formattedDate = new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(trialEndDate);
+    const subject = `Tu prueba gratis está por terminar el ${formattedDate}`;
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
-      <p>Tu periodo de prueba está a punto de concluir.</p>
-      <div class="quote" style="text-align: center; font-weight: bold; font-size: 18px;">
-        ¿Deseas continuar con el plan actual o cambiar al plan gratuito?
+      <p>Tu periodo de prueba está próximo a finalizar.</p>
+      <div class="quote" style="text-align: center; font-weight: bold; font-size: 16px;">
+        Tu prueba termina el: <br/>
+        <span style="font-size: 20px; color: #d97706;">${formattedDate}</span>
       </div>
-      <p>Si deseas mantener tu plan Premium/Básico y sus beneficios, no tienes que hacer nada. Tu suscripción se renovará automáticamente.</p>
-      <p>Si prefieres cambiar al plan gratuito, por favor gestiona tu suscripción antes de la fecha de renovación para evitar cargos.</p>
+      <p>A partir de esa fecha, iniciará tu suscripción mensual automáticamente.</p>
+      <p><strong>¿Quieres cancelar?</strong><br/>
+      Puedes hacerlo en cualquier momento antes de la fecha mencionada desde tu perfil para evitar cargos.</p>
+      <p>Si deseas continuar disfrutando de los beneficios, ¡no tienes que hacer nada!</p>
     `;
-    const html = getHtmlTemplate('Tu prueba termina pronto', body, `${APP_URL}/suscripcion`, 'Gestionar mi Suscripción');
+    const html = getHtmlTemplate('Tu prueba termina pronto', body, `${APP_URL}/profile`, 'Gestionar mi Suscripción');
     return sendEmail({ to, subject, html });
 }
