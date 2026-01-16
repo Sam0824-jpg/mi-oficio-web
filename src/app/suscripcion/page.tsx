@@ -15,6 +15,7 @@ interface UserProfile {
         planType: string;
         status: 'active' | 'inactive' | 'cancelled' | 'trialing';
         currentPeriodEnd?: string; // Prisma returns ISO string
+        createdAt?: string; // Prisma returns ISO string
     }[];
 }
 
@@ -28,11 +29,13 @@ export default function SubscriptionPage() {
     const [user, setUser] = useState<UserProfile | null>(null);
     const [isMercaditoUser, setIsMercaditoUser] = useState(false);
     const [error, setError] = useState("");
+    const [debugInfo, setDebugInfo] = useState<string | null>(null);
 
     // Cancellation State
     const [isCancelling, setIsCancelling] = useState(false);
     const [showCancelDialog, setShowCancelDialog] = useState(false);
     const [cancelSuccess, setCancelSuccess] = useState(false);
+
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -87,13 +90,21 @@ export default function SubscriptionPage() {
         };
 
         const syncAndFetch = async () => {
-             // 1. Kick off sync in background (don't await strictly for loading state, but maybe wait a bit to catch it)
-             fetch('/api/stripe/sync').catch(err => console.error("Sync error:", err));
+             // 1. Kick off sync
+             try {
+                const res = await fetch('/api/stripe/sync');
+                const json = await res.json();
+                console.log("Sync result:", json);
+                setDebugInfo(JSON.stringify(json, null, 2)); // Show in UI
+             } catch (e) {
+                console.error(e);
+                setDebugInfo("Sync Failed: " + String(e));
+             }
 
-             // 2. Fetch Profile immediately (shows cached/current DB state)
+             // 2. Fetch Profile immediately
             await fetchProfile();
             
-            // 3. Optional: Re-fetch after 2 seconds to catch updates from the sync if it was slow
+            // 3. Optional: Re-fetch after 2 seconds
             setTimeout(() => {
                 fetchProfile();
             }, 2000);
@@ -188,7 +199,21 @@ export default function SubscriptionPage() {
     };
 
     const getActiveSubscription = () => {
-         return user?.subscriptions?.find(s => s.status === 'active' || s.status === 'trialing');
+        if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
+        
+        // Prioritize active/trialing
+        const active = user.subscriptions.find(s => s.status === 'active' || s.status === 'trialing');
+        if (active) return active;
+
+        // Fallback to most recent (even if canceled/incomplete) for display context
+        const sorted = [...user.subscriptions].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        // Return first one, or null if none useful
+        const fallbackPlan = sorted[0];
+        
+        // Don't show "Free" subscription record if we want to show "No Active Plan" state, 
+        // unless you want to explicitly show "Your plan is Free". 
+        // Given the UI design: "Tu Plan Actual", showing "Profesional Gratuito" is fine.
+        return fallbackPlan;
     };
 
     const getRelevantPlan = () => {
@@ -250,6 +275,14 @@ export default function SubscriptionPage() {
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
+            {/* DEBUG INFO */}
+            {debugInfo && (
+                <div className="mb-4 p-4 bg-gray-100 rounded text-xs font-mono overflow-auto max-h-40 border border-gray-300">
+                    <strong>Debug Sync:</strong>
+                    <pre>{debugInfo}</pre>
+                </div>
+            )}
+
             <div className="mb-8 flex items-center gap-4">
                 <Button variant="ghost" size="icon" onClick={() => router.back()}>
                     <ArrowLeft className="h-5 w-5" />
