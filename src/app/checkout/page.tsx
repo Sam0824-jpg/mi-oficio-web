@@ -22,6 +22,8 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
     const stripe = useStripe();
     const elements = useElements();
     const [termsAccepted, setTermsAccepted] = useState(false);
+    const [message, setMessage] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
