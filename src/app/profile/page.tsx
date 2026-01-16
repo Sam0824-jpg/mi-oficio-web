@@ -163,49 +163,23 @@ export default function ProfilePage() {
       try {
         const params = new URLSearchParams(window.location.search);
         const isSuccess = params.get('success') === 'true';
-        let retries = isSuccess ? 5 : 1; 
-        
-        // If we just came back from a successful payment, try to sync first
+        // If we just came back from a successful payment, trigger sync in background (fire and forget)
         if (isSuccess) {
-            try {
-                // Call sync endpoint immediately to force DB update from Stripe
-                await fetch('/api/stripe/sync', { method: 'POST' });
-            } catch (e) {
-                console.error("Sync failed, falling back to polling", e);
-            }
+            fetch('/api/stripe/sync', { method: 'POST' }).catch(e => console.error("Background sync failed", e));
         }
 
-        while (retries > 0) {
-            // Fetch latest user data
-            const res = await fetch('/api/users/me', { cache: 'no-store' });
-            if (res.ok) {
-                const data = await res.json();
-                
-                setUser(data.user);
-                if (data.oficios && data.oficios.length > 0) {
-                    setOficios(data.oficios);
-                    setSelectedOficioId(data.oficios[0].id);
-                }
-                
-                // If success and plan is still free, wait and retry
-                if (isSuccess && data.user) {
-                     const plan = getUserActivePlan(data.user);
-                     if (plan === 'PROFESSIONAL_FREE' || plan === 'MERCADITO_FREE') {
-                          if (retries > 1) {
-                              // Re-trigger sync on subsequent retries just in case
-                              try {
-                                 await fetch('/api/stripe/sync', { method: 'POST' });
-                              } catch (e) { console.error("Sync retry failed", e); }
-                              await new Promise(r => setTimeout(r, 2000));
-                          }
-                     } else {
-                          retries = 0; // Plan updated!
-                     }
-                }
-            } else {
-                 if (res.status === 401) router.push('/login');
+        // Fetch latest user data immediately (don't wait for sync)
+        const res = await fetch('/api/users/me', { cache: 'no-store' });
+        if (res.ok) {
+            const data = await res.json();
+            
+            setUser(data.user);
+            if (data.oficios && data.oficios.length > 0) {
+                setOficios(data.oficios);
+                setSelectedOficioId(data.oficios[0].id);
             }
-            retries--;
+        } else {
+                if (res.status === 401) router.push('/login');
         }
       } catch (err) {
         console.error(err);
