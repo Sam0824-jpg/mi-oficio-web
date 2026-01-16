@@ -110,7 +110,13 @@ export default function CheckoutPage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ priceId, planType }),
         })
-        .then((res) => res.json())
+        .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Error del servidor");
+            }
+            return data;
+        })
         .then((data) => {
             if (data.clientSecret) {
                 setClientSecret(data.clientSecret);
@@ -121,7 +127,7 @@ export default function CheckoutPage() {
         })
         .catch((err) => {
             console.error(err);
-            setErrorMessage("Error de conexión con el servidor.");
+            setErrorMessage(err.message || "Error de conexión con el servidor.");
         });
     }, [priceId, planType]);
 

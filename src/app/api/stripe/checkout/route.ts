@@ -74,7 +74,24 @@ export async function POST(req: Request) {
         clientSecret = latestInvoice.payment_intent.client_secret;
         flowType = 'payment';
     } else {
-        throw new Error("Failed to generate client secret for subscription (No PaymentIntent or SetupIntent)");
+        // Fallback: If for some reason subscription didn't generate intent (e.g. Free plan weirdness or API race)
+        // We create a SetupIntent manually to ensure we collect the card.
+        // This is safe because confirmSetup will attach payment method to customer.
+        const setupIntent = await stripe.setupIntents.create({
+            customer: stripeCustomerId,
+            payment_method_types: ['card'],
+            metadata: {
+                subscriptionId: subscription.id, // Link for reference
+                userId: userIdStr
+            }
+        });
+        
+        if (setupIntent.client_secret) {
+            clientSecret = setupIntent.client_secret;
+            flowType = 'setup';
+        } else {
+             throw new Error("Critical: Failed to generate any client secret (Payment, Setup, or Fallback).");
+        }
     }
 
     return NextResponse.json({ 
@@ -82,8 +99,8 @@ export async function POST(req: Request) {
         clientSecret: clientSecret,
         flowType: flowType
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("[STRIPE_CHECKOUT]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
   }
 }
