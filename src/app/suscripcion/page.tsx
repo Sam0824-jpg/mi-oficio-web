@@ -220,7 +220,7 @@ export default function SubscriptionPage() {
                 </div>
             </div>
 
-            </div>
+
 
             {/* ACTIVE PLAN DETAILS CARD */}
             {user && getActiveSubscription() && (
