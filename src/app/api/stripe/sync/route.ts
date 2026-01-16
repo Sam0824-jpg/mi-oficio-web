@@ -103,6 +103,12 @@ export async function POST(req: Request) {
         } as any
     });
 
+    // Update User Role to OWNER (consistent with webhook)
+    await prisma.user.update({
+        where: { id: userId },
+        data: { role: 'OWNER' }
+    });
+
     return NextResponse.json({ success: true, plan: planType });
 
   } catch (error) {
