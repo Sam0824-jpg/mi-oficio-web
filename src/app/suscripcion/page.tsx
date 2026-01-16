@@ -93,9 +93,19 @@ export default function SubscriptionPage() {
              // 1. Kick off sync
              try {
                 const res = await fetch('/api/stripe/sync');
-                const json = await res.json();
-                console.log("Sync result:", json);
-                setDebugInfo(JSON.stringify(json, null, 2)); // Show in UI
+                const text = await res.text(); // Read raw text first
+                
+                if (!res.ok) {
+                    throw new Error(`Server Error (${res.status}): ${text}`);
+                }
+
+                try {
+                    const json = JSON.parse(text);
+                    console.log("Sync result:", json);
+                    setDebugInfo(JSON.stringify(json, null, 2));
+                } catch (parseErr) {
+                    setDebugInfo(`Invalid JSON: ${text.substring(0, 100)}...`);
+                }
              } catch (e) {
                 console.error(e);
                 setDebugInfo("Sync Failed: " + String(e));
