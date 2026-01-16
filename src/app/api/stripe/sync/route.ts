@@ -37,16 +37,17 @@ export async function POST(req: Request) {
     // 2. List Active Subscriptions
     const subscriptions = await stripe.subscriptions.list({
         customer: stripeCustomerId,
-        status: 'active',
-        limit: 1,
+        status: 'all', // Fetch all to include 'trialing'
+        limit: 10,
         expand: ['data.items.data.price']
     });
 
-    if (subscriptions.data.length === 0) {
-        return NextResponse.json({ message: "No active subscription found in Stripe" });
+    const activeSub = subscriptions.data.find(sub => sub.status === 'active' || sub.status === 'trialing');
+
+    if (!activeSub) {
+        return NextResponse.json({ message: "No active or trialing subscription found in Stripe" });
     }
 
-    const activeSub = subscriptions.data[0];
     const priceId = activeSub.items.data[0].price.id;
 
     // 3. Map Price ID to Plan Type
