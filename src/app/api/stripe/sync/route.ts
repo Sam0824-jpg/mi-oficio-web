@@ -140,6 +140,6 @@ export async function POST(req: Request) {
 
   } catch (error) {
     console.error("[STRIPE_SYNC] CRITICAL ERROR:", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return new NextResponse(JSON.stringify({ error: (error as Error).message, stack: (error as Error).stack }), { status: 500 });
   }
 }
