@@ -107,12 +107,9 @@ export default function ProfilePage() {
   
   const oficio = oficios.find(o => o.id === selectedOficioId) || null;
   
-  const activePlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
-  const effectivePlan = optimisticPlan || activePlan;
-  
-  // Check for ANY Mercadito subscription (even incomplete) to show correct label
-  const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
-  const isMercaditoUser = effectivePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito')));
+  // State defined first
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -140,6 +137,14 @@ export default function ProfilePage() {
 
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
   const [optimisticPlan, setOptimisticPlan] = useState<string | null>(null);
+
+  // Derived variables moved after state declarations
+  const activePlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+  const effectivePlan = optimisticPlan || activePlan;
+  
+  // Check for ANY Mercadito subscription (even incomplete) to show correct label
+  const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
+  const isMercaditoUser = effectivePlan && (effectivePlan.includes('MERCADITO') || hasMercaditoSub || (oficios.length > 0 && oficios.every(o => o.categories.some(c => c.slug === 'mi-mercadito'))));
 
   useEffect(() => {
       // Client-side search params
