@@ -230,11 +230,10 @@ export async function DELETE(req: Request) {
         where: { userId: user.id, status: { in: ['active', 'trialing'] } }
     });
     
+    // Perform Stripe operations OUTSIDE the transaction because they are external side effects
     for (const sub of activeSubscriptions) {
         if (sub.stripeCustomerId) {
              try {
-                 // We need the subscription ID, but we only stored customer ID.
-                 // So we list subs for customer and cancel them.
                  const stripesubs = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all' });
                  for (const ss of stripesubs.data) {
                      if (ss.status === 'active' || ss.status === 'trialing') {
@@ -243,104 +242,114 @@ export async function DELETE(req: Request) {
                  }
              } catch (e) {
                  console.error("Failed to cancel stripe subscription for user", user.id, e);
-                 // Continue deletion anyway, but log it.
              }
         }
     }
 
-    // Manual Cascade Delete
-    // 1. Delete Messages sent by user
-    await prisma.message.deleteMany({ where: { senderId: user.id } });
+    // 1. Database Cascade Delete (Atomic Transaction)
+    await prisma.$transaction(async (tx) => {
+        // 1. Delete Messages sent by user
+        await tx.message.deleteMany({ where: { senderId: user.id } });
 
-    // 2. Delete Conversations (User involved)
-    const conversations = await prisma.conversation.findMany({
-        where: { OR: [{ participant1Id: user.id }, { participant2Id: user.id }] },
-        select: { id: true }
-    });
-    const conversationIds = conversations.map((c: { id: number }) => c.id);
-    await prisma.message.deleteMany({ where: { conversationId: { in: conversationIds } } });
-    await prisma.conversation.deleteMany({ where: { id: { in: conversationIds } } });
+        // 2. Delete Conversations (User involved)
+        const conversations = await tx.conversation.findMany({
+            where: { OR: [{ participant1Id: user.id }, { participant2Id: user.id }] },
+            select: { id: true }
+        });
+        const conversationIds = conversations.map((c) => c.id);
+        if (conversationIds.length > 0) {
+            await tx.message.deleteMany({ where: { conversationId: { in: conversationIds } } });
+            await tx.conversation.deleteMany({ where: { id: { in: conversationIds } } });
+        }
 
-    // 3. Delete Service Requests (Sent by user)
-    await prisma.serviceRequest.deleteMany({ where: { clientId: user.id } });
+        // 3. Delete Service Requests (Sent by user)
+        await tx.serviceRequest.deleteMany({ where: { clientId: user.id } });
 
-    // 4. Delete Reviews given
-    await prisma.review.deleteMany({ where: { authorId: user.id } });
+        // 4. Delete Reviews given
+        await tx.review.deleteMany({ where: { authorId: user.id } });
 
-    // 5. Delete Job Applications (Sent by user)
-    await prisma.jobApplication.deleteMany({ where: { applicantId: user.id } });
+        // 5. Delete Job Applications (Sent by user)
+        await tx.jobApplication.deleteMany({ where: { applicantId: user.id } });
 
-    // 6. Delete Job Alerts
-    await prisma.jobAlert.deleteMany({ where: { userId: user.id } });
+        // 6. Delete Job Alerts
+        await tx.jobAlert.deleteMany({ where: { userId: user.id } });
 
-    // 7. Delete Posts and related SavedPosts (Incoming)
-    const userPosts = await prisma.post.findMany({ where: { authorId: user.id }, select: { id: true } });
-    const userPostIds = userPosts.map(p => p.id);
-    await prisma.savedPost.deleteMany({ where: { postId: { in: userPostIds } } }); // Delete others saving my posts
-    await prisma.post.deleteMany({ where: { authorId: user.id } });
+        // 7. Delete Posts and related SavedPosts (Incoming)
+        const userPosts = await tx.post.findMany({ where: { authorId: user.id }, select: { id: true } });
+        const userPostIds = userPosts.map(p => p.id);
+        if (userPostIds.length > 0) {
+            await tx.savedPost.deleteMany({ where: { postId: { in: userPostIds } } }); 
+            await tx.post.deleteMany({ where: { authorId: user.id } });
+        }
 
-    // 8. Delete Subscriptions (DB records)
-    await prisma.subscription.deleteMany({ where: { userId: user.id } });
-    
-    // 8.5 Delete Follows 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    await prisma.follow.deleteMany({ where: { userId: user.id } });
-    
-    // 8.6 Delete Notifications
-    await prisma.notification.deleteMany({ where: { userId: user.id } });
-
-    // 8.7 Delete Saved Content (Outgoing)
-    await prisma.savedPost.deleteMany({ where: { userId: user.id } });
-    await prisma.savedCatalogItem.deleteMany({ where: { userId: user.id } });
-    await prisma.savedVacante.deleteMany({ where: { userId: user.id } });
-
-    // 8.8 Delete Scheduled Reposts
-    await prisma.scheduledRepost.deleteMany({ where: { userId: user.id } });
-
-    // 9. Delete Oficios and related data
-    for (const oficio of user.oficios) {
-        // Find Vacancies to clear incoming relations
-        const vacantes = await prisma.vacante.findMany({ where: { oficioId: oficio.id }, select: { id: true } });
-        const vacanteIds = vacantes.map(v => v.id);
+        // 8. Delete Subscriptions (DB records)
+        await tx.subscription.deleteMany({ where: { userId: user.id } });
         
-        // Delete Applications received for these vacancies
-        await prisma.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
-        
-        // Delete SavedVacantes for these vacancies
-        await prisma.savedVacante.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
-
-        // Now safe to delete Vacantes
-        await prisma.vacante.deleteMany({ where: { oficioId: oficio.id } });
-        
-        await prisma.foto.deleteMany({ where: { oficioId: oficio.id } });
-        await prisma.catalogItem.deleteMany({ where: { oficioId: oficio.id } }); // SavedCatalogItem cascades automatically
-        await prisma.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); // Requests received
-        await prisma.review.deleteMany({ where: { oficioId: oficio.id } }); // Reviews received
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // 8.5 Delete Follows 
         // @ts-ignore
-        await prisma.follow.deleteMany({ where: { oficioId: oficio.id } }); // Follows received
+        await tx.follow.deleteMany({ where: { userId: user.id } });
         
-        // Delete Oficio
-        await prisma.oficio.delete({ where: { id: oficio.id } });
-    }
+        // 8.6 Delete Notifications
+        await tx.notification.deleteMany({ where: { userId: user.id } });
 
-    // 10. Delete Account (OAuth)
-    await prisma.account.deleteMany({ where: { userId: user.id } });
+        // 8.7 Delete Saved Content (Outgoing)
+        await tx.savedPost.deleteMany({ where: { userId: user.id } });
+        await tx.savedCatalogItem.deleteMany({ where: { userId: user.id } });
+        await tx.savedVacante.deleteMany({ where: { userId: user.id } });
 
-    // 11. Finally, Delete User
-    await prisma.user.delete({
-      where: { id: user.id }
+        // 8.8 Delete Scheduled Reposts
+        await tx.scheduledRepost.deleteMany({ where: { userId: user.id } });
+
+        // 9. Delete Oficios and related data
+        for (const oficio of user.oficios) {
+            // Find Vacancies to clear incoming relations
+            const vacantes = await tx.vacante.findMany({ where: { oficioId: oficio.id }, select: { id: true } });
+            const vacanteIds = vacantes.map(v => v.id);
+            
+            if (vacanteIds.length > 0) {
+                await tx.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
+                await tx.savedVacante.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
+                await tx.vacante.deleteMany({ where: { oficioId: oficio.id } });
+            }
+            
+            await tx.foto.deleteMany({ where: { oficioId: oficio.id } });
+            // SavedCatalogItem cascades automatically if configured, otherwise manual:
+            const items = await tx.catalogItem.findMany({ where: { oficioId: oficio.id }, select: { id: true } });
+            const itemIds = items.map(i => i.id);
+            if (itemIds.length > 0) {
+                 await tx.savedCatalogItem.deleteMany({ where: { catalogItemId: { in: itemIds } } });
+                 await tx.catalogItem.deleteMany({ where: { oficioId: oficio.id } });
+            }
+
+            await tx.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); 
+            await tx.review.deleteMany({ where: { oficioId: oficio.id } }); 
+            // @ts-ignore
+            await tx.follow.deleteMany({ where: { oficioId: oficio.id } }); 
+            
+            await tx.oficio.delete({ where: { id: oficio.id } });
+        }
+
+        // 10. Delete Account (OAuth)
+        await tx.account.deleteMany({ where: { userId: user.id } });
+
+        // 11. Finally, Delete User
+        await tx.user.delete({
+            where: { id: user.id }
+        });
+    }, {
+        maxWait: 5000, // default: 2000
+        timeout: 10000 // default: 5000
     });
 
     return NextResponse.json({ message: "Cuenta eliminada exitosamente" });
 
   } catch (error) {
     console.error("Error DELETE /api/users/me:", error);
-    // return detailed error for debugging
+    // Return detailed error for debugging, but in production maybe generic
     return NextResponse.json(
       { error: `Error al eliminar cuenta: ${(error as Error).message}` },
       { status: 500 }
     );
   }
 }
+
