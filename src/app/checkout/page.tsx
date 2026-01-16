@@ -11,6 +11,8 @@ import {
 } from '@stripe/react-stripe-js';
 import { Loader2, ArrowLeft, ShieldCheck, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
 
 // Make sure to call loadStripe outside of a component’s render to avoid
 // recreating the Stripe object on every render.
@@ -19,8 +21,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 function CheckoutForm({ planType, flowType }: { planType: string | null, flowType: 'payment' | 'setup' }) {
     const stripe = useStripe();
     const elements = useElements();
-    const [message, setMessage] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -71,9 +72,25 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
             />
             {message && <div className="text-red-500 text-sm mt-4 text-center bg-red-50 p-2 rounded-lg">{message}</div>}
             
+            <div className="flex items-start space-x-2 mt-6">
+                <Checkbox 
+                    id="terms" 
+                    checked={termsAccepted} 
+                    onCheckedChange={(checked) => setTermsAccepted(checked === true)} 
+                />
+                <div className="grid gap-1.5 leading-none">
+                    <label
+                        htmlFor="terms"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-muted-foreground"
+                    >
+                        He leído y acepto los <Link href="/terms" className="underline hover:text-primary transition-colors" target="_blank">Términos y Condiciones</Link> y la <Link href="/privacy" className="underline hover:text-primary transition-colors" target="_blank">Política de Privacidad</Link>.
+                    </label>
+                </div>
+            </div>
+
             <Button 
-                disabled={isLoading || !stripe || !elements} 
-                className="w-full mt-8 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 rounded-xl h-12 font-medium text-base shadow-lg shadow-black/5 transaction-all"
+                disabled={isLoading || !stripe || !elements || !termsAccepted} 
+                className="w-full mt-6 bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 rounded-xl h-12 font-medium text-base shadow-lg shadow-black/5 transaction-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 {isLoading ? (
                     <>
