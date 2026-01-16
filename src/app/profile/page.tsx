@@ -137,11 +137,18 @@ export default function ProfilePage() {
   // Add Profile Selection Logic
   const [showProfileTypeDialog, setShowProfileTypeDialog] = useState(false);
 
+  const [isJustSubscribed, setIsJustSubscribed] = useState(false);
+  const [optimisticPlan, setOptimisticPlan] = useState<string | null>(null);
+
   useEffect(() => {
       // Client-side search params
       const params = new URLSearchParams(window.location.search);
       if (params.get('success')) {
            setLoading(true); // Keep loading state separate or re-use?
+           setIsJustSubscribed(true);
+           if (params.get('planType')) {
+               setOptimisticPlan(params.get('planType'));
+           }
            // Show success message
            // Maybe clear the param clean url?
       }
@@ -214,7 +221,16 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="container mx-auto p-8 max-w-4xl flex justify-center items-center min-h-[50vh]">
-        <div className="animate-pulse text-muted-foreground">Cargando perfil...</div>
+        <div className="animate-pulse text-muted-foreground flex flex-col items-center gap-2">
+            {isJustSubscribed ? (
+                <>
+                    <Briefcase className="h-8 w-8 text-primary animate-bounce" />
+                    <span className="text-lg font-medium text-primary">Activando membresía...</span>
+                </>
+            ) : (
+                "Cargando perfil..."
+            )}
+        </div>
       </div>
     );
   }
@@ -344,13 +360,15 @@ export default function ProfilePage() {
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                 isMercaditoUser 
                     ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-                    : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM'))
+                    : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') || optimisticPlan)
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
                         : 'bg-secondary text-secondary-foreground'
             }`}>
                {isMercaditoUser 
                 ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
-                : user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') ? 'Profesional / Negocio' : 'Cliente / Usuario'}
+                : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') || optimisticPlan) 
+                    ? (optimisticPlan ? 'Profesional / Negocio (Activando...)' : 'Profesional / Negocio') 
+                    : 'Cliente / Usuario'}
             </div>
           </div>
           <div className="space-y-1">
