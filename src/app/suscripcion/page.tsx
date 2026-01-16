@@ -86,7 +86,20 @@ export default function SubscriptionPage() {
             }
         };
 
-        fetchProfile();
+        const syncAndFetch = async () => {
+             // 1. Kick off sync in background (don't await strictly for loading state, but maybe wait a bit to catch it)
+             fetch('/api/stripe/sync').catch(err => console.error("Sync error:", err));
+
+             // 2. Fetch Profile immediately (shows cached/current DB state)
+            await fetchProfile();
+            
+            // 3. Optional: Re-fetch after 2 seconds to catch updates from the sync if it was slow
+            setTimeout(() => {
+                fetchProfile();
+            }, 2000);
+        };
+
+        syncAndFetch();
     }, [router]);
 
 
