@@ -145,14 +145,14 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
           },
           update: {
             stripeCustomerId: subAny.customer as string,
-            planType: planType || 'PROFESSIONAL_BASIC', // Fallback
+            planType: (planType || 'PROFESSIONAL_BASIC') as any, // Fallback and cast
             status: subAny.status,
             currentPeriodEnd: expiryDate,
           },
           create: {
             userId: userId,
             stripeCustomerId: subAny.customer as string,
-            planType: planType || 'PROFESSIONAL_BASIC',
+            planType: (planType || 'PROFESSIONAL_BASIC') as any,
             status: subAny.status,
             currentPeriodEnd: expiryDate,
           },
