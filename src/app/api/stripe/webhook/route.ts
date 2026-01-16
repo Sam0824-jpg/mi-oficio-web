@@ -51,11 +51,12 @@ export async function POST(req: Request) {
         } else {
              // Routine renewal or missing metadata (legacy)
              // Just update expiry
+             const subAny = subscription as any;
              await prisma.subscription.updateMany({
-                where: { stripeCustomerId: subscription.customer as string },
+                where: { stripeCustomerId: subAny.customer as string },
                 data: {
-                    status: subscription.status,
-                    currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+                    status: subAny.status,
+                    currentPeriodEnd: new Date(subAny.current_period_end * 1000),
                 },
             });
         }
