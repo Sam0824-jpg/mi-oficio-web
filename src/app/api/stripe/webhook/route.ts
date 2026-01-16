@@ -61,6 +61,15 @@ export async function POST(req: Request) {
             });
         }
     }
+  } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") {
+      const subscription = event.data.object as Stripe.Subscription;
+      const userId = subscription.metadata?.userId;
+      const planType = subscription.metadata?.planType;
+
+      if (userId && planType) {
+          console.log(`[WEBHOOK] Handling ${event.type} for userId: ${userId}`);
+          await handleSubscriptionSuccess(subscription.id, userId, planType);
+      }
   } else if (event.type === "customer.subscription.trial_will_end") {
       // Sent 3 days before trial ends
       const subscription = event.data.object as Stripe.Subscription;

@@ -73,6 +73,7 @@ export async function POST(req: Request) {
     }
 
     // 4. Update Database
+    console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: activeSub.status });
      await prisma.subscription.upsert({
       where: {
         userId: userId,
@@ -92,6 +93,8 @@ export async function POST(req: Request) {
       },
     });
 
+    console.log("[STRIPE_SYNC] Subscription upserted.");
+
     // 5. Update Oficio Perks
     // const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM'; // DEPRECATED
     const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
@@ -109,11 +112,12 @@ export async function POST(req: Request) {
         where: { id: userId },
         data: { role: 'OWNER' }
     });
+    console.log("[STRIPE_SYNC] User role/perks updated.");
 
     return NextResponse.json({ success: true, plan: planType });
 
   } catch (error) {
-    console.error("[STRIPE_SYNC]", error);
+    console.error("[STRIPE_SYNC] CRITICAL ERROR:", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }
