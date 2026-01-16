@@ -94,8 +94,13 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unknown plan configuration" }, { status: 400 });
     }
 
+    // Determine Period End safely
+    const subAny = activeSub as any;
+    const timestamp = subAny.current_period_end ?? subAny.trial_end ?? subAny.currentPeriodEnd; // Handle snake, camel, or trial
+    const periodEnd = timestamp ? new Date(timestamp * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Fallback +30d
+
     // 4. Update Database
-    console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: activeSub.status });
+    console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: activeSub.status, periodEnd });
      await prisma.subscription.upsert({
       where: {
         userId: userId,
@@ -104,14 +109,14 @@ export async function POST(req: Request) {
         stripeCustomerId: stripeCustomerId,
         planType: planType,
         status: activeSub.status,
-        currentPeriodEnd: new Date((activeSub as any).current_period_end * 1000),
+        currentPeriodEnd: periodEnd,
       },
       create: {
         userId: userId,
         stripeCustomerId: stripeCustomerId,
         planType: planType,
         status: activeSub.status,
-        currentPeriodEnd: new Date((activeSub as any).current_period_end * 1000),
+        currentPeriodEnd: periodEnd,
       },
     });
 
