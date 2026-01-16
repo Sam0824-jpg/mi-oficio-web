@@ -242,7 +242,6 @@ export default function SubscriptionPage() {
                         </div>
                         
                         <Button 
-                            variant="destructive" 
                             variant="outline"
                             className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" 
                             onClick={() => setShowCancelDialog(true)}
