@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs"; // Assuming bcryptjs is used, need to check if installed, otherwise install it. 
-// Wait, package.json didn't show bcryptjs, but user model has password. Let's check how register/login does it.
-// Checking package.json again... it's not there? Maybe I missed it or it's using something else.
-// I'll check register route first. For now, I'll assume bcryptjs and if not I'll install it.
+import bcrypt from "bcryptjs"; 
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +8,10 @@ export async function POST(req: Request) {
 
     if (!token || !password) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -26,12 +27,10 @@ export async function POST(req: Request) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: "Invalid or expired token" }, { status: 400 });
+      return NextResponse.json({ error: "El enlace de recuperación es inválido o ha expirado." }, { status: 400 });
     }
 
     // Hash new password
-    // We need to verify what hashing library is used.
-    // I will use a placeholder for now and verify in the next step.
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Update user
@@ -43,6 +42,8 @@ export async function POST(req: Request) {
         resetTokenExpiry: null
       }
     });
+
+    console.log(`[AUTH] Password reset successful for user ${user.email}`);
 
     return NextResponse.json({ message: "Password updated successfully" });
 

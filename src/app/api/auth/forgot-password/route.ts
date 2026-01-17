@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { randomBytes } from "crypto";
 import { Resend } from 'resend';
+import { getHtmlTemplate } from "@/lib/email";
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_mock_key');
 
@@ -17,8 +18,21 @@ export async function POST(req: Request) {
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user) {
-      // Return success even if user not found to prevent enumeration
+      // Return success to prevent enumeration
+      // Slow down response slightly to mimic processing time? (Optional, but good practice)
+      await new Promise(resolve => setTimeout(resolve, 500)); 
       return NextResponse.json({ message: "If an account exists, a reset email has been sent." });
+    }
+
+    // Rate Limiting: Check if a token already exists and is not about to expire immediately
+    // If expiry is > 55 minutes from now, it means it was requested < 5 minutes ago.
+    if (user.resetTokenExpiry) {
+        const resetBuffer = 55 * 60 * 1000; // 55 minutes in ms
+        const timeRemaining = user.resetTokenExpiry.getTime() - Date.now();
+        
+        if (timeRemaining > resetBuffer) {
+             return NextResponse.json({ error: "Please wait before requesting another email." }, { status: 429 });
+        }
     }
 
     // Generate token
@@ -37,17 +51,17 @@ export async function POST(req: Request) {
     // Send Email
     const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${token}`;
     
-    // Use our existing email logic or direct resend call
-    // For simplicity, using direct resend call here but ideally should use lib/email.ts if we update it to support generic emails
-    // Let's use the mock-safe logic from lib/email.ts by importing it if possible, but lib/email.ts has specific functions.
-    // We'll just implement the mock check here for now or update lib/email.ts later.
-    
-    const { getHtmlTemplate } = await import("@/lib/email");
     const body = `
-      <p>Has solicitado restablecer tu contraseña.</p>
-      <p>Haz clic en el botón de abajo para continuar. Este enlace expira en 1 hora.</p>
+      <p>Hola <strong>${user.name || 'Usuario'}</strong>,</p>
+      <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <strong>FyNe</strong>.</p>
+      <p>Para crear una nueva contraseña, haz clic en el siguiente enlace:</p>
+      <div class="quote" style="background:#f0f9ff; border-left-color:#0284c7;">
+        Este enlace es válido por <strong>1 hora</strong> y solo puede usarse una vez.
+      </div>
+      <p>Si no solicitaste este cambio, puedes ignorar este correo de forma segura.</p>
     `;
-    const html = getHtmlTemplate('Recuperación de Contraseña', body, resetLink, 'Restablecer Contraseña');
+    
+    const html = getHtmlTemplate('Restablecer Contraseña', body, resetLink, 'Crear Nueva Contraseña');
 
     if (!process.env.RESEND_API_KEY) {
         console.log(`[MOCK EMAIL] To: ${email}, Link: ${resetLink}`);
@@ -55,7 +69,7 @@ export async function POST(req: Request) {
         await resend.emails.send({
             from: process.env.EMAIL_FROM || 'FyNe <notificaciones@fyne.mx>',
             to: email,
-            subject: 'Restablecer Contraseña',
+            subject: 'Recuperación de Contraseña - FyNe',
             html
         });
     }
