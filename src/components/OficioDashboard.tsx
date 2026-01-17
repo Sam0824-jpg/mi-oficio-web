@@ -456,12 +456,22 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             </Dialog>
 
             <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
-                <DialogContent className="max-w-2xl w-full min-h-[600px] p-0 overflow-hidden bg-background">
-                    <DialogHeader className="p-4 border-b">
-                        <DialogTitle>Verificación de Identidad</DialogTitle>
-                        <DialogDescription>Completa el proceso para obtener tu insignia.</DialogDescription>
+                <DialogContent className="max-w-[480px] w-full min-h-[600px] p-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
+                    {/* Minimalist Floating Close (Radix adds one by default, but we can style if needed or rely on default) */}
+                    <DialogHeader className="hidden">
+                        <DialogTitle>Verificación</DialogTitle>
                     </DialogHeader>
-                    <div id="veriff-root" className="w-full h-full min-h-[550px]" />
+                    
+                    <div className="relative w-full h-full min-h-[600px] flex flex-col">
+                        {/* Custom Loading State */}
+                        {!veriffUrl && (
+                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-background z-10 space-y-4">
+                                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                                <p className="text-sm font-medium text-muted-foreground animate-pulse">Conectando con Veriff...</p>
+                             </div>
+                        )}
+                        <div id="veriff-root" className="w-full flex-1" />
+                    </div>
                 </DialogContent>
             </Dialog>
 
