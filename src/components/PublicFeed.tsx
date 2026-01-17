@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell } from "lucide-react";
+import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell, Bookmark } from "lucide-react";
 import { optimizeImage, shareContent } from "@/lib/utils";
 
 interface Vacante {
@@ -154,8 +154,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                     
                                     {/* Footer */}
                                     <div className="px-4 py-2 border-t flex justify-between items-center text-muted-foreground">
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-red-500">
-                                            <Heart className="h-4 w-4" /> Me interesa
+                                        <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-primary">
+                                            <Bookmark className="h-4 w-4" /> Guardar
                                         </Button>
                                         <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos?vacanteId=${vacante.id}` })}>
                                             <Share2 className="h-4 w-4" /> Compartir
