@@ -304,7 +304,7 @@ export default function PublicProfilePage() {
           </CardHeader>
           <CardContent className="space-y-8">
             
-      <Tabs defaultValue="info" className="w-full">
+      <Tabs defaultValue={searchParams.get('postId') || searchParams.get('vacanteId') ? "anuncios" : "info"} className="w-full">
         <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
           <TabsTrigger value="info" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
             Información

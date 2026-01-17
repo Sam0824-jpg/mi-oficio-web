@@ -36,8 +36,12 @@ interface Post {
 type FeedItem = Vacante | Post;
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useSearchParams } from "next/navigation";
 
 export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: number, oficioName: string, oficioLogo: string | null }) {
+  const searchParams = useSearchParams();
+  const postIdParam = searchParams.get('postId');
+  const vacanteIdParam = searchParams.get('vacanteId');
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -84,6 +88,23 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     fetchData();
   }, [oficioId]);
 
+  // Scroll to post/vacante if params exist
+  useEffect(() => {
+    const targetId = postIdParam ? `post-${postIdParam}` : (vacanteIdParam ? `vacante-${vacanteIdParam}` : null);
+
+    if (targetId && !loading) {
+        // slight delay to ensure render
+        setTimeout(() => {
+            const element = document.getElementById(targetId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                element.classList.add('ring-2', 'ring-primary'); // Highlight
+                setTimeout(() => element.classList.remove('ring-2', 'ring-primary'), 3000);
+            }
+        }, 500);
+    }
+  }, [postIdParam, vacanteIdParam, loading]);
+
   if (loading) {
       return (
           <div className="space-y-4">
@@ -99,7 +120,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
 
   return (
     <div className="space-y-6">
-       <Tabs defaultValue={vacantes.length > 0 ? "vacantes" : "posts"} className="w-full">
+       <Tabs defaultValue={postIdParam ? "posts" : (vacanteIdParam ? "vacantes" : (vacantes.length > 0 ? "vacantes" : "posts"))} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4 bg-muted/50 p-1 rounded-xl">
                 <TabsTrigger value="vacantes" className="rounded-lg">Empleos ({vacantes.length})</TabsTrigger>
                 <TabsTrigger value="posts" className="rounded-lg">Publicaciones ({posts.length})</TabsTrigger>
@@ -109,9 +130,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                 {vacantes.length > 0 ? (
                     <div className="space-y-4">
                         {vacantes.map(vacante => (
-                            <Card key={`vacante-${vacante.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
+                            <Card key={`vacante-${vacante.id}`} id={`vacante-${vacante.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
                                 <CardContent className="p-0">
-                                    {/* Header styled like a social post about a job */}
+
                                     <div className="p-4 flex gap-3">
                                         <Avatar className="h-10 w-10 border border-border">
                                             <AvatarImage src={oficioLogo ? optimizeImage(oficioLogo, 100) : undefined} />
@@ -176,8 +197,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
             <TabsContent value="posts" className="animate-in fade-in slide-in-from-bottom-2">
                 {posts.length > 0 ? (
                     <div className="space-y-4">
+
                         {posts.map(post => (
-                             <Card key={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
+                             <Card key={`post-${post.id}`} id={`post-${post.id}`} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all bg-card/50">
                                 <CardContent className="p-0">
                                      {/* Header */}
                                     <div className="p-3 px-4 flex gap-3">
@@ -219,7 +241,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                         <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-primary">
                                             <Bookmark className="h-4 w-4" /> Guardar
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: `Publicación de ${oficioName}`, text: post.content, url: window.location.href })}>
+                                        <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: `Publicación de ${oficioName}`, text: post.content, url: `${window.location.origin}${window.location.pathname}?postId=${post.id}` })}>
                                             <Share2 className="h-4 w-4" /> Compartir
                                         </Button>
                                     </div>
