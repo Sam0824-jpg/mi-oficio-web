@@ -462,7 +462,20 @@ export default function ProfilePage() {
                     setSelectedOficioId(null);
                 }
             }}>
-                {oficios.map(oficio => (
+                {oficios.map(oficio => {
+                    // Check if THIS specific profile is a Mercadito profile
+                    const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
+                    
+                    // Determine Max Products for this specific profile
+                    // Rule: Professional Premium gets 999 global, but capped at 20 for Mercadito profiles
+                    let profileMaxProducts = user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0;
+                    const userPlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+                    
+                    if (userPlan === 'PROFESSIONAL_PREMIUM' && isProfileMercadito) {
+                         profileMaxProducts = 20; // 20 Limit for Mercadito Profile under Pro Premium
+                    }
+
+                    return (
                     <AccordionItem key={oficio.id} value={oficio.id.toString()} className="border rounded-2xl overflow-hidden bg-card">
                         <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
                             <div className="flex items-center gap-3 w-full">
@@ -495,18 +508,19 @@ export default function ProfilePage() {
                                     onDelete={(id) => {
                                         setOficios(prev => prev.filter(o => o.id !== id));
                                     }}
-                                    maxProducts={user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0}
+                                    maxProducts={profileMaxProducts}
                                     canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
                                     canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
                                     canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
                                     galleryLimit={user ? getSubscriptionFeatures(getUserActivePlan(user)).galleryLimit : 0}
                                     otherVerifiedProfiles={oficios.filter(o => o.verified && o.id !== oficio.id).map(o => ({ id: o.id, titulo: o.titulo }))}
-                                    isMercadito={isMercaditoUser}
+                                    isMercadito={isProfileMercadito}
                                 />
                             </div>
                         </AccordionContent>
                     </AccordionItem>
-                ))}
+                    );
+                })}
             </Accordion>
         </div>
       )}
