@@ -487,7 +487,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                     const createVeriffFrame = veriff.createVeriffFrame || veriff.default;
                                                                     const MESSAGES = veriff.MESSAGES || { FINISHED: 'FINISHED' };
 
-                                                                    const res = await fetch("/api/veriff/session", { method: "POST" });
+                                                                    const res = await fetch("/api/veriff/session", { 
+                                                                        method: "POST",
+                                                                        headers: { "Content-Type": "application/json" },
+                                                                        body: JSON.stringify({ oficioId: oficio.id })
+                                                                    });
                                                                     const data = await res.json();
                                                                     if (res.ok && data.url) {
                                                                          createVeriffFrame({

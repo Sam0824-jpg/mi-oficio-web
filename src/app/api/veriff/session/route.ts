@@ -76,7 +76,8 @@ export async function POST(req: Request) {
         if (!veriffRes.ok) {
             const errorText = await veriffRes.text();
             console.error("Veriff Application Error:", errorText);
-            throw new Error(`Veriff Error: ${veriffRes.status}`);
+            // Return validation errors to client
+            return NextResponse.json({ error: `Veriff API Error: ${errorText}` }, { status: veriffRes.status });
         }
 
         const data = await veriffRes.json();
