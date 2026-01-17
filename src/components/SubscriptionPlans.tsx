@@ -78,8 +78,7 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                 { text: "Anuncios ilimitados", included: true },
                 { text: "Oficios ilimitados por perfil", included: true },
                 { text: "Perfiles ilimitados por cuenta", included: true },
-                { text: "Incluye suscripción Mi Mercadito Premium", included: true },
-                { text: "Catálogo de productos ilimitado", included: true },
+                { text: "Incluye suscripción Mi Mercadito Básico", included: true },
             ]
         }
     ];
