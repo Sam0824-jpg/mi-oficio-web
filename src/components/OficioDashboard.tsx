@@ -475,10 +475,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                             {!oficio.verified && (
                                                 <div className="mt-2">
                                                     <Button 
-                                                        variant="outline" 
+                                                        variant="ghost" 
                                                         size="sm"
                                                         disabled={saving}
-                                                        className="h-7 px-3 text-xs font-medium rounded-full italic transition-all shadow-sm disabled:opacity-50"
+                                                        className="h-7 px-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 hover:text-white border-0 rounded-full italic transition-all shadow-sm disabled:opacity-50"
                                                         onClick={async () => {
                                                             if (canVerifyProfile) {
                                                                 setSaving(true);
