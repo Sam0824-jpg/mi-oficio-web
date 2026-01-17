@@ -315,7 +315,10 @@ export default function ProfilePage() {
       </div>
       </div>
 
-      {/* INFORMACIÓN PERSONAL */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* LEFT COLUMN: Personal Info + Delete Account */}
+        <div className="lg:col-span-4 space-y-8">
+            {/* INFORMACIÓN PERSONAL */}
       <Card className="rounded-3xl border-muted/60 shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -362,7 +365,66 @@ export default function ProfilePage() {
 
 
 
-      {/* Profile Switcher & Add Button */}
+            {/* DELETE ACCOUNT BUTTON (Moved here for Desktop) */}
+            <div className="pt-4 border-t border-border/40 flex justify-center pb-4">
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all duration-300 w-full justify-center">
+                            <Trash2 className="h-4 w-4 mr-2" /> Eliminar mi cuenta
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle className="text-red-600 flex items-center gap-2">
+                                <Trash2 className="h-5 w-5" /> Eliminar Cuenta
+                            </DialogTitle>
+                            <DialogDescription>
+                                ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? 
+                                <br/><br/>
+                                <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
+                                <ul className="list-disc list-inside mt-2 text-xs space-y-1">
+                                    <li>Tu perfil y datos personales</li>
+                                    <li>Tus servicios y publicaciones</li>
+                                    <li>Tus mensajes y conversaciones</li>
+                                    <li>Tus reseñas y calificaciones</li>
+                                </ul>
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
+                            <DialogClose asChild>
+                                <Button variant="outline" className="rounded-full border-gray-200 hover:bg-gray-100 hover:text-gray-900">Cancelar</Button>
+                            </DialogClose>
+                            <Button 
+                                variant="destructive" 
+                                className="rounded-full font-bold bg-red-500 hover:bg-red-600 text-white shadow-sm transition-all"
+                                onClick={async () => {
+                                    try {
+                                        const res = await fetch('/api/users/me', { method: 'DELETE' });
+                                        if (res.ok) {
+                                            localStorage.removeItem('token');
+                                            localStorage.removeItem('role');
+                                            localStorage.removeItem('userId');
+                                            await signOut({ callbackUrl: '/' });
+                                        } else {
+                                            alert("Error al eliminar la cuenta.");
+                                        }
+                                    } catch (e) {
+                                        console.error(e);
+                                        alert("Error de conexión.");
+                                    }
+                                }}
+                            >
+                                Sí, eliminar mi cuenta
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div>
+        </div>
+
+        {/* RIGHT COLUMN: Business Info */}
+        <div className="lg:col-span-8 space-y-8">
+             {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
@@ -541,65 +603,11 @@ export default function ProfilePage() {
       {/* SECCIÓN DE USUARIO (CLIENTE) */}
 
 
-      {/* DELETE ACCOUNT BUTTON */}
-      <div className="mt-12 pt-8 border-t border-border/40 flex justify-center pb-8">
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button 
-                    variant="outline" 
-                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all duration-300"
-                >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Eliminar mi cuenta
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle className="text-red-600 flex items-center gap-2">
-                        <Trash2 className="h-5 w-5" /> Eliminar Cuenta
-                    </DialogTitle>
-                    <DialogDescription>
-                        ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? 
-                        <br/><br/>
-                        <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
-                        <ul className="list-disc list-inside mt-2 text-xs space-y-1">
-                            <li>Tu perfil y datos personales</li>
-                            <li>Tus servicios y publicaciones</li>
-                            <li>Tus mensajes y conversaciones</li>
-                            <li>Tus reseñas y calificaciones</li>
-                        </ul>
-                    </DialogDescription>
-                </DialogHeader>
-                <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
-                    <DialogClose asChild>
-                        <Button variant="outline" className="rounded-full border-gray-200 hover:bg-gray-100 hover:text-gray-900">Cancelar</Button>
-                    </DialogClose>
-                    <Button 
-                        variant="destructive" 
-                        className="rounded-full font-bold bg-red-500 hover:bg-red-600 text-white shadow-sm transition-all"
-                        onClick={async () => {
-                            try {
-                                const res = await fetch('/api/users/me', { method: 'DELETE' });
-                                if (res.ok) {
-                                    localStorage.removeItem('token');
-                                    localStorage.removeItem('role');
-                                    localStorage.removeItem('userId');
-                                    await signOut({ callbackUrl: '/' });
-                                } else {
-                                    alert("Error al eliminar la cuenta.");
-                                }
-                            } catch (e) {
-                                console.error(e);
-                                alert("Error de conexión.");
-                            }
-                        }}
-                    >
-                        Sí, eliminar mi cuenta
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+
+        </div>
       </div>
+      {/* GRID END */}
+
       {/* DIALOGS FOR CAROUSEL ACTIONS */}
       
       {/* 1. EMPLOYER JOB POSTS DIALOG */}
