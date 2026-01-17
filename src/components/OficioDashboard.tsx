@@ -320,51 +320,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
     // ... (existing handlers)
 
-    const handleStartVeriff = async () => {
-        setSaving(true);
-        try {
-            // Dynamic import to ensure client-side execution
-            // Dynamic import to ensure client-side execution
-            const veriff: any = await import('@veriff/js-sdk');
-            const createVeriffFrame = veriff.createVeriffFrame || veriff.default;
-            const MESSAGES = veriff.MESSAGES || { FINISHED: 'FINISHED' };
 
-            const res = await fetch("/api/veriff/session", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ oficioId: oficio.id }) 
-            });
-            const data = await res.json();
-            
-            if (res.ok && data.url) {
-                createVeriffFrame({
-                    url: data.url,
-                    lang: 'es',
-                    onEvent: (msg: any) => {
-                        if (msg === MESSAGES.FINISHED) {
-                             // Verification finished, maybe trigger a reload or check status
-                             alert("Verificación enviada. Tu perfil se actualizará en breve.");
-                             window.location.reload();
-                        }
-                    }
-                });
-                setSaving(false);
-            } else {
-                alert(data.error || "Error al iniciar verificación con Veriff.");
-                setSaving(false);
-            }
-        } catch (error) {
-            console.error(error);
-            alert("Error de conexión");
-            setSaving(false);
-        }
-    };
 
     const handleReuseVerification = async () => {
         setReusingVerification(true);
         try {
-             // We can use a new endpoint or piggyback on something else. 
-             // Let's create a specific one for clarity: /api/veriff/reuse
              const res = await fetch("/api/veriff/reuse", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -372,7 +332,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
              });
              
              if (res.ok) {
-                 // Success! Force reload or update local state
                  window.location.reload(); 
              } else {
                  const data = await res.json();
@@ -383,6 +342,77 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             console.error(error);
             alert("Error de conexión");
             setReusingVerification(false);
+        }
+    };
+
+    const [showVeriffModal, setShowVeriffModal] = useState(false);
+    const [veriffUrl, setVeriffUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (showVeriffModal && veriffUrl) {
+            const initVeriff = async () => {
+                try {
+                    const veriffModule: any = await import('@veriff/js-sdk');
+                    const Veriff = veriffModule.Veriff || veriffModule.default?.Veriff || veriffModule.default;
+                    
+                    if (typeof Veriff !== 'function') {
+                        console.error("Veriff Class not found in SDK", veriffModule);
+                        return;
+                    }
+
+                    const veriff = Veriff({
+                        host: 'https://stationapi.veriff.com',
+                        parentId: 'veriff-root',
+                        onSession: function(err: any, response: any) {
+                            if (response && response.verification) {
+                                window.location.reload();
+                            }
+                        }
+                    });
+                    veriff.mount({ url: veriffUrl });
+                } catch (e) {
+                    console.error("Error mounting Veriff", e);
+                }
+            };
+            initVeriff();
+        }
+    }, [showVeriffModal, veriffUrl]);
+
+    const handleStartVeriff = async () => {
+        if (!canVerifyProfile) {
+            alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
+            return;
+        }
+
+        setSaving(true);
+        try {
+            const res = await fetch("/api/veriff/session", { 
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ oficioId: oficio.id })
+            });
+
+            let data;
+            const contentType = res.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                data = await res.json();
+            } else {
+                const text = await res.text();
+                throw new Error(`Server Error (${res.status}): ${text.substring(0, 100)}...`);
+            }
+
+            if (res.ok && data.url) {
+                setVeriffUrl(data.url);
+                setShowVeriffModal(true);
+                setSaving(false);
+            } else {
+                alert(JSON.stringify(data.error || data) || "Error al iniciar verificación.");
+                setSaving(false);
+            }
+        } catch (error: any) {
+            console.error(error);
+            alert(`Error al conectar: ${error.message || error}`);
+            setSaving(false);
         }
     };
 
@@ -422,6 +452,16 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             Usar información existente
                         </Button>
                     </div>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
+                <DialogContent className="max-w-2xl w-full min-h-[600px] p-0 overflow-hidden bg-background">
+                    <DialogHeader className="p-4 border-b">
+                        <DialogTitle>Verificación de Identidad</DialogTitle>
+                        <DialogDescription>Completa el proceso para obtener tu insignia.</DialogDescription>
+                    </DialogHeader>
+                    <div id="veriff-root" className="w-full h-full min-h-[550px]" />
                 </DialogContent>
             </Dialog>
 
@@ -479,44 +519,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                         size="sm"
                                                         disabled={saving}
                                                         className="h-7 px-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 hover:text-white border-0 rounded-full italic transition-all shadow-sm disabled:opacity-50"
-                                                        onClick={async () => {
-                                                            if (canVerifyProfile) {
-                                                                setSaving(true);
-                                                                try {
-                                                                    const res = await fetch("/api/veriff/session", { 
-                                                                        method: "POST",
-                                                                        headers: { "Content-Type": "application/json" },
-                                                                        body: JSON.stringify({ oficioId: oficio.id })
-                                                                    });
-                                                                    
-                                                                    let data;
-                                                                    const contentType = res.headers.get("content-type");
-                                                                    if (contentType && contentType.indexOf("application/json") !== -1) {
-                                                                        data = await res.json();
-                                                                    } else {
-                                                                        const text = await res.text();
-                                                                        throw new Error(`Server Error (${res.status}): ${text.substring(0, 100)}...`);
-                                                                    }
-
-                                                                    if (res.ok && data.url) {
-                                                                        // Fallback to direct redirect for mobile compatibility (avoids popup blockers)
-                                                                        alert("Serás redirigido al sitio seguro de Veriff para validar tu identidad.\n\nAl finalizar, regresa a esta página.");
-                                                                        window.location.href = data.url;
-                                                                        setSaving(false);
-                                                                    } else {
-                                                                        alert(JSON.stringify(data.error || data) || "Error al iniciar verificación con Veriff.");
-                                                                        setSaving(false);
-                                                                    }
-                                                                } catch (error: any) {
-                                                                    console.error(error);
-                                                                    alert(`Error al conectar: ${error.message || error}`);
-                                                                    setSaving(false);
-                                                                }
-                                                            } else {
-                                                                alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
-                                                                // Trigger upgrade flow logic if available
-                                                            }
-                                                        }}
+                                                        onClick={handleStartVeriff}
                                                     >
                                                         {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                                                         Verificar Perfil (Veriff)
