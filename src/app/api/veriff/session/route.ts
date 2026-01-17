@@ -78,7 +78,7 @@ export async function POST(req: Request) {
                     firstName: firstName, 
                     lastName: lastName 
                 },
-                // vendorData: vendorDataString // Commented out to isolate error 1104
+                vendorData: vendorDataString 
             }
         };
 
