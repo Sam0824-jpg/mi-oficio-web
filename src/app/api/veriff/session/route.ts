@@ -41,12 +41,19 @@ export async function POST(req: Request) {
             throw new Error("Veriff API Key is missing");
         }
 
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
-        // Veriff requires HTTPS for callbacks. If on localhost (http), use a placeholder to allow session creation.
-        // Note: Webhooks won't work locally without ngrok, but this unblocks the UI flow.
-        const callbackUrl = appUrl.includes("http://localhost") 
-            ? "https://example.com/api/veriff/webhook" 
-            : `${appUrl}/api/veriff/webhook`;
+        let appUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+        if (!appUrl) {
+            if (process.env.VERCEL_URL) {
+                appUrl = `https://${process.env.VERCEL_URL}`;
+            } else {
+                appUrl = "http://localhost:3000";
+            }
+        }
+
+        const callbackUrl = `${appUrl}/api/veriff/webhook`;
+        
+        console.log("Veriff Callback URL:", callbackUrl); // Debug log
 
         // Store both UserID and OficioID in vendorData to know WHICH profile to verify
         // Format: "userId:oficioId"
