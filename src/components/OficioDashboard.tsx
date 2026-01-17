@@ -483,7 +483,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                             if (canVerifyProfile) {
                                                                 setSaving(true);
                                                                 try {
-                                                                    const veriffModule = await import('@veriff/js-sdk');
+                                                                    const veriffModule: any = await import('@veriff/js-sdk');
                                                                     // Robustly resolve the function: Named export > Default.prop > Default itself
                                                                     const createVeriffFrame = veriffModule.createVeriffFrame || (veriffModule.default && (veriffModule.default as any).createVeriffFrame) || veriffModule.default;
                                                                     const MESSAGES = veriffModule.MESSAGES || (veriffModule.default && (veriffModule.default as any).MESSAGES) || { FINISHED: 'FINISHED' };
