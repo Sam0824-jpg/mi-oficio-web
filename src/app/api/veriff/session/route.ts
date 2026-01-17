@@ -71,35 +71,41 @@ export async function POST(req: Request) {
         const firstName = parts.length > 0 ? parts[0] : "Usuario";
         const lastName = parts.length > 1 ? parts.slice(1).join(' ') : "Oficio";
 
+        const payload = {
+            verification: {
+                callback: callbackUrl,
+                person: {
+                    firstName: firstName, 
+                    lastName: lastName 
+                },
+                // vendorData: vendorDataString // Commented out to isolate error 1104
+            }
+        };
+
         const veriffRes = await fetch(veriffUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "X-AUTH-CLIENT": apiKey
             },
-            body: JSON.stringify({
-                verification: {
-                    callback: callbackUrl,
-                    person: {
-                        firstName: firstName, 
-                        lastName: lastName 
-                    },
-                    vendorData: vendorDataString
-                },
-                theme: {
-                    primaryColor: '#000000'
-                }
-            })
+            body: JSON.stringify(payload)
         });
 
+        const data = await veriffRes.json();
+
         if (!veriffRes.ok) {
-            const errorText = await veriffRes.text();
-            console.error("Veriff Application Error:", errorText);
-            // Return validation errors to client
-            return NextResponse.json({ error: `Veriff API Error: ${errorText}` }, { status: veriffRes.status });
+            console.error("Veriff Payload:", JSON.stringify(payload)); 
+            console.error("Veriff Error:", data);
+            return NextResponse.json(
+                { 
+                    error: "Veriff API Error", 
+                    details: data,
+                    sentPayload: payload // Returned to client for debugging
+                }, 
+                { status: veriffRes.status }
+            );
         }
 
-        const data = await veriffRes.json();
         return NextResponse.json({ url: data.verification.url, id: data.verification.id });
 
     } catch (error: any) {
