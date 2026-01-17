@@ -14,7 +14,7 @@ interface UserProfile {
     subscriptions?: {
         id: number;
         planType: string;
-        status: 'active' | 'inactive' | 'cancelled' | 'trialing';
+        status: 'active' | 'inactive' | 'cancelled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
         currentPeriodEnd?: string; // Prisma returns ISO string
         createdAt?: string; // Prisma returns ISO string
     }[];
@@ -239,7 +239,7 @@ export default function SubscriptionPage() {
         
         // Check for explicit active subscription of this type
         const explicitSub = user.subscriptions?.find(s => 
-            (s.status === 'active' || s.status === 'trialing') && 
+            (s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete') && 
             s.planType.includes(targetType)
         );
         
