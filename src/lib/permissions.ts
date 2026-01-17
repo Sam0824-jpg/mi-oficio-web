@@ -145,7 +145,7 @@ export function getSubscriptionFeatures(plan: string) {
 
 // Ensure migration for existing users defaults to FREE
 
-const PLAN_PRIORITY: Record<string, number> = {
+export const PLAN_PRIORITY: Record<string, number> = {
   [SubscriptionPlans.MERCADITO_PREMIUM]: 50,
   [SubscriptionPlans.PROFESSIONAL_PREMIUM]: 40,
   [SubscriptionPlans.MERCADITO_BASIC]: 30,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
+import { PLAN_PRIORITY } from "@/lib/permissions";
 
 interface UserProfile {
     id: number;
@@ -49,9 +50,26 @@ export default function SubscriptionPage() {
                     
                     // Check if Mercadito User
                     // Priority 1: Active Subscription Type
-                    const activeSub = data.user?.subscriptions?.find((s: any) => 
-                        (s.status === 'active' || s.status === 'trialing')
+                    // Priority 1: Active Subscription Type
+                    // Filter active subs first
+                    const activeSubs = (data.user?.subscriptions || []).filter((s: any) => 
+                        s.status === 'active' || s.status === 'trialing'
                     );
+
+                    // Sort by Priority (High to Low), then by Date (New to Old) as tiebreaker
+                    activeSubs.sort((a: any, b: any) => {
+                        const priorityA = PLAN_PRIORITY[a.planType] || 0;
+                        const priorityB = PLAN_PRIORITY[b.planType] || 0;
+                        if (priorityB !== priorityA) return priorityB - priorityA;
+                        
+                        // Tiebreaker: createdAt
+                        const dateA = new Date(a.createdAt || 0).getTime();
+                        const dateB = new Date(b.createdAt || 0).getTime();
+                        return dateB - dateA;
+                    });
+
+                    // Pick the top one
+                    const activeSub = activeSubs[0];
 
                     console.log('[SUSCRIPCION] Active subscription found:', activeSub);
 
