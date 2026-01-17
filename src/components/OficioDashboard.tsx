@@ -363,6 +363,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                     const veriff = Veriff({
                         host: 'https://stationapi.veriff.com',
                         parentId: 'veriff-root',
+                        lang: 'es', // Force Spanish interface
                         onSession: function(err: any, response: any) {
                             if (response && response.verification) {
                                 window.location.reload();
@@ -456,13 +457,13 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             </Dialog>
 
             <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
-                <DialogContent className="max-w-[480px] w-full min-h-[600px] p-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
+                <DialogContent className="max-w-[480px] w-full min-h-[600px] pt-12 pb-0 px-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
                     {/* Minimalist Floating Close (Radix adds one by default, but we can style if needed or rely on default) */}
                     <DialogHeader className="hidden">
                         <DialogTitle>Verificación</DialogTitle>
                     </DialogHeader>
                     
-                    <div className="relative w-full h-full min-h-[600px] flex flex-col">
+                    <div className="relative w-full h-full min-h-[550px] flex flex-col">
                         {/* Custom Loading State */}
                         {!veriffUrl && (
                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-background z-10 space-y-4">
