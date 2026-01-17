@@ -81,7 +81,7 @@ export async function POST(req: Request) {
              const resolvedPlan = getPlanType(sub);
              console.log(`[STRIPE_SYNC] Checked sub ${sub.id}: Status=${sub.status}, Plan=${resolvedPlan}, Price=${sub.items.data[0].price.id}`);
              
-             if (sub.status === 'active' || sub.status === 'trialing') {
+             if (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'incomplete') {
                  activeSubsFound.push({ sub: sub, customerId: customerId });
              }
         }
