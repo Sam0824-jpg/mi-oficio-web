@@ -339,6 +339,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             if (res.ok && data.url) {
                 createVeriffFrame({
                     url: data.url,
+                    lang: 'es',
                     onEvent: (msg: any) => {
                         if (msg === MESSAGES.FINISHED) {
                              // Verification finished, maybe trigger a reload or check status
@@ -474,18 +475,32 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                             {!oficio.verified && (
                                                 <div className="mt-2">
                                                     <Button 
-                                                        variant="ghost" 
+                                                        variant="outline" 
                                                         size="sm"
                                                         disabled={saving}
-                                                        className="h-7 px-3 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 hover:border-blue-300 rounded-full italic transition-all shadow-sm disabled:opacity-50"
+                                                        className="h-7 px-3 text-xs font-medium rounded-full italic transition-all shadow-sm disabled:opacity-50"
                                                         onClick={async () => {
                                                             if (canVerifyProfile) {
                                                                 setSaving(true);
                                                                 try {
+                                                                    const veriff: any = await import('@veriff/js-sdk');
+                                                                    const createVeriffFrame = veriff.createVeriffFrame || veriff.default;
+                                                                    const MESSAGES = veriff.MESSAGES || { FINISHED: 'FINISHED' };
+
                                                                     const res = await fetch("/api/veriff/session", { method: "POST" });
                                                                     const data = await res.json();
                                                                     if (res.ok && data.url) {
-                                                                        window.location.href = data.url;
+                                                                         createVeriffFrame({
+                                                                            url: data.url,
+                                                                            lang: 'es',
+                                                                            onEvent: (msg: any) => {
+                                                                                if (msg === MESSAGES.FINISHED) {
+                                                                                    alert("Verificación enviada. Tu perfil se actualizará en breve.");
+                                                                                    window.location.reload();
+                                                                                }
+                                                                            }
+                                                                        });
+                                                                        setSaving(false);
                                                                     } else {
                                                                         alert(data.error || "Error al iniciar verificación con Veriff.");
                                                                         setSaving(false);

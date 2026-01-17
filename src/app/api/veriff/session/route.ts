@@ -65,6 +65,9 @@ export async function POST(req: Request) {
                         lastName: user.name && user.name.includes(' ') ? user.name.split(' ').slice(1).join(' ') : 'Oficio' 
                     },
                     vendorData: vendorDataString
+                },
+                theme: {
+                    primaryColor: '#000000'
                 }
             })
         });
