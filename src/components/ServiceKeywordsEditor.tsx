@@ -133,7 +133,7 @@ export function ServiceKeywordsEditor({
                 <span className={cn("px-2 py-0.5 rounded-full border", 
                     isLimitReached ? "bg-red-50 text-red-600 border-red-100" : "bg-secondary text-secondary-foreground border-transparent"
                 )}>
-                    {initialKeywords.length} / {maxItems}
+                    {maxItems >= 999 ? "Ilimitado" : `${initialKeywords.length} / ${maxItems}`}
                 </span>
              </div>
 
