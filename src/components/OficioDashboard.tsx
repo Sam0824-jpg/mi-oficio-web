@@ -499,9 +499,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                     }
 
                                                                     if (res.ok && data.url) {
-                                                                        // Fallback to direct link to avoid SDK version issues
-                                                                        window.open(data.url, '_blank');
-                                                                        alert("Se ha abierto una nueva pestaña para verificar tu identidad.\n\nUna vez completes el proceso en Veriff, regresa aquí y recarga la página para ver tu insignia.");
+                                                                        // Fallback to direct redirect for mobile compatibility (avoids popup blockers)
+                                                                        alert("Serás redirigido al sitio seguro de Veriff para validar tu identidad.\n\nAl finalizar, regresa a esta página.");
+                                                                        window.location.href = data.url;
                                                                         setSaving(false);
                                                                     } else {
                                                                         alert(JSON.stringify(data.error || data) || "Error al iniciar verificación con Veriff.");
