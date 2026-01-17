@@ -484,12 +484,16 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                 setSaving(true);
                                                                 try {
                                                                     const veriffModule: any = await import('@veriff/js-sdk');
-                                                                    // Robustly resolve the function: Named export > Default.prop > Default itself
+                                                                    
+                                                                    // Debugging: Throw error with available keys to see what we actually have
+                                                                    const modKeys = Object.keys(veriffModule);
+                                                                    const defKeys = veriffModule.default ? Object.keys(veriffModule.default) : 'null';
+                                                                    
                                                                     const createVeriffFrame = veriffModule.createVeriffFrame || (veriffModule.default && (veriffModule.default as any).createVeriffFrame) || veriffModule.default;
                                                                     const MESSAGES = veriffModule.MESSAGES || (veriffModule.default && (veriffModule.default as any).MESSAGES) || { FINISHED: 'FINISHED' };
 
                                                                     if (typeof createVeriffFrame !== 'function') {
-                                                                        throw new Error(`Veriff SDK failed to load. Type: ${typeof createVeriffFrame}`);
+                                                                        throw new Error(`SDK keys: [${modKeys.join(', ')}]. Default keys: [${Array.isArray(defKeys) ? defKeys.join(', ') : defKeys}]. Type: ${typeof createVeriffFrame}`);
                                                                     }
 
                                                                     const res = await fetch("/api/veriff/session", { 
