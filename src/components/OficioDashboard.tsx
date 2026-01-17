@@ -483,19 +483,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                             if (canVerifyProfile) {
                                                                 setSaving(true);
                                                                 try {
-                                                                    const veriffModule: any = await import('@veriff/js-sdk');
-                                                                    
-                                                                    // Debugging: Throw error with available keys to see what we actually have
-                                                                    const modKeys = Object.keys(veriffModule);
-                                                                    const defKeys = veriffModule.default ? Object.keys(veriffModule.default) : 'null';
-                                                                    
-                                                                    const createVeriffFrame = veriffModule.createVeriffFrame || (veriffModule.default && (veriffModule.default as any).createVeriffFrame) || veriffModule.default;
-                                                                    const MESSAGES = veriffModule.MESSAGES || (veriffModule.default && (veriffModule.default as any).MESSAGES) || { FINISHED: 'FINISHED' };
-
-                                                                    if (typeof createVeriffFrame !== 'function') {
-                                                                        throw new Error(`SDK keys: [${modKeys.join(', ')}]. Default keys: [${Array.isArray(defKeys) ? defKeys.join(', ') : defKeys}]. Type: ${typeof createVeriffFrame}`);
-                                                                    }
-
                                                                     const res = await fetch("/api/veriff/session", { 
                                                                         method: "POST",
                                                                         headers: { "Content-Type": "application/json" },
@@ -512,16 +499,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                     }
 
                                                                     if (res.ok && data.url) {
-                                                                         createVeriffFrame({
-                                                                            url: data.url,
-                                                                            lang: 'es',
-                                                                            onEvent: (msg: any) => {
-                                                                                if (msg === MESSAGES.FINISHED) {
-                                                                                    alert("Verificación enviada. Tu perfil se actualizará en breve.");
-                                                                                    window.location.reload();
-                                                                                }
-                                                                            }
-                                                                        });
+                                                                        // Fallback to direct link to avoid SDK version issues
+                                                                        window.open(data.url, '_blank');
+                                                                        alert("Se ha abierto una nueva pestaña para verificar tu identidad.\n\nUna vez completes el proceso en Veriff, regresa aquí y recarga la página para ver tu insignia.");
                                                                         setSaving(false);
                                                                     } else {
                                                                         alert(JSON.stringify(data.error || data) || "Error al iniciar verificación con Veriff.");
