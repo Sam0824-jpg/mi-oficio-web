@@ -41,9 +41,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ message: "No stripe customer found" });
     }
 
-    // 2. Scan all candidates for an ACTIVE subscription
-    let activeSub: any = null;
-    let foundStripeCustomerId: string | null = null;
+    // 2. Scan all candidates for ALL ACTIVE subscriptions
+    let activeSubsFound: { sub: any, customerId: string }[] = [];
 
     console.log(`[STRIPE_SYNC] Scanning ${customersToCheck.length} customers for email ${user.email}...`);
 
@@ -55,21 +54,56 @@ export async function POST(req: Request) {
             expand: ['data.items.data.price']
         });
 
-        const match = subscriptions.data.find(sub => sub.status === 'active' || sub.status === 'trialing');
-        if (match) {
-            activeSub = match;
-            foundStripeCustomerId = customerId;
-            console.log(`[STRIPE_SYNC] Found active subscription ${match.id} for customer ${customerId}`);
-            break; // Stop looking
+        // Collect all active/trialing
+        const matches = subscriptions.data.filter(sub => sub.status === 'active' || sub.status === 'trialing');
+        for (const match of matches) {
+            activeSubsFound.push({ sub: match, customerId: customerId });
         }
     }
 
-    if (!activeSub || !foundStripeCustomerId) {
-        console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.email} across ${customersToCheck.length} customers.`);
+    if (activeSubsFound.length === 0) {
+       console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.email} across ${customersToCheck.length} customers.`);
         return NextResponse.json({ message: "No active or trialing subscription found in Stripe" });
     }
 
-    const stripeCustomerId = foundStripeCustomerId; // Proceed with the WINNER
+    // Sort by Priority
+    const PRICE_MAP: Record<string, string> = {
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
+    };
+
+    // Helper to get plan type from sub
+    const getPlanType = (sub: any) => {
+        if (sub.metadata?.planType) return sub.metadata.planType;
+        const priceId = sub.items.data[0].price.id;
+        return PRICE_MAP[priceId] || 'PROFESSIONAL_FREE';
+    };
+
+    // Define priority locally or import. Importing locally since we are in API scope.
+    const PLAN_PRIORITY_LOCAL: Record<string, number> = {
+        'MERCADITO_PREMIUM': 50,
+        'PROFESSIONAL_PREMIUM': 40,
+        'MERCADITO_BASIC': 30,
+        'PROFESSIONAL_BASIC': 20,
+        'MERCADITO_FREE': 10,
+        'PROFESSIONAL_FREE': 0,
+    };
+
+    activeSubsFound.sort((a, b) => {
+        const planA = getPlanType(a.sub);
+        const planB = getPlanType(b.sub);
+        const priorityA = PLAN_PRIORITY_LOCAL[planA] || 0;
+        const priorityB = PLAN_PRIORITY_LOCAL[planB] || 0;
+        return priorityB - priorityA; // Descending
+    });
+
+    const winner = activeSubsFound[0];
+    const activeSub = winner.sub;
+    const stripeCustomerId = winner.customerId;
+    
+    console.log(`[STRIPE_SYNC] Selected Winner Sub: ${activeSub.id} (${getPlanType(activeSub)}) out of ${activeSubsFound.length} candidates.`);
     const priceId = activeSub.items.data[0].price.id;
 
     // 3. Map Price ID to Plan Type
