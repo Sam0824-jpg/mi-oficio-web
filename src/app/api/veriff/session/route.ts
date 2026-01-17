@@ -47,8 +47,14 @@ export async function POST(req: Request) {
             if (process.env.VERCEL_URL) {
                 appUrl = `https://${process.env.VERCEL_URL}`;
             } else {
-                appUrl = "http://localhost:3000";
+                // Fallback for production if env vars fail
+                appUrl = "https://fyne.mx"; 
             }
+        }
+        
+        // Prevent localhost in production environment if somehow logic slips
+        if (appUrl.includes("localhost") && process.env.NODE_ENV === "production") {
+             appUrl = "https://fyne.mx";
         }
 
         const callbackUrl = `${appUrl}/api/veriff/webhook`;
@@ -58,6 +64,12 @@ export async function POST(req: Request) {
         // Store both UserID and OficioID in vendorData to know WHICH profile to verify
         // Format: "userId:oficioId"
         const vendorDataString = oficioId ? `${user.id}:${oficioId}` : user.id.toString();
+
+        // Parse name safely
+        const rawName = (user.name || "").trim();
+        const parts = rawName.split(' ').filter(p => p.length > 0);
+        const firstName = parts.length > 0 ? parts[0] : "Usuario";
+        const lastName = parts.length > 1 ? parts.slice(1).join(' ') : "Oficio";
 
         const veriffRes = await fetch(veriffUrl, {
             method: "POST",
@@ -69,8 +81,8 @@ export async function POST(req: Request) {
                 verification: {
                     callback: callbackUrl,
                     person: {
-                        firstName: user.name ? user.name.split(' ')[0] : 'Usuario', 
-                        lastName: user.name && user.name.includes(' ') ? user.name.split(' ').slice(1).join(' ') : 'Oficio' 
+                        firstName: firstName, 
+                        lastName: lastName 
                     },
                     vendorData: vendorDataString
                 },
