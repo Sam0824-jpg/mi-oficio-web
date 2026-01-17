@@ -54,7 +54,7 @@ interface UserProfile {
   subscriptions?: {
     id: number;
     planType: string; // broadened from 'BASIC' | 'PREMIUM' to allow new enum values
-    status: 'active' | 'inactive' | 'cancelled';
+    status: 'active' | 'inactive' | 'cancelled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
     startDate: string;
     endDate: string;
   }[];

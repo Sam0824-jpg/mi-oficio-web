@@ -19,12 +19,13 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        // Check Plan
-        const activeSub = user.subscriptions.find(s => s.status === 'active');
-        const plan = activeSub?.planType || 'PROFESSIONAL_FREE';
+        // Check Plan using shared logic
+        const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+        const activePlanType = getUserActivePlan(user);
+        const { canVerifyProfile } = getSubscriptionFeatures(activePlanType);
 
         // Only Premium users allowed
-        if (plan !== 'PROFESSIONAL_PREMIUM') {
+        if (!canVerifyProfile) {
             return NextResponse.json({ 
                 error: "La verificación de identidad solo está disponible para usuarios Premium." 
             }, { status: 403 });
