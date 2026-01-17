@@ -22,6 +22,28 @@ export async function POST(req: Request) {
 
     // 1. Find Stripe Customer(s)
     let customersToCheck: string[] = [];
+
+    const PRICE_MAP: Record<string, string> = {
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
+    };
+
+    const getPlanType = (sub: any) => {
+        if (sub.metadata?.planType) return sub.metadata.planType;
+        const priceId = sub.items.data[0].price.id;
+        return PRICE_MAP[priceId] || 'PROFESSIONAL_FREE';
+    };
+
+     const PLAN_PRIORITY_LOCAL: Record<string, number> = {
+        'MERCADITO_PREMIUM': 50,
+        'PROFESSIONAL_PREMIUM': 40,
+        'MERCADITO_BASIC': 30,
+        'PROFESSIONAL_BASIC': 20,
+        'MERCADITO_FREE': 10,
+        'PROFESSIONAL_FREE': 0,
+    };
     
     // First, check if we have a stored ID
     const storedStripeCustomerId = user.subscriptions.find(s => s.stripeCustomerId)?.stripeCustomerId;
@@ -55,9 +77,13 @@ export async function POST(req: Request) {
         });
 
         // Collect all active/trialing
-        const matches = subscriptions.data.filter(sub => sub.status === 'active' || sub.status === 'trialing');
-        for (const match of matches) {
-            activeSubsFound.push({ sub: match, customerId: customerId });
+        for (const sub of subscriptions.data) {
+             const resolvedPlan = getPlanType(sub);
+             console.log(`[STRIPE_SYNC] Checked sub ${sub.id}: Status=${sub.status}, Plan=${resolvedPlan}, Price=${sub.items.data[0].price.id}`);
+             
+             if (sub.status === 'active' || sub.status === 'trialing') {
+                 activeSubsFound.push({ sub: sub, customerId: customerId });
+             }
         }
     }
 
@@ -65,31 +91,6 @@ export async function POST(req: Request) {
        console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.email} across ${customersToCheck.length} customers.`);
         return NextResponse.json({ message: "No active or trialing subscription found in Stripe" });
     }
-
-    // Sort by Priority
-    const PRICE_MAP: Record<string, string> = {
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
-    };
-
-    // Helper to get plan type from sub
-    const getPlanType = (sub: any) => {
-        if (sub.metadata?.planType) return sub.metadata.planType;
-        const priceId = sub.items.data[0].price.id;
-        return PRICE_MAP[priceId] || 'PROFESSIONAL_FREE';
-    };
-
-    // Define priority locally or import. Importing locally since we are in API scope.
-    const PLAN_PRIORITY_LOCAL: Record<string, number> = {
-        'MERCADITO_PREMIUM': 50,
-        'PROFESSIONAL_PREMIUM': 40,
-        'MERCADITO_BASIC': 30,
-        'PROFESSIONAL_BASIC': 20,
-        'MERCADITO_FREE': 10,
-        'PROFESSIONAL_FREE': 0,
-    };
 
     activeSubsFound.sort((a, b) => {
         const planA = getPlanType(a.sub);
@@ -106,21 +107,12 @@ export async function POST(req: Request) {
     console.log(`[STRIPE_SYNC] Selected Winner Sub: ${activeSub.id} (${getPlanType(activeSub)}) out of ${activeSubsFound.length} candidates.`);
     const priceId = activeSub.items.data[0].price.id;
 
-    // 3. Map Price ID to Plan Type
-    let planType: any = null;
-    
-    // Check Metadata first
-    if (activeSub.metadata?.planType) {
-        planType = activeSub.metadata.planType;
-    } else {
-        // Fallback: Map by Price ID
-        const PRICE_MAP: Record<string, string> = {
-            [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
-            [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
-            [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
-            [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
-        };
-        planType = PRICE_MAP[priceId];
+    // 3. Map Price ID to Plan Type (Resolved earlier, re-using for safety)
+    let planType = getPlanType(activeSub);
+
+    if (!planType) {
+        console.error("Unknown price ID or missing metadata:", priceId);
+        return NextResponse.json({ error: "Unknown plan configuration" }, { status: 400 });
     }
 
     if (!planType) {
