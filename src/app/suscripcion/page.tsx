@@ -29,7 +29,6 @@ export default function SubscriptionPage() {
     const [user, setUser] = useState<UserProfile | null>(null);
     const [isMercaditoUser, setIsMercaditoUser] = useState(false);
     const [error, setError] = useState("");
-    const [debugInfo, setDebugInfo] = useState<string | null>(null);
 
     // Cancellation State
     const [isCancelling, setIsCancelling] = useState(false);
@@ -90,25 +89,12 @@ export default function SubscriptionPage() {
         };
 
         const syncAndFetch = async () => {
-             // 1. Kick off sync
+             // 1. Kick off sync (Silent POST)
              try {
-                const res = await fetch('/api/stripe/sync', { method: 'POST' }); // FIX: POST method required
-                const text = await res.text(); // Read raw text first
-                
-                if (!res.ok) {
-                    throw new Error(`Server Error (${res.status}): ${text}`);
-                }
-
-                try {
-                    const json = JSON.parse(text);
-                    console.log("Sync result:", json);
-                    setDebugInfo(JSON.stringify(json, null, 2));
-                } catch (parseErr) {
-                    setDebugInfo(`Invalid JSON: ${text.substring(0, 100)}...`);
-                }
+                // We use POST now to avoid 405 error
+                await fetch('/api/stripe/sync', { method: 'POST' });
              } catch (e) {
-                console.error(e);
-                setDebugInfo("Sync Failed: " + String(e));
+                console.error("Sync warning:", e);
              }
 
              // 2. Fetch Profile immediately
@@ -285,14 +271,6 @@ export default function SubscriptionPage() {
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
-            {/* DEBUG INFO */}
-            {debugInfo && (
-                <div className="mb-4 p-4 bg-gray-100 rounded text-xs font-mono overflow-auto max-h-40 border border-gray-300">
-                    <strong>Debug Sync:</strong>
-                    <pre>{debugInfo}</pre>
-                </div>
-            )}
-
             <div className="mb-8 flex items-center gap-4">
                 <Button variant="ghost" size="icon" onClick={() => router.back()}>
                     <ArrowLeft className="h-5 w-5" />
