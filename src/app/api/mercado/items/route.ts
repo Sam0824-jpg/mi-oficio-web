@@ -63,8 +63,8 @@ export async function GET(req: Request) {
         const plan = activeSub ? activeSub.planType : 'PROFESSIONAL_FREE';
 
         // Check for Mercadito Plans OR Professional Plans
-        if (plan === 'PROFESSIONAL_PREMIUM' || plan === 'MERCADITO_PREMIUM') boost = 50;
-        else if (plan === 'PROFESSIONAL_BASIC' || plan === 'MERCADITO_BASIC') boost = 15;
+        if (plan === 'MERCADITO_PREMIUM') boost = 50;
+        else if (plan === 'PROFESSIONAL_PREMIUM' || plan === 'PROFESSIONAL_BASIC' || plan === 'MERCADITO_BASIC') boost = 15;
 
         return {
             ...item,

@@ -64,13 +64,15 @@ export const SUBSCRIPTION_FEATURES = {
     priority: 2,
     maxProfiles: 999,
     mercaditoEnabled: true,
-    maxProducts: 999,
+    // Mercadito Limits (Matches MERCADITO_BASIC)
+    maxProducts: 20,
     canUseChat: true,
     maxCategories: 999,
     canCreatePosts: true,
-    maxPostsPerWeek: 999,
+    maxPostsPerWeek: 3,
+    imagesPerPost: 5,
     canVerifyProfile: true,
-    maxProductUploadsPerWeek: 999,
+    maxProductUploadsPerWeek: 15,
   },
   [SubscriptionPlans.MERCADITO_FREE]: {
     maxOficios: 1, 
