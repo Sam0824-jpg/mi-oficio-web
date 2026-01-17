@@ -492,7 +492,16 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                         headers: { "Content-Type": "application/json" },
                                                                         body: JSON.stringify({ oficioId: oficio.id })
                                                                     });
-                                                                    const data = await res.json();
+                                                                    
+                                                                    let data;
+                                                                    const contentType = res.headers.get("content-type");
+                                                                    if (contentType && contentType.indexOf("application/json") !== -1) {
+                                                                        data = await res.json();
+                                                                    } else {
+                                                                        const text = await res.text();
+                                                                        throw new Error(`Server Error (${res.status}): ${text.substring(0, 100)}...`);
+                                                                    }
+
                                                                     if (res.ok && data.url) {
                                                                          createVeriffFrame({
                                                                             url: data.url,
@@ -506,12 +515,12 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                                         });
                                                                         setSaving(false);
                                                                     } else {
-                                                                        alert(data.error || "Error al iniciar verificación con Veriff.");
+                                                                        alert(JSON.stringify(data.error || data) || "Error al iniciar verificación con Veriff.");
                                                                         setSaving(false);
                                                                     }
-                                                                } catch (error) {
+                                                                } catch (error: any) {
                                                                     console.error(error);
-                                                                    alert("Error de conexión");
+                                                                    alert(`Error al conectar: ${error.message || error}`);
                                                                     setSaving(false);
                                                                 }
                                                             } else {
