@@ -55,8 +55,8 @@ export async function POST(req: Request) {
             userId: userIdStr,
             planType: planType,
         },
-        // 7-day free trial for Professional Basic
-        trial_period_days: planType === 'PROFESSIONAL_BASIC' ? 7 : undefined,
+        // 7-day free trial for Professional Basic and Mercadito Basic
+        trial_period_days: (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') ? 7 : undefined,
     });
 
     let clientSecret = '';
