@@ -78,7 +78,6 @@ export async function POST(req: Request) {
                     firstName: firstName, 
                     lastName: lastName 
                 },
-                lang: 'es', // Force Spanish
                 vendorData: vendorDataString 
             }
         };

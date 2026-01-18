@@ -347,7 +347,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             }
                         }
                     });
-                    veriff.mount({ url: veriffUrl });
+                    // Append language parameter to URL as well for compatibility
+                    const urlWithLang = veriffUrl.includes('?') 
+                        ? `${veriffUrl}&lang=es` 
+                        : `${veriffUrl}?lang=es`;
+                    veriff.mount({ url: urlWithLang });
                 } catch (e) {
                     console.error("Error mounting Veriff", e);
                 }
