@@ -80,6 +80,58 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
   }
 }
 
+/**
+ * Create an in-app notification for the user.
+ * This runs in parallel with email sending.
+ */
+async function createNotification({
+  toEmail,
+  title,
+  message,
+  type,
+  link
+}: {
+  toEmail: string;
+  title: string;
+  message: string;
+  type: string;
+  link?: string;
+}) {
+  try {
+    // Dynamically import to avoid circular dependencies
+    const { getPrisma } = await import('@/lib/prisma');
+    const prisma = getPrisma();
+
+    // Find user by email
+    const user = await prisma.user.findUnique({
+      where: { email: toEmail },
+      select: { id: true }
+    });
+
+    if (!user) {
+      console.warn(`Cannot create notification: user not found for email ${toEmail}`);
+      return;
+    }
+
+    // Create notification
+    await prisma.notification.create({
+      data: {
+        userId: user.id,
+        title,
+        message,
+        type,
+        link: link || null,
+        read: false
+      }
+    });
+
+    console.log(`Created in-app notification for user ${user.id}: ${title}`);
+  } catch (error) {
+    console.error('Error creating notification:', error);
+    // Don't throw - notification creation should not block email sending
+  }
+}
+
 export async function sendNewApplicationEmail(to: string, applicantName: string, jobTitle: string) {
   const subject = `Nueva postulación para ${jobTitle}`;
   const body = `
@@ -259,5 +311,15 @@ export async function sendTrialEndingEmail(to: string, userName: string, trialEn
       <p>Si deseas continuar disfrutando de los beneficios, ¡no tienes que hacer nada!</p>
     `;
     const html = getHtmlTemplate('Tu prueba termina pronto', body, `${APP_URL}/profile`, 'Gestionar mi Suscripción');
+    
+    // Create in-app notification
+    await createNotification({
+      toEmail: to,
+      title: 'Tu prueba gratis está por terminar',
+      message: `Tu periodo de prueba termina el ${formattedDate}. A partir de esa fecha, iniciará tu suscripción mensual automáticamente.`,
+      type: 'TRIAL_ENDING',
+      link: '/suscripcion'
+    });
+    
     return sendEmail({ to, subject, html });
 }

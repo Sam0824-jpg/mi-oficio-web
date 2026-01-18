@@ -1,0 +1,276 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { Bell, Loader2, Check, Trash2, Mail, MailOpen } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+interface Notification {
+  id: number;
+  title: string;
+  message: string;
+  type: string;
+  link: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export default function NotificationsPage() {
+  const { data: session } = useSession();
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams({
+        unreadOnly: filter === 'unread' ? 'true' : 'false',
+        limit: '50'
+      });
+      
+      const res = await fetch(`/api/notifications?${params}`);
+      const data = await res.json();
+      
+      if (res.ok) {
+        setNotifications(data.notifications);
+        setUnreadCount(data.unreadCount);
+      }
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (session) {
+      fetchNotifications();
+    }
+  }, [session, filter]);
+
+  const markAsRead = async (notificationIds: number[], read: boolean = true) => {
+    try {
+      const res = await fetch('/api/notifications', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notificationIds, read })
+      });
+
+      if (res.ok) {
+        fetchNotifications();
+      }
+    } catch (error) {
+      console.error("Error marking notification:", error);
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      const res = await fetch('/api/notifications', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAllAsRead: true })
+      });
+
+      if (res.ok) {
+        fetchNotifications();
+      }
+    } catch (error) {
+      console.error("Error marking all as read:", error);
+    }
+  };
+
+  const deleteNotification = async (id: number) => {
+    try {
+      const res = await fetch(`/api/notifications?ids=${id}`, {
+        method: 'DELETE'
+      });
+
+      if (res.ok) {
+        fetchNotifications();
+      }
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+    }
+  };
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'TRIAL_ENDING':
+        return '⏰';
+      case 'PAYMENT_SUCCESS':
+        return '💳';
+      case 'VERIFICATION_APPROVED':
+        return '✅';
+      default:
+        return '📬';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Ahora mismo';
+    if (diffMins < 60) return `Hace ${diffMins} min`;
+    if (diffHours < 24) return `Hace ${diffHours}h`;
+    if (diffDays < 7) return `Hace ${diffDays} días`;
+    
+    return date.toLocaleDateString('es-MX', { 
+      day: 'numeric', 
+      month: 'short', 
+      year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined 
+    });
+  };
+
+  if (!session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="p-8 text-center">
+          <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <p className="text-muted-foreground">Inicia sesión para ver tus notificaciones</p>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background py-8 px-4">
+      <div className="max-w-3xl mx-auto">
+        {/* Header */}
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold mb-2">Notificaciones</h1>
+          <p className="text-muted-foreground">
+            {unreadCount > 0 
+              ? `Tienes ${unreadCount} notificación${unreadCount !== 1 ? 'es' : ''} sin leer`
+              : 'No tienes notificaciones sin leer'
+            }
+          </p>
+        </div>
+
+        {/* Filter and Actions */}
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex gap-2">
+            <Button
+              variant={filter === 'all' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilter('all')}
+            >
+              Todas
+            </Button>
+            <Button
+              variant={filter === 'unread' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilter('unread')}
+            >
+              Sin leer ({unreadCount})
+            </Button>
+          </div>
+
+          {unreadCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={markAllAsRead}
+            >
+              <Check className="h-4 w-4 mr-2" />
+              Marcar todas como leídas
+            </Button>
+          )}
+        </div>
+
+        {/* Notifications List */}
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : notifications.length === 0 ? (
+          <Card className="p-12 text-center">
+            <Bell className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+            <p className="text-lg text-muted-foreground">
+              {filter === 'unread' 
+                ? 'No tienes notificaciones sin leer'
+                : 'No tienes notificaciones aún'
+              }
+            </p>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {notifications.map((notification) => (
+              <Card
+                key={notification.id}
+                className={`p-4 transition-all hover:shadow-md ${
+                  !notification.read ? 'bg-blue-50/50 border-blue-200' : ''
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="text-2xl flex-shrink-0 mt-1">
+                    {getNotificationIcon(notification.type)}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h3 className={`font-semibold ${!notification.read ? 'text-blue-900' : ''}`}>
+                        {notification.title}
+                      </h3>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDate(notification.createdAt)}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {notification.message}
+                    </p>
+
+                    <div className="flex items-center gap-2">
+                      {notification.link && (
+                        <Link href={notification.link}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => !notification.read && markAsRead([notification.id])}
+                          >
+                            Ver detalles
+                          </Button>
+                        </Link>
+                      )}
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => markAsRead([notification.id], !notification.read)}
+                      >
+                        {notification.read ? (
+                          <><Mail className="h-3 w-3 mr-1" /> Marcar sin leer</>
+                        ) : (
+                          <><MailOpen className="h-3 w-3 mr-1" /> Marcar como leída</>
+                        )}
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => deleteNotification(notification.id)}
+                      >
+                        <Trash2 className="h-3 w-3 mr-1" />
+                        Eliminar
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

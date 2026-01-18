@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard } from "lucide-react";
+import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -18,11 +18,29 @@ export function MobileNav() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     setIsLoggedIn(!!token || status === "authenticated");
-  }, [open, status]); // Re-check when menu opens or session status changes
+    
+    // Fetch unread notification count when menu opens
+    if ((!!token || status === "authenticated") && open) {
+      fetchUnreadCount();
+    }
+  }, [open, status]);
+
+  const fetchUnreadCount = async () => {
+    try {
+      const res = await fetch('/api/notifications?unreadOnly=true&limit=1');
+      const data = await res.json();
+      if (res.ok) {
+        setUnreadCount(data.unreadCount || 0);
+      }
+    } catch (error) {
+      console.error('Error fetching unread count:', error);
+    }
+  };
 
   const handleLogout = async () => {
     localStorage.removeItem("token");
@@ -106,6 +124,20 @@ export function MobileNav() {
                   className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
                 >
                   <Users className="h-4 w-4" /> Mis Seguidos
+                </Link>
+
+                <Link
+                  href="/notifications"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground relative"
+                >
+                  <Bell className="h-4 w-4" />
+                  Notificaciones
+                  {unreadCount > 0 && (
+                    <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
                 </Link>
 
                 <Link

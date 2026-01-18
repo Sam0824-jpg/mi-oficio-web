@@ -389,15 +389,18 @@ model ServiceRequest {
 model Notification {
   id        Int      @id @default(autoincrement())
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   title     String
-  message   String
-  type      String   // REQUEST, REMINDER, SYSTEM
+  message   String   @db.Text
+  type      String   // REQUEST, REMINDER, SYSTEM, TRIAL_ENDING, PAYMENT_SUCCESS, VERIFICATION_APPROVED, etc.
   link      String?  // URL to redirect
   read      Boolean  @default(false)
   
   createdAt DateTime @default(now())
+  
+  @@index([userId, read])
+  @@index([userId, createdAt])
 }
 
 // ----------------------------------------------------
