@@ -57,7 +57,8 @@ export async function POST(req: Request) {
              appUrl = "https://fyne.mx";
         }
 
-        const callbackUrl = `${appUrl}/api/veriff/webhook`;
+
+        const callbackUrl = `${appUrl}/profile`; // Redirect user back to profile after verification
         
         console.log("Veriff Callback URL:", callbackUrl); // Debug log
 
