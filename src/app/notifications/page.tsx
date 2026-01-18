@@ -261,7 +261,9 @@ export default function NotificationsPage() {
               <Card
                 key={notification.id}
                 className={`p-4 transition-all hover:shadow-md ${
-                  !notification.read ? 'bg-blue-50/50 border-blue-200' : ''
+                  !notification.read 
+                    ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-500' 
+                    : ''
                 }`}
               >
                 <div className="flex items-start gap-4">
@@ -271,7 +273,7 @@ export default function NotificationsPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <h3 className={`font-semibold ${!notification.read ? 'text-blue-900' : ''}`}>
+                      <h3 className={`font-semibold ${!notification.read ? 'text-blue-900 dark:text-blue-400' : ''}`}>
                         {notification.title}
                       </h3>
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
