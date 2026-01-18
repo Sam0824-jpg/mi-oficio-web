@@ -178,7 +178,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                         <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-primary">
                                             <Bookmark className="h-4 w-4" /> Guardar
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos?vacanteId=${vacante.id}` })}>
+                                        <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos/${vacante.id}` })}>
                                             <Share2 className="h-4 w-4" /> Compartir
                                         </Button>
                                     </div>

@@ -106,7 +106,7 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem onClick={() => shareContent({ title: "Publicación en FyNe", url: authorId ? `${window.location.origin}/profile/${authorId}` : window.location.href })}>
+          <DropdownMenuItem onClick={() => shareContent({ title: "Publicación en FyNe", url: `${window.location.origin}/posts/${postId}` })}>
               <Share2 className="mr-2 h-4 w-4" /> Compartir
           </DropdownMenuItem>
           {isOwner ? (
