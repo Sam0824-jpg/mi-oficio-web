@@ -59,6 +59,13 @@ export default function NotificationsPage() {
   useEffect(() => {
     if (session) {
       fetchNotifications();
+      
+      // Poll for new notifications every 30 seconds
+      const intervalId = setInterval(() => {
+        fetchNotifications();
+      }, 30000); // 30 seconds
+      
+      return () => clearInterval(intervalId); // Cleanup on unmount
     }
   }, [session, filter]);
 

@@ -22,11 +22,23 @@ export function MobileNav() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token || status === "authenticated");
+    const isAuthenticated = !!token || status === "authenticated";
+    setIsLoggedIn(isAuthenticated);
     
     // Fetch unread notification count when menu opens
-    if ((!!token || status === "authenticated") && open) {
+    if (isAuthenticated && open) {
       fetchUnreadCount();
+    }
+    
+    // Poll for unread count every 30 seconds when logged in
+    if (isAuthenticated) {
+      fetchUnreadCount(); // Fetch immediately
+      
+      const intervalId = setInterval(() => {
+        fetchUnreadCount();
+      }, 30000); // 30 seconds
+      
+      return () => clearInterval(intervalId); // Cleanup
     }
   }, [open, status]);
 
