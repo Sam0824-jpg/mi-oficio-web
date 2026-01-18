@@ -167,6 +167,8 @@ export default function NotificationsPage() {
         return 'Ver mis postulaciones';
       case 'NEW_JOB':
         return 'Ver empleos';
+      case 'SERVICE_REQUEST':
+        return 'Gestionar solicitudes';
       case 'REQUEST_REJECTED':
         return 'Buscar otros profesionales';
       case 'TRIAL_ENDING':

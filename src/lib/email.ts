@@ -189,6 +189,16 @@ export async function sendServiceRequestEmail(to: string, clientName: string, se
     <p>Ingresa a tu panel para responder o contactar al cliente.</p>
   `;
   const html = getHtmlTemplate('¡Nueva Solicitud de Servicio!', body, `${APP_URL}/profile`, 'Gestionar Solicitudes');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: 'Nueva solicitud de servicio',
+    message: `${clientName} está interesado en tus servicios de ${serviceTitle}. ${description.length > 100 ? description.substring(0, 100) + '...' : description}`,
+    type: 'SERVICE_REQUEST',
+    link: '/profile'
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
