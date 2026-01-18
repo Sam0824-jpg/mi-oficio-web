@@ -2,9 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { Bell, Loader2, Check, Trash2, Mail, MailOpen } from "lucide-react";
+import { Bell, Loader2, Check, Trash2, Mail, MailOpen, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import Link from "next/link";
 
 interface Notification {
@@ -23,6 +31,8 @@ export default function NotificationsPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   const fetchNotifications = async () => {
     try {
@@ -95,6 +105,15 @@ export default function NotificationsPage() {
       }
     } catch (error) {
       console.error("Error deleting notification:", error);
+    }
+  };
+
+  const openNotificationDetail = (notification: Notification) => {
+    setSelectedNotification(notification);
+    setShowDetailModal(true);
+    // Mark as read when opening detail
+    if (!notification.read) {
+      markAsRead([notification.id]);
     }
   };
 
@@ -233,18 +252,14 @@ export default function NotificationsPage() {
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2 mt-3">
-                      {notification.link && (
-                        <Link href={notification.link} className="flex-shrink-0">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs"
-                            onClick={() => !notification.read && markAsRead([notification.id])}
-                          >
-                            Ver detalles
-                          </Button>
-                        </Link>
-                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs flex-shrink-0"
+                        onClick={() => openNotificationDetail(notification)}
+                      >
+                        Ver detalles
+                      </Button>
 
                       <Button
                         variant="ghost"
@@ -276,6 +291,52 @@ export default function NotificationsPage() {
           </div>
         )}
       </div>
+
+      {/* Notification Detail Modal */}
+      <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-3xl">{selectedNotification && getNotificationIcon(selectedNotification.type)}</span>
+              <div className="flex-1">
+                <DialogTitle className="text-xl">{selectedNotification?.title}</DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground mt-1">
+                  {selectedNotification && formatDate(selectedNotification.createdAt)}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="py-4">
+            <div className="prose prose-sm dark:prose-invert max-w-none">
+              <p className="text-base leading-relaxed whitespace-pre-wrap">
+                {selectedNotification?.message}
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowDetailModal(false)}
+              className="w-full sm:w-auto"
+            >
+              Cerrar
+            </Button>
+            {selectedNotification?.link && (
+              <Link href={selectedNotification.link} className="w-full sm:w-auto">
+                <Button 
+                  className="w-full gap-2"
+                  onClick={() => setShowDetailModal(false)}
+                >
+                  Ir a detalles
+                  <ExternalLink className="h-4 w-4" />
+                </Button>
+              </Link>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
