@@ -124,20 +124,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       data: { lastMessageAt: new Date() }
     });
 
-    // Send email notification
-    const recipient = conversation.participant1Id === userId ? conversation.participant2 : conversation.participant1;
-    const sender = conversation.participant1Id === userId ? conversation.participant1 : conversation.participant2;
-
-    if (recipient.email) {
-        try {
-            const { sendNewMessageEmail } = await import("@/lib/email");
-            await sendNewMessageEmail(recipient.email, sender.name || "Usuario", content);
-        } catch (emailError) {
-            console.error("Error sending email notification:", emailError);
-            // Don't fail the request if email fails
-        }
-    }
-
     return NextResponse.json(message);
 
   } catch (error) {
