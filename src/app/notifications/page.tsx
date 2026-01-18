@@ -157,7 +157,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* Filter and Actions */}
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
           <div className="flex gap-2">
             <Button
               variant={filter === 'all' ? 'default' : 'outline'}
@@ -180,9 +180,11 @@ export default function NotificationsPage() {
               variant="ghost"
               size="sm"
               onClick={markAllAsRead}
+              className="text-xs"
             >
-              <Check className="h-4 w-4 mr-2" />
-              Marcar todas como leídas
+              <Check className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Marcar todas como leídas</span>
+              <span className="sm:hidden">Todas leídas</span>
             </Button>
           )}
         </div>
@@ -230,12 +232,13 @@ export default function NotificationsPage() {
                       {notification.message}
                     </p>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
                       {notification.link && (
-                        <Link href={notification.link}>
+                        <Link href={notification.link} className="flex-shrink-0">
                           <Button
                             variant="outline"
                             size="sm"
+                            className="text-xs"
                             onClick={() => !notification.read && markAsRead([notification.id])}
                           >
                             Ver detalles
@@ -246,22 +249,24 @@ export default function NotificationsPage() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="text-xs flex-shrink-0"
                         onClick={() => markAsRead([notification.id], !notification.read)}
                       >
                         {notification.read ? (
-                          <><Mail className="h-3 w-3 mr-1" /> Marcar sin leer</>
+                          <><Mail className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">Marcar sin leer</span></>
                         ) : (
-                          <><MailOpen className="h-3 w-3 mr-1" /> Marcar como leída</>
+                          <><MailOpen className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">Marcar como leída</span></>
                         )}
                       </Button>
 
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="text-xs flex-shrink-0"
                         onClick={() => deleteNotification(notification.id)}
                       >
-                        <Trash2 className="h-3 w-3 mr-1" />
-                        Eliminar
+                        <Trash2 className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Eliminar</span>
                       </Button>
                     </div>
                   </div>
