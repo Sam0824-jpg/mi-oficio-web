@@ -100,9 +100,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     const [isEditingPayments, setIsEditingPayments] = useState(false);
     const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
 
-    // Verification Logic Steps
-    const [isVerificationDialogOpen, setIsVerificationDialogOpen] = useState(false);
-    const [reusingVerification, setReusingVerification] = useState(false);
+
 
     useEffect(() => {
         setEditDescription(oficio.descripcion);
@@ -322,28 +320,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
 
 
-    const handleReuseVerification = async () => {
-        setReusingVerification(true);
-        try {
-             const res = await fetch("/api/veriff/reuse", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ targetOficioId: oficio.id })
-             });
-             
-             if (res.ok) {
-                 window.location.reload(); 
-             } else {
-                 const data = await res.json();
-                 alert(data.error || "Error al reutilizar verificación.");
-                 setReusingVerification(false);
-             }
-        } catch (error) {
-            console.error(error);
-            alert("Error de conexión");
-            setReusingVerification(false);
-        }
-    };
+
 
     const [showVeriffModal, setShowVeriffModal] = useState(false);
     const [veriffUrl, setVeriffUrl] = useState<string | null>(null);
@@ -419,42 +396,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
     return (
         <div className="space-y-8">
-            {/* Dialog for Reusing Verification */}
-            <Dialog open={isVerificationDialogOpen} onOpenChange={setIsVerificationDialogOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Verificar Negocio</DialogTitle>
-                        <DialogDescription>
-                            Ya tienes perfiles verificados. ¿Te gustaría usar tu información de identidad ya validada para este negocio, o quieres realizar una nueva verificación?
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="flex flex-col gap-4 py-4">
-                         <div className="p-4 bg-muted rounded-lg border">
-                             <h4 className="font-medium mb-2 text-sm">Perfiles ya verificados:</h4>
-                             <ul className="list-disc list-inside text-sm text-muted-foreground">
-                                 {otherVerifiedProfiles.map(p => (
-                                     <li key={p.id}>{p.titulo}</li>
-                                 ))}
-                             </ul>
-                             <p className="text-xs text-blue-600 mt-2">
-                                 Reutilizar tu validación no tiene costo adicional e es inmediato.
-                             </p>
-                         </div>
-                    </div>
-                    <div className="flex justify-end gap-3">
-                        <Button variant="outline" onClick={() => {
-                            setIsVerificationDialogOpen(false);
-                            handleStartVeriff();
-                        }}>
-                             Nueva Verificación
-                        </Button>
-                        <Button onClick={handleReuseVerification} disabled={reusingVerification}>
-                            {reusingVerification ? <Loader2 className="h-4 w-4 animate-spin mr-2"/> : <Check className="h-4 w-4 mr-2"/>}
-                            Usar información existente
-                        </Button>
-                    </div>
-                </DialogContent>
-            </Dialog>
 
             <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
                 <DialogContent className="max-w-[480px] w-full min-h-[600px] pt-6 pb-0 px-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
