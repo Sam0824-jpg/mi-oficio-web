@@ -150,6 +150,31 @@ export default function NotificationsPage() {
     });
   };
 
+  const getActionButtonText = (type: string) => {
+    switch (type) {
+      case 'NEW_MESSAGE':
+        return 'Ver mensajes';
+      case 'NEW_APPLICATION':
+        return 'Ver solicitudes';
+      case 'APPLICATION_STATUS':
+        return 'Ver mis postulaciones';
+      case 'NEW_JOB':
+        return 'Ver empleos';
+      case 'REQUEST_REJECTED':
+        return 'Buscar otros profesionales';
+      case 'TRIAL_ENDING':
+        return 'Gestionar mi plan';
+      case 'PAYMENT_SUCCESS':
+        return 'Ver mi suscripción';
+      case 'VERIFICATION_APPROVED':
+        return 'Ver mi perfil';
+      case 'NEW_POST':
+        return 'Ver publicación';
+      default:
+        return 'Ver detalles';
+    }
+  };
+
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -329,7 +354,7 @@ export default function NotificationsPage() {
                   className="w-full gap-2"
                   onClick={() => setShowDetailModal(false)}
                 >
-                  Ir a detalles
+                  {getActionButtonText(selectedNotification.type)}
                   <ExternalLink className="h-4 w-4" />
                 </Button>
               </Link>

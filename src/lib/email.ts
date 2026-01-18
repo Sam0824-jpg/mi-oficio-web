@@ -139,6 +139,16 @@ export async function sendNewApplicationEmail(to: string, applicantName: string,
     <p>Ingresa a tu panel para revisar su perfil completo y gestionar la solicitud.</p>
   `;
   const html = getHtmlTemplate('¡Tienes un nuevo candidato!', body, `${APP_URL}/empleos`, 'Ver Postulaciones');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: '¡Nueva postulación!',
+    message: `${applicantName} se ha postulado para tu vacante de ${jobTitle}.`,
+    type: 'NEW_APPLICATION',
+    link: '/empleos'
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
@@ -155,6 +165,16 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
     ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
   `;
   const html = getHtmlTemplate(isAccepted ? '¡Solicitud Aceptada!' : 'Actualización de Solicitud', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: isAccepted ? '¡Solicitud Aceptada!' : 'Solicitud Rechazada', 
+    message: `El estado de tu postulación para ${jobTitle} ha cambiado a ${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}.`,
+    type: 'APPLICATION_STATUS',
+    link: '/mis-postulaciones'
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
@@ -182,6 +202,16 @@ export async function sendNewMessageEmail(to: string, senderName: string, messag
     <p>No dejes esperando a tu cliente/profesional. Responde ahora mismo.</p>
   `;
   const html = getHtmlTemplate('¡Tienes un mensaje nuevo!', body, `${APP_URL}/messages`, 'Ir al Chat');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: `Nuevo mensaje de ${senderName}`,
+    message: messagePreview.length > 100 ? messagePreview.substring(0, 100) + '...' : messagePreview,
+    type: 'NEW_MESSAGE',
+    link: '/messages'
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
@@ -195,6 +225,16 @@ export async function sendNewPostEmail(to: string, oficioName: string, postPrevi
     <p>Entra para verla completa e interactuar.</p>
   `;
   const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}/posts/${postId}`, 'Ver Publicación');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: `Nueva publicación de ${oficioName}`,
+    message: postPreview.length > 100 ? postPreview.substring(0, 100) + '...' : postPreview,
+    type: 'NEW_POST',
+    link: `/posts/${postId}`
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
@@ -205,7 +245,17 @@ export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: 
     <h2>${jobTitle}</h2>
     <p>Si cumples con el perfil, no dudes en postularte.</p>
   `;
-  const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante'); // Directing to main job board or specific job if detail page exists
+  const html = getHtmlTemplate('Oportunidad de Empleo', body, `${APP_URL}/empleos`, 'Ver Vacante');
+  
+  // Create in-app notification
+  await createNotification({
+    toEmail: to,
+    title: `Nueva vacante: ${jobTitle}`,
+    message: `${oficioName} está buscando talento. Si cumples con el perfil, no dudes en postularte.`,
+    type: 'NEW_JOB',
+    link: '/empleos'
+  });
+  
   return sendEmail({ to, subject, html });
 }
 
@@ -218,6 +268,16 @@ export async function sendRequestRejectedEmail(to: string, clientName: string, s
       <p>Te invitamos a buscar otros profesionales en la plataforma que puedan ayudarte.</p>
     `;
     const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales');
+    
+    // Create in-app notification
+    await createNotification({
+      toEmail: to,
+      title: 'Solicitud Rechazada',
+      message: `Tu solicitud de servicio para ${serviceTitle} no ha podido ser aceptada.${userMessage ? ` Mensaje: ${userMessage}` : ''}`,
+      type: 'REQUEST_REJECTED',
+      link: '/categorias'
+    });
+    
     return sendEmail({ to, subject, html });
 }
 
