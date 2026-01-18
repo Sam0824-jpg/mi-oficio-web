@@ -339,6 +339,16 @@ export async function sendAppointmentReminderEmail(to: string, userName: string,
     `;
     
     const html = getHtmlTemplate('Recordatorio de Cita', body, `${APP_URL}/agenda`, 'Ver Detalles de Cita');
+    
+    // Create in-app notification
+    await createNotification({
+      toEmail: to,
+      title: `Recordatorio de cita: ${serviceTitle}`,
+      message: `Tienes una cita programada${label ? ` (${label})` : ''} con ${otherPartyName} el ${formattedDate}.`,
+      type: 'APPOINTMENT_REMINDER',
+      link: '/agenda'
+    });
+    
     return sendEmail({ to, subject, html });
 }
 

@@ -171,6 +171,8 @@ export default function NotificationsPage() {
         return 'Gestionar solicitudes';
       case 'REQUEST_REJECTED':
         return 'Buscar otros profesionales';
+      case 'APPOINTMENT_REMINDER':
+        return 'Ver mi agenda';
       case 'TRIAL_ENDING':
         return 'Gestionar mi plan';
       case 'PAYMENT_SUCCESS':
