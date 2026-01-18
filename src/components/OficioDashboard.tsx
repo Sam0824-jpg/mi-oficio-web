@@ -322,47 +322,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
 
 
-    const [showVeriffModal, setShowVeriffModal] = useState(false);
-    const [veriffUrl, setVeriffUrl] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (showVeriffModal && veriffUrl) {
-            const initVeriff = async () => {
-                try {
-                    const veriffModule: any = await import('@veriff/js-sdk');
-                    const Veriff = veriffModule.Veriff || veriffModule.default?.Veriff || veriffModule.default;
-                    
-                    if (typeof Veriff !== 'function') {
-                        console.error("Veriff Class not found in SDK", veriffModule);
-                        return;
-                    }
-
-                    const veriff = Veriff({
-                        host: 'https://stationapi.veriff.com',
-                        parentId: 'veriff-root',
-                        lang: 'es', // Force Spanish interface
-                        onSession: function(err: any, response: any) {
-                            if (response && response.verification) {
-                                window.location.reload();
-                            }
-                        }
-                    });
-                    // Append language parameter to URL as well for compatibility
-                    const urlWithLang = veriffUrl.includes('?') 
-                        ? `${veriffUrl}&lang=es` 
-                        : `${veriffUrl}?lang=es`;
-                    veriff.mount({ url: urlWithLang });
-                } catch (e) {
-                    console.error("Error mounting Veriff", e);
-                }
-            };
-            initVeriff();
-        }
-    }, [showVeriffModal, veriffUrl]);
 
     const handleStartVeriff = async () => {
         if (!canVerifyProfile) {
-            alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio y obtener la insignia azul.");
+            alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio.");
             return;
         }
 
@@ -374,21 +338,13 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                 body: JSON.stringify({ oficioId: oficio.id })
             });
 
-            let data;
-            const contentType = res.headers.get("content-type");
-            if (contentType && contentType.indexOf("application/json") !== -1) {
-                data = await res.json();
-            } else {
-                const text = await res.text();
-                throw new Error(`Server Error (${res.status}): ${text.substring(0, 100)}...`);
-            }
+            const data = await res.json();
 
             if (res.ok && data.url) {
-                setVeriffUrl(data.url);
-                setShowVeriffModal(true);
-                setSaving(false);
+                // Simple redirect to Veriff's hosted verification page
+                window.location.href = data.url;
             } else {
-                alert(JSON.stringify(data.error || data) || "Error al iniciar verificación.");
+                alert(data.error || "Error al iniciar verificación.");
                 setSaving(false);
             }
         } catch (error: any) {
@@ -401,25 +357,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     return (
         <div className="space-y-8">
 
-            <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
-                <DialogContent className="max-w-[480px] w-full min-h-[600px] pt-6 pb-0 px-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
-                    {/* Minimalist Floating Close (Radix adds one by default, but we can style if needed or rely on default) */}
-                    <DialogHeader className="hidden">
-                        <DialogTitle>Verificación</DialogTitle>
-                    </DialogHeader>
-                    
-                    <div className="relative w-full h-full min-h-[550px] flex flex-col">
-                        {/* Custom Loading State */}
-                        {!veriffUrl && (
-                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-background z-10 space-y-4">
-                                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                                <p className="text-sm font-medium text-muted-foreground animate-pulse">Conectando con Veriff...</p>
-                             </div>
-                        )}
-                        <div id="veriff-root" className="w-full flex-1" />
-                    </div>
-                </DialogContent>
-            </Dialog>
 
             <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
                  {/* ... existing card content ... */}
