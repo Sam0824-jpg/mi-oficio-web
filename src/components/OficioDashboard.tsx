@@ -457,7 +457,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             </Dialog>
 
             <Dialog open={showVeriffModal} onOpenChange={setShowVeriffModal}>
-                <DialogContent className="max-w-[480px] w-full min-h-[600px] pt-12 pb-0 px-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
+                <DialogContent className="max-w-[480px] w-full min-h-[600px] pt-6 pb-0 px-0 overflow-hidden bg-background border-none shadow-2xl rounded-[2rem] sm:rounded-[2.5rem]">
                     {/* Minimalist Floating Close (Radix adds one by default, but we can style if needed or rely on default) */}
                     <DialogHeader className="hidden">
                         <DialogTitle>Verificación</DialogTitle>
