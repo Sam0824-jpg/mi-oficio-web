@@ -37,54 +37,27 @@ export async function GET(request: Request) {
         const errors = [];
 
         for (const req of activeRequests) {
-            if (!req.scheduledDate || !req.notificationPreferences) continue;
+            if (!req.scheduledDate) continue;
 
-            let preferences;
-            try {
-                preferences = JSON.parse(req.notificationPreferences);
-            } catch (e) {
-                continue;
-            }
-
-            const options = preferences.options || [];
-            const custom = preferences.custom;
+            // User requested ONLY 1 day before reminder automatically
+            // ignoring specific preferences for now, enforcing 1_day global rule.
             
-            // Calculate target times for each option
-            const targetReminders = [];
-
-            if (options.includes("1_week")) targetReminders.push({ id: "1_week", ms: 7 * 24 * 60 * 60 * 1000 });
-            if (options.includes("1_month")) targetReminders.push({ id: "1_month", ms: 30 * 24 * 60 * 60 * 1000 }); // Approx
-            if (options.includes("1_day")) targetReminders.push({ id: "1_day", ms: 24 * 60 * 60 * 1000 });
-            if (options.includes("1_hour")) targetReminders.push({ id: "1_hour", ms: 60 * 60 * 1000 });
-            if (options.includes("5_min")) targetReminders.push({ id: "5_min", ms: 5 * 60 * 1000 });
-
-            if (options.includes("custom") && custom) {
-                let ms = 0;
-                const value = parseInt(custom.value);
-                if (custom.unit === 'days') ms = value * 24 * 60 * 60 * 1000;
-                if (custom.unit === 'hours') ms = value * 60 * 60 * 1000;
-                if (custom.unit === 'minutes') ms = value * 60 * 1000;
-                
-                if (ms > 0) targetReminders.push({ id: "custom", ms });
-            }
+            const targetReminders = [
+                { id: "1_day", ms: 24 * 60 * 60 * 1000 }
+            ];
 
             const timeUntilService = new Date(req.scheduledDate).getTime() - now.getTime();
 
             for (const reminder of targetReminders) {
-                // Logic: If timeUntilService is LESS than reminder time, AND we haven't sent it yet
-                // But also not TOO late (e.g. don't send 1 week reminder 5 mins before)
-                // Let's say window is within 1 hour of the target time? Or just "<=" logic?
-                // Ideally: If now >= (scheduled - reminder_time) 
+                // Logic: Trigger if we are within the window of (Target Time)
+                // We want to send it roughly 24 hours before.
+                // Trigger time = Scheduled - 24h.
+                // If Now >= Trigger Time, send it.
                 
                 const triggerTime = new Date(req.scheduledDate).getTime() - reminder.ms;
                 
-                // Debug log
-                // console.log(`[Cron] Req ${req.id} (${req.scheduledDate}) - Reminder ${reminder.id} - Trigger: ${new Date(triggerTime).toISOString()} - Now: ${now.toISOString()}`);
-
                 // Skip if trigger was more than 24 hours ago (Stale/Missed)
-                // This prevents sending "1 week before" reminders if the appointment was created yesterday for tomorrow.
                 if (now.getTime() - triggerTime > 24 * 60 * 60 * 1000) {
-                     // console.log(`[Cron] Skipping stale reminder ${reminder.id} for req ${req.id}`);
                      continue;
                 }
 
@@ -92,6 +65,7 @@ export async function GET(request: Request) {
                 if (now.getTime() >= triggerTime) {
                     
                     // CHECK LOG: Has this specific reminder been sent?
+                    // We use "1_day" as the ID.
                     if (!req.remindersLog.includes(reminder.id)) {
                         
                         try {
@@ -102,7 +76,7 @@ export async function GET(request: Request) {
                                 req.oficio.titulo,
                                 req.scheduledDate,
                                 req.oficio.owner.name,
-                                reminder.id === 'custom' ? 'Personalizado' : reminder.id.replace('_', ' ') // Label
+                                'Mañana' // Hardcoded label as it's always 1 day before
                             );
 
                             await sendAppointmentReminderEmail(
@@ -111,7 +85,7 @@ export async function GET(request: Request) {
                                 req.oficio.titulo,
                                 req.scheduledDate,
                                 req.client.name,
-                                reminder.id === 'custom' ? 'Personalizado' : reminder.id.replace('_', ' ')
+                                'Mañana'
                             );
 
                             // Update DB
@@ -119,7 +93,6 @@ export async function GET(request: Request) {
                                 where: { id: req.id },
                                 data: {
                                     remindersLog: { push: reminder.id },
-                                    // Keep old boolean for backward compatibility/dashboard
                                     reminderSent: true 
                                 }
                             });
