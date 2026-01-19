@@ -216,6 +216,7 @@ export default function SubscriptionPage() {
         if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
         
         // Prioritize active/trialing
+        // FIX: Do not return 'incomplete' here as it confuses the user ("Tu Plan Actual")
         const active = user.subscriptions.find(s => s.status === 'active' || s.status === 'trialing');
         if (active) return active;
 
