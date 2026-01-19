@@ -313,9 +313,24 @@ export default function SubscriptionPage() {
                             <div className="text-lg font-bold text-primary uppercase tracking-wide">
                                 {formatPlanName(activeSub.planType)}
                             </div>
-                            <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
-                            </div>
+                            
+                            {/* STATUS DISPLAY */}
+                            {activeSub.status === 'incomplete' ? (
+                                <div className="mt-2 text-sm">
+                                    <span className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500 px-2 py-1 rounded-md font-medium border border-yellow-200 dark:border-yellow-800 flex items-center gap-2 w-fit">
+                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                        Confirmando Pago...
+                                    </span>
+                                    <p className="text-muted-foreground text-xs mt-2 max-w-sm">
+                                        Stripe está procesando tu pago. Esto puede tomar unos segundos. Si ya pagaste, presiona "Verificar Estado".
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="text-sm text-muted-foreground mt-1">
+                                    Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
+                                </div>
+                            )}
+
                             {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
                                 <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
                                     <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 font-medium text-sm mb-1">
@@ -331,7 +346,7 @@ export default function SubscriptionPage() {
                                     </div>
                                 </div>
                             )}
-                            {activeSub.status !== 'trialing' && activeSub.currentPeriodEnd && (
+                            {activeSub.status !== 'trialing' && activeSub.status !== 'incomplete' && activeSub.currentPeriodEnd && (
                                 <div className="text-sm text-muted-foreground mt-0.5">
                                     Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
                                 </div>
@@ -339,23 +354,41 @@ export default function SubscriptionPage() {
                         </div>
                         
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                            {/* Downgrade Button logic */}
-                            {isPremium && (
+                            {/* Manual Sync Button for Incomplete status */}
+                            {activeSub.status === 'incomplete' && (
                                 <Button 
-                                    variant="outline"
-                                    onClick={() => handlePlanSelect(basicPlanType)}
+                                    onClick={async () => {
+                                        setLoading(true);
+                                        await fetch('/api/stripe/sync', { method: 'POST' });
+                                        window.location.reload();
+                                    }}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
-                                    Cambiar a Básico
+                                    Verificar Estado
                                 </Button>
                             )}
 
-                            <Button 
-                                variant="outline"
-                                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300" 
-                                onClick={() => setShowCancelDialog(true)}
-                            >
-                                Cancelar Suscripción
-                            </Button>
+                            {/* Downgrade/Cancel buttons (only show if active/trialing to avoid confusion during processing) */}
+                            {(activeSub.status === 'active' || activeSub.status === 'trialing') && (
+                                <>
+                                    {isPremium && (
+                                        <Button 
+                                            variant="outline"
+                                            onClick={() => handlePlanSelect(basicPlanType)}
+                                        >
+                                            Cambiar a Básico
+                                        </Button>
+                                    )}
+
+                                    <Button 
+                                        variant="outline"
+                                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300" 
+                                        onClick={() => setShowCancelDialog(true)}
+                                    >
+                                        Cancelar Suscripción
+                                    </Button>
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>
