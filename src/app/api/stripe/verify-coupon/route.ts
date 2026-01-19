@@ -32,16 +32,32 @@ export async function POST(req: Request) {
       return NextResponse.json({ valid: false, message: "Código inválido o expirado." });
     }
 
-    const promo = promotionCodes.data[0] as any;
-    const coupon = promo.coupon;
+    let promo = promotionCodes.data[0] as any;
+    console.log("[VERIFY_COUPON] Found promo raw:", JSON.stringify(promo, null, 2));
 
-    // Safety check: ensure coupon object exists before accessing properties
-    if (!coupon) {
-        console.error("[VERIFY_COUPON] Coupon object missing in promo:", promo);
-        return NextResponse.json({ valid: false, message: "Error técnico: Cupón no encontrado." });
+    // Fallback: If coupon is missing or just an ID string, retrieve explicitly
+    if (!promo.coupon || typeof promo.coupon === 'string') {
+        console.log("[VERIFY_COUPON] Coupon missing or ID only. Retrieving explicitly...");
+        try {
+            promo = await stripe.promotionCodes.retrieve(promo.id, {
+                expand: ['coupon']
+            });
+            console.log("[VERIFY_COUPON] Retrieved promo:", JSON.stringify(promo, null, 2));
+        } catch (err) {
+            console.error("[VERIFY_COUPON] Failed to retrieve promo details:", err);
+            return NextResponse.json({ valid: false, message: "Error técnico: No se pudo verificar el cupón." });
+        }
     }
 
-    // Check strict validity (expiry, redemptions, etc are usually handled by 'active: true' but good to be safe)
+    const coupon = promo.coupon;
+
+    // Safety check again
+    if (!coupon || typeof coupon === 'string') {
+         console.error("[VERIFY_COUPON] Coupon still missing/string after retrieve:", coupon);
+         return NextResponse.json({ valid: false, message: "Error técnico: Estructura de cupón inválida." });
+    }
+
+    // Check strict validity
     if (coupon.valid === false) {
         return NextResponse.json({ valid: false, message: "Este cupón ya no es válido." });
     }
