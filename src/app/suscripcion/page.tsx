@@ -80,42 +80,37 @@ export default function SubscriptionPage() {
                     
                     console.log('[SUSCRIPCION] User data:', data.user);
                     
-                    // Filter active subs first
-                    const activeSubs = (data.user?.subscriptions || []).filter((s: any) => 
-                        s.status === 'active' || s.status === 'trialing'
-                    );
-
-                    // Sort by Priority (High to Low), then by Date (New to Old) as tiebreaker
-                    activeSubs.sort((a: any, b: any) => {
+                    // Filter and Sort Subscriptions (Robust Logic Matching Backend)
+                    const subscriptions = data.user?.subscriptions || [];
+                    const sortedSubs = [...subscriptions].sort((a: any, b: any) => {
+                        // 1. Plan Priority
                         const priorityA = PLAN_PRIORITY[a.planType] || 0;
                         const priorityB = PLAN_PRIORITY[b.planType] || 0;
-                        if (priorityB !== priorityA) return priorityB - priorityA;
-                        
-                        // Tiebreaker: createdAt
+                        if (priorityA !== priorityB) return priorityB - priorityA;
+
+                        // 2. Status Priority
+                        const getStatusScore = (s: string) => {
+                            if (s === 'active' || s === 'trialing') return 10;
+                            if (s === 'incomplete') return 5;
+                            return 0;
+                        };
+                        const scoreA = getStatusScore(a.status);
+                        const scoreB = getStatusScore(b.status);
+                        if (scoreA !== scoreB) return scoreB - scoreA;
+
+                        // 3. Date Priority
                         const dateA = new Date(a.createdAt || 0).getTime();
                         const dateB = new Date(b.createdAt || 0).getTime();
                         return dateB - dateA;
                     });
 
                     // Pick the top one
-                    const activeSub = activeSubs[0];
+                    const activeSub = sortedSubs[0];
 
                     // CHECK FOR AUTO-HEAL TRIGGER
-                    // If we have NO active/trialing sub, OR if the active sub found is actually 'incomplete' (logic below handles selection),
-                    // we trigger the poller.
-                    // Wait, getActiveSubscription logic in this file determines what is displayed.
-                    // If the user HAS an 'incomplete' subscription that is NEWER than others, it might be the one pending.
-                    
-                    // Let's look at all subscriptions. If ANY is 'incomplete' and created in the last 10 minutes, we should probably poll.
-                    const recentIncomplete = (data.user?.subscriptions || []).find((s: any) => {
-                        if (s.status !== 'incomplete') return false;
-                        const created = new Date(s.createdAt || 0).getTime();
-                        const now = new Date().getTime();
-                        return (now - created) < 1000 * 60 * 10; // Created in last 10 mins
-                    });
-
-                    if (recentIncomplete && !activeSub) {
-                        console.log('[SUSCRIPCION] Detected recent incomplete subscription. Starting Auto-Heal poller.');
+                    // If the WINNING subscription is 'incomplete', we must poll.
+                    if (activeSub && activeSub.status === 'incomplete') {
+                        console.log('[SUSCRIPCION] Active subscription is seemingly incomplete. Starting Auto-Heal poller.');
                         startAutoHeal();
                     }
 
@@ -259,20 +254,30 @@ export default function SubscriptionPage() {
     const getActiveSubscription = () => {
         if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
         
-        // Prioritize active/trialing
-        // FIX: Do not return 'incomplete' here as it confuses the user ("Tu Plan Actual")
-        const active = user.subscriptions.find(s => s.status === 'active' || s.status === 'trialing');
-        if (active) return active;
+        // Robust Sort (Matching Backend Logic)
+        const sorted = [...user.subscriptions].sort((a: any, b: any) => {
+            // 1. Plan Priority
+            const priorityA = PLAN_PRIORITY[a.planType] || 0;
+            const priorityB = PLAN_PRIORITY[b.planType] || 0;
+            if (priorityA !== priorityB) return priorityB - priorityA;
 
-        // Fallback to most recent (even if canceled/incomplete) for display context
-        const sorted = [...user.subscriptions].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-        // Return first one, or null if none useful
-        const fallbackPlan = sorted[0];
-        
-        // Don't show "Free" subscription record if we want to show "No Active Plan" state, 
-        // unless you want to explicitly show "Your plan is Free". 
-        // Given the UI design: "Tu Plan Actual", showing "Profesional Gratuito" is fine.
-        return fallbackPlan;
+            // 2. Status Priority
+            const getStatusScore = (s: string) => {
+                 if (s === 'active' || s === 'trialing') return 10;
+                 if (s === 'incomplete') return 5;
+                 return 0;
+            };
+            const scoreA = getStatusScore(a.status);
+            const scoreB = getStatusScore(b.status);
+            if (scoreA !== scoreB) return scoreB - scoreA;
+
+            // 3. Date Priority
+            const dateA = new Date(a.createdAt || 0).getTime();
+            const dateB = new Date(b.createdAt || 0).getTime();
+            return dateB - dateA;
+        });
+
+        return sorted[0]; // The winner
     };
 
     const getRelevantPlan = () => {
