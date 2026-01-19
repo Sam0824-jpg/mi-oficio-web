@@ -174,7 +174,7 @@ export default function Home() {
         )}
 
         {/* Botón Publicar para Profesionales */}
-        {isOwner && !isMercaditoUser && (
+        {isOwner && (!isMercaditoUser || userPlan === 'PROFESSIONAL_PREMIUM') && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
                 <Button 
                     className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300"
