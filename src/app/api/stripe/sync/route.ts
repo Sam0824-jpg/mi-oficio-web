@@ -110,14 +110,22 @@ export async function POST(req: Request) {
         for (let i = 0; i < 3; i++) {
             await new Promise(r => setTimeout(r, 1500)); // Wait 1.5s
             const refreshedSub = await stripe.subscriptions.retrieve(activeSub.id, {
-                 expand: ['items.data.price']
+                 expand: ['items.data.price', 'latest_invoice.payment_intent']
             });
             console.log(`[STRIPE_SYNC] Retry ${i+1}: Status is ${refreshedSub.status}`);
             if (refreshedSub.status === 'active' || refreshedSub.status === 'trialing') {
                 activeSub = refreshedSub; // Update found sub
                 break;
+            } else {
+                 // Keep the refreshed one anyway as it might have invoice details
+                 activeSub = refreshedSub; 
             }
         }
+    } else {
+        // Even if not incomplete loop, ensure we have the invoice details
+         activeSub = await stripe.subscriptions.retrieve(activeSub.id, {
+             expand: ['items.data.price', 'latest_invoice.payment_intent']
+        });
     }
 
     console.log(`[STRIPE_SYNC] Final Winner Sub: ${activeSub.id} (${getPlanType(activeSub)}) Status: ${activeSub.status}`);
@@ -131,15 +139,10 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unknown plan configuration" }, { status: 400 });
     }
 
-    if (!planType) {
-        console.error("Unknown price ID or missing metadata:", priceId);
-        return NextResponse.json({ error: "Unknown plan configuration" }, { status: 400 });
-    }
-
     // Determine Period End safely
     const subAny = activeSub as any;
-    const timestamp = subAny.current_period_end ?? subAny.trial_end ?? subAny.currentPeriodEnd; // Handle snake, camel, or trial
-    const periodEnd = timestamp ? new Date(timestamp * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Fallback +30d
+    const timestamp = subAny.current_period_end ?? subAny.trial_end ?? subAny.currentPeriodEnd; 
+    const periodEnd = timestamp ? new Date(timestamp * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
 
     // 4. Update Database
     console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: activeSub.status, periodEnd });
@@ -165,13 +168,11 @@ export async function POST(req: Request) {
     console.log("[STRIPE_SYNC] Subscription upserted.");
 
     // 5. Update Oficio Perks
-    // const isPremium = planType === 'PROFESSIONAL_PREMIUM' || planType === 'MERCADITO_PREMIUM'; // DEPRECATED
     const priorityLevel = (planType.includes('PREMIUM')) ? 2 : (planType.includes('BASIC') ? 1 : 0);
 
     await prisma.oficio.updateMany({
         where: { ownerId: userId },
         data: {
-            // verified: isPremium, // REMOVED
             priority: priorityLevel
         } as any
     });
@@ -183,7 +184,15 @@ export async function POST(req: Request) {
     });
     console.log("[STRIPE_SYNC] User role/perks updated.");
 
-    return NextResponse.json({ success: true, plan: planType });
+    const invoice = subAny.latest_invoice as any;
+    const paymentIntentStatus = invoice?.payment_intent?.status;
+
+    return NextResponse.json({ 
+        success: true, 
+        plan: planType, 
+        status: activeSub.status,
+        paymentStatus: paymentIntentStatus
+    });
 
   } catch (error) {
     console.error("[STRIPE_SYNC] CRITICAL ERROR:", error);

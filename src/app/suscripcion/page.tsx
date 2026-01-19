@@ -359,8 +359,32 @@ export default function SubscriptionPage() {
                                 <Button 
                                     onClick={async () => {
                                         setLoading(true);
-                                        await fetch('/api/stripe/sync', { method: 'POST' });
-                                        window.location.reload();
+                                        try {
+                                            const res = await fetch('/api/stripe/sync', { method: 'POST' });
+                                            const data = await res.json();
+                                            
+                                            console.log('[MANUAL_SYNC] Result:', data);
+
+                                            if (data.status === 'incomplete') {
+                                                let msg = "Stripe indica que el pago aún no se ha completado.";
+                                                if (data.paymentStatus === 'requires_action') {
+                                                    msg += " Es posible que debas autorizar el pago en tu banco.";
+                                                } else if (data.paymentStatus === 'requires_payment_method') {
+                                                    msg += " Hubo un problema con tu tarjeta. Por favor intenta pagar nuevamente.";
+                                                }
+                                                alert(msg);
+                                            } else if (data.status === 'active' || data.status === 'trialing') {
+                                                // Success!
+                                                window.location.reload();
+                                            } else {
+                                                window.location.reload();
+                                            }
+                                        } catch (e) {
+                                            console.error(e);
+                                            alert("Error al verificar estado.");
+                                        } finally {
+                                            setLoading(false);
+                                        }
                                     }}
                                     className="bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
