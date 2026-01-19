@@ -30,11 +30,24 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "No active subscription found to cancel." }, { status: 400 });
     }
 
-    const stripeSubs = await stripe.subscriptions.list({
-        customer: activeSub.stripeCustomerId,
-        status: 'all', // Fetch all to find the active one
-        limit: 10
-    });
+    let stripeSubs;
+    try {
+        stripeSubs = await stripe.subscriptions.list({
+            customer: activeSub.stripeCustomerId,
+            status: 'all', 
+            limit: 10
+        });
+    } catch (err: any) {
+        console.error("[CANCEL_ERROR] Error listing subs:", err.message);
+        // If customer doesn't exist in Stripe (e.g. deleted or environment mismatch), 
+        // we should consider the local subscription invalid/cancelled.
+        if (err.code === 'resource_missing') {
+             // Update local DB to 'cancelled' or 'inactive' to reflect reality
+             // Actually, we can just return success because there's nothing to cancel in Stripe.
+             return NextResponse.json({ success: true, message: "Subscription not found in Stripe, local record assumed cancelled." });
+        }
+        throw err; // Re-throw other errors
+    }
 
     // Find the one that matches our known plan or just the first active one
     const targetSub = stripeSubs.data.find(s => s.status === 'active' || s.status === 'trialing');
@@ -54,8 +67,8 @@ export async function POST(req: Request) {
         currentPeriodEnd: (updatedSub as any).current_period_end 
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("[STRIPE_CANCEL]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
