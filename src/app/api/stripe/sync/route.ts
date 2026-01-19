@@ -136,8 +136,19 @@ export async function POST(req: Request) {
     let activeSub = winner.sub;
     const stripeCustomerId = winner.customerId;
     
-    // RETRY LOGIC: If status is 'incomplete', wait and re-fetch to allow Stripe to process (Race condition fix)
+    // OPTIMISTIC VALIDATION FOR LOOP SKIPPING
+    let isOptimisticallyActive = false;
     if (activeSub.status === 'incomplete') {
+         const inv = activeSub.latest_invoice as any;
+         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
+            if (inv.payment_intent.status === 'succeeded') {
+                isOptimisticallyActive = true;
+            }
+         }
+    }
+
+    // RETRY LOGIC: If status is 'incomplete' AND NOT optimistically resolved, wait and re-fetch to allow Stripe to process
+    if (activeSub.status === 'incomplete' && !isOptimisticallyActive) {
         console.log(`[STRIPE_SYNC] Subscription ${activeSub.id} is incomplete. Retrying fetch to check for updates...`);
         for (let i = 0; i < 3; i++) {
             await new Promise(r => setTimeout(r, 1500)); // Wait 1.5s

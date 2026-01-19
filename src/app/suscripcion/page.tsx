@@ -149,15 +149,18 @@ export default function SubscriptionPage() {
         };
 
         const syncAndFetch = async () => {
-             // 1. Kick off sync ONCE immediately
+             // 1. Fetch Profile IMMEDIATELY to show cached/local data fast
+             await fetchProfile();
+
+             // 2. Run Sync in background (don't block UI)
              try {
+                // We use POST now to avoid 405 error
                 await fetch('/api/stripe/sync', { method: 'POST' });
+                // 3. Re-fetch profile after sync to get latest updates
+                await fetchProfile();
              } catch (e) {
                 console.error("Sync warning:", e);
              }
-
-             // 2. Fetch Profile immediately
-            await fetchProfile();
         };
 
         syncAndFetch();
