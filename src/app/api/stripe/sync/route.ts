@@ -73,7 +73,7 @@ export async function POST(req: Request) {
             customer: customerId,
             status: 'all', 
             limit: 100, // Check deeper history to avoid missing the active one among many incomplete tries
-            expand: ['data.items.data.price']
+            expand: ['data.items.data.price', 'data.latest_invoice.payment_intent']
         });
 
         // Collect all active/trialing
@@ -269,7 +269,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ 
         success: true, 
         plan: planType, 
-        status: activeSub.status,
+        status: finalStatus,
         paymentStatus: paymentIntentStatus,
         debugReason: debugReason
     });
