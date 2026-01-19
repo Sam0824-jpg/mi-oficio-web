@@ -137,7 +137,9 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
         return;
     }
 
-    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
+        expand: ['latest_invoice.payment_intent']
+    });
     console.log(`[WEBHOOK] metadata:`, { userIdStr, planType });
     console.log(`[WEBHOOK] subscription status: ${subscription.status}`);
 
@@ -150,6 +152,20 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     const periodEnd = subAny.current_period_end || subAny.currentPeriodEnd; 
     const expiryDate = periodEnd ? new Date(periodEnd * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
 
+    // OPTIMISTIC STATUS OVERRIDE
+    // If payment just succeeded (invoice exists + PI is valid), treat as active even if sub status lags
+    let finalStatus = subAny.status;
+    if (finalStatus === 'incomplete') {
+         const inv = subAny.latest_invoice;
+         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
+            const piStatus = inv.payment_intent.status;
+            if (piStatus === 'succeeded' || piStatus === 'processing') {
+                finalStatus = 'active';
+                console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
+            }
+         }
+    }
+
     try {
         // Upsert Subscription
         const sub = await prisma.subscription.upsert({
@@ -159,14 +175,14 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
           update: {
             stripeCustomerId: subAny.customer as string,
             planType: (planType || 'PROFESSIONAL_BASIC') as any, // Fallback and cast
-            status: subAny.status,
+            status: finalStatus,
             currentPeriodEnd: expiryDate,
           },
           create: {
             userId: userId,
             stripeCustomerId: subAny.customer as string,
             planType: (planType || 'PROFESSIONAL_BASIC') as any,
-            status: subAny.status,
+            status: finalStatus,
             currentPeriodEnd: expiryDate,
           },
         });
