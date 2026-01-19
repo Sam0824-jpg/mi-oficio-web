@@ -4,6 +4,9 @@ import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 
 export async function POST(req: Request) {
+  let subIdDebug = "unknown";
+  let promoIdDebug = "unknown";
+
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -11,6 +14,8 @@ export async function POST(req: Request) {
     }
 
     const { subscriptionId, promotionCodeId } = await req.json();
+    subIdDebug = subscriptionId;
+    promoIdDebug = promotionCodeId;
 
     console.log(`[UPDATE_SUBSCRIPTION] Updating sub: ${subscriptionId} with promo: ${promotionCodeId}`);
 
@@ -47,6 +52,9 @@ export async function POST(req: Request) {
 
   } catch (error: any) {
     console.error("[UPDATE_SUBSCRIPTION]", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    // DEBUG: Return the IDs to see what failed
+    return NextResponse.json({ 
+        error: `Stripe Error: ${error.message} (Sub: '${subIdDebug}', Promo: '${promoIdDebug}')` 
+    }, { status: 500 });
   }
 }
