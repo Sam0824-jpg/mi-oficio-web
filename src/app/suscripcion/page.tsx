@@ -315,21 +315,9 @@ export default function SubscriptionPage() {
                             </div>
                             
                             {/* STATUS DISPLAY */}
-                            {activeSub.status === 'incomplete' ? (
-                                <div className="mt-2 text-sm">
-                                    <span className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500 px-2 py-1 rounded-md font-medium border border-yellow-200 dark:border-yellow-800 flex items-center gap-2 w-fit">
-                                        <Loader2 className="h-3 w-3 animate-spin" />
-                                        Confirmando Pago...
-                                    </span>
-                                    <p className="text-muted-foreground text-xs mt-2 max-w-sm">
-                                        Stripe está procesando tu pago. Esto puede tomar unos segundos. Si ya pagaste, presiona "Verificar Estado".
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="text-sm text-muted-foreground mt-1">
-                                    Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
-                                </div>
-                            )}
+                            <div className="text-sm text-muted-foreground mt-1">
+                                Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
+                            </div>
 
                             {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
                                 <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
@@ -346,7 +334,7 @@ export default function SubscriptionPage() {
                                     </div>
                                 </div>
                             )}
-                            {activeSub.status !== 'trialing' && activeSub.status !== 'incomplete' && activeSub.currentPeriodEnd && (
+                            {activeSub.status !== 'trialing' && activeSub.currentPeriodEnd && (
                                 <div className="text-sm text-muted-foreground mt-0.5">
                                     Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
                                 </div>
@@ -354,48 +342,8 @@ export default function SubscriptionPage() {
                         </div>
                         
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                            {/* Manual Sync Button for Incomplete status */}
-                            {activeSub.status === 'incomplete' && (
-                                <Button 
-                                    onClick={async () => {
-                                        setLoading(true);
-                                        try {
-                                            const res = await fetch('/api/stripe/sync', { method: 'POST' });
-                                            const data = await res.json();
-                                            
-                                            console.log('[MANUAL_SYNC] Result:', data);
-
-                                            if (data.status === 'incomplete') {
-                                                let msg = "Stripe indica que el pago aún no se ha completado.";
-                                                if (data.paymentStatus === 'requires_action') {
-                                                    msg += " Es posible que debas autorizar el pago en tu banco.";
-                                                } else if (data.paymentStatus === 'requires_payment_method') {
-                                                    msg += " Hubo un problema con tu tarjeta. Por favor intenta pagar nuevamente.";
-                                                } else {
-                                                    msg += ` (Estado: ${data.paymentStatus || 'desconocido'})\n[Debug: ${data.debugReason || 'N/A'}]`;
-                                                }
-                                                alert(msg);
-                                            } else if (data.status === 'active' || data.status === 'trialing') {
-                                                // Success!
-                                                window.location.reload();
-                                            } else {
-                                                window.location.reload();
-                                            }
-                                        } catch (e) {
-                                            console.error(e);
-                                            alert("Error al verificar estado.");
-                                        } finally {
-                                            setLoading(false);
-                                        }
-                                    }}
-                                    className="bg-primary text-primary-foreground hover:bg-primary/90"
-                                >
-                                    Verificar Estado
-                                </Button>
-                            )}
-
-                            {/* Downgrade/Cancel buttons (only show if active/trialing to avoid confusion during processing) */}
-                            {(activeSub.status === 'active' || activeSub.status === 'trialing') && (
+                            {/* Downgrade/Cancel buttons */}
+                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && (
                                 <>
                                     {isPremium && (
                                         <Button 
