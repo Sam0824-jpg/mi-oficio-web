@@ -31,11 +31,12 @@ export async function POST(req: Request) {
          expand: ['latest_invoice.payment_intent']
     };
 
-    // Prioritize Coupon ID (more compatible) if available, otherwise Promotion Code
+    // Use 'discounts' array which is required for billing_mode=flexible and newer API versions
+    // This replaces top-level 'coupon' or 'promotion_code'
     if (cId) {
-        updateParams.coupon = cId;
+        updateParams.discounts = [{ coupon: cId }];
     } else if (promoId) {
-        updateParams.promotion_code = promoId;
+        updateParams.discounts = [{ promotion_code: promoId }];
     }
 
     // Update the subscription
