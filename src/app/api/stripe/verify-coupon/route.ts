@@ -12,13 +12,17 @@ export async function POST(req: Request) {
 
     const { code } = await req.json();
 
+    console.log(`[VERIFY_COUPON] Request for code: '${code}'`);
+
     if (!code) {
       return new NextResponse("Code is required", { status: 400 });
     }
 
+    const trimmedCode = code.trim();
+
     // List active promotion codes filtered by the code string
     const promotionCodes = await stripe.promotionCodes.list({
-      code: code,
+      code: trimmedCode,
       active: true,
       limit: 1,
       expand: ['data.coupon']

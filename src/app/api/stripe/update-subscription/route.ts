@@ -12,13 +12,18 @@ export async function POST(req: Request) {
 
     const { subscriptionId, promotionCodeId } = await req.json();
 
+    console.log(`[UPDATE_SUBSCRIPTION] Updating sub: ${subscriptionId} with promo: ${promotionCodeId}`);
+
     if (!subscriptionId || !promotionCodeId) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
 
+    const subId = subscriptionId.trim();
+    const promoId = promotionCodeId.trim();
+
     // Update the subscription
-    const subscription = await stripe.subscriptions.update(subscriptionId, {
-      promotion_code: promotionCodeId,
+    const subscription = await stripe.subscriptions.update(subId, {
+      promotion_code: promoId,
       expand: ['latest_invoice.payment_intent']
     } as any);
 
