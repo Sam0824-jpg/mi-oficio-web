@@ -1,0 +1,139 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { stripe } from "@/lib/stripe";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * EMERGENCY SYNC ROUTE
+ * Forces a complete re-sync of user's subscription from Stripe
+ * Applies the $0 invoice fix immediately
+ */
+export async function POST(req: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const userId = parseInt(session.user.id as string);
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { subscriptions: true }
+    });
+
+    if (!user) return new NextResponse("User not found", { status: 404 });
+
+    console.log(`[FORCE_SYNC] Starting emergency sync for user ${userId}...`);
+
+    // Get Stripe Customer ID
+    const stripeCustomerId = user.subscriptions.find(s => s.stripeCustomerId)?.stripeCustomerId;
+    
+    if (!stripeCustomerId) {
+        return NextResponse.json({ 
+            success: false, 
+            message: "No Stripe customer found" 
+        });
+    }
+
+    // Fetch ALL subscriptions from Stripe
+    const subscriptions = await stripe.subscriptions.list({
+        customer: stripeCustomerId,
+        status: 'all',
+        limit: 10,
+        expand: ['data.items.data.price', 'data.latest_invoice.payment_intent']
+    });
+
+    console.log(`[FORCE_SYNC] Found ${subscriptions.data.length} subscriptions in Stripe`);
+
+    // Find the most recent active/trialing/incomplete subscription
+    const activeSub = subscriptions.data.find(s => 
+        s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete'
+    );
+
+    if (!activeSub) {
+        return NextResponse.json({ 
+            success: false, 
+            message: "No active subscription found in Stripe" 
+        });
+    }
+
+    console.log(`[FORCE_SYNC] Processing subscription ${activeSub.id} with status: ${activeSub.status}`);
+
+    // Determine final status with $0 invoice fix
+    let finalStatus = activeSub.status;
+    const inv = activeSub.latest_invoice as any;
+    
+    if (activeSub.status === 'incomplete' && inv && typeof inv === 'object') {
+        // Case 1: $0 Invoice (100% discount)
+        if (inv.amount_due === 0 && inv.status === 'paid') {
+            finalStatus = 'active';
+            console.log(`[FORCE_SYNC] ✅ $0 invoice detected! Forcing to ACTIVE`);
+        }
+        // Case 2: Regular payment
+        else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+            const piStatus = inv.payment_intent.status;
+            if (piStatus === 'succeeded' || piStatus === 'processing') {
+                finalStatus = 'active';
+                console.log(`[FORCE_SYNC] ✅ Payment succeeded! Forcing to ACTIVE`);
+            }
+        }
+    }
+
+    // Get plan type
+    const priceId = activeSub.items.data[0].price.id;
+    const PRICE_MAP: Record<string, string> = {
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
+    };
+    const planType = activeSub.metadata?.planType || PRICE_MAP[priceId] || 'PROFESSIONAL_BASIC';
+
+    // Get period end
+    const periodEnd = activeSub.current_period_end 
+        ? new Date(activeSub.current_period_end * 1000) 
+        : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+    // FORCE UPDATE DATABASE
+    await prisma.subscription.upsert({
+        where: { userId: userId },
+        update: {
+            stripeCustomerId: stripeCustomerId,
+            planType: planType as any,
+            status: finalStatus,
+            currentPeriodEnd: periodEnd,
+        },
+        create: {
+            userId: userId,
+            stripeCustomerId: stripeCustomerId,
+            planType: planType as any,
+            status: finalStatus,
+            currentPeriodEnd: periodEnd,
+        },
+    });
+
+    console.log(`[FORCE_SYNC] ✅ Database updated! Status: ${finalStatus}, Plan: ${planType}`);
+
+    return NextResponse.json({ 
+        success: true,
+        updated: true,
+        oldStatus: activeSub.status,
+        newStatus: finalStatus,
+        planType: planType,
+        invoiceDetails: inv ? {
+            amount_due: inv.amount_due,
+            status: inv.status,
+            has_payment_intent: !!(inv.payment_intent)
+        } : null
+    });
+
+  } catch (error: any) {
+    console.error("[FORCE_SYNC] ERROR:", error);
+    return NextResponse.json({ 
+        success: false,
+        error: error.message 
+    }, { status: 500 });
+  }
+}
