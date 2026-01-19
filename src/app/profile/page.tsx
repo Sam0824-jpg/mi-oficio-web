@@ -181,8 +181,11 @@ export default function ProfilePage() {
   const effectivePlan = optimisticPlan || activePlan;
   
   // Determine if status is properly active for UI Label purposes
-  const isStatusActive = selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing');
-  const isStatusIncomplete = selectedSub && selectedSub.status === 'incomplete';
+  // OPTIMISTIC UI: If we have optimisticPlan (from success URL), treat as active immediately
+  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing')) || !!optimisticPlan;
+  
+  // Only consider incomplete if NOT optimistic
+  const isStatusIncomplete = !isStatusActive && selectedSub && selectedSub.status === 'incomplete';
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
@@ -191,14 +194,12 @@ export default function ProfilePage() {
   useEffect(() => {
       // Client-side search params
       const params = new URLSearchParams(window.location.search);
+      // If success=true, we treat this session as optimistically active
       if (params.get('success')) {
-           setLoading(true); // Keep loading state separate or re-use?
            setIsJustSubscribed(true);
            if (params.get('planType')) {
                setOptimisticPlan(params.get('planType'));
            }
-           // Show success message
-           // Maybe clear the param clean url?
       }
   }, []);
 
@@ -207,6 +208,7 @@ export default function ProfilePage() {
       try {
         const params = new URLSearchParams(window.location.search);
         const isSuccess = params.get('success') === 'true';
+        
         // If we just came back from a successful payment, trigger sync in background (fire and forget)
         if (isSuccess) {
             fetch('/api/stripe/sync', { method: 'POST' }).catch(e => console.error("Background sync failed", e));
@@ -233,11 +235,12 @@ export default function ProfilePage() {
       }
     };
 
+    fetchProfile(); // Initial Load
+
     // 4. Auto-Heal: If visible subscription is INCOMPLETE, try to sync with Stripe
     // This handles cases where user goes to Profile directly after payment before Webhook/SubscriptionPage sync runs.
-    if (selectedSub && selectedSub.status === 'incomplete') {
-         // Debounce or just run once per mount? 
-         // Let's run a poller mechanism similar to Suscripcion page
+    // Logic: If we are showing "Incomplete" (and not purely optimistic), try to heal.
+    if (user && selectedSub && selectedSub.status === 'incomplete') { // Use user check to ensure mounted
          const runSync = async () => {
             try {
                 console.log("[PROFILE] Plan is incomplete. Triggering background sync...");
@@ -245,21 +248,19 @@ export default function ProfilePage() {
                 // Re-fetch user to see if it updated
                 const res = await fetch('/api/users/me', { cache: 'no-store' });
                 if (res.ok) {
-                    const data = await res.json();
-                    setUser(data.user); // Update state directly
+                   const data = await res.json();
+                   setUser(data.user);
                 }
             } catch (e) {
                 console.error("Profile sync error:", e);
             }
          };
          
-         // Trigger once on mount/change if incomplete
-         // We use a small timeout to avoid immediate flash interaction or double calls
-         const timer = setTimeout(runSync, 1000);
+         const timer = setTimeout(runSync, 1500); // 1.5s delay to debounce loops
          return () => clearTimeout(timer);
     }
 
-  }, [router, selectedSub?.status]); // Re-run if status changes (or on mount if incomplete)
+  }, [router, selectedSub?.status, user?.id]); // Re-run if status changes or user loads
 
   const handleOficioUpdate = (updatedOficio: OficioProfile) => {
     setOficios(prev => prev.map(o => o.id === updatedOficio.id ? updatedOficio : o));
