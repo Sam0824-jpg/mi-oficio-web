@@ -371,6 +371,8 @@ export default function SubscriptionPage() {
                                                     msg += " Es posible que debas autorizar el pago en tu banco.";
                                                 } else if (data.paymentStatus === 'requires_payment_method') {
                                                     msg += " Hubo un problema con tu tarjeta. Por favor intenta pagar nuevamente.";
+                                                } else {
+                                                    msg += ` (Estado: ${data.paymentStatus || 'desconocido'})`;
                                                 }
                                                 alert(msg);
                                             } else if (data.status === 'active' || data.status === 'trialing') {

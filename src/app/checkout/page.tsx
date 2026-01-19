@@ -352,7 +352,7 @@ export default function CheckoutPage() {
                                     )}
                                 </div>
 
-                                <Elements stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
+                                <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
                                     <CheckoutForm planType={planType} flowType={flowType} />
                                 </Elements>
 

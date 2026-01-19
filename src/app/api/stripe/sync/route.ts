@@ -72,7 +72,7 @@ export async function POST(req: Request) {
         const subscriptions = await stripe.subscriptions.list({
             customer: customerId,
             status: 'all', 
-            limit: 5, // Check recent subs
+            limit: 100, // Check deeper history to avoid missing the active one among many incomplete tries
             expand: ['data.items.data.price']
         });
 
