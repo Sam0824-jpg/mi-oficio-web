@@ -104,19 +104,32 @@ export async function POST(req: Request) {
         }
 
         // 2. Status Priority (Active/Trialing > Incomplete)
-        const getStatusScore = (s: string) => {
+        const getStatusScore = (sub: any) => {
+             const s = sub.status;
              if (s === 'active' || s === 'trialing') return 10;
-             if (s === 'incomplete') return 5;
+             
+             // OPTIMISTIC CHECK: If incomplete but payment is SUCCEEDED/PROCESSING, treat as effectively active
+             if (s === 'incomplete') {
+                 const inv = sub.latest_invoice as any;
+                 if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
+                    const piStatus = inv.payment_intent.status;
+                    if (piStatus === 'succeeded' || piStatus === 'processing') {
+                        return 9; // Almost active (Higher than normal incomplete)
+                    }
+                 }
+                 return 5;
+             }
              return 0;
         };
-        const statusA = getStatusScore(a.sub.status);
-        const statusB = getStatusScore(b.sub.status);
+        const statusA = getStatusScore(a.sub);
+        const statusB = getStatusScore(b.sub);
         if (statusA !== statusB) {
             return statusB - statusA; // Higher status score first
         }
 
         // 3. Date Priority (Newest first)
-        return b.sub.created - a.sub.created;
+        // Ensure we are comparing numbers correctly
+        return (b.sub.created || 0) - (a.sub.created || 0);
     });
 
     const winner = activeSubsFound[0];
@@ -163,8 +176,21 @@ export async function POST(req: Request) {
     const timestamp = subAny.current_period_end ?? subAny.trial_end ?? subAny.currentPeriodEnd; 
     const periodEnd = timestamp ? new Date(timestamp * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
 
+    // FINAL OPTIMISTIC OVERRIDE for DB and Response
+    // If we determined it's effectively active via PaymentIntent, we force status='active' for the DB and UI
+    let finalStatus = activeSub.status;
+    if (activeSub.status === 'incomplete') {
+         const inv = subAny.latest_invoice as any;
+         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
+            if (inv.payment_intent.status === 'succeeded') {
+                finalStatus = 'active'; // Force active
+                console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment.`);
+            }
+         }
+    }
+
     // 4. Update Database
-    console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: activeSub.status, periodEnd });
+    console.log("[STRIPE_SYNC] Upserting subscription:", { userId, planType, status: finalStatus, periodEnd });
      await prisma.subscription.upsert({
       where: {
         userId: userId,
@@ -172,14 +198,14 @@ export async function POST(req: Request) {
       update: {
         stripeCustomerId: stripeCustomerId,
         planType: planType,
-        status: activeSub.status,
+        status: finalStatus,
         currentPeriodEnd: periodEnd,
       },
       create: {
         userId: userId,
         stripeCustomerId: stripeCustomerId,
         planType: planType,
-        status: activeSub.status,
+        status: finalStatus,
         currentPeriodEnd: periodEnd,
       },
     });
