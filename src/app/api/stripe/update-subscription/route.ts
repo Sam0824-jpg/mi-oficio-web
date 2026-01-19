@@ -41,6 +41,8 @@ export async function POST(req: Request) {
     // CRITICAL: Force 'default_incomplete' to ensure a fresh PaymentIntent is generated for the new invoice/amount.
     // This allows the frontend PaymentElement to capture it immediately.
     updateParams.payment_behavior = 'default_incomplete';
+    // Ensure we create a new invoice for this change immediately
+    updateParams.proration_behavior = 'always_invoice';
 
     // Update the subscription
     const subscription = await stripe.subscriptions.update(subId, updateParams);
