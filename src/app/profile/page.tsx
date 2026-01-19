@@ -663,12 +663,10 @@ export default function ProfilePage() {
                         ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? 
                         <br/><br/>
                         <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
-                        <ul className="list-disc list-inside mt-2 text-xs space-y-1">
-                            <li>Tu perfil y datos personales</li>
-                            <li>Tus servicios y publicaciones</li>
-                            <li>Tus mensajes y conversaciones</li>
-                            <li>Tus reseñas y calificaciones</li>
-                        </ul>
+                        <br/> - Tu perfil y datos personales
+                        <br/> - Tus servicios y publicaciones
+                        <br/> - Tus mensajes y conversaciones
+                        <br/> - Tus reseñas y calificaciones
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
