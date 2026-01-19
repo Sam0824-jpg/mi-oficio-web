@@ -73,6 +73,11 @@ export default function SubscriptionPage() {
 
         const fetchProfile = async () => {
             try {
+                // OPTIMISTIC PRE-CHECK via URL
+                const params = new URLSearchParams(window.location.search);
+                const isOptimisticSuccess = params.get('success') === 'true';
+                const optimisticPlanType = params.get('planType');
+
                 const res = await fetch('/api/users/me', { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json();
@@ -104,12 +109,29 @@ export default function SubscriptionPage() {
                         return dateB - dateA;
                     });
 
-                    // Pick the top one
-                    const activeSub = sortedSubs[0];
+                    // Pick the top one regarding DB
+                    let activeSub = sortedSubs[0];
+
+                    // OVERRIDE WITH OPTIMISTIC IF SUCCESS PARAM PRESENT
+                    if (isOptimisticSuccess && optimisticPlanType) {
+                         // Mock an active subscription if DB is stale/missing
+                         const dbPlanMatches = activeSub && activeSub.planType === optimisticPlanType;
+                         if (!activeSub || !dbPlanMatches || activeSub.status === 'incomplete') {
+                             console.log("[SUSCRIPCION] Applying Optimistic Active Override from URL params.");
+                             activeSub = {
+                                 ...activeSub,
+                                 id: activeSub?.id || 0,
+                                 planType: optimisticPlanType,
+                                 status: 'active', // FORCE ACTIVE
+                                 currentPeriodEnd: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
+                                 createdAt: new Date().toISOString()
+                             };
+                         }
+                    }
 
                     // CHECK FOR AUTO-HEAL TRIGGER
-                    // If the WINNING subscription is 'incomplete', we must poll.
-                    if (activeSub && activeSub.status === 'incomplete') {
+                    // If the WINNING subscription is 'incomplete' (and NOT optimistically fixed), we must poll.
+                    if (activeSub && activeSub.status === 'incomplete' && !isOptimisticSuccess) {
                         console.log('[SUSCRIPCION] Active subscription is seemingly incomplete. Starting Auto-Heal poller.');
                         startAutoHeal();
                     }
@@ -363,9 +385,12 @@ export default function SubscriptionPage() {
                                 {formatPlanName(activeSub.planType)}
                             </div>
                             
-                            {/* STATUS DISPLAY */}
+                            {/* STATUS DISPLAY - BINARY (Activo or Inactivo/Pendiente) */}
                             <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
+                                Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
+                                    {/* MASK 'incomplete' if it's the active subscription, or show a simplified status */}
+                                    {(activeSub.status === 'incomplete' && activeSub.planType !== 'PROFESSIONAL_FREE' && activeSub.planType !== 'MERCADITO_FREE') ? 'Pendiente / Procesando' : formatStatus(activeSub.status)}
+                                </span>
                             </div>
 
                             {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
