@@ -92,8 +92,9 @@ export async function POST(req: Request) {
     const planType = activeSub.metadata?.planType || PRICE_MAP[priceId] || 'PROFESSIONAL_BASIC';
 
     // Get period end
-    const periodEnd = activeSub.current_period_end 
-        ? new Date(activeSub.current_period_end * 1000) 
+    const subAny = activeSub as any;
+    const periodEnd = subAny.current_period_end 
+        ? new Date(subAny.current_period_end * 1000) 
         : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     // FORCE UPDATE DATABASE
