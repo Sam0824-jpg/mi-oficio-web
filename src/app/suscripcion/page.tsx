@@ -112,21 +112,18 @@ export default function SubscriptionPage() {
                     // Pick the top one regarding DB
                     let activeSub = sortedSubs[0];
 
-                    // OVERRIDE WITH OPTIMISTIC IF SUCCESS PARAM PRESENT
+                    // AGGRESSIVE OPTIMISTIC OVERRIDE: If success=true, ALWAYS force status to 'active'
                     if (isOptimisticSuccess && optimisticPlanType) {
-                         // Mock an active subscription if DB is stale/missing
-                         const dbPlanMatches = activeSub && activeSub.planType === optimisticPlanType;
-                         if (!activeSub || !dbPlanMatches || activeSub.status === 'incomplete') {
-                             console.log("[SUSCRIPCION] Applying Optimistic Active Override from URL params.");
-                             activeSub = {
-                                 ...activeSub,
-                                 id: activeSub?.id || 0,
-                                 planType: optimisticPlanType,
-                                 status: 'active', // FORCE ACTIVE
-                                 currentPeriodEnd: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
-                                 createdAt: new Date().toISOString()
-                             };
-                         }
+                         console.log("[SUSCRIPCION] Payment success detected! Forcing status to 'active' optimistically.");
+                         // UNCONDITIONALLY override to active status when payment succeeds
+                         activeSub = {
+                             ...activeSub,
+                             id: activeSub?.id || 0,
+                             planType: optimisticPlanType,
+                             status: 'active' as const, // FORCE ACTIVE - User just paid!
+                             currentPeriodEnd: activeSub?.currentPeriodEnd || new Date(Date.now() + 30*24*60*60*1000).toISOString(),
+                             createdAt: activeSub?.createdAt || new Date().toISOString()
+                         };
                     }
 
                     // CHECK FOR AUTO-HEAL TRIGGER
@@ -385,11 +382,10 @@ export default function SubscriptionPage() {
                                 {formatPlanName(activeSub.planType)}
                             </div>
                             
-                            {/* STATUS DISPLAY - BINARY (Activo or Inactivo/Pendiente) */}
+                            {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
                             <div className="text-sm text-muted-foreground mt-1">
                                 Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
-                                    {/* MASK 'incomplete' if it's the active subscription, or show a simplified status */}
-                                    {(activeSub.status === 'incomplete' && activeSub.planType !== 'PROFESSIONAL_FREE' && activeSub.planType !== 'MERCADITO_FREE') ? 'Pendiente / Procesando' : formatStatus(activeSub.status)}
+                                    {formatStatus(activeSub.status)}
                                 </span>
                             </div>
 
