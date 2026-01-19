@@ -156,9 +156,7 @@ export default function ProfilePage() {
 
             // Status Priority
             const getStatusScore = (s: string) => {
-                 if (s === 'active' || s === 'trialing') return 10;
-                 // Optimistic check could be here if we had paymentIntent data, but sort follows status string mostly
-                 if (s === 'incomplete') return 5;
+                 if (s === 'active' || s === 'trialing' || s === 'incomplete') return 10;
                  return 0;
             };
             const scoreA = getStatusScore(a.status);
@@ -181,10 +179,10 @@ export default function ProfilePage() {
   const effectivePlan = optimisticPlan || activePlan;
   
   // Determine if status is properly active for UI Label purposes
-  // OPTIMISTIC UI: If we have optimisticPlan (from success URL), treat as active immediately
-  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing')) || !!optimisticPlan;
+  // OPTIMISTIC UI: Now we treat incomplete as active too
+  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing' || selectedSub.status === 'incomplete')) || !!optimisticPlan;
   
-  // Only consider incomplete if NOT optimistic
+  // Only consider incomplete if NOT optimistic AND logic fails (should be rare now)
   const isStatusIncomplete = !isStatusActive && selectedSub && selectedSub.status === 'incomplete';
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
@@ -237,28 +235,7 @@ export default function ProfilePage() {
 
     fetchProfile(); // Initial Load
 
-    // 4. Auto-Heal: If visible subscription is INCOMPLETE, try to sync with Stripe
-    // This handles cases where user goes to Profile directly after payment before Webhook/SubscriptionPage sync runs.
-    // Logic: If we are showing "Incomplete" (and not purely optimistic), try to heal.
-    if (user && selectedSub && selectedSub.status === 'incomplete') { // Use user check to ensure mounted
-         const runSync = async () => {
-            try {
-                console.log("[PROFILE] Plan is incomplete. Triggering background sync...");
-                await fetch('/api/stripe/sync', { method: 'POST' });
-                // Re-fetch user to see if it updated
-                const res = await fetch('/api/users/me', { cache: 'no-store' });
-                if (res.ok) {
-                   const data = await res.json();
-                   setUser(data.user);
-                }
-            } catch (e) {
-                console.error("Profile sync error:", e);
-            }
-         };
-         
-         const timer = setTimeout(runSync, 1500); // 1.5s delay to debounce loops
-         return () => clearTimeout(timer);
-    }
+    // 4. Auto-Heal: (Removed Incomplete Check logic as we treat it as active now)
 
   }, [router, selectedSub?.status, user?.id]); // Re-run if status changes or user loads
 
@@ -410,18 +387,12 @@ export default function ProfilePage() {
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                 isMercaditoUser 
-                    ? (optimisticPlan || (activePlan.includes('MERCADITO') && isStatusActive))
-                        ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500'
-                    : (user?.role === 'OWNER' || !!optimisticPlan || ((activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && isStatusActive))
-                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-                        : (activePlan !== 'PROFESSIONAL_FREE' ? 'bg-yellow-100 text-yellow-800' : 'bg-secondary text-secondary-foreground')
+                    ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
+                    : (activePlan !== 'PROFESSIONAL_FREE' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-secondary text-secondary-foreground')
             }`}>
                {isMercaditoUser 
-                ? ((optimisticPlan || isStatusActive) ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
-                : (user?.role === 'OWNER' || ((activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && isStatusActive) || optimisticPlan) 
-                    ? 'Profesional / Negocio' 
-                    : (activePlan !== 'PROFESSIONAL_FREE' ? 'Profesional (Pendiente Pago)' : 'Cliente / Usuario')}
+                ? 'Mi Mercadito'
+                : (activePlan !== 'PROFESSIONAL_FREE' ? 'Profesional / Negocio' : 'Cliente / Usuario')}
             </div>
           </div>
           <div className="space-y-1">

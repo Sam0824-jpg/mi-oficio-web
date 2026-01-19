@@ -138,7 +138,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     }
 
     const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
-        expand: ['latest_invoice.payment_intent']
+        expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
     });
     console.log(`[WEBHOOK] metadata:`, { userIdStr, planType });
     console.log(`[WEBHOOK] subscription status: ${subscription.status}`);
@@ -158,6 +158,8 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     let finalStatus = subAny.status;
     if (finalStatus === 'incomplete') {
          const inv = subAny.latest_invoice;
+         const setup = subAny.pending_setup_intent;
+
          if (inv && typeof inv === 'object') {
             // Case 1: $0 Invoice (100% discount) - No PaymentIntent created, but should be active
             // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
@@ -173,6 +175,12 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
                     console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
                 }
             }
+         }
+         
+         // Case 3: Successful Setup Intent (Trial / Verification)
+         if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
+             finalStatus = 'active';
+             console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful SetupIntent.`);
          }
     }
 

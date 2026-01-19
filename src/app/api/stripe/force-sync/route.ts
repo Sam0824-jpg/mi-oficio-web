@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         customer: stripeCustomerId,
         status: 'all',
         limit: 10,
-        expand: ['data.items.data.price', 'data.latest_invoice.payment_intent']
+        expand: ['data.items.data.price', 'data.latest_invoice.payment_intent', 'data.pending_setup_intent']
     });
 
     console.log(`[FORCE_SYNC] Found ${subscriptions.data.length} subscriptions in Stripe`);
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
     // Determine final status with $0 invoice fix
     let finalStatus = activeSub.status;
     const inv = activeSub.latest_invoice as any;
+    const setup = activeSub.pending_setup_intent as any;
 
     if (inv && typeof inv === 'object') {
         console.log(`[FORCE_SYNC] Invoice Debug: ID=${inv.id}, Amount=${inv.amount_due}, Status=${inv.status}, PI=${inv.payment_intent}`);
@@ -71,19 +72,27 @@ export async function POST(req: Request) {
         console.log(`[FORCE_SYNC] No invoice object found on subscription.`);
     }
     
-    if (activeSub.status === 'incomplete' && inv && typeof inv === 'object') {
+    if (activeSub.status === 'incomplete') {
         // Case 1: $0 Invoice (100% discount)
         // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
-        if (inv.amount_due === 0) {
+        if (inv && typeof inv === 'object' && inv.amount_due === 0) {
             finalStatus = 'active';
             console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing to ACTIVE.`);
         }
         // Case 2: Regular payment
-        else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+        else if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
             const piStatus = inv.payment_intent.status;
             if (piStatus === 'succeeded' || piStatus === 'processing') {
                 finalStatus = 'active';
                 console.log(`[FORCE_SYNC] ✅ Payment succeeded! Forcing to ACTIVE`);
+            }
+        }
+        // Case 3: Successful Setup Intent (Trial / Verification)
+        else if (setup && typeof setup === 'object') {
+            const setupStatus = setup.status;
+            if (setupStatus === 'succeeded') {
+                finalStatus = 'active'; // Or 'trialing', but 'active' is safer for access
+                console.log(`[FORCE_SYNC] ✅ SetupIntent succeeded! Forcing to ACTIVE.`);
             }
         }
     }
