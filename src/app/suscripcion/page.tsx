@@ -372,7 +372,7 @@ export default function SubscriptionPage() {
                                                 } else if (data.paymentStatus === 'requires_payment_method') {
                                                     msg += " Hubo un problema con tu tarjeta. Por favor intenta pagar nuevamente.";
                                                 } else {
-                                                    msg += ` (Estado: ${data.paymentStatus || 'desconocido'})`;
+                                                    msg += ` (Estado: ${data.paymentStatus || 'desconocido'})\n[Debug: ${data.debugReason || 'N/A'}]`;
                                                 }
                                                 alert(msg);
                                             } else if (data.status === 'active' || data.status === 'trialing') {

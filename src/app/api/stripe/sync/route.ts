@@ -204,13 +204,35 @@ export async function POST(req: Request) {
     console.log("[STRIPE_SYNC] User role/perks updated.");
 
     const invoice = subAny.latest_invoice as any;
-    const paymentIntentStatus = invoice?.payment_intent?.status;
+    let paymentIntentStatus = undefined;
+    let debugReason = "N/A";
+
+    if (activeSub.status === 'incomplete') {
+        if (!invoice) {
+            debugReason = "Invoice missing on subscription";
+        } else if (typeof invoice === 'string') {
+            debugReason = "Invoice ID only (Expand failed)";
+        } else {
+            // Invoice is object
+            const pi = invoice.payment_intent;
+            if (!pi) {
+                debugReason = `Invoice ${invoice.status}, No PaymentIntent attached`;
+            } else if (typeof pi === 'string') {
+                debugReason = `Invoice ${invoice.status}, PI ID only (Expand failed)`;
+                paymentIntentStatus = 'unknown';
+            } else {
+                paymentIntentStatus = pi.status;
+                debugReason = `Invoice ${invoice.status}, PI ${pi.status}`;
+            }
+        }
+    }
 
     return NextResponse.json({ 
         success: true, 
         plan: planType, 
         status: activeSub.status,
-        paymentStatus: paymentIntentStatus
+        paymentStatus: paymentIntentStatus,
+        debugReason: debugReason
     });
 
   } catch (error) {
