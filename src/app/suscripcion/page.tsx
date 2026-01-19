@@ -38,6 +38,39 @@ export default function SubscriptionPage() {
 
 
     useEffect(() => {
+        let isCancelled = false;
+        let pollCount = 0;
+        const maxPolls = 5;
+
+        // Function to perform the auto-heal sync loop
+        const startAutoHeal = async () => {
+             const runSync = async () => {
+                if (isCancelled || pollCount >= maxPolls) return;
+                
+                try {
+                    console.log(`[AUTO_HEAL] Sync attempt ${pollCount + 1}/${maxPolls}`);
+                    const res = await fetch('/api/stripe/sync', { method: 'POST' });
+                    const data = await res.json();
+                    
+                    if (data.status === 'active' || data.status === 'trialing') {
+                        console.log(`[AUTO_HEAL] Success! Status is now ${data.status}. Reloading...`);
+                        window.location.reload();
+                        return; // Stop polling
+                    } else if (data.status === 'incomplete') {
+                        console.log(`[AUTO_HEAL] Still incomplete. Retrying in 3s...`);
+                        pollCount++;
+                        setTimeout(runSync, 3000);
+                    }
+                } catch (e) {
+                    console.error("[AUTO_HEAL] Error:", e);
+                }
+             };
+
+             // Initial kick-off
+             runSync();
+        };
+
+
         const fetchProfile = async () => {
             try {
                 const res = await fetch('/api/users/me', { cache: 'no-store' });
@@ -46,11 +79,7 @@ export default function SubscriptionPage() {
                     setUser(data.user);
                     
                     console.log('[SUSCRIPCION] User data:', data.user);
-                    console.log('[SUSCRIPCION] Subscriptions:', data.user?.subscriptions);
                     
-                    // Check if Mercadito User
-                    // Priority 1: Active Subscription Type
-                    // Priority 1: Active Subscription Type
                     // Filter active subs first
                     const activeSubs = (data.user?.subscriptions || []).filter((s: any) => 
                         s.status === 'active' || s.status === 'trialing'
@@ -71,15 +100,30 @@ export default function SubscriptionPage() {
                     // Pick the top one
                     const activeSub = activeSubs[0];
 
-                    console.log('[SUSCRIPCION] Active subscription found:', activeSub);
+                    // CHECK FOR AUTO-HEAL TRIGGER
+                    // If we have NO active/trialing sub, OR if the active sub found is actually 'incomplete' (logic below handles selection),
+                    // we trigger the poller.
+                    // Wait, getActiveSubscription logic in this file determines what is displayed.
+                    // If the user HAS an 'incomplete' subscription that is NEWER than others, it might be the one pending.
+                    
+                    // Let's look at all subscriptions. If ANY is 'incomplete' and created in the last 10 minutes, we should probably poll.
+                    const recentIncomplete = (data.user?.subscriptions || []).find((s: any) => {
+                        if (s.status !== 'incomplete') return false;
+                        const created = new Date(s.createdAt || 0).getTime();
+                        const now = new Date().getTime();
+                        return (now - created) < 1000 * 60 * 10; // Created in last 10 mins
+                    });
+
+                    if (recentIncomplete && !activeSub) {
+                        console.log('[SUSCRIPCION] Detected recent incomplete subscription. Starting Auto-Heal poller.');
+                        startAutoHeal();
+                    }
+
 
                     let isMercadito = false;
-
                     if (activeSub) {
-                        // If they have an active sub, show that sub's family
                         isMercadito = activeSub.planType.includes('MERCADITO');
                     } else {
-                        // Priority 2: Category (if no active paid/explicit sub)
                         if (data.oficios && data.oficios.length > 0) {
                             isMercadito = data.oficios.every((o: OficioProfile) => 
                                 o.categories.some(c => c.slug === 'mi-mercadito')
@@ -87,14 +131,12 @@ export default function SubscriptionPage() {
                         }
                     }
                     
-                    console.log('[SUSCRIPCION] isMercaditoUser:', isMercadito);
-                    
                     setIsMercaditoUser(isMercadito);
                     setLoading(false);
                 } else {
                     if (res.status === 401 || res.status === 404) {
                         router.push('/login');
-                        return; // Halt execution, loading stays true to prevent render
+                        return; // Halt execution
                     }
                     setError("No se pudo cargar la información de suscripción.");
                     setLoading(false);
@@ -107,9 +149,8 @@ export default function SubscriptionPage() {
         };
 
         const syncAndFetch = async () => {
-             // 1. Kick off sync (Silent POST)
+             // 1. Kick off sync ONCE immediately
              try {
-                // We use POST now to avoid 405 error
                 await fetch('/api/stripe/sync', { method: 'POST' });
              } catch (e) {
                 console.error("Sync warning:", e);
@@ -117,14 +158,14 @@ export default function SubscriptionPage() {
 
              // 2. Fetch Profile immediately
             await fetchProfile();
-            
-            // 3. Optional: Re-fetch after 2 seconds
-            setTimeout(() => {
-                fetchProfile();
-            }, 2000);
         };
 
         syncAndFetch();
+
+        return () => {
+            isCancelled = true;
+        };
+
     }, [router]);
 
 
