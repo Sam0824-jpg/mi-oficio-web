@@ -32,12 +32,15 @@ export async function POST(req: Request) {
     };
 
     // Use 'discounts' array which is required for billing_mode=flexible and newer API versions
-    // This replaces top-level 'coupon' or 'promotion_code'
     if (cId) {
         updateParams.discounts = [{ coupon: cId }];
     } else if (promoId) {
         updateParams.discounts = [{ promotion_code: promoId }];
     }
+
+    // CRITICAL: Force 'default_incomplete' to ensure a fresh PaymentIntent is generated for the new invoice/amount.
+    // This allows the frontend PaymentElement to capture it immediately.
+    updateParams.payment_behavior = 'default_incomplete';
 
     // Update the subscription
     const subscription = await stripe.subscriptions.update(subId, updateParams);
