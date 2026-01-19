@@ -315,7 +315,22 @@ export default function SubscriptionPage() {
                             <div className="text-sm text-muted-foreground mt-1">
                                 Estado: <span className="font-medium text-foreground">{formatStatus(activeSub.status)}</span>
                             </div>
-                            {activeSub.currentPeriodEnd && (
+                            {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
+                                <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                                    <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 font-medium text-sm mb-1">
+                                        <span className="relative flex h-2 w-2">
+                                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                          <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                                        </span>
+                                        Prueba Gratuita Activa
+                                    </div>
+                                    <div className="text-sm text-muted-foreground">
+                                        <p>Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de prueba.</p>
+                                        <p className="mt-1 text-xs opacity-90">El cobro iniciará el: <span className="font-semibold">{new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
+                                    </div>
+                                </div>
+                            )}
+                            {activeSub.status !== 'trialing' && activeSub.currentPeriodEnd && (
                                 <div className="text-sm text-muted-foreground mt-0.5">
                                     Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
                                 </div>
