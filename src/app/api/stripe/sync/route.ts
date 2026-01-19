@@ -97,7 +97,26 @@ export async function POST(req: Request) {
         const planB = getPlanType(b.sub);
         const priorityA = PLAN_PRIORITY_LOCAL[planA] || 0;
         const priorityB = PLAN_PRIORITY_LOCAL[planB] || 0;
-        return priorityB - priorityA; // Descending
+        
+        // 1. Plan Priority
+        if (priorityA !== priorityB) {
+            return priorityB - priorityA; // Higher priority first
+        }
+
+        // 2. Status Priority (Active/Trialing > Incomplete)
+        const getStatusScore = (s: string) => {
+             if (s === 'active' || s === 'trialing') return 10;
+             if (s === 'incomplete') return 5;
+             return 0;
+        };
+        const statusA = getStatusScore(a.sub.status);
+        const statusB = getStatusScore(b.sub.status);
+        if (statusA !== statusB) {
+            return statusB - statusA; // Higher status score first
+        }
+
+        // 3. Date Priority (Newest first)
+        return b.sub.created - a.sub.created;
     });
 
     const winner = activeSubsFound[0];
