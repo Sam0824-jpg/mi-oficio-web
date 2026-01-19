@@ -28,7 +28,21 @@ export async function POST(req: Request) {
         where: { userId: userIdInt }
     }).then(sub => sub?.stripeCustomerId);
 
-    // 2. If not found, create new Customer in Stripe
+    // VALIDATION: Check if this customer actually exists in Stripe (Test vs Live mode mismatch fix)
+    if (stripeCustomerId) {
+        try {
+            const existingCustomer = await stripe.customers.retrieve(stripeCustomerId);
+            if (existingCustomer.deleted) {
+                console.log("Customer deleted in Stripe, creating new one.");
+                stripeCustomerId = null; // Mark as null to recreate
+            }
+        } catch (error) {
+            console.log("Customer not found in Stripe (likely mode switch), creating new one.");
+            stripeCustomerId = null; // Error means it doesn't exist, so we recreate
+        }
+    }
+
+    // 2. If not found (or invalid), create new Customer in Stripe
     if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
             email: sessionUser.email,
@@ -38,6 +52,13 @@ export async function POST(req: Request) {
             }
         });
         stripeCustomerId = customer.id;
+        
+        // Update DB immediately to avoid future mismatches/race conditions logic
+        await prisma.subscription.upsert({
+            where: { userId: userIdInt },
+            create: { userId: userIdInt, stripeCustomerId: customer.id, status: 'incomplete', planType: planType },
+            update: { stripeCustomerId: customer.id }
+        });
     }
 
     // 3. Create Subscription (instead of Checkout Session)
