@@ -26,7 +26,7 @@ export default function ReturnPage() {
     // Check for payment_intent OR setup_intent success
     if ((paymentIntent || setupIntent) && redirectStatus === 'succeeded') {
         setStatus('complete');
-        fetch('/api/stripe/sync', { method: 'POST' }).catch(console.error);
+        fetch('/api/stripe/force-sync', { method: 'POST' }).catch(console.error);
         return;
     }
 
@@ -42,7 +42,11 @@ export default function ReturnPage() {
     setStatus('complete');
 
     // Attempt to force a sync with Stripe to update permissions immediately
-    fetch('/api/stripe/sync', { method: 'POST' }).catch(console.error);
+    // WE USE FORCE-SYNC to handle the $0 invoice edge case correctly and immediately
+    fetch('/api/stripe/force-sync', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => console.log("Force Sync Result:", data))
+        .catch(console.error);
 
   }, [sessionId]);
 

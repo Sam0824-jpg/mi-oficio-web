@@ -383,10 +383,26 @@ export default function SubscriptionPage() {
                             </div>
                             
                             {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
-                            <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
+                            <div className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+                                <span>Estado:</span>
+                                <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
                                     {formatStatus(activeSub.status)}
                                 </span>
+                                {(activeSub.status === 'incomplete' || (activeSub.status as string) === 'incomplete_expired') && (
+                                    <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        className="h-6 px-2 text-xs bg-muted hover:bg-muted/80 ml-2"
+                                        onClick={async () => {
+                                            const btn = document.getElementById('refresh-sub-btn');
+                                            if(btn) btn.innerHTML = '...';
+                                            await fetch('/api/stripe/force-sync', { method: 'POST' });
+                                            window.location.reload();
+                                        }}
+                                    >
+                                        <span id="refresh-sub-btn">Actualizar</span>
+                                    </Button>
+                                )}
                             </div>
 
                             {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
