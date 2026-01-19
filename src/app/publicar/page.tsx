@@ -112,8 +112,8 @@ export default function PublicarPage() {
   
   // Helper to check if blocked
   const isPostBlocked = () => {
-      // If Professional Premium, NEVER block (they can post even if they have Mercadito category)
-      if (userPlan === 'PROFESSIONAL_PREMIUM') return false;
+      // If Professional Premium or Basic, NEVER block (they can post even if they have Mercadito category)
+      if (userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'PROFESSIONAL_BASIC') return false;
 
       // Otherwise, block if Mercadito category
       return oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
