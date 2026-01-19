@@ -318,6 +318,8 @@ export async function DELETE(req: Request) {
             const itemIds = items.map(i => i.id);
             if (itemIds.length > 0) {
                  await tx.savedCatalogItem.deleteMany({ where: { catalogItemId: { in: itemIds } } });
+                 // NEW: Delete ScheduledReposts referencing these items (incoming from other users)
+                 await tx.scheduledRepost.deleteMany({ where: { sourceItemId: { in: itemIds } } });
                  await tx.catalogItem.deleteMany({ where: { oficioId: oficio.id } });
             }
 
