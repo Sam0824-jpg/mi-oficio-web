@@ -60,9 +60,12 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
             } else {
                 setMessage("Ocurrió un error inesperado.");
             }
+            setIsLoading(false);
+        } else {
+             // Success! If Stripe didn't redirect automatically, we do it manually.
+             const returnUrl = `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`;
+             window.location.href = returnUrl;
         }
-
-        setIsLoading(false);
     };
 
     return (
