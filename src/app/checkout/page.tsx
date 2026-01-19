@@ -57,7 +57,11 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
 
         if (error) {
             if (error.type === "card_error" || error.type === "validation_error") {
-                setMessage(error.message || "Ocurrió un error.");
+                if (error.code === 'insufficient_funds') {
+                    setMessage("Tu banco requiere un saldo mínimo para verificar la tarjeta (incluso en pruebas gratis). Por favor recarga o usa otra tarjeta.");
+                } else {
+                    setMessage(error.message || "Ocurrió un error.");
+                }
             } else {
                 setMessage("Ocurrió un error inesperado.");
             }
