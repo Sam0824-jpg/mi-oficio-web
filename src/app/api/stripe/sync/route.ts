@@ -141,7 +141,8 @@ export async function POST(req: Request) {
     if (activeSub.status === 'incomplete') {
          const inv = activeSub.latest_invoice as any;
          if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            if (inv.payment_intent.status === 'succeeded') {
+            const piStatus = inv.payment_intent.status;
+            if (piStatus === 'succeeded' || piStatus === 'processing') {
                 isOptimisticallyActive = true;
             }
          }
@@ -152,15 +153,15 @@ export async function POST(req: Request) {
         console.log(`[STRIPE_SYNC] Subscription ${activeSub.id} is incomplete. Retrying fetch to check for updates...`);
         for (let i = 0; i < 3; i++) {
             await new Promise(r => setTimeout(r, 1500)); // Wait 1.5s
+            // ... (rest of loop logic is unchanged, just showing context) ...
             const refreshedSub = await stripe.subscriptions.retrieve(activeSub.id, {
                  expand: ['items.data.price', 'latest_invoice.payment_intent']
             });
             console.log(`[STRIPE_SYNC] Retry ${i+1}: Status is ${refreshedSub.status}`);
             if (refreshedSub.status === 'active' || refreshedSub.status === 'trialing') {
-                activeSub = refreshedSub; // Update found sub
+                activeSub = refreshedSub; 
                 break;
             } else {
-                 // Keep the refreshed one anyway as it might have invoice details
                  activeSub = refreshedSub; 
             }
         }
@@ -193,9 +194,10 @@ export async function POST(req: Request) {
     if (activeSub.status === 'incomplete') {
          const inv = subAny.latest_invoice as any;
          if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            if (inv.payment_intent.status === 'succeeded') {
+            const piStatus = inv.payment_intent.status;
+            if (piStatus === 'succeeded' || piStatus === 'processing') {
                 finalStatus = 'active'; // Force active
-                console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment.`);
+                console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment (Status: ${piStatus}).`);
             }
          }
     }
