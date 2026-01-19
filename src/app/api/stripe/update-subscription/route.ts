@@ -13,24 +13,33 @@ export async function POST(req: Request) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const { subscriptionId, promotionCodeId } = await req.json();
+    const { subscriptionId, promotionCodeId, couponId } = await req.json();
     subIdDebug = subscriptionId;
-    promoIdDebug = promotionCodeId;
+    promoIdDebug = promotionCodeId || couponId;
 
-    console.log(`[UPDATE_SUBSCRIPTION] Updating sub: ${subscriptionId} with promo: ${promotionCodeId}`);
+    console.log(`[UPDATE_SUBSCRIPTION] Updating sub: ${subscriptionId} with promo: ${promotionCodeId}, coupon: ${couponId}`);
 
-    if (!subscriptionId || !promotionCodeId) {
+    if (!subscriptionId || (!promotionCodeId && !couponId)) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
 
     const subId = subscriptionId.trim();
-    const promoId = promotionCodeId.trim();
+    const promoId = promotionCodeId ? promotionCodeId.trim() : null;
+    const cId = couponId ? couponId.trim() : null;
+
+    let updateParams: any = {
+         expand: ['latest_invoice.payment_intent']
+    };
+
+    // Prioritize Coupon ID (more compatible) if available, otherwise Promotion Code
+    if (cId) {
+        updateParams.coupon = cId;
+    } else if (promoId) {
+        updateParams.promotion_code = promoId;
+    }
 
     // Update the subscription
-    const subscription = await stripe.subscriptions.update(subId, {
-      promotion_code: promoId,
-      expand: ['latest_invoice.payment_intent']
-    } as any);
+    const subscription = await stripe.subscriptions.update(subId, updateParams);
 
     const latestInvoice = subscription.latest_invoice as any;
     let newClientSecret = null;

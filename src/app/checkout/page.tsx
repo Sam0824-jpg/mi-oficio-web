@@ -155,7 +155,8 @@ export default function CheckoutPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 
                     subscriptionId: subscriptionId,
-                    promotionCodeId: verifyData.promotionCodeId
+                    promotionCodeId: verifyData.promotionCodeId,
+                    couponId: verifyData.couponId // Pass coupon ID as fallback/primary
                 }),
             });
             const updateData = await updateRes.json();
