@@ -109,12 +109,20 @@ export async function POST(req: Request) {
              if (s === 'active' || s === 'trialing') return 10;
              
              // OPTIMISTIC CHECK: If incomplete but payment is SUCCEEDED/PROCESSING, treat as effectively active
+             // ALSO: If invoice is $0 (100% discount), no PaymentIntent exists, but should be active
              if (s === 'incomplete') {
                  const inv = sub.latest_invoice as any;
-                 if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-                    const piStatus = inv.payment_intent.status;
-                    if (piStatus === 'succeeded' || piStatus === 'processing') {
+                 if (inv && typeof inv === 'object') {
+                    // Case 1: $0 Invoice
+                    if (inv.amount_due === 0 && inv.status === 'paid') {
                         return 9; // Almost active (Higher than normal incomplete)
+                    }
+                    // Case 2: Regular payment check
+                    if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+                        const piStatus = inv.payment_intent.status;
+                        if (piStatus === 'succeeded' || piStatus === 'processing') {
+                            return 9; // Almost active (Higher than normal incomplete)
+                        }
                     }
                  }
                  return 5;
@@ -140,10 +148,17 @@ export async function POST(req: Request) {
     let isOptimisticallyActive = false;
     if (activeSub.status === 'incomplete') {
          const inv = activeSub.latest_invoice as any;
-         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            const piStatus = inv.payment_intent.status;
-            if (piStatus === 'succeeded' || piStatus === 'processing') {
+         if (inv && typeof inv === 'object') {
+            // Case 1: $0 Invoice (100% discount)
+            if (inv.amount_due === 0 && inv.status === 'paid') {
                 isOptimisticallyActive = true;
+            }
+            // Case 2: Regular payment check
+            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+                const piStatus = inv.payment_intent.status;
+                if (piStatus === 'succeeded' || piStatus === 'processing') {
+                    isOptimisticallyActive = true;
+                }
             }
          }
     }
@@ -189,15 +204,23 @@ export async function POST(req: Request) {
     const periodEnd = timestamp ? new Date(timestamp * 1000) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); 
 
     // FINAL OPTIMISTIC OVERRIDE for DB and Response
-    // If we determined it's effectively active via PaymentIntent, we force status='active' for the DB and UI
+    // If we determined it's effectively active via PaymentIntent OR $0 invoice, we force status='active' for the DB and UI
     let finalStatus = activeSub.status;
     if (activeSub.status === 'incomplete') {
          const inv = subAny.latest_invoice as any;
-         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            const piStatus = inv.payment_intent.status;
-            if (piStatus === 'succeeded' || piStatus === 'processing') {
+         if (inv && typeof inv === 'object') {
+            // Case 1: $0 Invoice (100% discount) - No PaymentIntent created
+            if (inv.amount_due === 0 && inv.status === 'paid') {
                 finalStatus = 'active'; // Force active
-                console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment (Status: ${piStatus}).`);
+                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
+            }
+            // Case 2: Regular payment - Check PaymentIntent
+            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+                const piStatus = inv.payment_intent.status;
+                if (piStatus === 'succeeded' || piStatus === 'processing') {
+                    finalStatus = 'active'; // Force active
+                    console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment (Status: ${piStatus}).`);
+                }
             }
          }
     }

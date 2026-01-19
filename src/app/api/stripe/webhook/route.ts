@@ -154,14 +154,23 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
 
     // OPTIMISTIC STATUS OVERRIDE
     // If payment just succeeded (invoice exists + PI is valid), treat as active even if sub status lags
+    // ALSO: If invoice has $0 amount_due (100% discount), no PaymentIntent exists, but should be active
     let finalStatus = subAny.status;
     if (finalStatus === 'incomplete') {
          const inv = subAny.latest_invoice;
-         if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            const piStatus = inv.payment_intent.status;
-            if (piStatus === 'succeeded' || piStatus === 'processing') {
+         if (inv && typeof inv === 'object') {
+            // Case 1: $0 Invoice (100% discount) - No PaymentIntent created, but should be active
+            if (inv.amount_due === 0 && inv.status === 'paid') {
                 finalStatus = 'active';
-                console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
+                console.log(`[WEBHOOK] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
+            }
+            // Case 2: Regular payment - Check PaymentIntent status
+            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+                const piStatus = inv.payment_intent.status;
+                if (piStatus === 'succeeded' || piStatus === 'processing') {
+                    finalStatus = 'active';
+                    console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
+                }
             }
          }
     }
