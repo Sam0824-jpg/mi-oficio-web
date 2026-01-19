@@ -64,12 +64,19 @@ export async function POST(req: Request) {
     // Determine final status with $0 invoice fix
     let finalStatus = activeSub.status;
     const inv = activeSub.latest_invoice as any;
+
+    if (inv && typeof inv === 'object') {
+        console.log(`[FORCE_SYNC] Invoice Debug: ID=${inv.id}, Amount=${inv.amount_due}, Status=${inv.status}, PI=${inv.payment_intent}`);
+    } else {
+        console.log(`[FORCE_SYNC] No invoice object found on subscription.`);
+    }
     
     if (activeSub.status === 'incomplete' && inv && typeof inv === 'object') {
         // Case 1: $0 Invoice (100% discount)
-        if (inv.amount_due === 0 && inv.status === 'paid') {
+        // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
+        if (inv.amount_due === 0) {
             finalStatus = 'active';
-            console.log(`[FORCE_SYNC] ✅ $0 invoice detected! Forcing to ACTIVE`);
+            console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing to ACTIVE.`);
         }
         // Case 2: Regular payment
         else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
