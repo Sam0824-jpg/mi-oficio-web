@@ -90,6 +90,34 @@ export default function CompleteProfilePage() {
 
         const fetchData = async () => {
             try {
+                // Fetch User Plan & Status
+                const userRes = await fetch("/api/users/me");
+                const userData = await userRes.json();
+                
+                if (userData.user) {
+                    // ROBUST STATUS CHECK
+                    const subs = userData.user.subscriptions || [];
+                    // Find the "best" subscription
+                    const activeSub = subs.find((s: any) => s.status === 'active' || s.status === 'trialing');
+                    const incompleteSub = subs.find((s: any) => s.status === 'incomplete');
+                    
+                    // Optimistic Check: If 'success' param is present, assume active even if data is stale
+                    const params = new URLSearchParams(window.location.search);
+                    const isOptimisticSuccess = params.get('success') === 'true';
+
+                    // If NO active subscription and NOT optimistic success, redirect to payment
+                    if (!activeSub && !isOptimisticSuccess) {
+                        // Even if incomplete exists, we redirect because user requested "Active or Non-Active only"
+                        // and "Don't let them complete profile if not active"
+                        console.log("No active subscription found. Redirecting to billing...");
+                         // Optional: Add toast or alert?
+                        router.push('/suscripcion'); 
+                        return;
+                    }
+
+                    setUserPlan(getUserActivePlan(userData.user));
+                }
+
                 // Fetch categories
                 const catRes = await fetch("/api/categories");
                 const catData = await catRes.json();
@@ -104,14 +132,9 @@ export default function CompleteProfilePage() {
                      setAvailableGroups(groups);
                 }
 
-                // Fetch User Plan
-                const userRes = await fetch("/api/users/me");
-                const userData = await userRes.json();
-                if (userData.user) {
-                    setUserPlan(getUserActivePlan(userData.user));
-                }
             } catch (error) {
                 console.error("Error loading initial data", error);
+                router.push('/profile'); // Fallback
             } finally {
                 setIsLoading(false);
             }

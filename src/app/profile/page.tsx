@@ -446,7 +446,9 @@ export default function ProfilePage() {
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
-      {(user?.role === 'OWNER' || !!optimisticPlan) && !isMercaditoUser && (
+      {/* 'Agregar Perfil' Button - Restored Location */}
+      {/* STRICT GATE: Only show if subscription is strictly ACTIVE or Optimistically Active */}
+      {(user?.role === 'OWNER' || !!optimisticPlan) && !isMercaditoUser && (isStatusActive || !!optimisticPlan) && (
         <div className="flex justify-start items-center gap-4">
             {oficios.length < (getSubscriptionFeatures(effectivePlan).maxProfiles) ? (
                 <>
@@ -605,7 +607,7 @@ export default function ProfilePage() {
           3. OR has a PAID Professional plan (Basic/Premium) even if role update lagged
           AND has no profiles yet
       */}
-      {((user?.role === 'OWNER' || !!optimisticPlan || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0) && (
+      {((user?.role === 'OWNER' || !!optimisticPlan || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0 && (isStatusActive || !!optimisticPlan)) && (
         <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
           <CardContent className="p-6 flex flex-col items-center text-center gap-4">
             <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
