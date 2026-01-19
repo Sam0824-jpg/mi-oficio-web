@@ -33,33 +33,36 @@ export async function POST(req: Request) {
     }
 
     let promo = promotionCodes.data[0] as any;
-    console.log("[VERIFY_COUPON] Found promo raw:", JSON.stringify(promo, null, 2));
+    console.log("[VERIFY_COUPON] Found promo:", promo.id);
 
-    // Fallback: If coupon is missing or just an ID string, retrieve explicitly
-    if (!promo.coupon || typeof promo.coupon === 'string') {
-        console.log("[VERIFY_COUPON] Coupon missing or ID only. Retrieving explicitly...");
-        try {
-            promo = await stripe.promotionCodes.retrieve(promo.id, {
-                expand: ['coupon']
-            });
-            console.log("[VERIFY_COUPON] Retrieved promo:", JSON.stringify(promo, null, 2));
-        } catch (err) {
-            console.error("[VERIFY_COUPON] Failed to retrieve promo details:", err);
-            return NextResponse.json({ valid: false, message: "Error técnico: No se pudo verificar el cupón." });
+    let coupon = promo.coupon;
+    let couponId = typeof coupon === 'string' ? coupon : coupon?.id;
+
+    // Handle weird case where coupon is in promo.promotion.coupon (as seen in logs)
+    if (!coupon && promo.promotion && promo.promotion.coupon) {
+        couponId = promo.promotion.coupon;
+    }
+
+    // Fallback: If we only have an ID (or found one), fetch the coupon object explicitly
+    if (!coupon || typeof coupon === 'string') {
+        if (couponId && typeof couponId === 'string') {
+            console.log(`[VERIFY_COUPON] Fetching coupon details for ID: ${couponId}`);
+            try {
+                coupon = await stripe.coupons.retrieve(couponId);
+            } catch (err) {
+                 console.error("[VERIFY_COUPON] Failed to retrieve coupon:", err);
+                 return NextResponse.json({ valid: false, message: "Error técnico: No se pudo obtener el cupón." });
+            }
+        } else {
+             // If we still don't have a coupon or ID
+             console.error("[VERIFY_COUPON] Structure mismatch. Promo:", JSON.stringify(promo, null, 2));
+             return NextResponse.json({ valid: false, message: "Error técnico: Cupón no encontrado en la promoción." });
         }
     }
-
-    const coupon = promo.coupon;
-
-    // Safety check again
-    if (!coupon || typeof coupon === 'string') {
-         console.error("[VERIFY_COUPON] Coupon still missing/string after retrieve:", coupon);
-         return NextResponse.json({ valid: false, message: "Error técnico: Estructura de cupón inválida." });
-    }
-
+    
     // Check strict validity
     if (coupon.valid === false) {
-        return NextResponse.json({ valid: false, message: "Este cupón ya no es válido." });
+          return NextResponse.json({ valid: false, message: "Este cupón ya no es válido." });
     }
 
     let discountLabel = "";
