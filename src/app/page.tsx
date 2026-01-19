@@ -55,6 +55,8 @@ export default function Home() {
   const [postsCreatedCount, setPostsCreatedCount] = useState(0);
   const [userPlan, setUserPlan] = useState<string | null>(null);
 
+  const [canCreatePosts, setCanCreatePosts] = useState(false);
+
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
   };
@@ -93,6 +95,7 @@ export default function Home() {
                     const features = getSubscriptionFeatures(activePlan);
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     setMaxPostsPerWeek((features as any).maxPostsPerWeek || 0);
+                    setCanCreatePosts((features as any).canCreatePosts || false);
                 }
                 if (data.usage?.postsLastWeek !== undefined) {
                     setPostsCreatedCount(data.usage.postsLastWeek);
@@ -174,7 +177,7 @@ export default function Home() {
         )}
 
         {/* Botón Publicar para Profesionales */}
-        {isOwner && (!isMercaditoUser || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'PROFESSIONAL_BASIC') && (
+        {isOwner && canCreatePosts && (
             <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
                 <Button 
                     className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300"
