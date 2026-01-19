@@ -101,10 +101,26 @@ export async function POST(req: Request) {
     });
 
     const winner = activeSubsFound[0];
-    const activeSub = winner.sub;
+    let activeSub = winner.sub;
     const stripeCustomerId = winner.customerId;
     
-    console.log(`[STRIPE_SYNC] Selected Winner Sub: ${activeSub.id} (${getPlanType(activeSub)}) out of ${activeSubsFound.length} candidates.`);
+    // RETRY LOGIC: If status is 'incomplete', wait and re-fetch to allow Stripe to process (Race condition fix)
+    if (activeSub.status === 'incomplete') {
+        console.log(`[STRIPE_SYNC] Subscription ${activeSub.id} is incomplete. Retrying fetch to check for updates...`);
+        for (let i = 0; i < 3; i++) {
+            await new Promise(r => setTimeout(r, 1500)); // Wait 1.5s
+            const refreshedSub = await stripe.subscriptions.retrieve(activeSub.id, {
+                 expand: ['items.data.price']
+            });
+            console.log(`[STRIPE_SYNC] Retry ${i+1}: Status is ${refreshedSub.status}`);
+            if (refreshedSub.status === 'active' || refreshedSub.status === 'trialing') {
+                activeSub = refreshedSub; // Update found sub
+                break;
+            }
+        }
+    }
+
+    console.log(`[STRIPE_SYNC] Final Winner Sub: ${activeSub.id} (${getPlanType(activeSub)}) Status: ${activeSub.status}`);
     const priceId = activeSub.items.data[0].price.id;
 
     // 3. Map Price ID to Plan Type (Resolved earlier, re-using for safety)
