@@ -24,6 +24,7 @@ export default function PublicarPage() {
     images: [] as string[],
     oficioId: "" 
   });
+  const [userPlan, setUserPlan] = useState<string>("");
 
   useEffect(() => {
     if (status === "loading") return;
@@ -48,6 +49,7 @@ export default function PublicarPage() {
                 // Check if user has permission to create posts
                 if (data.user?.subscriptions) {
                     const activePlan = getUserActivePlan(data.user);
+                    setUserPlan(activePlan); // Save plan for UI checks
                     const features = getSubscriptionFeatures(activePlan);
                     
                     if (!features.canCreatePosts) {
@@ -107,6 +109,15 @@ export default function PublicarPage() {
       setIsLoading(false);
     }
   };
+  
+  // Helper to check if blocked
+  const isPostBlocked = () => {
+      // If Professional Premium, NEVER block (they can post even if they have Mercadito category)
+      if (userPlan === 'PROFESSIONAL_PREMIUM') return false;
+
+      // Otherwise, block if Mercadito category
+      return oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug));
+  };
 
   return (
     <div className="container max-w-2xl mx-auto py-10 px-4">
@@ -142,7 +153,7 @@ export default function PublicarPage() {
             )}
             
             {/* Warning for Mercado Profiles */}
-            {oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug)) && (
+            {isPostBlocked() && (
                 <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm mt-3">
                     ⚠️ <strong>Acción no permitida:</strong> Este perfil es de tipo "Mi Mercadito" y solo puede publicar en la sección de Mercado. Por favor selecciona otro perfil para publicar en el inicio.
                 </div>
@@ -186,7 +197,7 @@ export default function PublicarPage() {
 
             <Button 
                 className="w-full" 
-                disabled={isLoading || isImageUploading || oficios.find(o => o.id.toString() === formData.oficioId)?.categories?.some((c: any) => ["mi-mercadito", "mercado"].includes(c.slug))}
+                disabled={isLoading || isImageUploading || isPostBlocked()}
             >
               {isLoading || isImageUploading ? (
                 <>
