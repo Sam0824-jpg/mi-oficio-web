@@ -233,8 +233,33 @@ export default function ProfilePage() {
       }
     };
 
-    fetchProfile();
-  }, [router]);
+    // 4. Auto-Heal: If visible subscription is INCOMPLETE, try to sync with Stripe
+    // This handles cases where user goes to Profile directly after payment before Webhook/SubscriptionPage sync runs.
+    if (selectedSub && selectedSub.status === 'incomplete') {
+         // Debounce or just run once per mount? 
+         // Let's run a poller mechanism similar to Suscripcion page
+         const runSync = async () => {
+            try {
+                console.log("[PROFILE] Plan is incomplete. Triggering background sync...");
+                await fetch('/api/stripe/sync', { method: 'POST' });
+                // Re-fetch user to see if it updated
+                const res = await fetch('/api/users/me', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    setUser(data.user); // Update state directly
+                }
+            } catch (e) {
+                console.error("Profile sync error:", e);
+            }
+         };
+         
+         // Trigger once on mount/change if incomplete
+         // We use a small timeout to avoid immediate flash interaction or double calls
+         const timer = setTimeout(runSync, 1000);
+         return () => clearTimeout(timer);
+    }
+
+  }, [router, selectedSub?.status]); // Re-run if status changes (or on mount if incomplete)
 
   const handleOficioUpdate = (updatedOficio: OficioProfile) => {
     setOficios(prev => prev.map(o => o.id === updatedOficio.id ? updatedOficio : o));
