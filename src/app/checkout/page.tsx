@@ -9,9 +9,10 @@ import {
   useStripe,
   useElements
 } from '@stripe/react-stripe-js';
-import { Loader2, ArrowLeft, ShieldCheck, Check } from "lucide-react";
+import { Loader2, ArrowLeft, ShieldCheck, Check, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import Link from "next/link";
 
 // Make sure to call loadStripe outside of a component’s render to avoid
@@ -119,6 +120,61 @@ export default function CheckoutPage() {
     const [clientSecret, setClientSecret] = useState('');
     const [flowType, setFlowType] = useState<'payment' | 'setup'>('payment');
     const [errorMessage, setErrorMessage] = useState('');
+    
+    // Coupon State
+    const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
+    const [couponCode, setCouponCode] = useState('');
+    const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+    const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
+
+    const handleApplyCoupon = async () => {
+        if (!couponCode || !subscriptionId) return;
+        setIsVerifyingCoupon(true);
+        setCouponMessage(null);
+
+        try {
+            // 1. Verify Coupon
+            const verifyRes = await fetch('/api/stripe/verify-coupon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: couponCode }),
+            });
+            const verifyData = await verifyRes.json();
+
+            if (!verifyData.valid) {
+                throw new Error(verifyData.message || "Cupón inválido");
+            }
+
+            // 2. Update Subscription
+            const updateRes = await fetch('/api/stripe/update-subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    subscriptionId: subscriptionId,
+                    promotionCodeId: verifyData.promotionCodeId
+                }),
+            });
+            const updateData = await updateRes.json();
+
+            if (updateData.error) {
+                throw new Error(updateData.error);
+            }
+
+            // Success
+            setCouponMessage({ type: 'success', text: `¡Descuento aplicado! ${verifyData.discountLabel}` });
+            
+            // Update clientSecret if returned (re-renders Payment Element with new amount)
+            if (updateData.clientSecret) {
+                setClientSecret(updateData.clientSecret);
+            }
+
+        } catch (error: any) {
+            console.error(error);
+            setCouponMessage({ type: 'error', text: error.message || "Error al aplicar cupón" });
+        } finally {
+            setIsVerifyingCoupon(false);
+        }
+    };
 
     useEffect(() => {
         if (!priceId || !planType) {
@@ -143,6 +199,7 @@ export default function CheckoutPage() {
             if (data.clientSecret) {
                 setClientSecret(data.clientSecret);
                 if (data.flowType) setFlowType(data.flowType);
+                if (data.subscriptionId) setSubscriptionId(data.subscriptionId);
             } else {
                 setErrorMessage("No se pudo iniciar la sesión de pago.");
             }
@@ -261,6 +318,35 @@ export default function CheckoutPage() {
                                     </div>
                                 )}
                                 
+                                {/* Coupon Input Section */}
+                                <div className="mb-6 space-y-3">
+                                    <div className="flex gap-2">
+                                        <div className="relative flex-1">
+                                            <Tag className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                                            <Input 
+                                                placeholder="Código de descuento" 
+                                                className="pl-9 bg-gray-50/50 border-gray-200"
+                                                value={couponCode}
+                                                onChange={(e) => setCouponCode(e.target.value)}
+                                                disabled={isVerifyingCoupon || (couponMessage?.type === 'success')}
+                                            />
+                                        </div>
+                                        <Button 
+                                            variant="outline" 
+                                            onClick={handleApplyCoupon}
+                                            disabled={!couponCode || isVerifyingCoupon || (couponMessage?.type === 'success')}
+                                        >
+                                            {isVerifyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
+                                        </Button>
+                                    </div>
+                                    {couponMessage && (
+                                        <div className={`text-sm flex items-center gap-2 ${couponMessage.type === 'success' ? 'text-green-600' : 'text-red-500'}`}>
+                                            {couponMessage.type === 'success' ? <Check className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+                                            {couponMessage.text}
+                                        </div>
+                                    )}
+                                </div>
+
                                 <Elements stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
                                     <CheckoutForm planType={planType} flowType={flowType} />
                                 </Elements>

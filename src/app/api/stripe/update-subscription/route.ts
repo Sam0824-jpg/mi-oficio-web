@@ -1,0 +1,47 @@
+
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { stripe } from "@/lib/stripe";
+
+export async function POST(req: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const { subscriptionId, promotionCodeId } = await req.json();
+
+    if (!subscriptionId || !promotionCodeId) {
+      return new NextResponse("Missing required fields", { status: 400 });
+    }
+
+    // Update the subscription
+    const subscription = await stripe.subscriptions.update(subscriptionId, {
+      promotion_code: promotionCodeId,
+      expand: ['latest_invoice.payment_intent']
+    } as any);
+
+    const latestInvoice = subscription.latest_invoice as any;
+    let newClientSecret = null;
+    let amountDue = 0;
+
+    if (latestInvoice) {
+        amountDue = latestInvoice.amount_due;
+        if (latestInvoice.payment_intent) {
+            newClientSecret = latestInvoice.payment_intent.client_secret;
+        }
+    }
+
+    return NextResponse.json({
+        success: true,
+        clientSecret: newClientSecret,
+        amountDue: amountDue,
+        currency: subscription.currency
+    });
+
+  } catch (error: any) {
+    console.error("[UPDATE_SUBSCRIPTION]", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
