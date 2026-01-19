@@ -114,7 +114,7 @@ export async function POST(req: Request) {
                  const inv = sub.latest_invoice as any;
                  if (inv && typeof inv === 'object') {
                     // Case 1: $0 Invoice
-                    if (inv.amount_due === 0 && inv.status === 'paid') {
+                    if (inv.amount_due === 0) {
                         return 9; // Almost active (Higher than normal incomplete)
                     }
                     // Case 2: Regular payment check
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
          const inv = activeSub.latest_invoice as any;
          if (inv && typeof inv === 'object') {
             // Case 1: $0 Invoice (100% discount)
-            if (inv.amount_due === 0 && inv.status === 'paid') {
+            if (inv.amount_due === 0) {
                 isOptimisticallyActive = true;
             }
             // Case 2: Regular payment check
@@ -210,9 +210,10 @@ export async function POST(req: Request) {
          const inv = subAny.latest_invoice as any;
          if (inv && typeof inv === 'object') {
             // Case 1: $0 Invoice (100% discount) - No PaymentIntent created
-            if (inv.amount_due === 0 && inv.status === 'paid') {
+            // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
+            if (inv.amount_due === 0) {
                 finalStatus = 'active'; // Force active
-                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
+                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing status to 'active'.`);
             }
             // Case 2: Regular payment - Check PaymentIntent
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {

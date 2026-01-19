@@ -160,7 +160,8 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
          const inv = subAny.latest_invoice;
          if (inv && typeof inv === 'object') {
             // Case 1: $0 Invoice (100% discount) - No PaymentIntent created, but should be active
-            if (inv.amount_due === 0 && inv.status === 'paid') {
+            // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
+            if (inv.amount_due === 0) {
                 finalStatus = 'active';
                 console.log(`[WEBHOOK] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
             }
