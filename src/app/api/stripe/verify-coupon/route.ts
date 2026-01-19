@@ -35,6 +35,12 @@ export async function POST(req: Request) {
     const promo = promotionCodes.data[0] as any;
     const coupon = promo.coupon;
 
+    // Safety check: ensure coupon object exists before accessing properties
+    if (!coupon) {
+        console.error("[VERIFY_COUPON] Coupon object missing in promo:", promo);
+        return NextResponse.json({ valid: false, message: "Error técnico: Cupón no encontrado." });
+    }
+
     // Check strict validity (expiry, redemptions, etc are usually handled by 'active: true' but good to be safe)
     if (coupon.valid === false) {
         return NextResponse.json({ valid: false, message: "Este cupón ya no es válido." });
