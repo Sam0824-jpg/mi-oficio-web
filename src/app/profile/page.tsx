@@ -136,9 +136,53 @@ export default function ProfilePage() {
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
   const [optimisticPlan, setOptimisticPlan] = useState<string | null>(null);
 
-  // Derived variables moved after state declarations
-  const activePlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+  // 1. ROBUST PLAN SELECTION (Matches Backend & Subscription Page)
+  const getEffectiveActiveSubscription = () => {
+        if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
+        
+        const sorted = [...user.subscriptions].sort((a: any, b: any) => {
+             // Plan Priority
+             const PRIORITY: Record<string, number> = {
+                'MERCADITO_PREMIUM': 50,
+                'PROFESSIONAL_PREMIUM': 40,
+                'MERCADITO_BASIC': 30,
+                'PROFESSIONAL_BASIC': 20,
+                'MERCADITO_FREE': 10,
+                'PROFESSIONAL_FREE': 0,
+            };
+            const priorityA = PRIORITY[a.planType] || 0;
+            const priorityB = PRIORITY[b.planType] || 0;
+            if (priorityA !== priorityB) return priorityB - priorityA;
+
+            // Status Priority
+            const getStatusScore = (s: string) => {
+                 if (s === 'active' || s === 'trialing') return 10;
+                 // Optimistic check could be here if we had paymentIntent data, but sort follows status string mostly
+                 if (s === 'incomplete') return 5;
+                 return 0;
+            };
+            const scoreA = getStatusScore(a.status);
+            const scoreB = getStatusScore(b.status);
+            if (scoreA !== scoreB) return scoreB - scoreA;
+
+            // Date Priority
+            const dateA = new Date(a.createdAt || 0).getTime();
+            const dateB = new Date(b.createdAt || 0).getTime();
+            return dateB - dateA;
+        });
+
+        return sorted[0];
+  };
+
+  const selectedSub = getEffectiveActiveSubscription();
+  const activePlan = selectedSub ? selectedSub.planType : 'PROFESSIONAL_FREE';
+  
+  // Use optimistic plan if just returned from checkout, otherwise use selected logic
   const effectivePlan = optimisticPlan || activePlan;
+  
+  // Determine if status is properly active for UI Label purposes
+  const isStatusActive = selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing');
+  const isStatusIncomplete = selectedSub && selectedSub.status === 'incomplete';
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
@@ -340,16 +384,18 @@ export default function ProfilePage() {
             <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
             <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
                 isMercaditoUser 
-                    ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-                    : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') || optimisticPlan)
+                    ? (optimisticPlan || (activePlan.includes('MERCADITO') && isStatusActive))
+                        ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
+                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500'
+                    : (user?.role === 'OWNER' || !!optimisticPlan || ((activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && isStatusActive))
                         ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-                        : 'bg-secondary text-secondary-foreground'
+                        : (activePlan !== 'PROFESSIONAL_FREE' ? 'bg-yellow-100 text-yellow-800' : 'bg-secondary text-secondary-foreground')
             }`}>
                {isMercaditoUser 
-                ? (activePlan.includes('MERCADITO') ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
-                : (user?.role === 'OWNER' || activePlan.includes('BASIC') || activePlan.includes('PREMIUM') || optimisticPlan) 
+                ? ((optimisticPlan || isStatusActive) ? 'Mi Mercadito' : 'Mi Mercadito (Pendiente Pago)')
+                : (user?.role === 'OWNER' || ((activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && isStatusActive) || optimisticPlan) 
                     ? 'Profesional / Negocio' 
-                    : 'Cliente / Usuario'}
+                    : (activePlan !== 'PROFESSIONAL_FREE' ? 'Profesional (Pendiente Pago)' : 'Cliente / Usuario')}
             </div>
           </div>
           <div className="space-y-1">
