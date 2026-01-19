@@ -47,14 +47,33 @@ export async function POST(req: Request) {
     // Update the subscription
     const subscription = await stripe.subscriptions.update(subId, updateParams);
 
-    const latestInvoice = subscription.latest_invoice as any;
+    let latestInvoice = subscription.latest_invoice as any;
     let newClientSecret = null;
     let amountDue = 0;
 
-    if (latestInvoice) {
+    // Fallback: If expansion failed or didn't return the object, fetch it explicitly
+    if (latestInvoice && (typeof latestInvoice === 'string' || !latestInvoice.payment_intent)) {
+        console.log(`[UPDATE_SUBSCRIPTION] Fetching invoice explicitly ${typeof latestInvoice === 'string' ? latestInvoice : latestInvoice.id}...`);
+        const invoiceId = typeof latestInvoice === 'string' ? latestInvoice : latestInvoice.id;
+        try {
+            latestInvoice = await stripe.invoices.retrieve(invoiceId, {
+                expand: ['payment_intent']
+            });
+        } catch (e) {
+            console.error("[UPDATE_SUBSCRIPTION] Failed to retrieve invoice:", e);
+        }
+    }
+
+    if (latestInvoice && typeof latestInvoice === 'object') {
         amountDue = latestInvoice.amount_due;
-        if (latestInvoice.payment_intent) {
-            newClientSecret = latestInvoice.payment_intent.client_secret;
+        const pi = latestInvoice.payment_intent as any;
+        if (pi && typeof pi === 'object') {
+            newClientSecret = pi.client_secret;
+        } else if (pi && typeof pi === 'string') {
+             // Deepest fallback (unlikely needed with invoice retrieve): Fetch PI
+             console.log("[UPDATE_SUBSCRIPTION] Fetching PI explicitly...");
+             const fullPi = await stripe.paymentIntents.retrieve(pi);
+             newClientSecret = fullPi.client_secret;
         }
     }
 
