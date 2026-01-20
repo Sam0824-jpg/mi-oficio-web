@@ -164,12 +164,24 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     }
 
     if (finalStatus === 'incomplete') {
-         const inv = subAny.latest_invoice;
+         let inv = subAny.latest_invoice;
          const setup = subAny.pending_setup_intent;
+
+         // Manual fetch if expansion failed
+         if (inv && typeof inv === 'string') {
+             console.log(`[WEBHOOK] Latest invoice is string ID (${inv}), fetching manually...`);
+             try {
+                 inv = await stripe.invoices.retrieve(inv, { expand: ['payment_intent'] });
+             } catch (e) {
+                 console.error("[WEBHOOK] Failed to fetch invoice:", e);
+             }
+         }
 
          let isEffectivelyPaid = false;
 
          if (inv && typeof inv === 'object') {
+            console.log(`[WEBHOOK] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}, Paid=${inv.paid}`);
+
             // Case 1: $0 Invoice / 100% Discount
             // We check amount_due OR total to be safe. If status is paid, we trust it.
             if (inv.amount_due === 0 || inv.total === 0) {
@@ -183,7 +195,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             }
             // Case 3: PaymentIntent check
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                const piStatus = inv.payment_intent.status;
+                const piStatus = (inv.payment_intent as any).status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
                     isEffectivelyPaid = true;
                     console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);

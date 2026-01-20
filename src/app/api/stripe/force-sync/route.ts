@@ -85,13 +85,25 @@ export async function POST(req: Request) {
     const inv = activeSub.latest_invoice as any;
     const setup = activeSub.pending_setup_intent as any;
 
-    if (activeSub.status === 'incomplete') {
-         const inv = activeSub.latest_invoice as any;
+    if (finalStatus === 'incomplete') {
+         let inv = activeSub.latest_invoice as any;
          const setup = activeSub.pending_setup_intent as any;
+
+         // Manual fetch if expansion failed
+         if (inv && typeof inv === 'string') {
+             console.log(`[FORCE_SYNC] Latest invoice is string ID (${inv}), fetching manually...`);
+             try {
+                 inv = await stripe.invoices.retrieve(inv, { expand: ['payment_intent'] });
+             } catch (e) {
+                 console.error("[FORCE_SYNC] Failed to fetch invoice:", e);
+             }
+         }
 
          let isEffectivelyPaid = false;
 
          if (inv && typeof inv === 'object') {
+            console.log(`[FORCE_SYNC] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}, Paid=${inv.paid}`);
+            
             // Case 1: $0 Invoice / 100% Discount
             // We check amount_due OR total to be safe. If status is paid, we trust it.
             if (inv.amount_due === 0 || inv.total === 0) {
@@ -105,7 +117,7 @@ export async function POST(req: Request) {
             }
             // Case 3: PaymentIntent check
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                const piStatus = inv.payment_intent.status;
+                const piStatus = (inv.payment_intent as any).status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
                     isEffectivelyPaid = true;
                     console.log(`[FORCE_SYNC] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
