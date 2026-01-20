@@ -31,11 +31,11 @@ export async function POST(req: Request) {
          expand: ['latest_invoice.payment_intent']
     };
 
-    // Use 'discounts' array which is required for billing_mode=flexible and newer API versions
-    if (cId) {
-        updateParams.discounts = [{ coupon: cId }];
-    } else if (promoId) {
+    // Use 'discounts' array. Prioritize promotion_code for accurate tracking.
+    if (promoId) {
         updateParams.discounts = [{ promotion_code: promoId }];
+    } else if (cId) {
+        updateParams.discounts = [{ coupon: cId }];
     }
 
     // CRITICAL: Force 'default_incomplete' to ensure a fresh PaymentIntent is generated for the new invoice/amount.
@@ -50,6 +50,7 @@ export async function POST(req: Request) {
     let latestInvoice = subscription.latest_invoice as any;
     let newClientSecret = null;
     let amountDue = 0;
+    let flowType = 'payment';
 
     // Fallback: If expansion failed or didn't return the object, fetch it explicitly
     if (latestInvoice && (typeof latestInvoice === 'string' || !latestInvoice.payment_intent)) {
@@ -67,13 +68,32 @@ export async function POST(req: Request) {
     if (latestInvoice && typeof latestInvoice === 'object') {
         amountDue = latestInvoice.amount_due;
         const pi = latestInvoice.payment_intent as any;
-        if (pi && typeof pi === 'object') {
+        
+        console.log(`[UPDATE_SUBSCRIPTION] New Amount Due: ${amountDue}`);
+
+        if (amountDue === 0) {
+            // Case: 100% Coupon. No PaymentIntent is created for $0.
+            // We must switch to Setup Intent Flow to save the card for future use.
+            console.log("[UPDATE_SUBSCRIPTION] Amount is 0 (100% off). Creating SetupIntent...");
+            const setupIntent = await stripe.setupIntents.create({
+                customer: subscription.customer as string,
+                payment_method_types: ['card'],
+                metadata: {
+                    subscriptionId: subscription.id,
+                    userId: String(session.user.id)
+                }
+            });
+            newClientSecret = setupIntent.client_secret;
+            flowType = 'setup';
+        } else if (pi && typeof pi === 'object') {
             newClientSecret = pi.client_secret;
+            flowType = 'payment';
         } else if (pi && typeof pi === 'string') {
              // Deepest fallback (unlikely needed with invoice retrieve): Fetch PI
              console.log("[UPDATE_SUBSCRIPTION] Fetching PI explicitly...");
              const fullPi = await stripe.paymentIntents.retrieve(pi);
              newClientSecret = fullPi.client_secret;
+             flowType = 'payment';
         }
     }
 
@@ -81,7 +101,8 @@ export async function POST(req: Request) {
         success: true,
         clientSecret: newClientSecret,
         amountDue: amountDue,
-        currency: subscription.currency
+        currency: subscription.currency,
+        flowType: flowType
     });
 
   } catch (error: any) {

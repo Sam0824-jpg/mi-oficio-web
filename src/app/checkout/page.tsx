@@ -171,6 +171,9 @@ export default function CheckoutPage() {
             // Update clientSecret if returned (re-renders Payment Element with new amount)
             if (updateData.clientSecret) {
                 setClientSecret(updateData.clientSecret);
+                if (updateData.flowType) {
+                    setFlowType(updateData.flowType);
+                }
             }
 
         } catch (error: any) {
