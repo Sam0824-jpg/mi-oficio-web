@@ -249,7 +249,8 @@ export default function SubscriptionPage() {
 
             // 2. Status Priority
             const getStatusScore = (s: string) => {
-                 if (s === 'active' || s === 'trialing') return 10;
+                 if (s === 'active' || s === 'trialing') return 20; // Active wins
+                 if (s === 'incomplete') return 10; // Incomplete is secondary
                  return 0;
             };
             const scoreA = getStatusScore(a.status);
