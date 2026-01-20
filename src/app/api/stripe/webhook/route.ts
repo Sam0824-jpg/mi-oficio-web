@@ -189,7 +189,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             }
          }
          
-         // Case 3: Successful Setup Intent (Trial / Verification)
+         // Case 4: Successful Setup Intent (Trial / Verification) - THIS FIXES THE BASIC PLAN FREE TRIAL ISSUE
          if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
              finalStatus = 'active';
              console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful SetupIntent.`);

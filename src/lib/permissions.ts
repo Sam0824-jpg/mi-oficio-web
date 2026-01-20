@@ -160,20 +160,33 @@ export function getUserActivePlan(user: any): SubscriptionPlanType {
   }
   
   // Get all active subscriptions
-  // FIX: Include 'incomplete' so that if sorted logic picks it, features are available
-  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete');
+  // FIX: Priority Logic Overhaul
+  // 1. First, check for TRULY ACTIVE / TRIALING plans. These ALWAYS win.
+  const validSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing');
 
-  if (activeSubs.length === 0) {
-    return SubscriptionPlans.PROFESSIONAL_FREE;
+  // 2. If valid active subs exist, sort them by priority and return top one.
+  if (validSubs.length > 0) {
+       validSubs.sort((a: any, b: any) => {
+          const priorityA = PLAN_PRIORITY[a.planType] || 0;
+          const priorityB = PLAN_PRIORITY[b.planType] || 0;
+          return priorityB - priorityA;
+      });
+      return validSubs[0].planType as SubscriptionPlanType;
   }
 
-  // Sort by priority (descending)
-  activeSubs.sort((a: any, b: any) => {
-    const priorityA = PLAN_PRIORITY[a.planType] || 0;
-    const priorityB = PLAN_PRIORITY[b.planType] || 0;
-    return priorityB - priorityA;
-  });
+  // 3. Fallback: Check for 'incomplete' plans (only if no active plans exist)
+  // This allows users who just paid (but syncing) to access features, 
+  // BUT prevents an old incomplete Premium plan from overriding a new Active Basic plan.
+  const incompleteSubs = user.subscriptions.filter((s: any) => s.status === 'incomplete');
+  
+  if (incompleteSubs.length > 0) {
+      incompleteSubs.sort((a: any, b: any) => {
+          const priorityA = PLAN_PRIORITY[a.planType] || 0;
+          const priorityB = PLAN_PRIORITY[b.planType] || 0;
+          return priorityB - priorityA;
+      });
+      return incompleteSubs[0].planType as SubscriptionPlanType;
+  }
 
-  // Return the plan type of the highest priority subscription
-  return activeSubs[0].planType as SubscriptionPlanType;
+  return SubscriptionPlans.PROFESSIONAL_FREE;
 }

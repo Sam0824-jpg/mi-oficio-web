@@ -64,6 +64,7 @@ export async function POST(req: Request) {
     // Determine final status with $0 invoice fix
     // FORCE 'active' for trialing as per user request
     let finalStatus = activeSub.status;
+    // FORCE 'active' for trialing as per business rule
     if (finalStatus === 'trialing') {
         finalStatus = 'active';
         console.log(`[FORCE_SYNC] Remapping 'trialing' to 'active' as per business rule.`);
@@ -72,12 +73,6 @@ export async function POST(req: Request) {
     const inv = activeSub.latest_invoice as any;
     const setup = activeSub.pending_setup_intent as any;
 
-    if (inv && typeof inv === 'object') {
-        console.log(`[FORCE_SYNC] Invoice Debug: ID=${inv.id}, Amount=${inv.amount_due}, Status=${inv.status}, PI=${inv.payment_intent}`);
-    } else {
-        console.log(`[FORCE_SYNC] No invoice object found on subscription.`);
-    }
-    
     if (activeSub.status === 'incomplete') {
         // Case 1: $0 Invoice (100% discount)
         // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
