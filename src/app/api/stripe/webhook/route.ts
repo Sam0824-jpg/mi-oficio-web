@@ -174,7 +174,12 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
                 finalStatus = 'active';
                 console.log(`[WEBHOOK] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
             }
-            // Case 2: Regular payment - Check PaymentIntent status
+            // Case 2: Regular payment - Check Invoice Paid (Robust)
+            else if (inv.status === 'paid' || inv.paid === true) {
+                 finalStatus = 'active';
+                 console.log(`[WEBHOOK] ✅ Invoice is PAID. Forcing to ACTIVE.`);
+            }
+            // Case 3: Check PaymentIntent status (Fallback)
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
                 const piStatus = inv.payment_intent.status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
