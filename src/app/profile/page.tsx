@@ -156,7 +156,7 @@ export default function ProfilePage() {
 
             // Status Priority
             const getStatusScore = (s: string) => {
-                 if (s === 'active' || s === 'trialing' || s === 'incomplete') return 10;
+                 if (s === 'active') return 10;
                  return 0;
             };
             const scoreA = getStatusScore(a.status);
@@ -179,11 +179,11 @@ export default function ProfilePage() {
   const effectivePlan = optimisticPlan || activePlan;
   
   // Determine if status is properly active for UI Label purposes
-  // OPTIMISTIC UI: Now we treat incomplete as active too
-  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing' || selectedSub.status === 'incomplete')) || !!optimisticPlan;
+  // STRICT UI: Only 'active' is valid (plus optimistic for immediate feedback)
+  const isStatusActive = (selectedSub && selectedSub.status === 'active') || !!optimisticPlan;
   
-  // Only consider incomplete if NOT optimistic AND logic fails (should be rare now)
-  const isStatusIncomplete = !isStatusActive && selectedSub && selectedSub.status === 'incomplete';
+  // No incomplete check needed anymore
+  const isStatusIncomplete = false;
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));

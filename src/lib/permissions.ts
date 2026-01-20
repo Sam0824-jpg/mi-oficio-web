@@ -160,8 +160,8 @@ export function getUserActivePlan(user: any): SubscriptionPlanType {
   }
   
   // Get all active subscriptions
-  // FIX: Include 'incomplete' so that pending payments (trials/verification) DO grant benefits
-  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete');
+  // FIX: Simplification - Only 'active' exists now for valid subscriptions
+  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active');
 
   if (activeSubs.length === 0) {
     return SubscriptionPlans.PROFESSIONAL_FREE;
