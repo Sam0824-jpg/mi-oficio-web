@@ -262,6 +262,7 @@ model Subscription {
   planType           SubscriptionPlan @default(PROFESSIONAL_FREE)    // Ej. 'AD_BASIC', 'JOB_PREMIUM'
   status             String    // Ej. 'active', 'canceled' (Estado del pago)
   currentPeriodEnd   DateTime? // Cuándo termina el periodo de pago actual
+  cancelAtPeriodEnd  Boolean   @default(false)
   
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

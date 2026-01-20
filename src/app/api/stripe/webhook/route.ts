@@ -232,6 +232,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             planType: (planType || 'PROFESSIONAL_BASIC') as any, // Fallback and cast
             status: finalStatus,
             currentPeriodEnd: expiryDate,
+            cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
           },
           create: {
             userId: userId,
@@ -239,6 +240,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             planType: (planType || 'PROFESSIONAL_BASIC') as any,
             status: finalStatus,
             currentPeriodEnd: expiryDate,
+            cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
           },
         });
         console.log(`[WEBHOOK] Subscription upserted:`, sub);

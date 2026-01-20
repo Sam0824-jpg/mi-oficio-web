@@ -17,6 +17,7 @@ interface UserProfile {
         status: 'active' | 'inactive' | 'cancelled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
         currentPeriodEnd?: string; // Prisma returns ISO string
         createdAt?: string; // Prisma returns ISO string
+        cancelAtPeriodEnd?: boolean;
     }[];
 }
 
@@ -412,11 +413,34 @@ export default function SubscriptionPage() {
                                     Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
                                 </div>
                             )}
+
+                             {/* CANCEL AT PERIOD END WARNING */}
+                             {activeSub.cancelAtPeriodEnd && activeSub.currentPeriodEnd && (
+                                <div className="mt-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-3">
+                                    <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 font-medium text-sm mb-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <line x1="12" y1="8" x2="12" y2="12" />
+                                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                                        </svg>
+                                        Plan programado para cancelación
+                                    </div>
+                                    <div className="text-sm text-muted-foreground">
+                                        <p>
+                                            Tu suscripción está cancelada pero activa hasta el final del periodo. 
+                                            Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de servicio {isPremium ? 'Premium' : 'Básico'}.
+                                        </p>
+                                        <p className="mt-1 text-xs opacity-90">
+                                            Al finalizar ({new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}), tu cuenta pasará automáticamente al <strong>Plan Gratuito</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                         
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                             {/* Downgrade/Cancel buttons */}
-                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && (
+                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && !activeSub.cancelAtPeriodEnd && (
                                 <>
                                     {isPremium && (
                                         <Button 
@@ -436,6 +460,11 @@ export default function SubscriptionPage() {
                                     </Button>
                                 </>
                             )}
+                            
+                            {/* REACTIVATE BUTTON (Optional, implies managing cancel_at_period_end=false)
+                                Not explicitly asked for, but good UX. User asked for *message*.
+                                We hide the cancel button if already cancelling.
+                            */}
                         </div>
                     </div>
                 </div>
