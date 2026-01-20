@@ -167,32 +167,38 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
          const inv = subAny.latest_invoice;
          const setup = subAny.pending_setup_intent;
 
+         let isEffectivelyPaid = false;
+
          if (inv && typeof inv === 'object') {
-            // Case 1: $0 Invoice (100% discount) - No PaymentIntent created, but should be active
-            // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
-            if (inv.amount_due === 0) {
-                finalStatus = 'active';
-                console.log(`[WEBHOOK] ✅ $0 invoice detected (100% discount). Forcing status to 'active'.`);
+            // Case 1: $0 Invoice / 100% Discount
+            // We check amount_due OR total to be safe. If status is paid, we trust it.
+            if (inv.amount_due === 0 || inv.total === 0) {
+                isEffectivelyPaid = true;
+                console.log(`[WEBHOOK] ✅ $0 invoice detected (Due: ${inv.amount_due}, Total: ${inv.total}). Forcing status to 'active'.`);
             }
-            // Case 2: Regular payment - Check Invoice Paid (Robust)
+            // Case 2: Explicitly PAID stats
             else if (inv.status === 'paid' || inv.paid === true) {
-                 finalStatus = 'active';
-                 console.log(`[WEBHOOK] ✅ Invoice is PAID. Forcing to ACTIVE.`);
+                 isEffectivelyPaid = true;
+                 console.log(`[WEBHOOK] ✅ Invoice is strictly PAID. Forcing to ACTIVE.`);
             }
-            // Case 3: Check PaymentIntent status (Fallback)
+            // Case 3: PaymentIntent check
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
                 const piStatus = inv.payment_intent.status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
-                    finalStatus = 'active';
+                    isEffectivelyPaid = true;
                     console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
                 }
             }
          }
          
-         // Case 4: Successful Setup Intent (Trial / Verification) - THIS FIXES THE BASIC PLAN FREE TRIAL ISSUE
+         // Case 4: Successful Setup Intent (Trial / Verification)
          if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
-             finalStatus = 'active';
+             isEffectivelyPaid = true;
              console.log(`[WEBHOOK] Optimistically forcing status to 'active' due to successful SetupIntent.`);
+         }
+
+         if (isEffectivelyPaid) {
+             finalStatus = 'active';
          }
     }
 

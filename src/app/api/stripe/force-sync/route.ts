@@ -86,33 +86,42 @@ export async function POST(req: Request) {
     const setup = activeSub.pending_setup_intent as any;
 
     if (activeSub.status === 'incomplete') {
-        // Case 1: $0 Invoice (100% discount)
-        // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
-        if (inv && typeof inv === 'object' && inv.amount_due === 0) {
-            finalStatus = 'active';
-            console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing to ACTIVE.`);
-        }
-        // Case 2: Regular payment - Invoice PAID check (Most Robust)
-        else if (inv && typeof inv === 'object' && (inv.status === 'paid' || inv.paid === true)) {
+         const inv = activeSub.latest_invoice as any;
+         const setup = activeSub.pending_setup_intent as any;
+
+         let isEffectivelyPaid = false;
+
+         if (inv && typeof inv === 'object') {
+            // Case 1: $0 Invoice / 100% Discount
+            // We check amount_due OR total to be safe. If status is paid, we trust it.
+            if (inv.amount_due === 0 || inv.total === 0) {
+                isEffectivelyPaid = true;
+                console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Due: ${inv.amount_due}, Total: ${inv.total}). Forcing status to 'active'.`);
+            }
+            // Case 2: Explicitly PAID stats
+            else if (inv.status === 'paid' || inv.paid === true) {
+                 isEffectivelyPaid = true;
+                 console.log(`[FORCE_SYNC] ✅ Invoice is strictly PAID. Forcing to ACTIVE.`);
+            }
+            // Case 3: PaymentIntent check
+            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
+                const piStatus = inv.payment_intent.status;
+                if (piStatus === 'succeeded' || piStatus === 'processing') {
+                    isEffectivelyPaid = true;
+                    console.log(`[FORCE_SYNC] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
+                }
+            }
+         }
+         
+         // Case 4: Successful Setup Intent (Trial / Verification)
+         if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
+             isEffectivelyPaid = true;
+             console.log(`[FORCE_SYNC] Optimistically forcing status to 'active' due to successful SetupIntent.`);
+         }
+
+         if (isEffectivelyPaid) {
              finalStatus = 'active';
-             console.log(`[FORCE_SYNC] ✅ Invoice is PAID. Forcing to ACTIVE.`);
-        }
-        // Case 3: Payment Intent Success (Fallback)
-        else if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
-            const piStatus = inv.payment_intent.status;
-            if (piStatus === 'succeeded' || piStatus === 'processing') {
-                finalStatus = 'active';
-                console.log(`[FORCE_SYNC] ✅ Payment succeeded! Forcing to ACTIVE`);
-            }
-        }
-        // Case 4: Successful Setup Intent (Trial / Verification)
-        else if (setup && typeof setup === 'object') {
-            const setupStatus = setup.status;
-            if (setupStatus === 'succeeded') {
-                finalStatus = 'active'; // Or 'trialing', but 'active' is safer for access
-                console.log(`[FORCE_SYNC] ✅ SetupIntent succeeded! Forcing to ACTIVE.`);
-            }
-        }
+         }
     }
 
     // Get plan type

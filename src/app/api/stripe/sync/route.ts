@@ -112,19 +112,20 @@ export async function POST(req: Request) {
              // ALSO: If invoice is $0 (100% discount), no PaymentIntent exists, but should be active
              if (s === 'incomplete') {
                  const inv = sub.latest_invoice as any;
+                 const setup = sub.pending_setup_intent as any;
+                 
+                 // Check for effective success
                  if (inv && typeof inv === 'object') {
-                    // Case 1: $0 Invoice
-                    if (inv.amount_due === 0) {
-                        return 9; // Almost active (Higher than normal incomplete)
-                    }
-                    // Case 2: Regular payment check
+                    if (inv.amount_due === 0 || inv.total === 0 || inv.status === 'paid' || inv.paid === true) return 9;
+                    
                     if (inv.payment_intent && typeof inv.payment_intent === 'object') {
                         const piStatus = inv.payment_intent.status;
-                        if (piStatus === 'succeeded' || piStatus === 'processing') {
-                            return 9; // Almost active (Higher than normal incomplete)
-                        }
+                        if (piStatus === 'succeeded' || piStatus === 'processing') return 9;
                     }
                  }
+                 
+                 if (setup && typeof setup === 'object' && setup.status === 'succeeded') return 9;
+                 
                  return 5;
              }
              return 0;
@@ -219,32 +220,37 @@ export async function POST(req: Request) {
          const inv = subAny.latest_invoice as any;
          const setup = subAny.pending_setup_intent as any;
 
+         let isEffectivelyPaid = false;
+
          if (inv && typeof inv === 'object') {
-            // Case 1: $0 Invoice (100% discount) - No PaymentIntent created
-            // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
-            if (inv.amount_due === 0) {
-                finalStatus = 'active'; // Force active
-                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing status to 'active'.`);
+            // Case 1: $0 Invoice / 100% Discount
+            if (inv.amount_due === 0 || inv.total === 0) {
+                isEffectivelyPaid = true;
+                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (Due: ${inv.amount_due}, Total: ${inv.total}). Forcing status to 'active'.`);
             }
-            // Case 2: Regular payment - Check Invoice Paid (Robust)
+            // Case 2: Explicitly PAID stats
             else if (inv.status === 'paid' || inv.paid === true) {
-                 finalStatus = 'active';
-                 console.log(`[STRIPE_SYNC] ✅ Invoice is PAID. Forcing to ACTIVE.`);
+                 isEffectivelyPaid = true;
+                 console.log(`[STRIPE_SYNC] ✅ Invoice is strictly PAID. Forcing to ACTIVE.`);
             }
-            // Case 3: Regular payment - Check PaymentIntent
+            // Case 3: PaymentIntent check
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
                 const piStatus = inv.payment_intent.status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
-                    finalStatus = 'active'; // Force active
-                    console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment (Status: ${piStatus}).`);
+                    isEffectivelyPaid = true;
+                    console.log(`[STRIPE_SYNC] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
                 }
             }
          }
          
          // Case 4: Successful Setup Intent (Trial / Verification)
          if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
-             finalStatus = 'active';
+             isEffectivelyPaid = true;
              console.log(`[STRIPE_SYNC] Optimistically forcing status to 'active' due to successful SetupIntent.`);
+         }
+
+         if (isEffectivelyPaid) {
+             finalStatus = 'active';
          }
     }
 
