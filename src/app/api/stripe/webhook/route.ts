@@ -214,6 +214,13 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
          }
     }
 
+    // Downgrade Logic: If status is canceled or unpaid, switch plan to FREE
+    if (finalStatus === 'canceled' || finalStatus === 'unpaid') {
+        const isMercadito = planType?.includes('MERCADITO') || false;
+        planType = isMercadito ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+        console.log(`[WEBHOOK] Status is ${finalStatus}. Downgrading plan to: ${planType}`);
+    }
+
     try {
         // Upsert Subscription
         const sub = await prisma.subscription.upsert({
