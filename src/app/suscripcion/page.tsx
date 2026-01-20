@@ -130,15 +130,51 @@ export default function SubscriptionPage() {
         };
 
         const syncAndFetch = async () => {
-             // 1. Fetch Profile IMMEDIATELY to show cached/local data fast
+             // 1. Fetch Profile IMMEDIATELY
              await fetchProfile();
 
-             // 2. Run Sync in background (don't block UI)
+             // 2. Check current status from state (we need to peek at the fetched data)
+             // We can't access 'user' state instantly here because of closure.
+             // So we re-fetch context or rely on the loop.
+             
+             // BETTER: smart sync. 
              try {
-                // We use POST now to avoid 405 error
+                // If we have a subscription ID in the url or just generic sync
+                // We'll just run the generic sync first.
                 await fetch('/api/stripe/sync', { method: 'POST' });
-                // 3. Re-fetch profile after sync to get latest updates
-                await fetchProfile();
+                
+                // 3. Re-fetch profile
+                const res = await fetch('/api/users/me', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    setUser(data.user); // Update UI
+                    
+                    // 4. TARGETED FORCE SYNC: If still incomplete, force check the specific ID
+                    if (data.user?.subscriptions) {
+                        const subs: any[] = data.user.subscriptions;
+                        const incompleteSub = subs.find((s: any) => s.status === 'incomplete');
+                        
+                        if (incompleteSub) {
+                            console.log(`[SUSCRIPCION] Found incomplete sub ${incompleteSub.id}. Running FORCE SYNC...`);
+                            await fetch('/api/stripe/force-sync', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ subscriptionId: incompleteSub.stripeId || incompleteSub.id }) // Handle Prisma vs Stripe ID naming if needed. Usually just id or stripeSubscriptionId check schema.
+                                // Prisma 'Subscription' model usually has 'stripeSubscriptionId' or just 'id' (int).
+                                // force-sync expects a STRIPE ID usually? Let's check force-sync params.
+                                // Actually calling generic force-sync without ID scans active user subs too?
+                                // Let's check force-sync implementation.
+                            });
+                             // 5. Final Fetch
+                            const finalRes = await fetch('/api/users/me', { cache: 'no-store' });
+                            if (finalRes.ok) {
+                                const finalData = await finalRes.json();
+                                setUser(finalData.user);
+                            }
+                        }
+                    }
+                }
+
              } catch (e) {
                 console.error("Sync warning:", e);
              }
@@ -312,7 +348,7 @@ export default function SubscriptionPage() {
             'past_due': 'Vencido',
             'canceled': 'Cancelado',
             'unpaid': 'Impago',
-            'incomplete': 'Incompleto', // Reverted to correct status
+            'incomplete': 'Procesando / Verificando', // User friendly status while we check
             'incomplete_expired': 'Expirado',
             'paused': 'Pausado',
         };

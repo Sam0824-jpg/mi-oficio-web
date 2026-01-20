@@ -25,7 +25,10 @@ export async function POST(req: Request) {
 
     if (!user) return new NextResponse("User not found", { status: 404 });
 
-    console.log(`[FORCE_SYNC] Starting emergency sync for user ${userId}...`);
+    const body = await req.json().catch(() => ({}));
+    const { subscriptionId } = body;
+
+    console.log(`[FORCE_SYNC] Starting emergency sync for user ${userId}. Specific SubID: ${subscriptionId || 'None'}`);
 
     // Get Stripe Customer ID
     const stripeCustomerId = user.subscriptions.find(s => s.stripeCustomerId)?.stripeCustomerId;
@@ -47,10 +50,19 @@ export async function POST(req: Request) {
 
     console.log(`[FORCE_SYNC] Found ${subscriptions.data.length} subscriptions in Stripe`);
 
-    // Find the most recent active/trialing/incomplete subscription
-    const activeSub = subscriptions.data.find(s => 
-        s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete'
-    );
+    // Find target subscription
+    let activeSub;
+    if (subscriptionId) {
+        activeSub = subscriptions.data.find(s => s.id === subscriptionId);
+        if (!activeSub) console.warn(`[FORCE_SYNC] Requested subscription ${subscriptionId} not found in Stripe list`);
+    }
+
+    // Fallback: Find the most recent active/trialing/incomplete subscription
+    if (!activeSub) {
+        activeSub = subscriptions.data.find(s => 
+            s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete'
+        );
+    }
 
     if (!activeSub) {
         return NextResponse.json({ 
