@@ -587,12 +587,12 @@ export default function ProfilePage() {
             </div>
             <div>
               <h3 className="font-bold text-lg">
-                  {isMercaditoUser ? "Configura tu Mercadito" : "Perfil Incompleto"}
+                  {isMercaditoUser ? "¡Tu Mercadito está Activo!" : "¡Membresía Activa! - Completa tu Perfil"}
               </h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                {isMercaditoUser 
-                    ? "Ya tienes tu membresía. Ahora configura tu tienda para empezar a vender."
-                    : "Eres un usuario profesional pero aún no has registrado los datos de tu servicio."
+                    {isMercaditoUser 
+                    ? "Tu pago fue exitoso. Ahora configura tu tienda para empezar a vender."
+                    : "Tu pago se procesó correctamente. Ahora registra los datos de tu servicio para aparecer en búsquedas."
                 }
               </p>
             </div>
