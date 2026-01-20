@@ -42,34 +42,6 @@ export default function SubscriptionPage() {
         let pollCount = 0;
         const maxPolls = 5;
 
-        // Function to perform the auto-heal sync loop
-        const startAutoHeal = async () => {
-             const runSync = async () => {
-                if (isCancelled || pollCount >= maxPolls) return;
-                
-                try {
-                    console.log(`[AUTO_HEAL] Sync attempt ${pollCount + 1}/${maxPolls}`);
-                    const res = await fetch('/api/stripe/sync', { method: 'POST' });
-                    const data = await res.json();
-                    
-                    if (data.status === 'active' || data.status === 'trialing') {
-                        console.log(`[AUTO_HEAL] Success! Status is now ${data.status}. Reloading...`);
-                        window.location.reload();
-                        return; // Stop polling
-                    } else if (data.status === 'incomplete') {
-                        console.log(`[AUTO_HEAL] Still incomplete. Retrying in 3s...`);
-                        pollCount++;
-                        setTimeout(runSync, 3000);
-                    }
-                } catch (e) {
-                    console.error("[AUTO_HEAL] Error:", e);
-                }
-             };
-
-             // Initial kick-off
-             runSync();
-        };
-
 
         const fetchProfile = async () => {
             try {
@@ -96,7 +68,7 @@ export default function SubscriptionPage() {
                         // 2. Status Priority
                         const getStatusScore = (s: string) => {
                             if (s === 'active' || s === 'trialing') return 10;
-                            if (s === 'incomplete') return 5;
+                            // Strict Active Only: No points for incomplete
                             return 0;
                         };
                         const scoreA = getStatusScore(a.status);
@@ -126,12 +98,7 @@ export default function SubscriptionPage() {
                          };
                     }
 
-                    // CHECK FOR AUTO-HEAL TRIGGER
-                    // If the WINNING subscription is 'incomplete' (and NOT optimistically fixed), we must poll.
-                    if (activeSub && activeSub.status === 'incomplete' && !isOptimisticSuccess) {
-                        console.log('[SUSCRIPCION] Active subscription is seemingly incomplete. Starting Auto-Heal poller.');
-                        startAutoHeal();
-                    }
+                    // Auto-heal removed as requested (Strict Active)
 
 
                     let isMercadito = false;
@@ -283,7 +250,6 @@ export default function SubscriptionPage() {
             // 2. Status Priority
             const getStatusScore = (s: string) => {
                  if (s === 'active' || s === 'trialing') return 10;
-                 if (s === 'incomplete') return 5;
                  return 0;
             };
             const scoreA = getStatusScore(a.status);
@@ -308,7 +274,7 @@ export default function SubscriptionPage() {
         
         // Check for explicit active subscription of this type
         const explicitSub = user.subscriptions?.find(s => 
-            (s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete') && 
+            (s.status === 'active' || s.status === 'trialing') && 
             s.planType.includes(targetType)
         );
         
@@ -341,7 +307,7 @@ export default function SubscriptionPage() {
     const formatStatus = (status: string) => {
         const map: Record<string, string> = {
             'active': 'Activo',
-            'trialing': 'En Prueba',
+            'trialing': 'Activo', // Display as Active per user request ("No debe existir el status de trialing")
             'past_due': 'Vencido',
             'canceled': 'Cancelado',
             'unpaid': 'Impago',
