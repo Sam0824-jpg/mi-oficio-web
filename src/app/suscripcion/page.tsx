@@ -440,7 +440,9 @@ export default function SubscriptionPage() {
                         
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                             {/* Downgrade/Cancel buttons */}
-                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && !activeSub.cancelAtPeriodEnd && (
+                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && 
+                             !activeSub.cancelAtPeriodEnd && 
+                             !activeSub.planType.includes('FREE') && (
                                 <>
                                     {isPremium && (
                                         <Button 
