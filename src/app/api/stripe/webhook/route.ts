@@ -157,11 +157,15 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     // ALSO: If invoice has $0 amount_due (100% discount), no PaymentIntent exists, but should be active
     let finalStatus = subAny.status;
     
-    // FORCE 'active' for trialing as per business rule
+    // REMOVED: Do not force 'trialing' to 'active'. 
+    // We want to preserve checking 'trialing' in the frontend to show the "Free Trial" banner/countdowns.
+    // The visual display text can still be "Activo", but the underlying status should remain 'trialing'.
+    /* 
     if (finalStatus === 'trialing') {
         finalStatus = 'active';
         console.log(`[WEBHOOK] Remapping 'trialing' to 'active'.`);
     }
+    */
 
     if (finalStatus === 'incomplete') {
          let inv = subAny.latest_invoice;
