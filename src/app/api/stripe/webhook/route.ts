@@ -156,6 +156,13 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     // If payment just succeeded (invoice exists + PI is valid), treat as active even if sub status lags
     // ALSO: If invoice has $0 amount_due (100% discount), no PaymentIntent exists, but should be active
     let finalStatus = subAny.status;
+    
+    // FORCE 'active' for trialing as per business rule
+    if (finalStatus === 'trialing') {
+        finalStatus = 'active';
+        console.log(`[WEBHOOK] Remapping 'trialing' to 'active'.`);
+    }
+
     if (finalStatus === 'incomplete') {
          const inv = subAny.latest_invoice;
          const setup = subAny.pending_setup_intent;
