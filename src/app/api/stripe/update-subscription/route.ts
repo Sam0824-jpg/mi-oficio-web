@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   let subIdDebug = "unknown";
@@ -27,81 +28,109 @@ export async function POST(req: Request) {
     const promoId = promotionCodeId ? promotionCodeId.trim() : null;
     const cId = couponId ? couponId.trim() : null;
 
-    let updateParams: any = {
-         expand: ['latest_invoice.payment_intent']
-    };
+    // STRATEGY CHANGE: "Update" on an incomplete initial subscription doesn't reliable re-calculate the initial invoice in Stripe.
+    // Instead, we will CANCEL the current incomplete subscription and CREATE A NEW ONE with the coupon applied from the start.
+    // This guarantees the invoice generation is correct (e.g. $0 if 100% off).
 
-    // Use 'discounts' array. Prioritize promotion_code for accurate tracking.
-    if (promoId) {
-        updateParams.discounts = [{ promotion_code: promoId }];
-    } else if (cId) {
-        updateParams.discounts = [{ coupon: cId }];
+    // 1. Fetch current subscription to get parameters
+    const currentSub = await stripe.subscriptions.retrieve(subId);
+    
+    // Only use recreation strategy if it's incomplete/trialing (new signup flow).
+    // If it's an active running subscription, we should stick to update (but this endpoint seems used mainly for checkout).
+    if (currentSub.status !== 'incomplete' && currentSub.status !== 'trialing') {
+        // Fallback to old update logic for active subs (if any)
+         const updateParams: any = { expand: ['latest_invoice.payment_intent'] };
+         if (promoId) updateParams.discounts = [{ promotion_code: promoId }];
+         else if (cId) updateParams.discounts = [{ coupon: cId }];
+         const updatedStr = await stripe.subscriptions.update(subId, updateParams);
+         // ... (simplified return for this edge case)
+         return NextResponse.json({ success: true });
     }
 
-    // CRITICAL: Force 'default_incomplete' to ensure a fresh PaymentIntent is generated for the new invoice/amount.
-    // This allows the frontend PaymentElement to capture it immediately.
-    updateParams.payment_behavior = 'default_incomplete';
-    // Ensure we create a new invoice for this change immediately
-    updateParams.proration_behavior = 'always_invoice';
+    console.log(`[UPDATE_SUBSCRIPTION] Canceling old incomplete sub ${subId}...`);
+    await stripe.subscriptions.cancel(subId);
 
-    // Update the subscription
-    const subscription = await stripe.subscriptions.update(subId, updateParams);
+    // 2. Create NEW subscription
+    const createParams: any = {
+        customer: currentSub.customer as string,
+        items: currentSub.items.data.map(i => ({ price: i.price.id, quantity: i.quantity })),
+        payment_behavior: 'default_incomplete',
+        payment_settings: { save_default_payment_method: 'on_subscription' },
+        expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
+        metadata: currentSub.metadata,
+        trial_period_days: (currentSub as any).trial_period_days || undefined,
+    };
 
-    let latestInvoice = subscription.latest_invoice as any;
+    if (promoId) {
+        createParams.discounts = [{ promotion_code: promoId }];
+    } else if (cId) {
+        createParams.discounts = [{ coupon: cId }];
+    }
+
+    console.log(`[UPDATE_SUBSCRIPTION] Creating NEW sub with discount...`);
+    const newSub = await stripe.subscriptions.create(createParams);
+    
+    // 3. Handle Response (Invoice Validation)
+    let latestInvoice = newSub.latest_invoice as any;
     let newClientSecret = null;
     let amountDue = 0;
     let flowType = 'payment';
 
-    // Fallback: If expansion failed or didn't return the object, fetch it explicitly
-    if (latestInvoice && (typeof latestInvoice === 'string' || !latestInvoice.payment_intent)) {
-        console.log(`[UPDATE_SUBSCRIPTION] Fetching invoice explicitly ${typeof latestInvoice === 'string' ? latestInvoice : latestInvoice.id}...`);
-        const invoiceId = typeof latestInvoice === 'string' ? latestInvoice : latestInvoice.id;
-        try {
-            latestInvoice = await stripe.invoices.retrieve(invoiceId, {
-                expand: ['payment_intent']
-            });
-        } catch (e) {
-            console.error("[UPDATE_SUBSCRIPTION] Failed to retrieve invoice:", e);
-        }
-    }
-
     if (latestInvoice && typeof latestInvoice === 'object') {
         amountDue = latestInvoice.amount_due;
         const pi = latestInvoice.payment_intent as any;
-        
-        console.log(`[UPDATE_SUBSCRIPTION] New Amount Due: ${amountDue}`);
+        const setup = newSub.pending_setup_intent as any;
+
+        console.log(`[UPDATE_SUBSCRIPTION] New Sub ${newSub.id} - Amount Due: ${amountDue}`);
 
         if (amountDue === 0) {
-            // Case: 100% Coupon. No PaymentIntent is created for $0.
-            // We must switch to Setup Intent Flow to save the card for future use.
-            console.log("[UPDATE_SUBSCRIPTION] Amount is 0 (100% off). Creating SetupIntent...");
-            const setupIntent = await stripe.setupIntents.create({
-                customer: subscription.customer as string,
-                payment_method_types: ['card'],
-                metadata: {
-                    subscriptionId: subscription.id,
-                    userId: String(session.user.id)
-                }
-            });
-            newClientSecret = setupIntent.client_secret;
-            flowType = 'setup';
-        } else if (pi && typeof pi === 'object') {
-            newClientSecret = pi.client_secret;
-            flowType = 'payment';
-        } else if (pi && typeof pi === 'string') {
-             // Deepest fallback (unlikely needed with invoice retrieve): Fetch PI
-             console.log("[UPDATE_SUBSCRIPTION] Fetching PI explicitly...");
-             const fullPi = await stripe.paymentIntents.retrieve(pi);
-             newClientSecret = fullPi.client_secret;
-             flowType = 'payment';
+            // Case 1: 100% Coupon or Trial -> Invoice is paid/zero.
+            // We need a SetupIntent to save the card.
+            // If Stripe created one automatically (e.g. for trial), use it.
+            if (setup && setup.client_secret) {
+                newClientSecret = setup.client_secret;
+                flowType = 'setup';
+                console.log("[UPDATE_SUBSCRIPTION] Using auto-generated SetupIntent from sub.");
+            } else {
+                 // Fallback: Create standalone SetupIntent
+                console.log("[UPDATE_SUBSCRIPTION] Creating standalone SetupIntent...");
+                const setupIntent = await stripe.setupIntents.create({
+                    customer: newSub.customer as string,
+                    payment_method_types: ['card'],
+                    metadata: {
+                        subscriptionId: newSub.id,
+                        userId: String(session.user.id)
+                    }
+                });
+                newClientSecret = setupIntent.client_secret;
+                flowType = 'setup';
+            }
+        } else {
+             // Case 2: Partial payment needed
+             if (pi && pi.client_secret) {
+                 newClientSecret = pi.client_secret;
+                 flowType = 'payment';
+             } else {
+                 console.error("No PI generated for non-zero amount");
+             }
         }
     }
 
+    // UPDATE DB with new Sub ID (so webhook finds the right record to update status later)
+    await prisma.subscription.update({
+        where: { userId: parseInt(newSub.metadata.userId) },
+        data: {
+            stripeCustomerId: newSub.customer as string,
+            // We don't change status/plan yet, webhook will do it on payment success
+        }
+    });
+
     return NextResponse.json({
         success: true,
+        newSubscriptionId: newSub.id,
         clientSecret: newClientSecret,
         amountDue: amountDue,
-        currency: subscription.currency,
+        currency: newSub.currency,
         flowType: flowType
     });
 

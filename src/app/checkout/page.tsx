@@ -174,6 +174,9 @@ export default function CheckoutPage() {
                 if (updateData.flowType) {
                     setFlowType(updateData.flowType);
                 }
+                if (updateData.newSubscriptionId) {
+                    setSubscriptionId(updateData.newSubscriptionId);
+                }
             }
 
         } catch (error: any) {
