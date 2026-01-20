@@ -85,7 +85,12 @@ export async function POST(req: Request) {
             finalStatus = 'active';
             console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing to ACTIVE.`);
         }
-        // Case 2: Regular payment
+        // Case 2: Regular payment - Invoice PAID check (Most Robust)
+        else if (inv && typeof inv === 'object' && (inv.status === 'paid' || inv.paid === true)) {
+             finalStatus = 'active';
+             console.log(`[FORCE_SYNC] ✅ Invoice is PAID. Forcing to ACTIVE.`);
+        }
+        // Case 3: Payment Intent Success (Fallback)
         else if (inv && typeof inv === 'object' && inv.payment_intent && typeof inv.payment_intent === 'object') {
             const piStatus = inv.payment_intent.status;
             if (piStatus === 'succeeded' || piStatus === 'processing') {
@@ -93,7 +98,7 @@ export async function POST(req: Request) {
                 console.log(`[FORCE_SYNC] ✅ Payment succeeded! Forcing to ACTIVE`);
             }
         }
-        // Case 3: Successful Setup Intent (Trial / Verification)
+        // Case 4: Successful Setup Intent (Trial / Verification)
         else if (setup && typeof setup === 'object') {
             const setupStatus = setup.status;
             if (setupStatus === 'succeeded') {
