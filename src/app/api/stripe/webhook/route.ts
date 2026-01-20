@@ -233,7 +233,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             status: finalStatus,
             currentPeriodEnd: expiryDate,
             cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
-          },
+          } as any,
           create: {
             userId: userId,
             stripeCustomerId: subAny.customer as string,
@@ -241,7 +241,7 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             status: finalStatus,
             currentPeriodEnd: expiryDate,
             cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
-          },
+          } as any,
         });
         console.log(`[WEBHOOK] Subscription upserted:`, sub);
 
