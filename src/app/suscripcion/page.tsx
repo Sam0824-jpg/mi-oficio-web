@@ -311,7 +311,7 @@ export default function SubscriptionPage() {
             'past_due': 'Vencido',
             'canceled': 'Cancelado',
             'unpaid': 'Impago',
-            'incomplete': 'Incompleto',
+            'incomplete': 'Activo', // Force Active Display even if DB lags
             'incomplete_expired': 'Expirado',
             'paused': 'Pausado',
         };
@@ -350,7 +350,7 @@ export default function SubscriptionPage() {
                             
                             {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
                             <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
+                                Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete' ? 'text-green-600' : 'text-yellow-600'}`}>
                                     {formatStatus(activeSub.status)}
                                 </span>
                             </div>
