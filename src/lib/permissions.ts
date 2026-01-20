@@ -160,8 +160,8 @@ export function getUserActivePlan(user: any): SubscriptionPlanType {
   }
   
   // Get all active subscriptions
-  // FIX: Simplification - Only 'active' exists now for valid subscriptions
-  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active');
+  // FIX: Include 'incomplete' so that if sorted logic picks it, features are available
+  const activeSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete');
 
   if (activeSubs.length === 0) {
     return SubscriptionPlans.PROFESSIONAL_FREE;

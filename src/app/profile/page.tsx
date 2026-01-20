@@ -156,7 +156,8 @@ export default function ProfilePage() {
 
             // Status Priority
             const getStatusScore = (s: string) => {
-                 if (s === 'active') return 10;
+                 // Equate incomplete with active for SORTING purposes so Plan Priority wins
+                 if (s === 'active' || s === 'incomplete') return 10;
                  return 0;
             };
             const scoreA = getStatusScore(a.status);
