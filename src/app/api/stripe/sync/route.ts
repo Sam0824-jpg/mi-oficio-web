@@ -205,9 +205,20 @@ export async function POST(req: Request) {
 
     // FINAL OPTIMISTIC OVERRIDE for DB and Response
     // If we determined it's effectively active via PaymentIntent OR $0 invoice, we force status='active' for the DB and UI
+    // FINAL OPTIMISTIC OVERRIDE for DB and Response
+    // If we determined it's effectively active via PaymentIntent OR $0 invoice, we force status='active' for the DB and UI
     let finalStatus = activeSub.status;
+    
+    // FORCE 'active' for trialing as per business rule
+    if (finalStatus === 'trialing') {
+        finalStatus = 'active';
+        console.log(`[STRIPE_SYNC] Remapping 'trialing' to 'active' as per business rule.`);
+    }
+
     if (activeSub.status === 'incomplete') {
          const inv = subAny.latest_invoice as any;
+         const setup = subAny.pending_setup_intent as any;
+
          if (inv && typeof inv === 'object') {
             // Case 1: $0 Invoice (100% discount) - No PaymentIntent created
             // RELAXED CHECK: If amount is 0, we trust it effectively paid/free
@@ -215,7 +226,12 @@ export async function POST(req: Request) {
                 finalStatus = 'active'; // Force active
                 console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (Amount: ${inv.amount_due}). Forcing status to 'active'.`);
             }
-            // Case 2: Regular payment - Check PaymentIntent
+            // Case 2: Regular payment - Check Invoice Paid (Robust)
+            else if (inv.status === 'paid' || inv.paid === true) {
+                 finalStatus = 'active';
+                 console.log(`[STRIPE_SYNC] ✅ Invoice is PAID. Forcing to ACTIVE.`);
+            }
+            // Case 3: Regular payment - Check PaymentIntent
             else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
                 const piStatus = inv.payment_intent.status;
                 if (piStatus === 'succeeded' || piStatus === 'processing') {
@@ -223,6 +239,12 @@ export async function POST(req: Request) {
                     console.log(`[STRIPE_SYNC] Optimistically resolving 'incomplete' to 'active' due to successful payment (Status: ${piStatus}).`);
                 }
             }
+         }
+         
+         // Case 4: Successful Setup Intent (Trial / Verification)
+         if (setup && typeof setup === 'object' && setup.status === 'succeeded') {
+             finalStatus = 'active';
+             console.log(`[STRIPE_SYNC] Optimistically forcing status to 'active' due to successful SetupIntent.`);
          }
     }
 
