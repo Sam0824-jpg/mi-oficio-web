@@ -106,10 +106,12 @@ export default function CompleteProfilePage() {
                     const isOptimisticSuccess = params.get('success') === 'true';
 
                     // If NO active subscription and NOT optimistic success, redirect to payment
-                    if (!activeSub && !isOptimisticSuccess) {
-                        // Even if incomplete exists, we redirect because user requested "Active or Non-Active only"
-                        // and "Don't let them complete profile if not active"
-                        console.log("No active subscription found. Redirecting to billing...");
+                    // FIX: Allow 'incomplete' status to proceed. If they have a sub, let them finish profile.
+                    // We only block if there is NO subscription at all.
+                    const hasAnySub = activeSub || incompleteSub;
+                    
+                    if (!hasAnySub && !isOptimisticSuccess) {
+                        console.log("No subscription found. Redirecting to billing...");
                          // Optional: Add toast or alert?
                         router.push('/suscripcion'); 
                         return;
