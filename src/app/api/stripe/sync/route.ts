@@ -210,11 +210,13 @@ export async function POST(req: Request) {
     // If we determined it's effectively active via PaymentIntent OR $0 invoice, we force status='active' for the DB and UI
     let finalStatus = activeSub.status;
     
-    // FORCE 'active' for trialing as per business rule
+    // Force 'active' REMOVED to allow trialing UI to show
+    /*
     if (finalStatus === 'trialing') {
         finalStatus = 'active';
         console.log(`[STRIPE_SYNC] Remapping 'trialing' to 'active' as per business rule.`);
     }
+    */
 
     if (activeSub.status === 'incomplete') {
          let inv = subAny.latest_invoice;

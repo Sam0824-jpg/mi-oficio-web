@@ -76,11 +76,13 @@ export async function POST(req: Request) {
     // Determine final status with $0 invoice fix
     // FORCE 'active' for trialing as per user request
     let finalStatus = activeSub.status;
-    // FORCE 'active' for trialing as per business rule
+    // Force 'active' REMOVED to allow trialing UI to show
+    /*
     if (finalStatus === 'trialing') {
         finalStatus = 'active';
         console.log(`[FORCE_SYNC] Remapping 'trialing' to 'active' as per business rule.`);
     }
+    */
 
     const inv = activeSub.latest_invoice as any;
     const setup = activeSub.pending_setup_intent as any;
