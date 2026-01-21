@@ -112,16 +112,15 @@ export async function GET(request: Request) {
         // PART 2: POST-SERVICE RATING REMINDERS (UNCHANGED)
         // =================================================================
         
-        const yesterday = addDays(now, -1);
-        const startOfYesterday = startOfDay(yesterday);
-        const endOfYesterday = endOfDay(yesterday);
+        // Logic Update: Instead of checking "Yesterday" (which misses late-night appointments due to timezone diffs),
+        // we check anything older than 24 hours that hasn't received a reminder yet.
+        const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
                 status: { in: ['SCHEDULED', 'COMPLETED'] },
                 scheduledDate: {
-                   gte: startOfYesterday,
-                   lte: endOfYesterday
+                   lte: twentyFourHoursAgo // Anything older than 24h
                 },
                 ratingReminderSent: false
             },
