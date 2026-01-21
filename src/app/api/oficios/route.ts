@@ -26,7 +26,8 @@ export async function POST(req: Request) {
         categorySlugs,
         lat,
         lng,
-        catalogItems
+        catalogItems,
+        catalog // Add this to match frontend
     } = body;
 
     // Relaxed validation: Allow empty submissions as per user request
@@ -106,8 +107,8 @@ export async function POST(req: Request) {
             servicioDomicilio: servicioDomicilio || false,
             paymentMethods: paymentMethods || [],
             // Create catalog items if present
-            catalog: catalogItems && Array.isArray(catalogItems) && catalogItems.length > 0 ? {
-                create: catalogItems.map((item: any) => ({
+            catalog: (catalog || catalogItems) && Array.isArray((catalog || catalogItems)) && (catalog || catalogItems).length > 0 ? {
+                create: (catalog || catalogItems).map((item: any) => ({
                     name: item.name,
                     price: item.price ? parseFloat(item.price) : 0,
                     description: item.description || "",
