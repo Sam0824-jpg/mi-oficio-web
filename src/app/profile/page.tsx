@@ -181,7 +181,7 @@ export default function ProfilePage() {
   
   // Determine if status is properly active for UI Label purposes
   // STRICT UI: Only 'active' is valid (plus optimistic for immediate feedback)
-  const isStatusActive = (selectedSub && selectedSub.status === 'active') || !!optimisticPlan;
+  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing')) || !!optimisticPlan;
   
   // No incomplete check needed anymore
   const isStatusIncomplete = false;
