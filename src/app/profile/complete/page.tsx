@@ -283,7 +283,7 @@ export default function CompleteProfilePage() {
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-             <Button variant="ghost" className="mb-4" onClick={() => router.back()}>
+             <Button variant="ghost" className="mb-4" onClick={() => router.push('/profile')}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Volver
             </Button>
 
