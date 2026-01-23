@@ -79,6 +79,15 @@ export async function POST(req: Request) {
         // 7-day free trial for Professional Basic and Mercadito Basic
         trial_period_days: (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') ? 7 : undefined,
     });
+    
+    console.log("[STRIPE_CHECKOUT] Subscription created:", {
+        id: subscription.id,
+        planType,
+        status: subscription.status,
+        latestInvoiceId: typeof subscription.latest_invoice === 'object' ? (subscription.latest_invoice as any)?.id : subscription.latest_invoice,
+        hasPaymentIntent: typeof subscription.latest_invoice === 'object' ? !!(subscription.latest_invoice as any)?.payment_intent : 'not-expanded',
+        pendingSetupIntent: !!subscription.pending_setup_intent
+    });
 
     let clientSecret = '';
     let flowType = 'payment';
@@ -95,14 +104,29 @@ export async function POST(req: Request) {
         clientSecret = latestInvoice.payment_intent.client_secret;
         flowType = 'payment';
     } else {
-        // Fallback: If for some reason subscription didn't generate intent (e.g. Free plan weirdness or API race)
-        // We create a SetupIntent manually to ensure we collect the card.
-        // This is safe because confirmSetup will attach payment method to customer.
+        // Fallback Logic
+        console.warn("[STRIPE_CHECKOUT] Missing PaymentIntent for subscription:", subscription.id);
+        
+        // CRITICAL FIX: Only allow SetupIntent fallback for TRIAL plans.
+        // If this is a PAID plan (Premium) and we don't have a PaymentIntent, something is wrong.
+        // We absolutely cannot default to a SetupIntent because that would skip the charge.
+        const isTrial = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+
+        if (!isTrial) {
+            console.error("[STRIPE_CHECKOUT] PAID PLAN missing PaymentIntent. Aborting to prevent free access.", {
+                planType,
+                latestInvoiceStatus: latestInvoice?.status,
+                paymentIntent: latestInvoice?.payment_intent
+            });
+            throw new Error("Error initiating payment: The payment system could not generate a charge. Please contact support.");
+        }
+
+        // Only for trials, we use SetupIntent fallback to ensure card collection
         const setupIntent = await stripe.setupIntents.create({
             customer: stripeCustomerId,
             payment_method_types: ['card'],
             metadata: {
-                subscriptionId: subscription.id, // Link for reference
+                subscriptionId: subscription.id,
                 userId: userIdStr
             }
         });
@@ -111,7 +135,7 @@ export async function POST(req: Request) {
             clientSecret = setupIntent.client_secret;
             flowType = 'setup';
         } else {
-             throw new Error("Critical: Failed to generate any client secret (Payment, Setup, or Fallback).");
+             throw new Error("Critical: Failed to generate any client secret.");
         }
     }
 
