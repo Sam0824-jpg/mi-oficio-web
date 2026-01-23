@@ -185,28 +185,52 @@ export async function POST(req: Request) {
                 console.log(`[STRIPE_CHECKOUT] Allowing SetupIntent for: Trial=${isTrialPlan}, Amount=${invoiceAmountDue}, Paid=${isPaid}`);
                 shouldThrowError = false;
             } else {
-                 // FALLBACK: Even if it's a paid plan, if PaymentIntent is missing (Stripe anomaly),
-                 // we fall back to SetupIntent to at least collect the card.
-                 console.warn("[STRIPE_CHECKOUT] PAID PLAN (>0) missing PaymentIntent. Falling back to SetupIntent.", {
-                    planType,
-                    invoiceAmountDue,
-                    status: finalInvoice?.status,
-                    hasPI: !!(finalInvoice as any)?.payment_intent
-                });
-                
-                // DO NOT BLOCK. Proceed to SetupIntent.
-                shouldThrowError = false;
+                 // PAID PLAN MISSING PAYMENT INTENT
+                 // User explicitly requested NO $1 holds for paid plans.
+                 // So we MUST Find the PaymentIntent. We cannot fallback to SetupIntent.
+                 
+                 console.warn("[STRIPE_CHECKOUT] Paid plan missing PI. Attempting strict recovery...");
+                 
+                 if (latestInvoiceId) {
+                     try {
+                         // Force retrieve with expansion one last time
+                         const strictInv = await stripe.invoices.retrieve(latestInvoiceId as string, {
+                             expand: ['payment_intent']
+                         });
+                         
+                         const strictInvAny = strictInv as any;
+
+                         if (strictInvAny.payment_intent && typeof strictInvAny.payment_intent === 'object') {
+                             clientSecret = strictInvAny.payment_intent.client_secret as string;
+                             flowType = 'payment';
+                             shouldThrowError = false;
+                         } else {
+                             // If still missing, we technically can't charge.
+                             // Throwing error is better than doing a $1 hold that the user hates.
+                             console.error("Critical: Failed to recover PaymentIntent for paid plan.");
+                             shouldThrowError = true; 
+                         }
+                     } catch (e) {
+                         console.error("Strict recovery failed", e);
+                         shouldThrowError = true;
+                     }
+                 } else {
+                     shouldThrowError = true;
+                 }
             }
         } else {
             shouldThrowError = false;
         }
 
         if (shouldThrowError) {
-             throw new Error("Error initiating payment: The payment system could not generate a charge for this plan. Please contact support.");
+             throw new Error("Error: No se pudo generar el cobro directo. Por favor contacta soporte o intenta nuevamente.");
         }
 
         if (!clientSecret) {
              // Only for trials/free, we use SetupIntent fallback to ensure card collection
+             // This logic is now strictly guarded by the 'if (isTrialPlan...)' block above.
+             // If we are here, it MUST be a trial/free/paid-already scenario.
+             
             const setupIntent = await stripe.setupIntents.create({
                 customer: stripeCustomerId,
                 payment_method_types: ['card'],
