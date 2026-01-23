@@ -61,24 +61,48 @@ export async function POST(req: Request) {
         });
     }
 
-    // 3. Create Subscription (instead of Checkout Session)
-    // This allows us to use Custom Payment Flow (Elements)
-    const subscription = await stripe.subscriptions.create({
+    // 3. REUSE LOGIC: Check for existing 'incomplete' subscription for this plan
+    // This prevents multiple $1 holds if user retries or refreshes
+    let subscription;
+    
+    // List recent incomplete subscriptions
+    const existingSubs = await stripe.subscriptions.list({
         customer: stripeCustomerId,
-        items: [{
-            price: priceId,
-        }],
-        payment_behavior: 'default_incomplete',
-        payment_settings: { save_default_payment_method: 'on_subscription' },
-        expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
-        // Add metadata to the SUBSCRIPTION so webhooks can find it easily
-        metadata: {
-            userId: userIdStr,
-            planType: planType,
-        },
-        // 7-day free trial for Professional Basic and Mercadito Basic
-        trial_period_days: (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') ? 7 : undefined,
+        status: 'incomplete',
+        limit: 3, 
+        expand: ['data.latest_invoice', 'data.pending_setup_intent'] // expand initially to check
     });
+
+    const reusableSub = existingSubs.data.find(sub => 
+        sub.metadata.planType === planType || 
+        sub.items.data.some(item => item.price.id === priceId)
+    );
+
+    if (reusableSub) {
+        console.log(`[STRIPE_CHECKOUT] Reusing existing incomplete subscription: ${reusableSub.id}`);
+        // Refresh it to be absolutely sure we have the latest invoice state
+        subscription = await stripe.subscriptions.retrieve(reusableSub.id, {
+             expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
+        });
+    } else {
+        // Create NEW Subscription (Original Logic)
+        subscription = await stripe.subscriptions.create({
+            customer: stripeCustomerId,
+            items: [{
+                price: priceId,
+            }],
+            payment_behavior: 'default_incomplete',
+            payment_settings: { save_default_payment_method: 'on_subscription' },
+            expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
+            // Add metadata to the SUBSCRIPTION so webhooks can find it easily
+            metadata: {
+                userId: userIdStr,
+                planType: planType,
+            },
+            // 7-day free trial for Professional Basic and Mercadito Basic
+            trial_period_days: (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') ? 7 : undefined,
+        });
+    }
     
     console.log("[STRIPE_CHECKOUT] Subscription created:", {
         id: subscription.id,
