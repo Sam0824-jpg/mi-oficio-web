@@ -40,6 +40,7 @@ function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string
         if (flowType === 'setup') {
              const result = await stripe.confirmSetup({
                 elements,
+                redirect: "if_required",
                 confirmParams: {
                     return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`,
                 },
@@ -48,6 +49,7 @@ function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string
         } else {
             const result = await stripe.confirmPayment({
                 elements,
+                redirect: "if_required",
                 confirmParams: {
                     return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`,
                 },
@@ -82,7 +84,23 @@ function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string
                          });
                          const data = await res.json();
                          
-                         if (!res.ok || (data.status !== 'paid' && data.status !== 'trialing' && data.status !== 'active')) {
+                         // HANDLE 3DS SCA
+                         if (data.requiresAction && data.clientSecret) {
+                             const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(data.clientSecret);
+                             if (confirmError) {
+                                  console.error("3DS failed", confirmError);
+                                  setMessage(confirmError.message || "La autenticación del pago falló.");
+                                  setIsLoading(false);
+                                  return;
+                             }
+                             if (paymentIntent && paymentIntent.status === 'succeeded') {
+                                 // Success!
+                             } else {
+                                  setMessage("El pago no se pudo completar.");
+                                  setIsLoading(false);
+                                  return;
+                             }
+                         } else if (!res.ok || (data.status !== 'paid' && data.status !== 'trialing' && data.status !== 'active')) {
                              // CRITICAL: If payment failed despite setup success, BLOCK.
                              console.error("Payment failed after setup:", data);
                              setMessage("Error: La tarjeta fue guardada pero el cobro falló. Por favor intenta con otra tarjeta o contacta a tu banco.");

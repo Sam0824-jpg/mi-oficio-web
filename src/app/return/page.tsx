@@ -23,32 +23,43 @@ export default function ReturnPage() {
         return;
     }
     
-    // Check for payment_intent OR setup_intent success
-    if ((paymentIntent || setupIntent) && redirectStatus === 'succeeded') {
-        setStatus('complete');
-        fetch('/api/stripe/force-sync', { method: 'POST' }).catch(console.error);
-        return;
-    }
+    // Server-side verification is safer
+    const verifyStatus = async () => {
+        try {
+            // We need a verification endpoint. 
+            // Reuse force-sync or a specific verify endpoint?
+            // Let's rely on force-sync as it returns user data including sub status
+            const res = await fetch('/api/stripe/force-sync', { method: 'POST' });
+            if (res.ok) {
+                 const data = await res.json();
+                 // Check if ANY sub is active
+                 // Note: force-sync might update the user, but we should check the result.
+                 // Ideally we'd validte the SPECIFIC session, but checking if user has active sub is enough.
+                 
+                 // However, let's look at what we have.
+                 // If setupIntent succeeded, but payment failed, status is still incomplete.
+                 // Force-sync reads from Stripe.
+                 
+                 // Let's check status from Stripe
+                 if (data.activePlan && data.activePlan !== 'PROFESSIONAL_FREE') { // Simplistic check
+                      setStatus('complete');
+                 } else {
+                      // Maybe delay?
+                      setStatus('open');
+                      // Retry once?
+                 }
+            } else {
+                setStatus('open');
+            }
+        } catch (e) {
+            console.error(e);
+            setStatus('open');
+        }
+    };
 
-    // Optionally verification logic could go here, but for now we assume success if redirect happened
-    // In a real production app, you might want to fetch the session status from your backend
-    // to confirm it's 'complete' or 'open'.
+    verifyStatus();
     
-    // Simulating a fetch or just setting success for immediate feedback
-    // Since we are using embedded checkout, the redirect usually means completion or return.
-    // Let's assume verifying...
-    
-    // For now, let's just show success to keep it simple as webhooks handle the real work.
-    setStatus('complete');
-
-    // Attempt to force a sync with Stripe to update permissions immediately
-    // WE USE FORCE-SYNC to handle the $0 invoice edge case correctly and immediately
-    fetch('/api/stripe/force-sync', { method: 'POST' })
-        .then(res => res.json())
-        .then(data => console.log("Force Sync Result:", data))
-        .catch(console.error);
-
-  }, [sessionId]);
+  }, [sessionId, searchParams]);
 
   if (status === 'open') {
     return (
