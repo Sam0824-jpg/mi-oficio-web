@@ -107,47 +107,72 @@ export async function POST(req: Request) {
         // Fallback Logic
         console.warn("[STRIPE_CHECKOUT] Missing PaymentIntent for subscription:", subscription.id);
         
-        // CRITICAL FIX: Only allow SetupIntent fallback for TRIAL plans.
-        const isTrial = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        let shouldThrowError = true;
+        let invoiceAmountDue = -1;
 
-        if (!isTrial) {
-            // RETRY STRATEGY: 
-            // Sometimes expansion fails or PI isn't ready. We try to fetch the invoice explicitly.
-            if (latestInvoice && latestInvoice.id) {
-                try {
+        // RETRY STRATEGY: 
+        if (latestInvoice && latestInvoice.id) {
+            try {
+                // If we already have the object and it has amount_due (and it's not a string), use it
+                if (typeof latestInvoice !== 'string' && typeof latestInvoice.amount_due === 'number') {
+                     invoiceAmountDue = latestInvoice.amount_due;
+                }
+
+                // If PI missing or we want to double check, fetch again
+                if (!clientSecret) { 
                     console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoice.id}...`);
                     const reloadedInvoice = await stripe.invoices.retrieve(latestInvoice.id, {
                         expand: ['payment_intent']
                     });
+                     const invAny = reloadedInvoice as any;
                     
-                    const invAny = reloadedInvoice as any;
-                    
+                    if (reloadedInvoice.amount_due !== undefined) {
+                        invoiceAmountDue = reloadedInvoice.amount_due;
+                    }
+
                     if (invAny.payment_intent && typeof invAny.payment_intent === 'object') {
                         console.log("[STRIPE_CHECKOUT] Recovered PaymentIntent from retry.");
                         clientSecret = invAny.payment_intent.client_secret as string;
                         flowType = 'payment';
+                        shouldThrowError = false;
                     }
-                } catch (retryErr) {
-                    console.error("[STRIPE_CHECKOUT] Invoice retry failed:", retryErr);
                 }
+            } catch (retryErr) {
+                console.error("[STRIPE_CHECKOUT] Invoice retry failed:", retryErr);
             }
         }
+
+        // CRITICAL CHECK:
+        // If we found a Client Secret (Payment), we are good.
+        // If not, we check if we should ALLOW SetupIntent (Trial, Coupon, or $0 invoice).
         
-        // If STILL no clientSecret after retry...
-        if (!clientSecret && !isTrial) {
-             console.error("[STRIPE_CHECKOUT] PAID PLAN missing PaymentIntent after retry. Aborting.", {
-                planType,
-                latestInvoiceStatus: latestInvoice?.status,
-                paymentIntent: latestInvoice?.payment_intent
-            });
-            throw new Error("Error initiating payment: The payment system could not generate a charge. Please contact support.");
+        const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        const isZeroAmount = (invoiceAmountDue === 0);
+        const isPaid = (latestInvoice?.status === 'paid');
+
+        if (!clientSecret) {
+            if (isTrialPlan || isZeroAmount || isPaid) {
+                // Valid Layout: It's free/trial/paid, so we don't need a PaymentIntent.
+                // We proceed to SetupIntent to verify card.
+                console.log(`[STRIPE_CHECKOUT] Allowing SetupIntent for: Trial=${isTrialPlan}, Amount=${invoiceAmountDue}, Paid=${isPaid}`);
+                shouldThrowError = false;
+            } else {
+                 console.error("[STRIPE_CHECKOUT] PAID PLAN (>0) missing PaymentIntent. Blocking.", {
+                    planType,
+                    invoiceAmountDue,
+                    latestInvoiceStatus: latestInvoice?.status
+                });
+            }
+        } else {
+            shouldThrowError = false;
         }
 
-        // Only for trials (or if we recovered above, this block won't run due to flow control, 
-        // wait, I need to structure this cleanly. 'if (!clientSecret)' check is better.)
-        
+        if (shouldThrowError) {
+             throw new Error("Error initiating payment: The payment system could not generate a charge for this plan. Please contact support.");
+        }
+
         if (!clientSecret) {
-             // Only for trials, we use SetupIntent fallback to ensure card collection
+             // Only for trials/free, we use SetupIntent fallback to ensure card collection
             const setupIntent = await stripe.setupIntents.create({
                 customer: stripeCustomerId,
                 payment_method_types: ['card'],
