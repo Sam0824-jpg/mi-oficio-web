@@ -111,17 +111,18 @@ export async function POST(req: Request) {
         let invoiceAmountDue = -1;
 
         // RETRY STRATEGY: 
-        if (latestInvoice && latestInvoice.id) {
-            try {
-                // If we already have the object and it has amount_due (and it's not a string), use it
-                if (typeof latestInvoice !== 'string' && typeof latestInvoice.amount_due === 'number') {
-                     invoiceAmountDue = latestInvoice.amount_due;
-                }
+        // Normalize Invoice ID
+        const latestInvoiceId = (latestInvoice && typeof latestInvoice === 'object') ? latestInvoice.id : latestInvoice;
 
-                // If PI missing or we want to double check, fetch again
-                if (!clientSecret) { 
-                    console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoice.id}...`);
-                    const reloadedInvoice = await stripe.invoices.retrieve(latestInvoice.id, {
+        if (latestInvoiceId) {
+            try {
+                // Determine if we need to fetch/refetch
+                // If we don't have an object, OR we don't have amount_due, OR we don't have clientSecret
+                let needFetch = typeof latestInvoice !== 'object' || invoiceAmountDue === -1 || !clientSecret;
+                
+                if (needFetch) {
+                     console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoiceId}...`);
+                     const reloadedInvoice = await stripe.invoices.retrieve(latestInvoiceId as string, {
                         expand: ['payment_intent']
                     });
                      const invAny = reloadedInvoice as any;
@@ -148,7 +149,8 @@ export async function POST(req: Request) {
         
         const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
         const isZeroAmount = (invoiceAmountDue === 0);
-        const isPaid = (latestInvoice?.status === 'paid');
+        // Ensure saftey on status check
+        const isPaid = (latestInvoice?.status === 'paid') || (typeof latestInvoice === 'object' && latestInvoice.paid);
 
         if (!clientSecret) {
             if (isTrialPlan || isZeroAmount || isPaid) {
@@ -160,7 +162,7 @@ export async function POST(req: Request) {
                  console.error("[STRIPE_CHECKOUT] PAID PLAN (>0) missing PaymentIntent. Blocking.", {
                     planType,
                     invoiceAmountDue,
-                    latestInvoiceStatus: latestInvoice?.status
+                    latestInvoiceType: typeof latestInvoice
                 });
             }
         } else {
@@ -190,12 +192,7 @@ export async function POST(req: Request) {
             }
         }
     }
-
-    return NextResponse.json({ 
-        subscriptionId: subscription.id, 
-        clientSecret: clientSecret,
-        flowType: flowType
-    });
+    
   } catch (error: any) {
     console.error("[STRIPE_CHECKOUT]", error);
     return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
