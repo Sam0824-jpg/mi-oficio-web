@@ -571,7 +571,36 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* INCOMPLETE PROFILE CARD */}
+      {/* INCOMPLETE SUBSCRIPTION (PAYMENT PENDING) CARD */}
+      {selectedSub && selectedSub.status === 'incomplete' && !isStatusActive && (
+          <Card className="rounded-3xl border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-900/30 mb-8">
+            <CardContent className="p-6 flex flex-col items-center text-center gap-4">
+              <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-full text-red-600 dark:text-red-500">
+                <CreditCard className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="font-bold text-lg text-red-700 dark:text-red-400">
+                    Pago de Suscripción Pendiente
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
+                      Tu suscripción al plan <strong>{selectedSub.planType.split('_')[0]} {selectedSub.planType.split('_')[1]}</strong> está incompleta.
+                      <br/>Realiza el pago para activar tu cuenta y beneficios.
+                </p>
+              </div>
+              <Button className="rounded-full bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-500/20 px-8" asChild>
+                  <Link href={`/checkout?priceId=${
+                      selectedSub.planType === 'PROFESSIONAL_BASIC' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC :
+                      selectedSub.planType === 'PROFESSIONAL_PREMIUM' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM :
+                      selectedSub.planType === 'MERCADITO_BASIC' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC :
+                      selectedSub.planType === 'MERCADITO_PREMIUM' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM : ''
+                  }&planType=${selectedSub.planType}`}>
+                      Completar Pago
+                  </Link>
+              </Button>
+            </CardContent>
+          </Card>
+      )}
+
       {/* INCOMPLETE PROFILE CARD */}
       {/* Show if:
           1. Role is OWNER (Explicit Professional) OR Optimistic Plan is present

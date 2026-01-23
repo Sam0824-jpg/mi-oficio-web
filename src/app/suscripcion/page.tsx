@@ -440,7 +440,7 @@ export default function SubscriptionPage() {
                         
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                             {/* Downgrade/Cancel buttons */}
-                            {(activeSub.status === 'active' || activeSub.status === 'trialing' || activeSub.status === 'incomplete') && 
+                            {(activeSub.status === 'active' || activeSub.status === 'trialing') && 
                              !activeSub.cancelAtPeriodEnd && 
                              !activeSub.planType.includes('FREE') && (
                                 <>
@@ -463,10 +463,15 @@ export default function SubscriptionPage() {
                                 </>
                             )}
                             
-                            {/* REACTIVATE BUTTON (Optional, implies managing cancel_at_period_end=false)
-                                Not explicitly asked for, but good UX. User asked for *message*.
-                                We hide the cancel button if already cancelling.
-                            */}
+                            {/* INCOMPLETE / UNPAID ACTIONS */}
+                            {activeSub.status === 'incomplete' && (
+                                 <Button 
+                                    className="bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-500/20"
+                                    onClick={() => handlePlanSelect(activeSub.planType)}
+                                >
+                                    Completar Pago
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>
