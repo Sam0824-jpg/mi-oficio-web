@@ -75,14 +75,26 @@ function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string
                      setMessage("Finalizando suscripción...");
                      
                      if (subscriptionId) {
-                         await fetch('/api/stripe/finalize-setup', {
+                         const res = await fetch('/api/stripe/finalize-setup', {
                              method: 'POST',
                              headers: { 'Content-Type': 'application/json' },
                              body: JSON.stringify({ subscriptionId })
                          });
+                         const data = await res.json();
+                         
+                         if (!res.ok || (data.status !== 'paid' && data.status !== 'trialing' && data.status !== 'active')) {
+                             // CRITICAL: If payment failed despite setup success, BLOCK.
+                             console.error("Payment failed after setup:", data);
+                             setMessage("Error: La tarjeta fue guardada pero el cobro falló. Por favor intenta con otra tarjeta o contacta a tu banco.");
+                             setIsLoading(false);
+                             return; // STOP execution. Do not redirect.
+                         }
                      }
                  } catch (e) {
                      console.error("Finalize error", e);
+                     setMessage("Error al procesar el cobro final. Por favor verifica tu banca.");
+                     setIsLoading(false);
+                     return;
                  }
              }
 
