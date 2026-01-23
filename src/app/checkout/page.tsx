@@ -19,7 +19,7 @@ import Link from "next/link";
 // recreating the Stripe object on every render.
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
-function CheckoutForm({ planType, flowType }: { planType: string | null, flowType: 'payment' | 'setup' }) {
+function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string | null, flowType: 'payment' | 'setup', subscriptionId: string | null }) {
     const stripe = useStripe();
     const elements = useElements();
     const [termsAccepted, setTermsAccepted] = useState(false);
@@ -68,6 +68,24 @@ function CheckoutForm({ planType, flowType }: { planType: string | null, flowTyp
             setIsLoading(false);
         } else {
              // Success! If Stripe didn't redirect automatically, we do it manually.
+             
+             // NEW: If we just finished a SETUP, we must ensure the subscription invoice is paid now.
+             if (flowType === 'setup' && !message) {
+                 try {
+                     setMessage("Finalizando suscripción...");
+                     
+                     if (subscriptionId) {
+                         await fetch('/api/stripe/finalize-setup', {
+                             method: 'POST',
+                             headers: { 'Content-Type': 'application/json' },
+                             body: JSON.stringify({ subscriptionId })
+                         });
+                     }
+                 } catch (e) {
+                     console.error("Finalize error", e);
+                 }
+             }
+
              const returnUrl = `${window.location.origin}/return${planType ? `?planType=${planType}` : ''}`;
              window.location.href = returnUrl;
         }
@@ -359,7 +377,7 @@ export default function CheckoutPage() {
                                 </div>
 
                                 <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
-                                    <CheckoutForm planType={planType} flowType={flowType} />
+                                    <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} />
                                 </Elements>
 
                                 {/* Footer Note */}

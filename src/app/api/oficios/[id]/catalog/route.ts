@@ -35,6 +35,24 @@ export async function POST(
       return NextResponse.json({ error: "No tienes permiso" }, { status: 403 });
     }
 
+    // --- CHECK LIMIT ---
+    // Dynamic import to avoid build errors if permissions uses client logic (though it shouldn't)
+    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+    const plan = getUserActivePlan(user);
+    const features = getSubscriptionFeatures(plan);
+    const maxProducts = features.maxProducts;
+
+    const currentCount = await prisma.catalogItem.count({
+        where: { oficioId }
+    });
+
+    if (currentCount >= maxProducts) {
+        return NextResponse.json({ 
+            error: `Has alcanzado el límite de ${maxProducts} productos/servicios destacados.`
+        }, { status: 403 });
+    }
+    // -------------------
+
     const newItem = await prisma.catalogItem.create({
       data: {
         oficioId,

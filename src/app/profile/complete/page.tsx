@@ -392,10 +392,10 @@ export default function CompleteProfilePage() {
                         </div>
 
                         {/* Servicios / Productos (Solo Planes de Pago: Profesional y Mercadito) */}
-                        {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_BASIC' || userPlan === 'MERCADITO_PREMIUM')) && (
+                        {((userPlan === 'PROFESSIONAL_FREE' || userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_FREE' || userPlan === 'MERCADITO_BASIC' || userPlan === 'MERCADITO_PREMIUM')) && (
                             <div className="space-y-2">
                                 <Label className="text-sm font-medium">
-                                    Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 5})
+                                    Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 1})
                                 </Label>
                                 <p className="text-xs text-muted-foreground mb-2">
                                     Agrega palabras clave de tus servicios principales.
@@ -404,7 +404,7 @@ export default function CompleteProfilePage() {
                                     initialKeywords={oficioData.catalog as CatalogItem[]}
                                     onUpdate={(items) => setOficioData(prev => ({ ...prev, catalog: items }))}
                                     mode="controlled"
-                                    maxItems={featurePlan?.maxProducts || 5}
+                                    maxItems={featurePlan?.maxProducts || 1}
                                 />
                             </div>
                         )}

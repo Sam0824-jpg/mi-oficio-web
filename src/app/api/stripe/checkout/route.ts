@@ -113,11 +113,15 @@ export async function POST(req: Request) {
         // RETRY STRATEGY: 
         // Normalize Invoice ID
         const latestInvoiceId = (latestInvoice && typeof latestInvoice === 'object') ? latestInvoice.id : latestInvoice;
+        
+        // Track the most up-to-date invoice object we have
+        let finalInvoice = latestInvoice;
 
         if (latestInvoiceId) {
             try {
                 // Determine if we need to fetch/refetch
                 // If we don't have an object, OR we don't have amount_due, OR we don't have clientSecret
+                // OR if we suspect the object might be stale (e.g. missing PI on a paid/open invoice)
                 let needFetch = typeof latestInvoice !== 'object' || invoiceAmountDue === -1 || !clientSecret;
                 
                 if (needFetch) {
@@ -126,6 +130,7 @@ export async function POST(req: Request) {
                         expand: ['payment_intent']
                     });
                      const invAny = reloadedInvoice as any;
+                     finalInvoice = invAny; // Update reference
                     
                     if (reloadedInvoice.amount_due !== undefined) {
                         invoiceAmountDue = reloadedInvoice.amount_due;
@@ -143,14 +148,11 @@ export async function POST(req: Request) {
             }
         }
 
-        // CRITICAL CHECK:
-        // If we found a Client Secret (Payment), we are good.
-        // If not, we check if we should ALLOW SetupIntent (Trial, Coupon, or $0 invoice).
-        
+        // CRITICAL CHECK (Using finalInvoice):
         const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        // Ensure saftey on status check using the FRESH invoice
+        const isPaid = (finalInvoice?.status === 'paid') || (typeof finalInvoice === 'object' && finalInvoice.paid);
         const isZeroAmount = (invoiceAmountDue === 0);
-        // Ensure saftey on status check
-        const isPaid = (latestInvoice?.status === 'paid') || (typeof latestInvoice === 'object' && latestInvoice.paid);
 
         if (!clientSecret) {
             if (isTrialPlan || isZeroAmount || isPaid) {
@@ -159,11 +161,17 @@ export async function POST(req: Request) {
                 console.log(`[STRIPE_CHECKOUT] Allowing SetupIntent for: Trial=${isTrialPlan}, Amount=${invoiceAmountDue}, Paid=${isPaid}`);
                 shouldThrowError = false;
             } else {
-                 console.error("[STRIPE_CHECKOUT] PAID PLAN (>0) missing PaymentIntent. Blocking.", {
+                 // FALLBACK: Even if it's a paid plan, if PaymentIntent is missing (Stripe anomaly),
+                 // we fall back to SetupIntent to at least collect the card.
+                 console.warn("[STRIPE_CHECKOUT] PAID PLAN (>0) missing PaymentIntent. Falling back to SetupIntent.", {
                     planType,
                     invoiceAmountDue,
-                    latestInvoiceType: typeof latestInvoice
+                    status: finalInvoice?.status,
+                    hasPI: !!(finalInvoice as any)?.payment_intent
                 });
+                
+                // DO NOT BLOCK. Proceed to SetupIntent.
+                shouldThrowError = false;
             }
         } else {
             shouldThrowError = false;
@@ -192,6 +200,12 @@ export async function POST(req: Request) {
             }
         }
     }
+
+    return NextResponse.json({ 
+        clientSecret, 
+        subscriptionId: subscription.id, 
+        flowType 
+    });
     
   } catch (error: any) {
     console.error("[STRIPE_CHECKOUT]", error);
