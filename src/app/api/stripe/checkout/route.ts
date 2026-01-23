@@ -108,12 +108,34 @@ export async function POST(req: Request) {
         console.warn("[STRIPE_CHECKOUT] Missing PaymentIntent for subscription:", subscription.id);
         
         // CRITICAL FIX: Only allow SetupIntent fallback for TRIAL plans.
-        // If this is a PAID plan (Premium) and we don't have a PaymentIntent, something is wrong.
-        // We absolutely cannot default to a SetupIntent because that would skip the charge.
         const isTrial = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
 
         if (!isTrial) {
-            console.error("[STRIPE_CHECKOUT] PAID PLAN missing PaymentIntent. Aborting to prevent free access.", {
+            // RETRY STRATEGY: 
+            // Sometimes expansion fails or PI isn't ready. We try to fetch the invoice explicitly.
+            if (latestInvoice && latestInvoice.id) {
+                try {
+                    console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoice.id}...`);
+                    const reloadedInvoice = await stripe.invoices.retrieve(latestInvoice.id, {
+                        expand: ['payment_intent']
+                    });
+                    
+                    const invAny = reloadedInvoice as any;
+                    
+                    if (invAny.payment_intent && typeof invAny.payment_intent === 'object') {
+                        console.log("[STRIPE_CHECKOUT] Recovered PaymentIntent from retry.");
+                        clientSecret = invAny.payment_intent.client_secret as string;
+                        flowType = 'payment';
+                    }
+                } catch (retryErr) {
+                    console.error("[STRIPE_CHECKOUT] Invoice retry failed:", retryErr);
+                }
+            }
+        }
+        
+        // If STILL no clientSecret after retry...
+        if (!clientSecret && !isTrial) {
+             console.error("[STRIPE_CHECKOUT] PAID PLAN missing PaymentIntent after retry. Aborting.", {
                 planType,
                 latestInvoiceStatus: latestInvoice?.status,
                 paymentIntent: latestInvoice?.payment_intent
@@ -121,21 +143,26 @@ export async function POST(req: Request) {
             throw new Error("Error initiating payment: The payment system could not generate a charge. Please contact support.");
         }
 
-        // Only for trials, we use SetupIntent fallback to ensure card collection
-        const setupIntent = await stripe.setupIntents.create({
-            customer: stripeCustomerId,
-            payment_method_types: ['card'],
-            metadata: {
-                subscriptionId: subscription.id,
-                userId: userIdStr
-            }
-        });
+        // Only for trials (or if we recovered above, this block won't run due to flow control, 
+        // wait, I need to structure this cleanly. 'if (!clientSecret)' check is better.)
         
-        if (setupIntent.client_secret) {
-            clientSecret = setupIntent.client_secret;
-            flowType = 'setup';
-        } else {
-             throw new Error("Critical: Failed to generate any client secret.");
+        if (!clientSecret) {
+             // Only for trials, we use SetupIntent fallback to ensure card collection
+            const setupIntent = await stripe.setupIntents.create({
+                customer: stripeCustomerId,
+                payment_method_types: ['card'],
+                metadata: {
+                    subscriptionId: subscription.id,
+                    userId: userIdStr
+                }
+            });
+            
+            if (setupIntent.client_secret) {
+                clientSecret = setupIntent.client_secret;
+                flowType = 'setup';
+            } else {
+                 throw new Error("Critical: Failed to generate any client secret.");
+            }
         }
     }
 
