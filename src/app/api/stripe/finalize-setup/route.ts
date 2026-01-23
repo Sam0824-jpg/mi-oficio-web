@@ -35,12 +35,34 @@ export async function POST(req: Request) {
             // We verify the customer has a default PM or the subscription does.
             
             // Force pay
-            const paidInvoice = await stripe.invoices.pay(invoice.id);
-            
-            return NextResponse.json({ 
-                success: true, 
-                status: paidInvoice.status 
-            });
+            try {
+                const paidInvoice = await stripe.invoices.pay(invoice.id);
+                return NextResponse.json({ 
+                    success: true, 
+                    status: paidInvoice.status 
+                });
+            } catch (payError: any) {
+                // Check if 3DS is required
+                if (payError.type === 'StripeCardError' && payError.code === 'authentication_required') {
+                    // Refetch invoice to get the PI (which should now be initialized/waiting)
+                    const refreshedInvoice = await stripe.invoices.retrieve(invoice.id, {
+                        expand: ['payment_intent']
+                    });
+                    const pi = (refreshedInvoice as any).payment_intent;
+                    
+                    if (pi && pi.client_secret) {
+                        return NextResponse.json({
+                            success: false,
+                            requiresAction: true,
+                            clientSecret: pi.client_secret,
+                            status: 'requires_action'
+                        });
+                    }
+                }
+                
+                console.error("Pay invoice failed:", payError);
+                throw payError;
+            }
         }
 
         return NextResponse.json({ success: true, status: invoice.status });
