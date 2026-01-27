@@ -109,18 +109,17 @@ export async function GET(request: Request) {
         }
 
         // =================================================================
-        // PART 2: POST-SERVICE RATING REMINDERS (UNCHANGED)
+        // PART 2: POST-SERVICE RATING REMINDERS
         // =================================================================
         
-        // Logic Update: Instead of checking "Yesterday" (which misses late-night appointments due to timezone diffs),
-        // we check anything older than 24 hours that hasn't received a reminder yet.
-        const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        // Update: Send 2 hours after scheduled time (instead of 24h)
+        const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
                 status: { in: ['SCHEDULED', 'COMPLETED'] },
                 scheduledDate: {
-                   lte: twentyFourHoursAgo // Anything older than 24h
+                   lte: twoHoursAgo
                 },
                 ratingReminderSent: false
             },
@@ -137,7 +136,7 @@ export async function GET(request: Request) {
         });
 
         // Dynamic import to avoid circular dep issues if any
-        const { sendRateProfessionalEmail } = await import('@/lib/email');
+        const { sendRateProfessionalEmail, sendTrialEndingEmail } = await import('@/lib/email');
 
         for (const req of pastRequests) {
             try {
@@ -159,6 +158,57 @@ export async function GET(request: Request) {
             } catch (error) {
                 console.error(`Failed to send rating reminder for request ${req.id}:`, error);
                 errors.push({ id: req.id, type: 'rating_reminder', error: String(error) });
+            }
+        }
+
+        // =================================================================
+        // PART 3: TRIAL ENDING FALLBACK (Redundancy for Webhook)
+        // =================================================================
+        // We check for subscriptions that are trialing and end in <= 3 days.
+        // We use the Notification table to ensure we don't spam.
+        
+        const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+        
+        const endingTrials = await prisma.subscription.findMany({
+            where: {
+                status: 'trialing',
+                currentPeriodEnd: {
+                    lte: threeDaysFromNow,
+                    gte: now // Don't notify for expired/past
+                }
+            },
+            include: {
+                user: { select: { id: true, email: true, name: true } }
+            }
+        });
+
+        for (const sub of endingTrials) {
+            if (!sub.user?.email || !sub.currentPeriodEnd) continue;
+
+            // Check if we already sent "TRIAL_ENDING" notification recently (e.g. in last 7 days)
+            const alreadyNotified = await prisma.notification.findFirst({
+                where: {
+                    userId: sub.userId,
+                    type: 'TRIAL_ENDING',
+                    createdAt: {
+                        gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+                    }
+                }
+            });
+
+            if (!alreadyNotified) {
+                try {
+                    console.log(`[Cron] Sending trial ending fallback to user ${sub.userId}`);
+                    await sendTrialEndingEmail(
+                        sub.user.email, 
+                        sub.user.name || 'Usuario', 
+                        sub.currentPeriodEnd
+                    );
+                    sentCount++;
+                } catch (e) {
+                    console.error("Trial warning email failed", e);
+                    errors.push({ id: sub.userId, type: 'trial_warning', error: String(e) });
+                }
             }
         }
 
