@@ -372,6 +372,16 @@ export async function sendRateProfessionalEmail(to: string, clientName: string, 
       <p>Tu opinión es muy importante para nosotros y ayuda a otros usuarios a tomar mejores decisiones. Por favor, tómate un momento para calificar tu experiencia.</p>
     `;
     const html = getHtmlTemplate('¡Califica tu Servicio!', body, confirmLink || `${APP_URL}/profile/${oficioId}`, 'Calificar Ahora');
+    
+    // Create in-app notification
+    await createNotification({
+      toEmail: to,
+      title: 'Califica tu servicio',
+      message: `¿Cómo estuvo tu servicio de ${serviceTitle} con ${professionalName}? Tu opinión es importante.`,
+      type: 'RATE_REMINDER',
+      link: `/profile/${oficioId}` // Assuming this links to the provider profile where they can rate
+    });
+
     return sendEmail({ to, subject, html });
 }
 
