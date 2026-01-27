@@ -1343,80 +1343,86 @@ export default function MercadoPage() {
                         if (item.batchItems) {
                              return (
                                 <Card key={item.id} className="group overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-card flex flex-col h-full ring-1 ring-border/20">
+
                                      <Accordion type="single" collapsible className="w-full h-full flex flex-col group/accordion">
                                         <AccordionItem value="items" className="border-none flex-1 flex flex-col">
-                                            <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1 [&>svg]:hidden">
-                                                 <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
-                                                    
-                                                    {/* MENU for Batch (Visible to Everyone) */}
-                                                    <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
-                                                        <DropdownMenu>
-                                                            <DropdownMenuTrigger asChild>
-                                                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
-                                                                    <MoreVertical className="h-4 w-4" />
-                                                                </Button>
-                                                            </DropdownMenuTrigger>
-                                                            <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
-                                                                <DropdownMenuItem onClick={() => shareContent({ title: `Colección de ${item.batchItems!.length} artículos`, text: "Mira estos artículos en Mi Mercadito", url: `${window.location.origin}/mercado` })}>
-                                                                    <Share2 className="mr-2 h-4 w-4" /> Compartir
-                                                                </DropdownMenuItem>
-                                                                {isOwner ? (
-                                                                    <>
-                                                                        <DropdownMenuItem 
-                                                                            onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
-                                                                            className="p-2.5 cursor-pointer rounded-lg mb-1"
-                                                                        >
-                                                                            <Pencil className="mr-2 h-4 w-4 text-muted-foreground" /> Editar Publicación
-                                                                        </DropdownMenuItem>
-                                                                        <DropdownMenuItem 
-                                                                            onClick={(e) => { e.stopPropagation(); handleDeleteBatch(item.batchItems!); }} 
-                                                                            className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
-                                                                        >
-                                                                            <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
-                                                                        </DropdownMenuItem>
-                                                                    </>
-                                                                ) : (
-                                                                    <DropdownMenuItem onClick={handleReport} className="p-2.5 cursor-pointer rounded-lg">
-                                                                         <span className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-red-500" /> Reportar Publicación</span>
+                                            
+                                            {/* Wrapper to allow absolute positioning of Menu OUTSIDE the Trigger button */}
+                                            <div className="relative flex-1 flex flex-col">
+                                                
+                                                {/* MENU for Batch (Visible to Everyone) - Moved outside Trigger */}
+                                                <div className="absolute top-2 right-2 z-30 bg-background/80 backdrop-blur rounded-full shadow-sm" onClick={(e) => e.stopPropagation()}>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
+                                                                <MoreVertical className="h-4 w-4" />
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl shadow-xl border-border/10 bg-background/95 backdrop-blur-xl">
+                                                            <DropdownMenuItem onClick={() => shareContent({ title: `Colección de ${item.batchItems!.length} artículos`, text: "Mira estos artículos en Mi Mercadito", url: `${window.location.origin}/mercado` })}>
+                                                                <Share2 className="mr-2 h-4 w-4" /> Compartir
+                                                            </DropdownMenuItem>
+                                                            {isOwner ? (
+                                                                <>
+                                                                    <DropdownMenuItem 
+                                                                        onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
+                                                                        className="p-2.5 cursor-pointer rounded-lg mb-1"
+                                                                    >
+                                                                        <Pencil className="mr-2 h-4 w-4 text-muted-foreground" /> Editar Publicación
                                                                     </DropdownMenuItem>
-                                                                )}
-                                                            </DropdownMenuContent>
-                                                        </DropdownMenu>
-                                                    </div>
+                                                                    <DropdownMenuItem 
+                                                                        onClick={(e) => { e.stopPropagation(); handleDeleteBatch(item.batchItems!); }} 
+                                                                        className="p-2.5 cursor-pointer rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20"
+                                                                    >
+                                                                        <Trash className="mr-2 h-4 w-4" /> Eliminar Publicación
+                                                                    </DropdownMenuItem>
+                                                                </>
+                                                            ) : (
+                                                                <DropdownMenuItem onClick={handleReport} className="p-2.5 cursor-pointer rounded-lg">
+                                                                     <span className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-red-500" /> Reportar Publicación</span>
+                                                                </DropdownMenuItem>
+                                                            )}
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </div>
 
-                                        <div className="grid grid-cols-2 h-full w-full">
-                                            {item.batchItems!.slice(0, 4).map((sub, i) => (
-                                                <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
-                                            ))}
-                                        </div>
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-opacity hover:bg-black/50 group-hover:backdrop-blur-[2px]">
-                                            <div className="text-white text-center p-4">
-                                                <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
-                                                    <Layers className="h-6 w-6 text-white" />
-                                                </div>
-                                                <span className="font-bold text-lg block drop-shadow-md">{item.batchItems!.length} Artículos</span>
-                                                <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
-                                                    Ver Colección
-                                                </div>
-                                            </div>
-                                        </div>
-                                     </div>
-                                                 
-                                                 <div className="px-4 py-3 text-left w-full bg-card z-20 relative">
-                                                    <div className="flex flex-col w-full">
-                                                        <div className="flex justify-between items-center mb-1">
-                                                            <div className="flex items-center gap-2">
-                                                                <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
-                                                                <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems!.length}</Badge>
-                                                            </div>
-                                                            <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0 transition-transform duration-200 group-data-[state=open]/accordion:rotate-180" />
+                                                <AccordionTrigger className="p-0 hover:no-underline flex-col items-stretch flex-1 [&>svg]:hidden">
+                                                     <div className="relative aspect-[4/5] overflow-hidden bg-secondary/10">
+                                                        
+                                                        <div className="grid grid-cols-2 h-full w-full">
+                                                            {item.batchItems!.slice(0, 4).map((sub, i) => (
+                                                                <img key={i} src={sub.imageUrl || "/placeholder.svg"} className="h-full w-full object-cover border-[0.5px] border-white/20" />
+                                                            ))}
                                                         </div>
-                                                        <p className="text-xs text-muted-foreground truncate w-full">
-                                                            {item.batchItems!.map(i => i.name).join(", ")}
-                                                        </p>
-                                                    </div>
-                                                 </div>
-                                            </AccordionTrigger>
+                                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-opacity hover:bg-black/50 group-hover:backdrop-blur-[2px]">
+                                                            <div className="text-white text-center p-4">
+                                                                <div className="bg-white/20 p-3 rounded-full backdrop-blur-md mb-3 w-fit mx-auto shadow-lg">
+                                                                    <Layers className="h-6 w-6 text-white" />
+                                                                </div>
+                                                                <span className="font-bold text-lg block drop-shadow-md">{item.batchItems!.length} Artículos</span>
+                                                                <div className="mt-2 text-xs font-bold bg-primary text-primary-foreground px-3 py-1.5 rounded-full shadow-md hover:scale-105 transition-transform inline-block">
+                                                                    Ver Colección
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                     </div>
+                                                                 
+                                                     <div className="px-4 py-3 text-left w-full bg-card z-20 relative">
+                                                        <div className="flex flex-col w-full">
+                                                            <div className="flex justify-between items-center mb-1">
+                                                                <div className="flex items-center gap-2">
+                                                                    <h3 className="font-bold text-base leading-tight">Artículos Varios</h3>
+                                                                    <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-secondary/50">{item.batchItems!.length}</Badge>
+                                                                </div>
+                                                                <ChevronDown className="h-5 w-5 text-muted-foreground shrink-0 transition-transform duration-200 group-data-[state=open]/accordion:rotate-180" />
+                                                            </div>
+                                                            <p className="text-xs text-muted-foreground truncate w-full">
+                                                                {item.batchItems!.map(i => i.name).join(", ")}
+                                                            </p>
+                                                        </div>
+                                                     </div>
+                                                </AccordionTrigger>
+                                            </div>
                                             
                                             <AccordionContent className="px-0 pb-0 border-t border-border/20">
                                                 <div className="bg-secondary/5 px-4 pb-4 pt-2 space-y-3 max-h-[350px] overflow-y-auto">
