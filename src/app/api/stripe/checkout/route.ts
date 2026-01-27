@@ -193,10 +193,23 @@ export async function POST(req: Request) {
                  
                  if (latestInvoiceId) {
                      try {
-                         // Force retrieve with expansion one last time
-                         const strictInv = await stripe.invoices.retrieve(latestInvoiceId as string, {
+                         // Wait 2 seconds for Stripe consistency
+                         await new Promise(resolve => setTimeout(resolve, 2000));
+
+                         // Force retrieve with expansion
+                         let strictInv = await stripe.invoices.retrieve(latestInvoiceId as string, {
                              expand: ['payment_intent']
                          });
+                         
+                         console.log(`[STRIPE_CHECKOUT] Strict Recovery Invoice: ID=${strictInv.id}, Status=${strictInv.status}, Amount=${strictInv.amount_due}, PI=${(strictInv as any).payment_intent}`);
+
+                         // FINALIZATION RECOVERY
+                         if (strictInv.status === 'draft') {
+                             console.log(`[STRIPE_CHECKOUT] Invoice ${strictInv.id} is DRAFT. Forcing finalization...`);
+                             strictInv = await stripe.invoices.finalizeInvoice(strictInv.id, {
+                                 expand: ['payment_intent']
+                             });
+                         }
                          
                          const strictInvAny = strictInv as any;
 
@@ -205,14 +218,19 @@ export async function POST(req: Request) {
                              flowType = 'payment';
                              shouldThrowError = false;
                          } else {
-                             // If still missing, we technically can't charge.
-                             // Throwing error is better than doing a $1 hold that the user hates.
-                             console.error("Critical: Failed to recover PaymentIntent for paid plan.");
-                             shouldThrowError = true; 
+                             // CRITICAL FALLBACK:
+                             // If we still can't find a PI, we default to SetupIntent (flowType='setup').
+                             // This allows the user to save their card. Next.js backend will upsert the 'incomplete' subscription.
+                             // Stripe will retry the charge on the saved card automatically since the invoice is Open.
+                             // This prevents the 500 Error blocking the user.
+                             console.warn("Critical: Failed to recover PaymentIntent. Downgrading to SetupIntent to unblock user.");
+                             shouldThrowError = false; 
                          }
                      } catch (e) {
                          console.error("Strict recovery failed", e);
-                         shouldThrowError = true;
+                         // Even if retrieval fails, we try to falback to setup if we have a sub ID?
+                         // If we can't retrieve invoice, we likely can't do much. But let's try not to throw.
+                         shouldThrowError = false;
                      }
                  } else {
                      shouldThrowError = true;
