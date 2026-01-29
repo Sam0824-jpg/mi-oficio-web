@@ -282,37 +282,36 @@ export default function CheckoutPage() {
         theme: 'flat',
         variables: {
             colorPrimary: '#10b981',
-            borderRadius: '16px',
+            borderRadius: '12px',
             fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+            spacingUnit: '4px',
+            gridRowSpacing: '16px',
         },
         rules: {
             '.Input': {
-                backgroundColor: '#f4f4f5', // zinc-100
-                border: '1px solid transparent',
+                backgroundColor: '#ffffff', // White background for inputs
+                border: '1px solid #e4e4e7', // Visible light border
                 paddingTop: '12px',
                 paddingBottom: '12px',
+                boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
             },
             '.Input:focus': {
                 border: '1px solid #10b981',
-                backgroundColor: '#ffffff',
-                boxShadow: '0 2px 8px rgba(16, 185, 129, 0.1)',
+                boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.2)',
             },
             '.Label': {
                 fontWeight: '500',
-                color: '#71717a', // zinc-500
-                marginBottom: '4px',
+                color: '#3f3f46', // zinc-700
+                marginBottom: '6px',
             },
             '.Tab': {
+                borderColor: '#e4e4e7',
                 backgroundColor: '#f4f4f5',
-                border: '1px solid transparent',
-            },
-            '.Tab:hover': {
-                backgroundColor: '#e4e4e7',
             },
             '.Tab--selected': {
-                backgroundColor: '#ffffff',
                 borderColor: '#10b981',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                backgroundColor: '#ffffff',
+                color: '#10b981',
             }
         }
     };

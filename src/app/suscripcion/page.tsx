@@ -514,6 +514,7 @@ export default function SubscriptionPage() {
                 <SubscriptionPlans 
                     type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
                     currentPlan={getRelevantPlan()}
+                    currentStatus={activeSub?.status}
                     onSelect={handlePlanSelect}
                 />
             </div>

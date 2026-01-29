@@ -24,10 +24,13 @@ interface PlanTier {
 interface SubscriptionPlansProps {
     type: 'PROFESSIONAL' | 'MERCADITO';
     currentPlan?: string;
+    currentStatus?: string;
     onSelect?: (planType: string) => void;
 }
 
-export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionPlansProps) {
+export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect }: SubscriptionPlansProps) {
+// ... (existing code) ...
+
 
     const PROFESSIONAL_PLANS: PlanTier[] = [
         {
@@ -210,6 +213,18 @@ export function SubscriptionPlans({ type, currentPlan, onSelect }: SubscriptionP
                                 const isIncluded = thisLevel < currentLevel && (plan.planType.split('_')[0] === currentPlan?.split('_')[0]);
 
                                 if (isCurrent) {
+                                    if (currentStatus === 'incomplete') {
+                                        return (
+                                            <Button 
+                                                variant="outline" 
+                                                className="w-full rounded-full h-12 border-yellow-500 text-yellow-600 bg-yellow-50 font-bold"
+                                                disabled
+                                            >
+                                                En Proceso
+                                            </Button>
+                                        );
+                                    }
+
                                     return (
                                         <Button 
                                             variant="outline" 
