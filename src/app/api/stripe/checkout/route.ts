@@ -79,12 +79,41 @@ export async function POST(req: Request) {
     );
 
     if (reusableSub) {
-        console.log(`[STRIPE_CHECKOUT] Reusing existing incomplete subscription: ${reusableSub.id}`);
+        console.log(`[STRIPE_CHECKOUT] Found existing incomplete subscription: ${reusableSub.id}`);
         // Refresh it to be absolutely sure we have the latest invoice state
-        subscription = await stripe.subscriptions.retrieve(reusableSub.id, {
+        const refreshedSub = await stripe.subscriptions.retrieve(reusableSub.id, {
              expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
         });
-    } else {
+
+        // VALIDATION: Check if this subscription is actually usable
+        let isValid = true;
+        const latestInvoice = refreshedSub.latest_invoice as any;
+        const isPaidPlan = (planType !== 'PROFESSIONAL_BASIC' && planType !== 'MERCADITO_BASIC'); // Approximation, or check trial logic
+
+        // If it's a paid plan, we MUST have a PaymentIntent on the invoice
+        if (isPaidPlan) {
+            if (!latestInvoice || !latestInvoice.payment_intent) {
+                 console.warn(`[STRIPE_CHECKOUT] Reusable sub ${reusableSub.id} starts a PAID plan but missing PaymentIntent. Marking invalid.`);
+                 isValid = false;
+            }
+        }
+
+        if (isValid) {
+            subscription = refreshedSub;
+            console.log(`[STRIPE_CHECKOUT] Successfully reused subscription: ${subscription.id}`);
+        } else {
+             // If invalid, cancel it to clean up and force new creation
+             console.warn(`[STRIPE_CHECKOUT] Canceling invalid incomplete subscription ${reusableSub.id} to force recreation.`);
+             try {
+                await stripe.subscriptions.cancel(reusableSub.id);
+             } catch (e) {
+                console.error("Failed to cancel invalid sub", e);
+             }
+             subscription = undefined; // Force fallthrough to new creation
+        }
+    }
+    
+    if (!subscription) {
         // Create NEW Subscription (Original Logic)
         
         // CHECK ONE-TIME TRIAL ELIGIBILITY
