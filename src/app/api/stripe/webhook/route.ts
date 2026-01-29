@@ -61,14 +61,51 @@ export async function POST(req: Request) {
             });
         }
     }
-  } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") {
+   } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") {
       const subscription = event.data.object as Stripe.Subscription;
-      const userId = subscription.metadata?.userId;
-      const planType = subscription.metadata?.planType;
+      const userIdStr = subscription.metadata?.userId;
+      const planTypeStr = subscription.metadata?.planType;
 
-      if (userId && planType) {
-          console.log(`[WEBHOOK] Handling ${event.type} for userId: ${userId}`);
-          await handleSubscriptionSuccess(subscription.id, userId, planType);
+      if (userIdStr && planTypeStr) {
+          console.log(`[WEBHOOK] Handling ${event.type} for userId: ${userIdStr}`);
+          await handleSubscriptionSuccess(subscription.id, userIdStr, planTypeStr);
+      } else {
+          // FALLBACK: If no metadata, find user by stripeCustomerId
+          const stripeCustomerId = subscription.customer as string;
+          console.log(`[WEBHOOK] Metadata missing for ${event.type}. Fallback lookup for customer: ${stripeCustomerId}`);
+
+          const dbSub = await prisma.subscription.findFirst({
+              where: { stripeCustomerId },
+              select: { userId: true, planType: true }
+          });
+
+          if (dbSub) {
+              console.log(`[WEBHOOK] Fallback success. Found userId: ${dbSub.userId}`);
+              await handleSubscriptionSuccess(subscription.id, String(dbSub.userId), dbSub.planType);
+          } else {
+              console.warn(`[WEBHOOK] Could not find subscription for customer ${stripeCustomerId} even with fallback.`);
+          }
+      }
+  } else if (event.type === "invoice.payment_failed") {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId = (invoice as any).subscription;
+      
+      console.log(`[WEBHOOK] Invoice payment failed for subscription: ${subscriptionId}`);
+
+      if (subscriptionId) {
+          const subscription = await stripe.subscriptions.retrieve(subscriptionId as string);
+          if (subscription) {
+               // Update DB to reflect failure (past_due usually)
+              const stripeCustomerId = subscription.customer as string;
+              
+              await prisma.subscription.updateMany({
+                  where: { stripeCustomerId },
+                  data: {
+                      status: subscription.status, // e.g., 'past_due' or 'unpaid'
+                      currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+                  }
+              });
+          }
       }
   } else if (event.type === "customer.subscription.trial_will_end") {
       // Sent 3 days before trial ends

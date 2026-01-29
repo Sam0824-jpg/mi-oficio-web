@@ -86,6 +86,18 @@ export async function POST(req: Request) {
         });
     } else {
         // Create NEW Subscription (Original Logic)
+        
+        // CHECK ONE-TIME TRIAL ELIGIBILITY
+        const hasPriorSubscription = await prisma.subscription.findFirst({
+            where: {
+                userId: userIdInt,
+                // Check if they ever had a subscription (active or not)
+                status: { in: ['active', 'past_due', 'canceled', 'unpaid', 'trialing'] },
+            }
+        });
+
+        const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+
         subscription = await stripe.subscriptions.create({
             customer: stripeCustomerId,
             items: [{
@@ -99,8 +111,8 @@ export async function POST(req: Request) {
                 userId: userIdStr,
                 planType: planType,
             },
-            // 7-day free trial for Professional Basic and Mercadito Basic
-            trial_period_days: (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') ? 7 : undefined,
+            // 7-day free trial ONLY if eligible
+            trial_period_days: isTrialEligible ? 7 : undefined,
         });
     }
     
@@ -179,18 +191,22 @@ export async function POST(req: Request) {
         const isZeroAmount = (invoiceAmountDue === 0);
 
         if (!clientSecret) {
+            // ONLY Allow SetupIntent (Card Saving) IF:
+            // 1. It is a Trial Plan
+            // 2. Or the invoice amount is $0
+            // 3. Or the invoice is already paid (rare edge case)
             if (isTrialPlan || isZeroAmount || isPaid) {
-                // Valid Layout: It's free/trial/paid, so we don't need a PaymentIntent.
-                // We proceed to SetupIntent to verify card.
                 console.log(`[STRIPE_CHECKOUT] Allowing SetupIntent for: Trial=${isTrialPlan}, Amount=${invoiceAmountDue}, Paid=${isPaid}`);
                 shouldThrowError = false;
             } else {
                  // PAID PLAN MISSING PAYMENT INTENT
-                 // User explicitly requested NO $1 holds for paid plans.
-                 // So we MUST Find the PaymentIntent. We cannot fallback to SetupIntent.
+                 // User explicitly requested NO $1 holds (SetupIntent) for paid plans.
+                 // So we MUST fail if we cannot find the PaymentIntent.
                  
                  console.warn("[STRIPE_CHECKOUT] Paid plan missing PI. Attempting strict recovery...");
                  
+                 let recoveredPI = false;
+
                  if (latestInvoiceId) {
                      try {
                          // Wait 2 seconds for Stripe consistency
@@ -217,23 +233,17 @@ export async function POST(req: Request) {
                              clientSecret = strictInvAny.payment_intent.client_secret as string;
                              flowType = 'payment';
                              shouldThrowError = false;
-                         } else {
-                             // CRITICAL FALLBACK:
-                             // If we still can't find a PI, we default to SetupIntent (flowType='setup').
-                             // This allows the user to save their card. Next.js backend will upsert the 'incomplete' subscription.
-                             // Stripe will retry the charge on the saved card automatically since the invoice is Open.
-                             // This prevents the 500 Error blocking the user.
-                             console.warn("Critical: Failed to recover PaymentIntent. Downgrading to SetupIntent to unblock user.");
-                             shouldThrowError = false; 
+                             recoveredPI = true;
                          }
                      } catch (e) {
                          console.error("Strict recovery failed", e);
-                         // Even if retrieval fails, we try to falback to setup if we have a sub ID?
-                         // If we can't retrieve invoice, we likely can't do much. But let's try not to throw.
-                         shouldThrowError = false;
                      }
-                 } else {
-                     shouldThrowError = true;
+                 }
+
+                 if (!recoveredPI) {
+                     // STRICT FAILURE: Do NOT fall back to SetupIntent for Paid Plans.
+                     console.error("Critical: Paid Plan failed to generate PaymentIntent. Blocking SetupIntent fallback to avoid $1 hold.");
+                     shouldThrowError = true; 
                  }
             }
         } else {

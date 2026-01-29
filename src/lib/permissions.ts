@@ -174,19 +174,12 @@ export function getUserActivePlan(user: any): SubscriptionPlanType {
       return validSubs[0].planType as SubscriptionPlanType;
   }
 
-  // 3. Fallback: Check for 'incomplete' plans (only if no active plans exist)
-  // This allows users who just paid (but syncing) to access features, 
-  // BUT prevents an old incomplete Premium plan from overriding a new Active Basic plan.
-  const incompleteSubs = user.subscriptions.filter((s: any) => s.status === 'incomplete');
+  // 3. Fallback: Check for 'incomplete' plans? 
+  // NO. Incomplete means they haven't paid yet (abandoned checkout).
+  // We strictly require 'active' or 'trialing' to grant features.
+  // The 'incomplete' fallback was enabling the "Free Trial without Card" bug.
   
-  if (incompleteSubs.length > 0) {
-      incompleteSubs.sort((a: any, b: any) => {
-          const priorityA = PLAN_PRIORITY[a.planType] || 0;
-          const priorityB = PLAN_PRIORITY[b.planType] || 0;
-          return priorityB - priorityA;
-      });
-      return incompleteSubs[0].planType as SubscriptionPlanType;
-  }
+  return SubscriptionPlans.PROFESSIONAL_FREE;
 
   return SubscriptionPlans.PROFESSIONAL_FREE;
 }
