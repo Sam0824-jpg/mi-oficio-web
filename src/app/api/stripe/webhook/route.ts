@@ -262,6 +262,27 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
         console.log(`[WEBHOOK] Status is ${finalStatus}. Downgrading plan to: ${planType}`);
     }
 
+    // PROTECTION AGAINST INCOMPLETE OVERWRITES
+    // If we receive an 'incomplete' subscription (e.g. from an abandoned checkout session),
+    // and the user ALREADY has a valid subscription (active, past_due, trialing, etc.),
+    // we MUST NOT overwrite the valid one with the incomplete one.
+    if (finalStatus === 'incomplete') {
+         const existingSub = await prisma.subscription.findUnique({
+             where: { userId: userId }
+         });
+
+         if (existingSub) {
+             const validStatuses = ['active', 'trialing', 'past_due', 'canceled', 'unpaid'];
+             // Note: 'canceled' and 'unpaid' are technically "valid" history we might want to keep over a random 'incomplete'
+             // unless the user is explicitly starting a new flow. But usually 'incomplete' is trash until paid.
+             
+             if (validStatuses.includes(existingSub.status)) {
+                 console.log(`[WEBHOOK] Ignoring 'incomplete' update because user ${userId} has existing '${existingSub.status}' subscription.`);
+                 return; // EXIT EARLY - Do not upsert
+             }
+         }
+    }
+
     try {
         // Upsert Subscription
         const sub = await prisma.subscription.upsert({
