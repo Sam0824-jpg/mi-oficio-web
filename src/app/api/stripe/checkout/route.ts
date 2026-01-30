@@ -141,11 +141,10 @@ export async function POST(req: Request) {
                 planType: planType,
             },
             // 7-day free trial ONLY if eligible
-            // IMPORTANT: If we pass 'undefined', Stripe Node SDK omits the key, causing Stripe to fall back to the Price's default trial.
-            // If the Price has a trial configured in Dashboard, the user gets it again.
-            // Passing 'null' explicitly tells Stripe "No trial" (overriding the plan default).
-            // We cast to 'any' because strict stripe types expect number | undefined, but runtime accepts null.
-            trial_period_days: (isTrialEligible ? 7 : null) as any,
+            // 7-day free trial ONLY if eligible
+            // Use trial_from_plan: false to ensure we don't fall back to Dashboard defaults when sending undefined
+            trial_from_plan: false,
+            trial_period_days: isTrialEligible ? 7 : undefined,
         });
     }
     
