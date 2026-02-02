@@ -213,14 +213,14 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect }
                                 const isIncluded = thisLevel < currentLevel && (plan.planType.split('_')[0] === currentPlan?.split('_')[0]);
 
                                 if (isCurrent) {
-                                    if (currentStatus === 'incomplete') {
+                                    if (currentStatus === 'incomplete' || currentStatus === 'past_due') {
                                         return (
                                             <Button 
                                                 variant="outline" 
-                                                className="w-full rounded-full h-12 border-yellow-500 text-yellow-600 bg-yellow-50 font-bold"
-                                                disabled
+                                                className="w-full rounded-full h-12 border-yellow-500 text-yellow-600 bg-yellow-50 font-bold hover:bg-yellow-100"
+                                                onClick={() => onSelect && onSelect(plan.planType)}
                                             >
-                                                En Proceso
+                                                Completar Pago
                                             </Button>
                                         );
                                     }
