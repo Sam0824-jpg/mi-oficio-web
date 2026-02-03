@@ -88,7 +88,7 @@ export async function POST(req: Request) {
         // VALIDATION: Check if this subscription is actually usable
         let isValid = true;
         const latestInvoice = refreshedSub.latest_invoice as any;
-        const isPaidPlan = (planType !== 'PROFESSIONAL_BASIC' && planType !== 'MERCADITO_BASIC'); // Approximation, or check trial logic
+        const isPaidPlan = !planType.includes('FREE'); // Only FREE plans don't require payment
 
         // If it's a paid plan, we MUST have a PaymentIntent on the invoice
         if (isPaidPlan) {
