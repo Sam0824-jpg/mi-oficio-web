@@ -142,7 +142,7 @@ export async function POST(req: Request) {
             if (latestInvoiceId) {
                 console.log(`[STRIPE_CHECKOUT] Forcing invoice finalization for paid plan: ${latestInvoiceId}`);
                 try {
-                    const finalizedInvoice = await stripe.invoices.finalize(latestInvoiceId, {
+                    const finalizedInvoice = await stripe.invoices.finalizeInvoice(latestInvoiceId, {
                         expand: ['payment_intent']
                     });
                     
