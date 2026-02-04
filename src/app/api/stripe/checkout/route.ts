@@ -79,38 +79,16 @@ export async function POST(req: Request) {
     );
 
     if (reusableSub) {
-        console.log(`[STRIPE_CHECKOUT] Found existing incomplete subscription: ${reusableSub.id}`);
-        // Refresh it to be absolutely sure we have the latest invoice state
-        const refreshedSub = await stripe.subscriptions.retrieve(reusableSub.id, {
-             expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
-        });
-
-        // VALIDATION: Check if this subscription is actually usable
-        let isValid = true;
-        const latestInvoice = refreshedSub.latest_invoice as any;
-        const isPaidPlan = !planType.includes('FREE'); // Only FREE plans don't require payment
-
-        // If it's a paid plan, we MUST have a PaymentIntent on the invoice
-        if (isPaidPlan) {
-            if (!latestInvoice || !latestInvoice.payment_intent) {
-                 console.warn(`[STRIPE_CHECKOUT] Reusable sub ${reusableSub.id} starts a PAID plan but missing PaymentIntent. Marking invalid.`);
-                 isValid = false;
-            }
+        // AGGRESSIVE FIX: Instead of trying to reuse, ALWAYS cancel and recreate
+        // This ensures we never try to use a corrupted subscription
+        console.log(`[STRIPE_CHECKOUT] Found incomplete subscription ${reusableSub.id}. Deleting to ensure clean creation...`);
+        try {
+            await stripe.subscriptions.cancel(reusableSub.id);
+            console.log(`[STRIPE_CHECKOUT] Successfully deleted incomplete sub ${reusableSub.id}`);
+        } catch (e) {
+            console.error(`[STRIPE_CHECKOUT] Failed to delete incomplete sub:`, e);
         }
-
-        if (isValid) {
-            subscription = refreshedSub;
-            console.log(`[STRIPE_CHECKOUT] Successfully reused subscription: ${subscription.id}`);
-        } else {
-             // If invalid, cancel it to clean up and force new creation
-             console.warn(`[STRIPE_CHECKOUT] Canceling invalid incomplete subscription ${reusableSub.id} to force recreation.`);
-             try {
-                await stripe.subscriptions.cancel(reusableSub.id);
-             } catch (e) {
-                console.error("Failed to cancel invalid sub", e);
-             }
-             subscription = undefined; // Force fallthrough to new creation
-        }
+        // Force new creation by NOT setting subscription
     }
     
     if (!subscription) {
@@ -126,6 +104,14 @@ export async function POST(req: Request) {
         });
 
         const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        
+        console.log(`[STRIPE_CHECKOUT] Creating new subscription:`, {
+            planType,
+            priceId,
+            hasPriorSubscription: !!hasPriorSubscription,
+            isTrialEligible,
+            customerId: stripeCustomerId
+        });
 
         subscription = await stripe.subscriptions.create({
             customer: stripeCustomerId,
