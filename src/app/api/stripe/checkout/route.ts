@@ -120,13 +120,13 @@ export async function POST(req: Request) {
             }],
             payment_behavior: 'default_incomplete',
             payment_settings: { save_default_payment_method: 'on_subscription' },
+            collection_method: 'charge_automatically',
             expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
             // Add metadata to the SUBSCRIPTION so webhooks can find it easily
             metadata: {
                 userId: userIdStr,
                 planType: planType,
             },
-            // 7-day free trial ONLY if eligible
             // 7-day free trial ONLY if eligible
             // Use trial_from_plan: false to ensure we don't fall back to Dashboard defaults when sending undefined
             trial_from_plan: false,
@@ -145,15 +145,20 @@ export async function POST(req: Request) {
                     const finalizedInvoice = await stripe.invoices.finalizeInvoice(latestInvoiceId, {
                         expand: ['payment_intent']
                     });
-                    
-                    // Re-retrieve the subscription with the updated invoice
-                    subscription = await stripe.subscriptions.retrieve(subscription.id, {
-                        expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
-                    });
-                    
                     console.log(`[STRIPE_CHECKOUT] Invoice finalized. PI present: ${!!(finalizedInvoice as any).payment_intent}`);
                 } catch (finalizeErr) {
-                    console.error(`[STRIPE_CHECKOUT] Failed to finalize invoice:`, finalizeErr);
+                    console.error(`[STRIPE_CHECKOUT] Failed to finalize invoice (likely already finalized):`, finalizeErr);
+                }
+
+                // ALWAYS Re-retrieve the subscription to ensure we have the latest invoice/PI state
+                // This handles cases where finalization happened automatically or failed because it was already done
+                try {
+                     subscription = await stripe.subscriptions.retrieve(subscription.id, {
+                        expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
+                    });
+                    console.log("[STRIPE_CHECKOUT] Refreshed subscription after finalization attempt.");
+                } catch (refreshErr) {
+                     console.error("[STRIPE_CHECKOUT] Failed to refresh subscription:", refreshErr);
                 }
             }
         }
