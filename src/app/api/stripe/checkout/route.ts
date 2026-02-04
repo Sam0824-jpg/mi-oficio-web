@@ -132,6 +132,31 @@ export async function POST(req: Request) {
             trial_from_plan: false,
             trial_period_days: isTrialEligible ? 7 : undefined,
         });
+        
+        // CRITICAL FIX: For paid plans, force invoice finalization to ensure PaymentIntent creation
+        if (!isTrialEligible) {
+            const latestInvoiceId = typeof subscription.latest_invoice === 'object' 
+                ? (subscription.latest_invoice as any)?.id 
+                : subscription.latest_invoice;
+            
+            if (latestInvoiceId) {
+                console.log(`[STRIPE_CHECKOUT] Forcing invoice finalization for paid plan: ${latestInvoiceId}`);
+                try {
+                    const finalizedInvoice = await stripe.invoices.finalize(latestInvoiceId, {
+                        expand: ['payment_intent']
+                    });
+                    
+                    // Re-retrieve the subscription with the updated invoice
+                    subscription = await stripe.subscriptions.retrieve(subscription.id, {
+                        expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
+                    });
+                    
+                    console.log(`[STRIPE_CHECKOUT] Invoice finalized. PI present: ${!!(finalizedInvoice as any).payment_intent}`);
+                } catch (finalizeErr) {
+                    console.error(`[STRIPE_CHECKOUT] Failed to finalize invoice:`, finalizeErr);
+                }
+            }
+        }
     }
     
     console.log("[STRIPE_CHECKOUT] Subscription created:", {
