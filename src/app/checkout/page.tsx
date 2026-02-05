@@ -19,7 +19,7 @@ import Link from "next/link";
 // recreating the Stripe object on every render.
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
-function CheckoutForm({ planType, flowType, subscriptionId }: { planType: string | null, flowType: 'payment' | 'setup', subscriptionId: string | null }) {
+function CheckoutForm({ planType, flowType, subscriptionId, isTrialEligible }: { planType: string | null, flowType: 'payment' | 'setup', subscriptionId: string | null, isTrialEligible: boolean }) {
     const stripe = useStripe();
     const elements = useElements();
     const [termsAccepted, setTermsAccepted] = useState(false);
@@ -182,7 +182,61 @@ export default function CheckoutPage() {
     const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
     const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
-    // ... (coupon handlers)
+    const handleApplyCoupon = async () => {
+        if (!couponCode || !subscriptionId) return;
+        setIsVerifyingCoupon(true);
+        setCouponMessage(null);
+
+        try {
+            // 1. Verify Coupon
+            const verifyRes = await fetch('/api/stripe/verify-coupon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: couponCode }),
+            });
+            const verifyData = await verifyRes.json();
+
+            if (!verifyData.valid) {
+                throw new Error(verifyData.message || "Cupón inválido");
+            }
+
+            // 2. Update Subscription
+            const updateRes = await fetch('/api/stripe/update-subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    subscriptionId: subscriptionId,
+                    promotionCodeId: verifyData.promotionCodeId,
+                    couponId: verifyData.couponId // Pass coupon ID as fallback/primary
+                }),
+            });
+            const updateData = await updateRes.json();
+
+            if (updateData.error) {
+                throw new Error(updateData.error);
+            }
+
+            // Success
+            setCouponMessage({ type: 'success', text: `¡Descuento aplicado! ${verifyData.discountLabel}` });
+            
+            // Update clientSecret if returned (re-renders Payment Element with new amount)
+            if (updateData.clientSecret) {
+                setClientSecret(updateData.clientSecret);
+                if (updateData.flowType) {
+                    setFlowType(updateData.flowType);
+                }
+                if (updateData.newSubscriptionId) {
+                    setSubscriptionId(updateData.newSubscriptionId);
+                }
+            }
+
+        } catch (error: any) {
+            console.error(error);
+            setCouponMessage({ type: 'error', text: error.message || "Error al aplicar cupón" });
+        } finally {
+            setIsVerifyingCoupon(false);
+        }
+    };
     
     useEffect(() => {
         if (!priceId || !planType) {
@@ -271,7 +325,7 @@ export default function CheckoutPage() {
                                 </div>
 
                                 <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
-                                    <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} />
+                                    <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} isTrialEligible={isTrialEligible} />
                                 </Elements>
 
                                 {/* Footer Note */}
