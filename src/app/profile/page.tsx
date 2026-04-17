@@ -57,6 +57,8 @@ interface UserProfile {
     status: 'active' | 'inactive' | 'cancelled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
     startDate: string;
     endDate: string;
+    currentPeriodEnd?: string | null;
+    cancelAtPeriodEnd?: boolean;
   }[];
 }
 
@@ -139,7 +141,9 @@ export default function ProfilePage() {
   // 1. ROBUST PLAN SELECTION (Matches Backend & Subscription Page)
   const getEffectiveActiveSubscription = () => {
         if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
-        
+
+        const now = new Date();
+
         const sorted = [...user.subscriptions].sort((a: any, b: any) => {
              // Plan Priority
              const PRIORITY: Record<string, number> = {
@@ -154,14 +158,15 @@ export default function ProfilePage() {
             const priorityB = PRIORITY[b.planType] || 0;
             if (priorityA !== priorityB) return priorityB - priorityA;
 
-            // Status Priority
-            const getStatusScore = (s: string) => {
-                 if (s === 'active' || s === 'trialing') return 20;
-                 if (s === 'incomplete') return 10;
-                 return 0;
+            // FIX C: Solo 'active'/'trialing' no vencidos reciben score.
+            // 'incomplete' ya no da preferencia.
+            const getStatusScore = (s: any) => {
+                const notExpired = !s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now;
+                if ((s.status === 'active' || s.status === 'trialing') && notExpired) return 20;
+                return 0;
             };
-            const scoreA = getStatusScore(a.status);
-            const scoreB = getStatusScore(b.status);
+            const scoreA = getStatusScore(a);
+            const scoreB = getStatusScore(b);
             if (scoreA !== scoreB) return scoreB - scoreA;
 
             // Date Priority
@@ -179,9 +184,13 @@ export default function ProfilePage() {
   // Use optimistic plan if just returned from checkout, otherwise use selected logic
   const effectivePlan = optimisticPlan || activePlan;
   
-  // Determine if status is properly active for UI Label purposes
-  // STRICT UI: Only 'active' is valid (plus optimistic for immediate feedback)
-  const isStatusActive = (selectedSub && (selectedSub.status === 'active' || selectedSub.status === 'trialing')) || !!optimisticPlan;
+  // FIX F: isStatusActive ahora verifica currentPeriodEnd, no solo status
+  const now = typeof window !== 'undefined' ? new Date() : new Date();
+  const isStatusActive = (
+    selectedSub &&
+    (selectedSub.status === 'active' || selectedSub.status === 'trialing') &&
+    (!selectedSub.currentPeriodEnd || new Date(selectedSub.currentPeriodEnd) > now)
+  ) || !!optimisticPlan;
   
   // No incomplete check needed anymore
   const isStatusIncomplete = false;
@@ -238,7 +247,8 @@ export default function ProfilePage() {
 
     // 4. Auto-Heal: (Removed Incomplete Check logic as we treat it as active now)
 
-  }, [router, selectedSub?.status, user?.id]); // Re-run if status changes or user loads
+  }, [router]); // FIX G: Eliminadas dependencias de selectedSub?.status y user?.id
+                // que generaban loops porque cambian dentro del propio efecto.
 
   const handleOficioUpdate = (updatedOficio: OficioProfile) => {
     setOficios(prev => prev.map(o => o.id === updatedOficio.id ? updatedOficio : o));

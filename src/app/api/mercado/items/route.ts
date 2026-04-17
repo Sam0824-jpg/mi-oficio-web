@@ -53,13 +53,18 @@ export async function GET(req: Request) {
     // Since we lack 'createdAt' on CatalogItem, we use ID as proxy for time.
     // PREMIUM: +50 ID Boost (Stay on top for ~50 new items)
     // BASIC: +15 ID Boost
+    const now = new Date();
     const boostedItems = items.map(item => {
         let boost = 0;
         
         // Check Owner's Plan
         // @ts-ignore
         const subs = item.oficio.owner.subscriptions || [];
-        const activeSub = subs.find((s: any) => s.status === 'active');
+        // FIX A: Verificar currentPeriodEnd para no dar boost a subs vencidas
+        const activeSub = subs.find((s: any) =>
+            (s.status === 'active' || s.status === 'trialing') &&
+            (!s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now)
+        );
         const plan = activeSub ? activeSub.planType : 'PROFESSIONAL_FREE';
 
         // Check for Mercadito Plans OR Professional Plans

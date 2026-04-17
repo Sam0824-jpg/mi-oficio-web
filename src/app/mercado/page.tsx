@@ -250,7 +250,12 @@ export default function MercadoPage() {
 
                 if (data.user && data.user.subscriptions) {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const activeSubs = data.user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing');
+                    // FIX D: Verificar currentPeriodEnd para no dar acceso a subs vencidas
+                    const now = new Date();
+                    const activeSubs = data.user.subscriptions.filter((s: any) =>
+                        (s.status === 'active' || s.status === 'trialing') &&
+                        (!s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now)
+                    );
                     
                     // Check if ANY active plan enables Mercadito
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any

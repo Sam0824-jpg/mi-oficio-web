@@ -49,13 +49,18 @@ export async function GET(req: Request) {
     });
 
     // --- TIME BOOST LOGIC (PREMIUM PRIORITY) ---
+    const now = new Date();
     const boostedPosts = posts.map(post => {
         let boostMs = 0;
         
         // Check Author's Plan
         // @ts-ignore
         const subs = post.author.subscriptions || [];
-        const activeSub = subs.find((s: any) => s.status === 'active');
+        // FIX A: Verificar currentPeriodEnd para no dar boost a subs vencidas
+        const activeSub = subs.find((s: any) =>
+            (s.status === 'active' || s.status === 'trialing') &&
+            (!s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now)
+        );
         const plan = activeSub ? activeSub.planType : 'PROFESSIONAL_FREE';
 
         if (plan === 'PROFESSIONAL_PREMIUM') boostMs = 12 * 60 * 60 * 1000; // +12 Hours

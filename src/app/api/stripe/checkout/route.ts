@@ -95,11 +95,14 @@ export async function POST(req: Request) {
         // Create NEW Subscription (Original Logic)
         
         // CHECK ONE-TIME TRIAL ELIGIBILITY
+        // FIX E: Solo se considera "suscripción previa" si el usuario tuvo un plan
+        // que realmente le dio acceso (active, trialing, past_due, unpaid).
+        // 'incomplete' y 'canceled' son checkouts abandonados o fallidos sin acceso real,
+        // por lo que NO bloquean el trial.
         const hasPriorSubscription = await prisma.subscription.findFirst({
             where: {
                 userId: userIdInt,
-                // Check if they ever had a subscription (active or not)
-                status: { in: ['active', 'past_due', 'canceled', 'unpaid', 'trialing'] },
+                status: { in: ['active', 'past_due', 'unpaid', 'trialing'] },
             }
         });
 

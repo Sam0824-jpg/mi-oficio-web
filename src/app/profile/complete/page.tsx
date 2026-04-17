@@ -95,29 +95,23 @@ export default function CompleteProfilePage() {
                 const userData = await userRes.json();
                 
                 if (userData.user) {
-                    // ROBUST STATUS CHECK
-                    const subs = userData.user.subscriptions || [];
-                    // Find the "best" subscription
-                    const activeSub = subs.find((s: any) => s.status === 'active' || s.status === 'trialing');
-                    const incompleteSub = subs.find((s: any) => s.status === 'incomplete');
-                    
-                    // Optimistic Check: If 'success' param is present, assume active even if data is stale
+                    // FIX B+H: Usar getUserActivePlan() centralizado que ya verifica
+                    // currentPeriodEnd. Solo permitir si hay plan activo válido.
+                    const resolvedPlan = getUserActivePlan(userData.user);
+                    const isFreePlan = resolvedPlan === 'PROFESSIONAL_FREE' || resolvedPlan === 'MERCADITO_FREE';
+
+                    // Optimistic Check: Si viene de pago exitoso (?success=true), permitir siempre
                     const params = new URLSearchParams(window.location.search);
                     const isOptimisticSuccess = params.get('success') === 'true';
 
-                    // If NO active subscription and NOT optimistic success, redirect to payment
-                    // FIX: Allow 'incomplete' status to proceed. If they have a sub, let them finish profile.
-                    // We only block if there is NO subscription at all.
-                    const hasAnySub = activeSub || incompleteSub;
-                    
-                    if (!hasAnySub && !isOptimisticSuccess) {
-                        console.log("No subscription found. Redirecting to billing...");
-                         // Optional: Add toast or alert?
-                        router.push('/suscripcion'); 
+                    // Bloquear si: No hay plan activo pagado Y no es redirect post-pago
+                    if (isFreePlan && !isOptimisticSuccess) {
+                        console.log('[COMPLETE] Sin suscripción válida. Redirigiendo...');
+                        router.push('/suscripcion');
                         return;
                     }
 
-                    setUserPlan(getUserActivePlan(userData.user));
+                    setUserPlan(resolvedPlan);
                 }
 
                 // Fetch categories
