@@ -18,7 +18,7 @@ export default function ReturnPage() {
     const setupIntent = searchParams.get('setup_intent');
     const redirectStatus = searchParams.get('redirect_status');
 
-    if (!sessionId && !paymentIntent && !setupIntent) {
+    if (!sessionId && !paymentIntent && !setupIntent && !searchParams.get('planType')) {
         setStatus('missing_session');
         return;
     }
