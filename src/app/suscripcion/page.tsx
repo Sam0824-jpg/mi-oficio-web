@@ -498,7 +498,8 @@ export default function SubscriptionPage() {
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 {(() => {
                     const hasPriorValidSubscription = user?.subscriptions?.some(s => 
-                        ['active', 'trialing', 'past_due', 'unpaid'].includes(s.status)
+                        ['active', 'trialing', 'past_due', 'unpaid'].includes(s.status) &&
+                        !['PROFESSIONAL_FREE', 'MERCADITO_FREE'].includes(s.planType)
                     );
                     const isTrialEligible = !hasPriorValidSubscription;
                     

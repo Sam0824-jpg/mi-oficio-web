@@ -103,7 +103,13 @@ export async function POST(req: Request) {
             where: {
                 userId: userIdInt,
                 status: { in: ['active', 'past_due', 'unpaid', 'trialing'] },
+                NOT: {
+                    planType: {
+                        in: ['PROFESSIONAL_FREE', 'MERCADITO_FREE']
+                    }
+                }
             }
+
         });
 
         const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
