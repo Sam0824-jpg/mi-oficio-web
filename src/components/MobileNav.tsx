@@ -12,7 +12,11 @@ import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useSession, signOut } from "next-auth/react";
 
-export function MobileNav() {
+interface MobileNavProps {
+  variant?: 'default' | 'bottomNav';
+}
+
+export function MobileNav({ variant = 'default' }: MobileNavProps = {}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -74,10 +78,17 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Menu className="h-5 w-5" />
-          <span className="sr-only">Menú</span>
-        </Button>
+        {variant === 'bottomNav' ? (
+            <button className="flex flex-col items-center justify-center flex-1 h-full gap-1 pt-1 text-muted-foreground hover:text-foreground transition-colors bg-transparent border-none cursor-pointer">
+              <Menu className="h-[22px] w-[22px]" />
+              <span className="text-[10px]">Más</span>
+            </button>
+        ) : (
+            <Button variant="ghost" size="icon">
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Menú</span>
+            </Button>
+        )}
       </SheetTrigger>
       <SheetContent side="left" className="w-[300px] sm:w-[400px]">
         <SheetHeader>

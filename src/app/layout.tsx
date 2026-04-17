@@ -23,6 +23,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { MobileNav } from "@/components/MobileNav";
 import { AuthProvider } from "@/components/AuthProvider";
 import { FollowProvider } from "@/hooks/use-follows";
+import { BottomNav } from "@/components/BottomNav";
 
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
@@ -141,6 +142,7 @@ export default async function RootLayout({
                   </div>
                 </div>
               </footer>
+              <BottomNav />
             </FollowProvider>
           </AuthProvider>
         </ThemeProvider>
