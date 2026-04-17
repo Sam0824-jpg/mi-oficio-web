@@ -26,9 +26,10 @@ interface SubscriptionPlansProps {
     currentPlan?: string;
     currentStatus?: string;
     onSelect?: (planType: string) => void;
+    isTrialEligible?: boolean;
 }
 
-export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect }: SubscriptionPlansProps) {
+export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, isTrialEligible }: SubscriptionPlansProps) {
 // ... (existing code) ...
 
 
@@ -157,7 +158,18 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect }
                         )}
                         
                         <div className="mb-6 space-y-2 text-center md:text-left">
-                            <h3 className="text-lg font-medium text-muted-foreground">{plan.name}</h3>
+                            <div className="flex justify-between items-start">
+                                <h3 className="text-lg font-medium text-muted-foreground">{plan.name}</h3>
+                                {plan.planType.includes('BASIC') && isTrialEligible && (
+                                    <div className="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-800">
+                                        <span className="relative flex h-2 w-2">
+                                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                          <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                                        </span>
+                                        PRUEBA GRATIS DE 7 DÍAS
+                                    </div>
+                                )}
+                            </div>
                             <div className="flex items-baseline justify-center md:justify-start gap-1">
                                 <span className="text-4xl md:text-5xl font-black tracking-tighter text-foreground">
                                     {plan.price.includes('/') ? plan.price.split('/')[0] : plan.price}

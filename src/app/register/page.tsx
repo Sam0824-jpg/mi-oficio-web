@@ -336,6 +336,7 @@ export default function RegisterPage() {
                     <SubscriptionPlans 
                         type={isMercadito ? 'MERCADITO' : 'PROFESSIONAL'} 
                         onSelect={handlePlanSelect} 
+                        isTrialEligible={true}
                     />
                 )}
             </div>

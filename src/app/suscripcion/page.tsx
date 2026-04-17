@@ -496,13 +496,24 @@ export default function SubscriptionPage() {
             )}
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
-                <SubscriptionPlans 
-                    type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
-                    currentPlan={getRelevantPlan()}
-                    currentStatus={activeSub?.status}
-                    onSelect={handlePlanSelect}
-                />
+                {(() => {
+                    const hasPriorValidSubscription = user?.subscriptions?.some(s => 
+                        ['active', 'trialing', 'past_due', 'unpaid'].includes(s.status)
+                    );
+                    const isTrialEligible = !hasPriorValidSubscription;
+                    
+                    return (
+                        <SubscriptionPlans 
+                            type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
+                            currentPlan={getRelevantPlan()}
+                            currentStatus={activeSub?.status}
+                            onSelect={handlePlanSelect}
+                            isTrialEligible={isTrialEligible}
+                        />
+                    );
+                })()}
             </div>
+
         </div>
     );
 }
