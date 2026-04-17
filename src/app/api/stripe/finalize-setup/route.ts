@@ -23,7 +23,18 @@ export async function POST(req: Request) {
             expand: ['latest_invoice']
         });
 
+        // FIX: For free trials, the subscription immediately enters 'trialing' state.
+        // We do NOT need to pay any invoice. Attempting to do so might throw an error.
+        if (subscription.status === 'trialing') {
+            return NextResponse.json({ success: true, status: 'trialing' });
+        }
+
         const invoice = subscription.latest_invoice as any;
+        
+        if (!invoice) {
+             console.log("[FINALIZE_SETUP] No latest invoice found. Returning subscription status.");
+             return NextResponse.json({ success: true, status: subscription.status });
+        }
 
         if (invoice.status === 'paid') {
             return NextResponse.json({ success: true, status: 'paid' });
