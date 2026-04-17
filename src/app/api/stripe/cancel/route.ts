@@ -56,9 +56,20 @@ export async function POST(req: Request) {
          return NextResponse.json({ error: "Stripe subscription not found." }, { status: 404 });
     }
 
-    // Cancel at period end
+    // Cancel at period end in Stripe
     const updatedSub = await stripe.subscriptions.update(targetSub.id, {
         cancel_at_period_end: true
+    });
+
+    // FIX #2: Actualizar la BD local inmediatamente para que la UI muestre
+    // el aviso de cancelación sin depender de que llegue el webhook.
+    const periodEnd = (updatedSub as any).current_period_end;
+    await prisma.subscription.update({
+        where: { userId },
+        data: {
+            cancelAtPeriodEnd: true,
+            ...(periodEnd ? { currentPeriodEnd: new Date(periodEnd * 1000) } : {}),
+        }
     });
 
     return NextResponse.json({ 
@@ -72,3 +83,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+

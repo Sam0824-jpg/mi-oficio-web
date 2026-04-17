@@ -279,6 +279,8 @@ export async function POST(req: Request) {
         planType: planType,
         status: finalStatus,
         currentPeriodEnd: periodEnd,
+        // FIX #3: Sincronizar cancelAtPeriodEnd desde Stripe
+        cancelAtPeriodEnd: (activeSub as any).cancel_at_period_end ?? false,
       },
       create: {
         userId: userId,
@@ -286,6 +288,7 @@ export async function POST(req: Request) {
         planType: planType,
         status: finalStatus,
         currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: (activeSub as any).cancel_at_period_end ?? false,
       },
     });
 

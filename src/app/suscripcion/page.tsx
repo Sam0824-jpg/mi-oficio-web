@@ -39,155 +39,118 @@ export default function SubscriptionPage() {
 
 
     useEffect(() => {
-        let isCancelled = false;
-        let pollCount = 0;
-        const maxPolls = 5;
+        let isMounted = true;
 
+        // Carga el perfil desde la BD y actualiza el estado.
+        const fetchProfile = async (): Promise<any> => {
+            const res = await fetch('/api/users/me', { cache: 'no-store' });
+            if (!res.ok) {
+                if (res.status === 401 || res.status === 404) {
+                    router.push('/login');
+                    return null;
+                }
+                throw new Error("No se pudo cargar la información de suscripción.");
+            }
+            const data = await res.json();
+            return data;
+        };
 
-        const fetchProfile = async () => {
+        const init = async () => {
             try {
-                // OPTIMISTIC PRE-CHECK via URL
+                // 1. Fetch inmediato para mostrar la UI rápido
+                const data = await fetchProfile();
+                if (!data || !isMounted) return;
+
+                // Detectar parámetro de éxito de pago en la URL
                 const params = new URLSearchParams(window.location.search);
                 const isOptimisticSuccess = params.get('success') === 'true';
                 const optimisticPlanType = params.get('planType');
 
-                const res = await fetch('/api/users/me', { cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    setUser(data.user);
-                    
-                    console.log('[SUSCRIPCION] User data:', data.user);
-                    
-                    // Filter and Sort Subscriptions (Robust Logic Matching Backend)
-                    const subscriptions = data.user?.subscriptions || [];
-                    const sortedSubs = [...subscriptions].sort((a: any, b: any) => {
-                        // 1. Plan Priority
-                        const priorityA = PLAN_PRIORITY[a.planType] || 0;
-                        const priorityB = PLAN_PRIORITY[b.planType] || 0;
-                        if (priorityA !== priorityB) return priorityB - priorityA;
+                let userData = data.user;
 
-                        // 2. Status Priority
-                        const getStatusScore = (s: string) => {
-                            if (s === 'active' || s === 'trialing') return 10;
-                            // Strict Active Only: No points for incomplete
-                            return 0;
-                        };
-                        const scoreA = getStatusScore(a.status);
-                        const scoreB = getStatusScore(b.status);
-                        if (scoreA !== scoreB) return scoreB - scoreA;
+                // OPTIMISTIC OVERRIDE: Si hay ?success=true, forzar status 'active' en la UI
+                // mientras el webhook termina de procesar.
+                if (isOptimisticSuccess && optimisticPlanType && userData?.subscriptions) {
+                    const subs = userData.subscriptions as any[];
+                    const top = subs[0];
+                    userData = {
+                        ...userData,
+                        subscriptions: [{
+                            ...(top || {}),
+                            id: top?.id || 0,
+                            planType: optimisticPlanType,
+                            status: 'active',
+                            currentPeriodEnd: top?.currentPeriodEnd || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                            createdAt: top?.createdAt || new Date().toISOString(),
+                            cancelAtPeriodEnd: false,
+                        }]
+                    };
+                }
 
-                        // 3. Date Priority
-                        const dateA = new Date(a.createdAt || 0).getTime();
-                        const dateB = new Date(b.createdAt || 0).getTime();
-                        return dateB - dateA;
-                    });
-
-                    // Pick the top one regarding DB
-                    let activeSub = sortedSubs[0];
-
-                    // AGGRESSIVE OPTIMISTIC OVERRIDE: If success=true, ALWAYS force status to 'active'
-                    if (isOptimisticSuccess && optimisticPlanType) {
-                         console.log("[SUSCRIPCION] Payment success detected! Forcing status to 'active' optimistically.");
-                         // UNCONDITIONALLY override to active status when payment succeeds
-                         activeSub = {
-                             ...activeSub,
-                             id: activeSub?.id || 0,
-                             planType: optimisticPlanType,
-                             status: 'active' as const, // FORCE ACTIVE - User just paid!
-                             currentPeriodEnd: activeSub?.currentPeriodEnd || new Date(Date.now() + 30*24*60*60*1000).toISOString(),
-                             createdAt: activeSub?.createdAt || new Date().toISOString()
-                         };
+                if (isMounted) {
+                    setUser(userData);
+                    // Calcular isMercadito
+                    const subs = userData?.subscriptions || [];
+                    const topSub = subs[0];
+                    let isMercadito = topSub ? topSub.planType.includes('MERCADITO') : false;
+                    if (!topSub && data.oficios?.length > 0) {
+                        isMercadito = data.oficios.every((o: OficioProfile) =>
+                            o.categories.some((c: {slug: string}) => c.slug === 'mi-mercadito')
+                        );
                     }
-
-                    // Auto-heal removed as requested (Strict Active)
-
-
-                    let isMercadito = false;
-                    if (activeSub) {
-                        isMercadito = activeSub.planType.includes('MERCADITO');
-                    } else {
-                        if (data.oficios && data.oficios.length > 0) {
-                            isMercadito = data.oficios.every((o: OficioProfile) => 
-                                o.categories.some(c => c.slug === 'mi-mercadito')
-                            );
-                        }
-                    }
-                    
                     setIsMercaditoUser(isMercadito);
                     setLoading(false);
-                } else {
-                    if (res.status === 401 || res.status === 404) {
-                        router.push('/login');
-                        return; // Halt execution
+                }
+
+                // 2. FIX #9: Solo hacer sync con Stripe si es necesario:
+                //    a) Viene de un pago exitoso (?success=true), O
+                //    b) La suscripción está en estado 'incomplete' (pago pendiente)
+                const needsSync = isOptimisticSuccess ||
+                    data.user?.subscriptions?.some((s: any) => s.status === 'incomplete');
+
+                if (needsSync) {
+                    console.log('[SUSCRIPCION] Syncing with Stripe (needed)...');
+                    try {
+                        await fetch('/api/stripe/sync', { method: 'POST' });
+
+                        const refreshed = await fetchProfile();
+                        if (!refreshed || !isMounted) return;
+
+                        // Si sigue incomplete, intentar force-sync
+                        const stillIncomplete = refreshed.user?.subscriptions?.some(
+                            (s: any) => s.status === 'incomplete'
+                        );
+                        if (stillIncomplete) {
+                            console.log('[SUSCRIPCION] Still incomplete, running force-sync...');
+                            await fetch('/api/stripe/force-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+                            const final = await fetchProfile();
+                            if (final && isMounted) setUser(final.user);
+                        } else {
+                            if (isMounted) setUser(refreshed.user);
+                        }
+                    } catch (syncErr) {
+                        console.warn('[SUSCRIPCION] Sync warning:', syncErr);
                     }
-                    setError("No se pudo cargar la información de suscripción.");
+                }
+
+            } catch (err: any) {
+                console.error(err);
+                if (isMounted) {
+                    setError(err.message || "Error de conexión.");
                     setLoading(false);
                 }
-            } catch (err) {
-                console.error(err);
-                setError("Error de conexión.");
-                setLoading(false);
             }
         };
 
-        const syncAndFetch = async () => {
-             // 1. Fetch Profile IMMEDIATELY
-             await fetchProfile();
-
-             // 2. Check current status from state (we need to peek at the fetched data)
-             // We can't access 'user' state instantly here because of closure.
-             // So we re-fetch context or rely on the loop.
-             
-             // BETTER: smart sync. 
-             try {
-                // If we have a subscription ID in the url or just generic sync
-                // We'll just run the generic sync first.
-                await fetch('/api/stripe/sync', { method: 'POST' });
-                
-                // 3. Re-fetch profile
-                const res = await fetch('/api/users/me', { cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    setUser(data.user); // Update UI
-                    
-                    // 4. TARGETED FORCE SYNC: If still incomplete, force check the specific ID
-                    if (data.user?.subscriptions) {
-                        const subs: any[] = data.user.subscriptions;
-                        const incompleteSub = subs.find((s: any) => s.status === 'incomplete');
-                        
-                        if (incompleteSub) {
-                            console.log(`[SUSCRIPCION] Found incomplete sub ${incompleteSub.id}. Running FORCE SYNC...`);
-                            await fetch('/api/stripe/force-sync', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ subscriptionId: incompleteSub.stripeId || incompleteSub.id }) // Handle Prisma vs Stripe ID naming if needed. Usually just id or stripeSubscriptionId check schema.
-                                // Prisma 'Subscription' model usually has 'stripeSubscriptionId' or just 'id' (int).
-                                // force-sync expects a STRIPE ID usually? Let's check force-sync params.
-                                // Actually calling generic force-sync without ID scans active user subs too?
-                                // Let's check force-sync implementation.
-                            });
-                             // 5. Final Fetch
-                            const finalRes = await fetch('/api/users/me', { cache: 'no-store' });
-                            if (finalRes.ok) {
-                                const finalData = await finalRes.json();
-                                setUser(finalData.user);
-                            }
-                        }
-                    }
-                }
-
-             } catch (e) {
-                console.error("Sync warning:", e);
-             }
-        };
-
-        syncAndFetch();
+        init();
 
         return () => {
-            isCancelled = true;
+            isMounted = false;
         };
 
     }, [router]);
+
+
 
 
 
@@ -277,6 +240,8 @@ export default function SubscriptionPage() {
     const getActiveSubscription = () => {
         if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
         
+        const now = new Date();
+
         // Robust Sort (Matching Backend Logic)
         const sorted = [...user.subscriptions].sort((a: any, b: any) => {
             // 1. Plan Priority
@@ -300,7 +265,21 @@ export default function SubscriptionPage() {
             return dateB - dateA;
         });
 
-        return sorted[0]; // The winner
+        const top = sorted[0];
+        if (!top) return null;
+
+        // Si la suscripción dice "active" o "trialing" pero currentPeriodEnd ya pasó,
+        // se considera vencida aunque la BD no se haya sincronizado todavía.
+        if (
+            (top.status === 'active' || top.status === 'trialing') &&
+            top.currentPeriodEnd &&
+            new Date(top.currentPeriodEnd) < now
+        ) {
+            // Devolver con status sobreescrito localmente para que la UI refleje el estado real
+            return { ...top, status: 'past_due' as const };
+        }
+
+        return top;
     };
 
     const getRelevantPlan = () => {
@@ -388,7 +367,13 @@ export default function SubscriptionPage() {
                             
                             {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
                             <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className={`font-medium ${activeSub.status === 'active' || activeSub.status === 'trialing' ? 'text-green-600' : 'text-yellow-600'}`}>
+                                Estado: <span className={`font-medium ${
+                                    activeSub.status === 'active' || activeSub.status === 'trialing'
+                                        ? 'text-green-600'
+                                        : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'unpaid'
+                                            ? 'text-red-600'
+                                            : 'text-yellow-600'
+                                }`}>
                                     {formatStatus(activeSub.status)}
                                 </span>
                             </div>

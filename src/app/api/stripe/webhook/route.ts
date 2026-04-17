@@ -149,7 +149,10 @@ export async function POST(req: Request) {
                where: { id: dbSub.id },
                data: {
                    status: 'canceled',
-                   planType: dbSub.planType.startsWith('MERCADITO') ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE' 
+                   planType: dbSub.planType.startsWith('MERCADITO') ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE',
+                   // FIX #6: Resetear campos de cancelación para que la UI quede limpia
+                   cancelAtPeriodEnd: false,
+                   currentPeriodEnd: null,
                }
            });
            

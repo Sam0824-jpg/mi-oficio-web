@@ -32,12 +32,16 @@ export async function POST(req: Request) {
             },
             update: {
                 planType: planType,
-                status: 'active'
+                status: 'active',
+                // FIX #5: Limpiar campos Stripe al bajar a plan gratuito
+                cancelAtPeriodEnd: false,
+                currentPeriodEnd: null,
             },
             create: {
                 userId: user.id,
                 planType: planType,
-                status: 'active'
+                status: 'active',
+                cancelAtPeriodEnd: false,
             }
         });
 

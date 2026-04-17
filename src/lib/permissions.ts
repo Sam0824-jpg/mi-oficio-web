@@ -158,28 +158,29 @@ export function getUserActivePlan(user: any): SubscriptionPlanType {
   if (!user || !user.subscriptions || user.subscriptions.length === 0) {
     return SubscriptionPlans.PROFESSIONAL_FREE;
   }
-  
-  // Get all active subscriptions
-  // FIX: Priority Logic Overhaul
-  // 1. First, check for TRULY ACTIVE / TRIALING plans. These ALWAYS win.
-  const validSubs = user.subscriptions.filter((s: any) => s.status === 'active' || s.status === 'trialing');
 
-  // 2. If valid active subs exist, sort them by priority and return top one.
+  const now = new Date();
+
+  // 1. Filtrar suscripciones VERDADERAMENTE activas:
+  //    - Status debe ser 'active' o 'trialing'
+  //    - currentPeriodEnd debe ser null (planes gratuitos) O estar en el futuro
+  const validSubs = user.subscriptions.filter((s: any) => {
+    const isActiveStatus = s.status === 'active' || s.status === 'trialing';
+    const notExpired = !s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now;
+    return isActiveStatus && notExpired;
+  });
+
+  // 2. Si hay suscripciones válidas, ordenar por prioridad de plan y retornar la mejor.
   if (validSubs.length > 0) {
-       validSubs.sort((a: any, b: any) => {
-          const priorityA = PLAN_PRIORITY[a.planType] || 0;
-          const priorityB = PLAN_PRIORITY[b.planType] || 0;
-          return priorityB - priorityA;
-      });
-      return validSubs[0].planType as SubscriptionPlanType;
+    validSubs.sort((a: any, b: any) => {
+      const priorityA = PLAN_PRIORITY[a.planType] || 0;
+      const priorityB = PLAN_PRIORITY[b.planType] || 0;
+      return priorityB - priorityA;
+    });
+    return validSubs[0].planType as SubscriptionPlanType;
   }
 
-  // 3. Fallback: Check for 'incomplete' plans? 
-  // NO. Incomplete means they haven't paid yet (abandoned checkout).
-  // We strictly require 'active' or 'trialing' to grant features.
-  // The 'incomplete' fallback was enabling the "Free Trial without Card" bug.
-  
-  return SubscriptionPlans.PROFESSIONAL_FREE;
-
+  // 3. Sin suscripción válida → plan gratuito.
+  //    'incomplete' nunca otorga features premium.
   return SubscriptionPlans.PROFESSIONAL_FREE;
 }
