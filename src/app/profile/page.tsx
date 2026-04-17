@@ -373,9 +373,9 @@ export default function ProfilePage() {
       </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT COLUMN: Personal Info + Delete Account */}
-        <div className="lg:col-span-4 space-y-8">
+      <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto items-stretch">
+        {/* TOP SECTION: Personal Info */}
+        <div className="w-full space-y-8">
             {/* INFORMACIÓN PERSONAL */}
       <Card className="rounded-3xl border-muted/60 shadow-sm">
         <CardHeader>
@@ -422,8 +422,8 @@ export default function ProfilePage() {
 
         </div>
 
-        {/* RIGHT COLUMN: Business Info */}
-        <div className="lg:col-span-8 space-y-8">
+        {/* BOTTOM SECTION: Business Info */}
+        <div className="w-full space-y-8">
              {/* Profile Switcher & Add Button */}
       {/* 'Agregar Perfil' Button - Restored Location */}
       {/* 'Agregar Perfil' Button - Restored Location */}
