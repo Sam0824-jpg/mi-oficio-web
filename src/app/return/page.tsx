@@ -40,8 +40,8 @@ export default function ReturnPage() {
                  // If setupIntent succeeded, but payment failed, status is still incomplete.
                  // Force-sync reads from Stripe.
                  
-                 // Let's check status from Stripe
-                 if (data.activePlan && data.activePlan !== 'PROFESSIONAL_FREE') { // Simplistic check
+                 // Check if it successfully confirmed the new status
+                 if (data.success && (data.newStatus === 'active' || data.newStatus === 'trialing')) {
                       setStatus('complete');
                  } else {
                       // Maybe delay?
