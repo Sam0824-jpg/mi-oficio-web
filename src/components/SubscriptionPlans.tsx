@@ -158,7 +158,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
                         )}
                         
                         <div className="mb-6 space-y-2 text-center md:text-left">
-                            <div className="flex justify-between items-start">
+                            <div className="flex flex-col items-center md:items-start gap-2">
                                 <h3 className="text-lg font-medium text-muted-foreground">{plan.name}</h3>
                                 {plan.planType.includes('BASIC') && isTrialEligible && (
                                     <div className="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-800">
