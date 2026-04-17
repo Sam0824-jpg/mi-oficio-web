@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard, Bell, Plus } from "lucide-react";
+import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard, Bell, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -131,11 +131,11 @@ export function MobileNav() {
                 </Accordion>
 
                 <Link
-                  href="/publicar"
+                  href="/empleos"
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
                 >
-                  <Plus className="h-4 w-4" /> Publicar
+                  <Briefcase className="h-4 w-4" /> Empleos
                 </Link>
 
                 <Link

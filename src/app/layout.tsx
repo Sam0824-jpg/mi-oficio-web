@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, Briefcase } from "lucide-react";
+import { Menu, Search, Briefcase, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
@@ -91,14 +91,13 @@ export default async function RootLayout({
                       </Link>
                     </Button>
 
-                    {session && (
-                      <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105">
-                        <Link href="/empleos">
-                          <Briefcase className="h-4 w-4" />
-                          <span className="hidden md:inline">Empleo</span>
+                    {/* Mi Mercadito Icon Button */}
+                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-10 gap-0 shadow-sm transition-all hover:scale-105">
+                        <Link href="/mercado">
+                          <Store className="h-4 w-4" />
+                          <span className="sr-only">Mi Mercadito</span>
                         </Link>
-                      </Button>
-                    )}
+                    </Button>
 
                     <UserMenu />
                     <MobileNav />
