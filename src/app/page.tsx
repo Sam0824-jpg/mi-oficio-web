@@ -156,44 +156,25 @@ export default function Home() {
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
         
-        {/* Botón Mercado (Izquierda - Abajo del Logo) */}
-        <div className="absolute top-4 left-4 md:top-8 md:left-8 z-10">
-            <Button className="rounded-full shadow-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold px-6 animate-in fade-in zoom-in duration-300">
-                <Link href="/mercado" className="flex items-center gap-2">
-                    <ShoppingBag className="h-4 w-4" /> Mi Mercadito
+        {/* Botones Derecha - Buscar y Mi Mercadito */}
+        <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10 flex items-center gap-2">
+            {!session && (
+                <div className="md:hidden">
+                    <Button className="rounded-full shadow-md bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm border border-input font-medium px-4 animate-in fade-in zoom-in duration-300" asChild>
+                        <Link href="/categorias" className="flex items-center gap-2">
+                            <Search className="h-4 w-4" /> Buscar
+                        </Link>
+                    </Button>
+                </div>
+            )}
+            
+            <Button variant="outline" size="icon" className="rounded-full shadow-md bg-background/80 hover:bg-background border-input backdrop-blur-sm animate-in fade-in zoom-in duration-300" asChild>
+                <Link href="/mercado">
+                    <ShoppingBag className="h-5 w-5" />
+                    <span className="sr-only">Mi Mercadito</span>
                 </Link>
             </Button>
         </div>
-
-        {/* Botón Buscar (Derecha - Alineado con Mercado) */}
-        {!session && (
-            <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10 md:hidden">
-                <Button className="rounded-full shadow-md bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm border border-input font-medium px-6 animate-in fade-in zoom-in duration-300">
-                    <Link href="/categorias" className="flex items-center gap-2">
-                        <Search className="h-4 w-4" /> Buscar
-                    </Link>
-                </Button>
-            </div>
-        )}
-
-        {/* Botón Publicar para Profesionales */}
-        {isOwner && canCreatePosts && (
-            <div className="absolute top-4 right-4 md:top-8 md:right-8 z-10">
-                <Button 
-                    className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent animate-in fade-in zoom-in duration-300"
-                    onClick={(e) => {
-                         if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
-                             e.preventDefault();
-                             alert(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
-                         } else {
-                             window.location.href = "/publicar";
-                         }
-                    }}
-                >
-                    <Plus className="h-4 w-4 mr-2" /> Publicar
-                </Button>
-            </div>
-        )}
 
         <div className="container px-4 md:px-6 mx-auto text-center">
           <div className="max-w-3xl mx-auto space-y-6">
