@@ -84,8 +84,8 @@ export default async function RootLayout({
                     <Navbar />
                   </div>
 
-                    <div className="flex items-center gap-3">
-                    <Button variant="ghost" asChild className={`rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105 ${!session ? 'hidden md:inline-flex' : ''}`}>
+                    <div className="flex items-center gap-2 md:gap-3">
+                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105 hidden md:inline-flex">
                       <Link href="/categorias">
                         <Search className="h-4 w-4" />
                         <span className="hidden md:inline">Buscar</span>
@@ -93,7 +93,7 @@ export default async function RootLayout({
                     </Button>
 
                     {/* Mi Mercadito Icon Button */}
-                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-10 gap-0 shadow-sm transition-all hover:scale-105">
+                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-10 gap-0 shadow-sm transition-all hover:scale-105 hidden md:inline-flex">
                         <Link href="/mercado">
                           <Store className="h-4 w-4" />
                           <span className="sr-only">Mi Mercadito</span>
@@ -101,7 +101,9 @@ export default async function RootLayout({
                     </Button>
 
                     <UserMenu />
-                    <MobileNav />
+                    <div className="hidden md:block">
+                      <MobileNav />
+                    </div>
                   </div>
                 </div>
               </header>
