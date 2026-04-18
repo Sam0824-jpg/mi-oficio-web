@@ -163,6 +163,7 @@ export default function Home() {
               <div className="flex-1 min-w-0">
                  <Link 
                      href="/categorias" 
+                     prefetch={true}
                      style={{ viewTransitionName: 'search-bar' }}
                      className="flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-4 md:px-5 transition-all duration-300 hover:border-primary/30 group"
                  >
