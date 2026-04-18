@@ -152,28 +152,7 @@ export default function Home() {
             </div>
         </DialogContent>
       </Dialog>
-      {/* HERO SECTION */}
-      <section className="relative py-8 md:py-16 overflow-hidden border-b border-border/50">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
-        
-        <div className="container px-4 md:px-6 mx-auto text-center relative z-20">
-          <div className="max-w-3xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-500 group">
-             <Link 
-                href="/categorias" 
-                style={{ viewTransitionName: 'search-bar' }}
-                className="flex items-center w-full h-14 md:h-16 bg-background/90 hover:bg-background backdrop-blur-lg border border-border/80 shadow-lg rounded-full px-6 transition-all duration-300 hover:shadow-xl hover:border-primary/30"
-             >
-                <Search className="h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                <span className="ml-3 md:ml-4 text-sm md:text-base text-muted-foreground font-medium text-left truncate flex-1">
-                   ¿Qué estás buscando? (Ej. plomero, limpieza, mecánico...)
-                </span>
-                <div className="ml-auto hidden sm:flex items-center justify-center bg-primary text-primary-foreground rounded-full px-5 py-1.5 text-sm font-bold shadow-sm hover:scale-105 transition-transform duration-300">
-                   Buscar
-                </div>
-             </Link>
-          </div>
-        </div>
-      </section>
+
 
       {/* FEED DE PUBLICACIONES */}
       <section className="py-8 flex-1">

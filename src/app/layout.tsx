@@ -72,25 +72,34 @@ export default async function RootLayout({
               <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 items-center justify-between px-4">
                   <div className="flex items-center gap-6">
-                    <Link href="/" className="flex items-center gap-1.5 md:gap-2">
-                      <div className="relative w-8 h-8 md:w-12 md:h-12">
+                    <Link href="/" className="flex items-center gap-1.5 md:gap-2 shrink-0">
+                      <div className="relative w-8 h-8 md:w-10 md:h-10">
                           <Image src="/3.png" alt="FyNe Logo" fill className="object-contain dark:invert" />
                       </div>
-                      <div className="flex flex-col leading-none">
-                        <span className="font-bold text-lg md:text-2xl tracking-tighter">FyNe</span>
-                        <span className="text-[8px] md:text-[10px] font-semibold tracking-wide text-foreground/80">Find your need</span>
+                      <div className="flex flex-col leading-none hidden sm:flex">
+                        <span className="font-bold text-lg md:text-xl tracking-tighter">FyNe</span>
+                        <span className="text-[8px] font-semibold tracking-wide text-foreground/80">Find your need</span>
                       </div>
                     </Link>
+
+                    {/* Barra de Búsqueda Global en Header */}
+                    <div className="flex-1 max-w-2xl px-2 sm:px-4"> 
+                      <Link 
+                          href="/categorias" 
+                          style={{ viewTransitionName: 'search-bar' }}
+                          className="flex items-center w-full h-10 md:h-11 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-3 md:px-4 transition-all duration-300 hover:border-primary/30 group"
+                      >
+                          <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                          <span className="ml-2 text-[13px] md:text-sm text-muted-foreground font-medium text-left truncate flex-1">
+                             ¿Qué estás buscando?
+                          </span>
+                      </Link>
+                    </div>
+
                     <Navbar />
                   </div>
 
-                    <div className="flex items-center gap-2 md:gap-3">
-                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-auto md:px-4 gap-2 shadow-sm transition-all hover:scale-105 hidden md:inline-flex">
-                      <Link href="/categorias">
-                        <Search className="h-4 w-4" />
-                        <span className="hidden md:inline">Buscar</span>
-                      </Link>
-                    </Button>
+                  <div className="flex items-center gap-2 md:gap-3 shrink-0">
 
                     {/* Mi Mercadito Icon Button */}
                     <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-10 gap-0 shadow-sm transition-all hover:scale-105 hidden md:inline-flex">
