@@ -187,3 +187,14 @@
 .dark .neon-border {
   border-color: var(--neon-blue);
 }
+
+/* 
+ * View Transitions for Smooth UI
+ * Control the morphing speed of the global Search Bar crossing pages
+ */
+::view-transition-group(search-bar),
+::view-transition-old(search-bar),
+::view-transition-new(search-bar) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

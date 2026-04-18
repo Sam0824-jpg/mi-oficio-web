@@ -76,18 +76,18 @@ export default async function RootLayout({
                       <div className="relative w-8 h-8 md:w-10 md:h-10">
                           <Image src="/3.png" alt="FyNe Logo" fill className="object-contain dark:invert" />
                       </div>
-                      <div className="flex flex-col leading-none hidden sm:flex">
+                      <div className="flex flex-col leading-none">
                         <span className="font-bold text-lg md:text-xl tracking-tighter">FyNe</span>
                         <span className="text-[8px] font-semibold tracking-wide text-foreground/80">Find your need</span>
                       </div>
                     </Link>
 
-                    {/* Barra de Búsqueda Global en Header */}
-                    <div className="flex-1 max-w-2xl px-2 sm:px-4"> 
+                    {/* Barra de Búsqueda Global en Header (Pegada a la derecha) */}
+                    <div className="flex-1 px-2 sm:px-4 flex justify-end ml-auto"> 
                       <Link 
                           href="/categorias" 
                           style={{ viewTransitionName: 'search-bar' }}
-                          className="flex items-center w-full h-10 md:h-11 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-3 md:px-4 transition-all duration-300 hover:border-primary/30 group"
+                          className="flex items-center w-full max-w-[280px] h-10 md:h-11 bg-secondary/40 hover:bg-secondary/60 border border-border/80 shadow-sm rounded-full px-3 md:px-4 transition-all duration-300 hover:border-primary/30 group"
                       >
                           <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                           <span className="ml-2 text-[13px] md:text-sm text-muted-foreground font-medium text-left truncate flex-1">
