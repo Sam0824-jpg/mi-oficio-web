@@ -178,6 +178,26 @@ export default function Home() {
       {/* FEED DE PUBLICACIONES */}
       <section className="py-8 flex-1">
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
+
+          {/* Botón Publicar para Profesionales */}
+          {isOwner && canCreatePosts && (
+              <div className="mb-8 flex justify-end animate-in fade-in duration-500">
+                  <Button 
+                      className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent transition-all hover:scale-105 w-full sm:w-auto h-11"
+                      onClick={(e) => {
+                           if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
+                               e.preventDefault();
+                               alert(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
+                           } else {
+                               window.location.href = "/publicar";
+                           }
+                      }}
+                  >
+                      <Plus className="h-4 w-4 mr-2" /> Publicar
+                  </Button>
+              </div>
+          )}
+
           {!loading && recommendedPosts.length > 0 && (
                 <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center gap-2 mb-4 px-1">

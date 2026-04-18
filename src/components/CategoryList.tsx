@@ -205,7 +205,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           <input
             type="text"
             placeholder="¿Qué estás buscando? (Ej. plomero, limpieza, mecánico...)"
-            className="w-full h-full pl-12 md:pl-16 pr-4 sm:pr-24 bg-transparent text-sm md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/70"
+            className="w-full h-full pl-12 md:pl-16 pr-4 sm:pr-24 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/70"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             autoFocus
