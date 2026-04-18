@@ -163,7 +163,7 @@ export default function Home() {
               <div className="flex-1 min-w-0">
                  <div
                      style={{ viewTransitionName: 'search-bar' }}
-                     className="relative flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full transition-all duration-300 focus-within:border-primary/50 group cursor-text"
+                     className="relative overflow-hidden flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full transition-all duration-300 focus-within:border-primary/50 group cursor-text"
                  >
                      <Search className="absolute left-4 md:left-5 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors shrink-0" />
                      
@@ -177,7 +177,8 @@ export default function Home() {
                      {/* Input Text Real pero 100% Invisible para abrir el teclado velozmente sin cursor local */}
                      <input
                          type="text"
-                         className="absolute inset-0 w-full h-full opacity-0 text-[16px] cursor-text"
+                         style={{ textIndent: '-9999px' }}
+                         className="absolute inset-0 w-full h-full opacity-0 text-[16px] cursor-text bg-transparent border-none outline-none"
                          onFocus={(e) => {
                              // Give iOS a tiny micro-delay to trigger the smooth keyboard slide-up
                              // before we freeze the DOM and navigate, preventing jarring visuals.
