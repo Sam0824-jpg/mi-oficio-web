@@ -11,7 +11,7 @@ export function BottomNav() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-50 md:hidden">
-      <div className="bg-background/90 backdrop-blur-xl border border-border shadow-lg rounded-2xl flex items-center justify-around h-[68px] px-1 transition-all">
+      <div className="bg-background/90 backdrop-blur-xl border border-border shadow-lg rounded-full flex items-center justify-around h-[68px] px-2 transition-all">
         
         <NavItem href="/" icon={<Home className="h-[22px] w-[22px]" />} label="Inicio" active={pathname === '/'} />
 
