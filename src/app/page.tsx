@@ -161,17 +161,24 @@ export default function Home() {
           {/* Barra de Búsqueda y Botón Publicar */}
           <div className="mb-6 flex items-center justify-between gap-3 md:gap-4 animate-in fade-in duration-500">
               <div className="flex-1 min-w-0">
-                 <Link 
-                     href="/categorias" 
-                     prefetch={true}
+                 <div
                      style={{ viewTransitionName: 'search-bar' }}
-                     className="flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-4 md:px-5 transition-all duration-300 hover:border-primary/30 group"
+                     className="relative flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full transition-all duration-300 focus-within:border-primary/50 group cursor-text"
                  >
-                     <Search className="h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                     <span className="ml-2.5 md:ml-3 text-[14px] md:text-base text-muted-foreground font-medium text-left truncate flex-1">
-                        ¿Qué estás buscando?
-                     </span>
-                 </Link>
+                     <Search className="absolute left-4 md:left-5 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors shrink-0" />
+                     <input
+                         type="text"
+                         className="w-full h-full pl-11 md:pl-14 pr-4 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/90 cursor-text"
+                         placeholder="¿Qué estás buscando?"
+                         onFocus={(e) => {
+                             // Let the keyboard open, then smoothly transition routes
+                             router.push('/categorias');
+                         }}
+                         onClick={(e) => {
+                             router.push('/categorias');
+                         }}
+                     />
+                 </div>
               </div>
 
               {isOwner && canCreatePosts && (
