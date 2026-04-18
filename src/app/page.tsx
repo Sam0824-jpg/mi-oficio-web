@@ -168,15 +168,16 @@ export default function Home() {
                      <Search className="absolute left-4 md:left-5 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors shrink-0" />
                      <input
                          type="text"
-                         className="w-full h-full pl-11 md:pl-14 pr-4 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/90 cursor-text"
+                         className="w-full h-full pl-11 md:pl-14 pr-4 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/90 cursor-text caret-transparent selection:bg-transparent"
                          placeholder="¿Qué estás buscando?"
                          onFocus={(e) => {
-                             // Let the keyboard open, then smoothly transition routes
-                             router.push('/categorias');
+                             // Give iOS a tiny micro-delay to trigger the smooth keyboard slide-up
+                             // before we freeze the DOM and navigate, preventing jarring visuals.
+                             setTimeout(() => {
+                                 router.push('/categorias');
+                             }, 100);
                          }}
-                         onClick={(e) => {
-                             router.push('/categorias');
-                         }}
+                         onClick={(e) => e.preventDefault()}
                      />
                  </div>
               </div>
