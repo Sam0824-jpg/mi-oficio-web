@@ -181,9 +181,9 @@ export default function Home() {
 
           {/* Botón Publicar para Profesionales */}
           {isOwner && canCreatePosts && (
-              <div className="mb-8 flex justify-end animate-in fade-in duration-500">
+              <div className="mb-6 flex justify-end animate-in fade-in duration-500">
                   <Button 
-                      className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-6 border border-white/10 dark:border-transparent transition-all hover:scale-105 w-full sm:w-auto h-11"
+                      className="rounded-full shadow-sm bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 h-9 text-sm border border-white/10 dark:border-transparent transition-all hover:scale-105"
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
@@ -193,7 +193,7 @@ export default function Home() {
                            }
                       }}
                   >
-                      <Plus className="h-4 w-4 mr-2" /> Publicar
+                      <Plus className="h-4 w-4 mr-1.5" /> Publicar
                   </Button>
               </div>
           )}
