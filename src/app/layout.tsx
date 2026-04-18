@@ -104,8 +104,8 @@ export default async function RootLayout({
                     {(session?.user as any)?.role === 'OWNER' && (
                         <Button asChild className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 md:px-6 h-9 transition-all hover:scale-105">
                             <Link href="/publicar">
-                                <Plus className="h-4 w-4 md:mr-2" />
-                                <span className="hidden md:inline">Publicar</span>
+                                <Plus className="h-4 w-4 mr-1.5 md:mr-2" />
+                                <span className="inline">Publicar</span>
                             </Link>
                         </Button>
                     )}

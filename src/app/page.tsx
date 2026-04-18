@@ -153,10 +153,10 @@ export default function Home() {
         </DialogContent>
       </Dialog>
       {/* HERO SECTION */}
-      <section className="relative py-20 md:py-32 overflow-hidden border-b border-border/50">
+      <section className="relative py-8 md:py-16 overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-background to-background"></div>
         
-        <div className="container px-4 md:px-6 mx-auto text-center relative z-20 top-8 md:top-12">
+        <div className="container px-4 md:px-6 mx-auto text-center relative z-20">
           <div className="max-w-3xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-500 group">
              <Link 
                 href="/categorias" 
