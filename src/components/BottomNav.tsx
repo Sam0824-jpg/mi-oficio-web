@@ -30,9 +30,16 @@ export function BottomNav() {
 
 function NavItem({ href, icon: Icon, label, active }: { href: string, icon: React.ElementType, label: string, active: boolean }) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Si el usuario vuelve a presionar el tab activo, recargamos la vista (como Instagram, Twitter)
+    // Si el usuario vuelve a presionar el tab activo, lo llevamos hasta arriba y recargamos la vista limpiecita
     if (active) {
       e.preventDefault();
+      // Desactivar la restauración de scroll del navegador temporalmente
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      // Forzar el scroll hasta arriba
+      window.scrollTo(0, 0);
+      // Recargar la página
       window.location.reload();
     }
   };
