@@ -159,15 +159,15 @@ export default function Home() {
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
 
           {/* Barra de Búsqueda y Botón Publicar */}
-          <div className="mb-6 flex items-center gap-3 animate-in fade-in duration-500">
-              <div className="flex-1">
+          <div className="mb-6 flex items-center justify-between gap-3 md:gap-4 animate-in fade-in duration-500">
+              <div className="flex-1 min-w-0">
                  <Link 
                      href="/categorias" 
                      style={{ viewTransitionName: 'search-bar' }}
-                     className="flex items-center w-full h-10 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-4 transition-all duration-300 hover:border-primary/30 group"
+                     className="flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-4 md:px-5 transition-all duration-300 hover:border-primary/30 group"
                  >
-                     <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                     <span className="ml-2 text-[13px] md:text-sm text-muted-foreground font-medium text-left truncate flex-1">
+                     <Search className="h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                     <span className="ml-2.5 md:ml-3 text-[14px] md:text-base text-muted-foreground font-medium text-left truncate flex-1">
                         ¿Qué estás buscando?
                      </span>
                  </Link>
@@ -175,7 +175,7 @@ export default function Home() {
 
               {isOwner && canCreatePosts && (
                   <Button 
-                      className="rounded-full shadow-sm bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 h-10 text-sm border border-white/10 dark:border-transparent transition-all hover:scale-105 shrink-0"
+                      className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 p-0 flex items-center justify-center border border-white/10 dark:border-transparent transition-all hover:scale-105 shrink-0 h-12 w-12 md:h-14 md:w-14"
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
@@ -185,7 +185,8 @@ export default function Home() {
                            }
                       }}
                   >
-                      <Plus className="h-4 w-4 mr-1.5" /> Publicar
+                      <Plus className="h-5 w-5 md:h-6 md:w-6" />
+                      <span className="sr-only">Publicar</span>
                   </Button>
               )}
           </div>
