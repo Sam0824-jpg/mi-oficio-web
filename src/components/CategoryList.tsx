@@ -195,25 +195,24 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     <div className="space-y-8 max-w-5xl mx-auto">
       
       {/* Search Bar */}
-      {/* Search Bar */}
-      <div className="mb-10 max-w-4xl mx-auto">
-        <div className="flex flex-col gap-4 max-w-lg mx-auto">
-          <div className="relative w-full">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Buscar una categoría, profesional o servicio..."
-              className="w-full pl-12 pr-4 h-14 bg-secondary/40 border border-border text-lg rounded-full shadow-sm hover:border-primary/50 focus:bg-background focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/60"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+      {/* Search Bar Unified with Home */}
+      <div className="mb-8 max-w-3xl mx-auto w-full animate-in fade-in slide-in-from-top-4 duration-500">
+        <div 
+          style={{ viewTransitionName: 'search-bar' }}
+          className="relative flex items-center w-full h-14 md:h-16 bg-background hover:bg-background/95 backdrop-blur-lg border border-border/80 shadow-lg rounded-full transition-all duration-300 focus-within:shadow-xl focus-within:border-primary/50 group"
+        >
+          <Search className="absolute left-5 md:left-6 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <input
+            type="text"
+            placeholder="¿Qué estás buscando? (Ej. plomero, limpieza, mecánico...)"
+            className="w-full h-full pl-12 md:pl-16 pr-4 sm:pr-24 bg-transparent text-sm md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/70"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            autoFocus
+          />
+          <div className="absolute right-2 hidden sm:flex items-center justify-center bg-primary text-primary-foreground rounded-full px-5 py-1.5 text-sm font-bold shadow-sm pointer-events-none">
+             Buscar
           </div>
-          <Button 
-            className="w-full rounded-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-md"
-            onClick={() => {}} 
-          >
-            Buscar
-          </Button>
         </div>
 
         {/* Filters Section */}

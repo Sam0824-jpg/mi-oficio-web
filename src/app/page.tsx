@@ -160,6 +160,7 @@ export default function Home() {
           <div className="max-w-3xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-500 group">
              <Link 
                 href="/categorias" 
+                style={{ viewTransitionName: 'search-bar' }}
                 className="flex items-center w-full h-14 md:h-16 bg-background/90 hover:bg-background backdrop-blur-lg border border-border/80 shadow-lg rounded-full px-6 transition-all duration-300 hover:shadow-xl hover:border-primary/30"
              >
                 <Search className="h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-hover:text-primary transition-colors" />
