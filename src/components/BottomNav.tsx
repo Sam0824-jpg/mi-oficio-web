@@ -14,8 +14,6 @@ export function BottomNav() {
       <div className="bg-background/90 backdrop-blur-xl border border-border shadow-lg rounded-full flex items-center justify-around h-[68px] px-2 transition-all">
         
         <NavItem href="/" icon={<Home className="h-[22px] w-[22px]" />} label="Inicio" active={pathname === '/'} />
-
-        <NavItem href="/categorias" icon={<Search className="h-[22px] w-[22px]" />} label="Buscar" active={pathname === '/categorias'} />
         
         <NavItem href="/empleos" icon={<Briefcase className="h-[22px] w-[22px]" />} label="Empleo" active={pathname === '/empleos'} />
         

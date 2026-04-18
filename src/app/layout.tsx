@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, Briefcase, Store } from "lucide-react";
+import { Menu, Search, Briefcase, Store, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
@@ -99,6 +99,16 @@ export default async function RootLayout({
                           <span className="sr-only">Mi Mercadito</span>
                         </Link>
                     </Button>
+
+                    {/* Botón Publicar */}
+                    {(session?.user as any)?.role === 'OWNER' && (
+                        <Button asChild className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 md:px-6 h-9 transition-all hover:scale-105">
+                            <Link href="/publicar">
+                                <Plus className="h-4 w-4 md:mr-2" />
+                                <span className="hidden md:inline">Publicar</span>
+                            </Link>
+                        </Button>
+                    )}
 
                     <UserMenu />
                     <div className="hidden md:block">
