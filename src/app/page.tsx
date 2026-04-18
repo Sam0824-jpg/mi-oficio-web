@@ -166,10 +166,18 @@ export default function Home() {
                      className="relative flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full transition-all duration-300 focus-within:border-primary/50 group cursor-text"
                  >
                      <Search className="absolute left-4 md:left-5 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors shrink-0" />
+                     
+                     {/* Placeholder Visual Falso para evitar cursor parpadeante */}
+                     <div className="absolute inset-0 flex items-center pl-11 md:pl-14 pr-4 pointer-events-none">
+                         <span className="text-[16px] md:text-base text-muted-foreground/90 font-medium truncate">
+                             ¿Qué estás buscando?
+                         </span>
+                     </div>
+
+                     {/* Input Text Real pero 100% Invisible para abrir el teclado velozmente sin cursor local */}
                      <input
                          type="text"
-                         className="w-full h-full pl-11 md:pl-14 pr-4 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/90 cursor-text caret-transparent selection:bg-transparent"
-                         placeholder="¿Qué estás buscando?"
+                         className="absolute inset-0 w-full h-full opacity-0 text-[16px] cursor-text"
                          onFocus={(e) => {
                              // Give iOS a tiny micro-delay to trigger the smooth keyboard slide-up
                              // before we freeze the DOM and navigate, preventing jarring visuals.
