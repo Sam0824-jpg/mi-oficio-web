@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, Briefcase, Store, Plus } from "lucide-react";
+import { Menu, Search, Briefcase, Store, Plus, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
@@ -82,18 +82,14 @@ export default async function RootLayout({
                       </div>
                     </Link>
 
-                    {/* Barra de Búsqueda Global en Header (Pegada a la derecha) */}
-                    <div className="flex-1 px-2 sm:px-4 flex justify-end ml-auto"> 
-                      <Link 
-                          href="/categorias" 
-                          style={{ viewTransitionName: 'search-bar' }}
-                          className="flex items-center w-full max-w-[280px] h-10 md:h-11 bg-secondary/40 hover:bg-secondary/60 border border-border/80 shadow-sm rounded-full px-3 md:px-4 transition-all duration-300 hover:border-primary/30 group"
-                      >
-                          <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                          <span className="ml-2 text-[13px] md:text-sm text-muted-foreground font-medium text-left truncate flex-1">
-                             ¿Qué estás buscando?
-                          </span>
-                      </Link>
+                    {/* Botón Notificaciones */}
+                    <div className="flex-1 px-2 sm:px-4 flex justify-end ml-auto items-center">
+                        <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 p-0 shadow-sm transition-all hover:scale-105 inline-flex">
+                            <Link href="/notificaciones">
+                                <Bell className="h-4 w-4" />
+                                <span className="sr-only">Notificaciones</span>
+                            </Link>
+                        </Button>
                     </div>
 
                     <Navbar />

@@ -158,11 +158,24 @@ export default function Home() {
       <section className="py-8 flex-1">
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
 
-          {/* Botón Publicar para Profesionales */}
-          {isOwner && canCreatePosts && (
-              <div className="mb-6 flex justify-end animate-in fade-in duration-500">
+          {/* Barra de Búsqueda y Botón Publicar */}
+          <div className="mb-6 flex items-center gap-3 animate-in fade-in duration-500">
+              <div className="flex-1">
+                 <Link 
+                     href="/categorias" 
+                     style={{ viewTransitionName: 'search-bar' }}
+                     className="flex items-center w-full h-10 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full px-4 transition-all duration-300 hover:border-primary/30 group"
+                 >
+                     <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                     <span className="ml-2 text-[13px] md:text-sm text-muted-foreground font-medium text-left truncate flex-1">
+                        ¿Qué estás buscando?
+                     </span>
+                 </Link>
+              </div>
+
+              {isOwner && canCreatePosts && (
                   <Button 
-                      className="rounded-full shadow-sm bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 h-9 text-sm border border-white/10 dark:border-transparent transition-all hover:scale-105"
+                      className="rounded-full shadow-sm bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 font-medium px-4 h-10 text-sm border border-white/10 dark:border-transparent transition-all hover:scale-105 shrink-0"
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
@@ -174,8 +187,8 @@ export default function Home() {
                   >
                       <Plus className="h-4 w-4 mr-1.5" /> Publicar
                   </Button>
-              </div>
-          )}
+              )}
+          </div>
 
           {!loading && recommendedPosts.length > 0 && (
                 <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
