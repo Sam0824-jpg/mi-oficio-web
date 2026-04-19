@@ -157,27 +157,6 @@ export function MobileNav({ variant = 'default' }: MobileNavProps = {}) {
                   <Users className="h-4 w-4" /> Mis Seguidos
                 </Link>
 
-                <Link
-                  href="/notifications"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground relative"
-                >
-                  <Bell className="h-4 w-4" />
-                  Notificaciones
-                  {unreadCount > 0 && (
-                    <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
-                  )}
-                </Link>
-
-                <Link
-                  href="/profile"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
-                >
-                  <User className="h-4 w-4" /> Mi Perfil
-                </Link>
 
                 <Link
                   href="/suscripcion"

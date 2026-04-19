@@ -96,7 +96,7 @@ export default async function RootLayout({
 
                     {/* Botón Notificaciones (Movido a la derecha) */}
                     <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 p-0 shadow-sm transition-all hover:scale-105 inline-flex relative overflow-visible">
-                        <Link href="/notificaciones">
+                        <Link href="/notifications">
                             <Bell className="h-[18px] w-[18px]" />
                             {/* Alerta de notificación pendiente */}
                             <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-red-500 border-2 border-background"></span>
