@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Bell } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useSession } from "next-auth/react";
+
+export function NotificationBell() {
+  const { data: session, status } = useSession();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    // Only check if window is defined
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      const isAuthenticated = !!token || status === "authenticated";
+      
+      if (isAuthenticated) {
+        fetchUnreadCount(); // Fetch immediately
+        
+        const intervalId = setInterval(() => {
+          fetchUnreadCount();
+        }, 30000); // 30 seconds
+        
+        return () => clearInterval(intervalId); // Cleanup
+      }
+    }
+  }, [status]);
+
+  const fetchUnreadCount = async () => {
+    try {
+      const res = await fetch('/api/notifications?unreadOnly=true&limit=1');
+      if (!res.ok) return;
+      const data = await res.json();
+      setUnreadCount(data.unreadCount || 0);
+    } catch (error) {
+      console.error('Error fetching unread count:', error);
+    }
+  };
+
+  return (
+    <Button 
+        variant="ghost" 
+        asChild 
+        className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 p-0 shadow-sm transition-all hover:scale-105 inline-flex relative overflow-visible"
+    >
+        <Link href="/notifications">
+            <Bell className="h-[18px] w-[18px]" />
+            {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] px-[4px] items-center justify-center rounded-full bg-red-500 border-2 border-background text-[9px] font-bold text-white shadow-sm leading-none">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+            )}
+            <span className="sr-only">Notificaciones</span>
+        </Link>
+    </Button>
+  );
+}

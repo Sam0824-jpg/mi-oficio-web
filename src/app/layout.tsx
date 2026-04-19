@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, Briefcase, Store, Plus, Bell } from "lucide-react";
+import { Menu, Search, Briefcase, Store, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
@@ -18,6 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 import { UserMenu } from "@/components/UserMenu";
+import { NotificationBell } from "@/components/NotificationBell";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MobileNav } from "@/components/MobileNav";
@@ -94,15 +95,7 @@ export default async function RootLayout({
                         </Link>
                     </Button>
 
-                    {/* Botón Notificaciones (Movido a la derecha) */}
-                    <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 p-0 shadow-sm transition-all hover:scale-105 inline-flex relative overflow-visible">
-                        <Link href="/notifications">
-                            <Bell className="h-[18px] w-[18px]" />
-                            {/* Alerta de notificación pendiente */}
-                            <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-red-500 border-2 border-background"></span>
-                            <span className="sr-only">Notificaciones</span>
-                        </Link>
-                    </Button>
+                    <NotificationBell />
 
                     <UserMenu />
                     <div className="hidden md:block">
