@@ -264,6 +264,10 @@ model Subscription {
   currentPeriodEnd   DateTime? // Cuándo termina el periodo de pago actual
   cancelAtPeriodEnd  Boolean   @default(false)
   
+  // Periodo de gracia: 3 días para completar el pago antes de perder beneficios
+  graceDeadline      DateTime? // Fecha límite del periodo de gracia (currentPeriodEnd + 3 días)
+  graceNotified      Boolean   @default(false) // Si ya se envió la notificación de gracia
+  
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 }

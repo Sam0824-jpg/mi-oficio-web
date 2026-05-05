@@ -25,6 +25,7 @@ import { MobileNav } from "@/components/MobileNav";
 import { AuthProvider } from "@/components/AuthProvider";
 import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
+import { GracePeriodChecker } from "@/components/GracePeriodChecker";
 
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
@@ -109,6 +110,7 @@ export default async function RootLayout({
               </header>
 
               {/* CONTENIDO PRINCIPAL */}
+              <GracePeriodChecker />
               <main className="flex-1 w-full">
                 {children}
               </main>

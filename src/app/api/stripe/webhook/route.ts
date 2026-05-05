@@ -95,16 +95,94 @@ export async function POST(req: Request) {
       if (subscriptionId) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId as string);
           if (subscription) {
-               // Update DB to reflect failure (past_due usually)
               const stripeCustomerId = subscription.customer as string;
-              
-              await prisma.subscription.updateMany({
+              const graceDeadline = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000); // +3 días
+
+              // Find the DB subscription
+              const dbSub = await prisma.subscription.findFirst({
                   where: { stripeCustomerId },
-                  data: {
-                      status: subscription.status, // e.g., 'past_due' or 'unpaid'
-                      currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
-                  }
+                  include: { user: true }
               });
+
+              if (dbSub) {
+                  // Solo establecer graceDeadline si no se ha notificado ya
+                  const alreadyInGrace = (dbSub as any).graceNotified;
+
+                  await (prisma.subscription as any).update({
+                      where: { id: dbSub.id },
+                      data: {
+                          status: subscription.status,
+                          currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+                          graceDeadline: alreadyInGrace ? (dbSub as any).graceDeadline : graceDeadline,
+                          graceNotified: true,
+                      }
+                  });
+
+                  // Enviar notificación solo si no se había enviado antes
+                  if (!alreadyInGrace && dbSub.user) {
+                      const planName = dbSub.planType.includes('PREMIUM')
+                          ? (dbSub.planType.includes('MERCADITO') ? 'Mercadito Premium' : 'Profesional Premium')
+                          : (dbSub.planType.includes('MERCADITO') ? 'Mercadito Básico' : 'Profesional Básico');
+
+                      const isPremium = dbSub.planType.includes('PREMIUM');
+                      const isMercadito = dbSub.planType.includes('MERCADITO');
+
+                      const benefitLines = isMercadito
+                          ? isPremium
+                              ? [
+                                  '✅ Perfil Verificado (Palomita Azul)',
+                                  '✅ Prioridad en publicaciones',
+                                  '✅ Publicaciones ilimitadas',
+                                  '✅ Imágenes ilimitadas por publicación',
+                                  '✅ Galería de perfil ilimitada',
+                                  '✅ Catálogo de productos ilimitado',
+                                ]
+                              : [
+                                  '✅ 5 Imágenes por publicación',
+                                  '✅ 3 Publicaciones por semana',
+                                  '✅ Galería de perfil (3 imágenes)',
+                                  '✅ Recepción de reseñas y calificaciones',
+                                ]
+                          : isPremium
+                              ? [
+                                  '✅ Perfil Verificado (Palomita Azul)',
+                                  '✅ Prioridad destacada en búsquedas',
+                                  '✅ Galería de imágenes ilimitada',
+                                  '✅ Anuncios ilimitados',
+                                  '✅ Oficios ilimitados por perfil',
+                                  '✅ Perfiles ilimitados por cuenta',
+                                  '✅ Publicación de empleos',
+                                  '✅ Recepción de reseñas y calificaciones',
+                                  '✅ Agenda para citas',
+                                ]
+                              : [
+                                  '✅ 3 Anuncios semanales',
+                                  '✅ Hasta 3 oficios por perfil',
+                                  '✅ Recepción de reseñas y calificaciones',
+                                  '✅ Galería de 5 imágenes',
+                                  '✅ Hasta 2 perfiles por cuenta',
+                                  '✅ Agenda para citas',
+                                  '✅ Publicación de empleos',
+                                  '✅ Catálogo de servicios y productos',
+                                ];
+
+                      const benefitList = benefitLines.join('\n');
+                      const graceDate = graceDeadline.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
+                      await prisma.notification.create({
+                          data: {
+                              userId: dbSub.userId,
+                              title: `⚠️ Tienes 3 días para renovar tu plan ${planName}`,
+                              message: `Tu pago no pudo procesarse. Tienes hasta el ${graceDate} para completar el pago y conservar todos tus beneficios actuales:\n\n${benefitList}\n\nSi no renuevas antes del ${graceDate}, tu cuenta pasará automáticamente al plan gratuito y perderás todos los beneficios anteriores. Tus datos se conservarán de forma segura.`,
+                              type: 'PAYMENT_FAILED',
+                              link: '/suscripcion',
+                              read: false,
+                          }
+                      });
+
+                      console.log(`[WEBHOOK] Grace period set for userId ${dbSub.userId} until ${graceDeadline.toISOString()}`);
+                  }
+              }
           }
       }
   } else if (event.type === "customer.subscription.trial_will_end") {
@@ -139,32 +217,57 @@ export async function POST(req: Request) {
   } else if (event.type === "customer.subscription.deleted") {
       const subscription = event.data.object as Stripe.Subscription;
       
-      // Update DB to free/canceled
-       const dbSub = await prisma.subscription.findFirst({
-           where: { stripeCustomerId: subscription.customer as string }
-       });
-       
-       if (dbSub) {
-           await prisma.subscription.update({
-               where: { id: dbSub.id },
-               data: {
-                   status: 'canceled',
-                   planType: dbSub.planType.startsWith('MERCADITO') ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE',
-                   // FIX #6: Resetear campos de cancelación para que la UI quede limpia
-                   cancelAtPeriodEnd: false,
-                   currentPeriodEnd: null,
-               }
-           });
-           
-           // Revert Oficio Perks
-           await prisma.oficio.updateMany({
-               where: { ownerId: dbSub.userId },
-               data: {
-                   verified: false,
-                   priority: 0
-               } as any
-           });
-       }
+      const dbSub = await prisma.subscription.findFirst({
+          where: { stripeCustomerId: subscription.customer as string }
+      });
+      
+      if (dbSub) {
+          const now = new Date();
+          const graceDeadline = (dbSub as any).graceDeadline as Date | null;
+
+          if (graceDeadline && graceDeadline > now) {
+              // Aún dentro del periodo de gracia: marcar como cancelado pero conservar datos
+              console.log(`[WEBHOOK] Subscription deleted but within grace period for userId ${dbSub.userId}. Grace deadline: ${graceDeadline}`);
+              await (prisma.subscription as any).update({
+                  where: { id: dbSub.id },
+                  data: { status: 'canceled' }
+              });
+          } else {
+              // Fuera del periodo de gracia o sin él: degradar inmediatamente a FREE
+              const freePlan = dbSub.planType.startsWith('MERCADITO') ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+              console.log(`[WEBHOOK] Grace period expired or not set. Downgrading userId ${dbSub.userId} to ${freePlan}`);
+
+              await (prisma.subscription as any).update({
+                  where: { id: dbSub.id },
+                  data: {
+                      status: 'canceled',
+                      planType: freePlan,
+                      cancelAtPeriodEnd: false,
+                      currentPeriodEnd: null,
+                      graceDeadline: null,
+                      graceNotified: false,
+                  } as any
+              });
+
+              // Revert Oficio Perks (ocultar, no eliminar)
+              await prisma.oficio.updateMany({
+                  where: { ownerId: dbSub.userId },
+                  data: { verified: false, priority: 0 } as any
+              });
+
+              // Enviar notificación de degradación
+              await prisma.notification.create({
+                  data: {
+                      userId: dbSub.userId,
+                      title: '📋 Tu plan ha pasado al nivel gratuito',
+                      message: 'El periodo de gracia ha terminado y tu suscripción ha sido cancelada. Tu cuenta ahora está en el plan gratuito. Tus datos (fotos, reseñas, vacantes) se conservan de forma segura. Puedes volver a suscribirte en cualquier momento para recuperar todos tus beneficios.',
+                      type: 'SUBSCRIPTION_DOWNGRADED',
+                      link: '/suscripcion',
+                      read: false,
+                  }
+              });
+          }
+      }
   }
 
   return new NextResponse(null, { status: 200 });
@@ -287,17 +390,19 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     }
 
     try {
-        // Upsert Subscription
+        // Upsert Subscription — also clear grace period on payment success
         const sub = await prisma.subscription.upsert({
           where: {
             userId: userId,
           },
           update: {
             stripeCustomerId: subAny.customer as string,
-            planType: (planType || 'PROFESSIONAL_BASIC') as any, // Fallback and cast
+            planType: (planType || 'PROFESSIONAL_BASIC') as any,
             status: finalStatus,
             currentPeriodEnd: expiryDate,
             cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
+            graceDeadline: null,   // limpia el periodo de gracia al pagar
+            graceNotified: false,
           } as any,
           create: {
             userId: userId,

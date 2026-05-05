@@ -225,7 +225,13 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
                                 const isIncluded = thisLevel < currentLevel && (plan.planType.split('_')[0] === currentPlan?.split('_')[0]);
 
                                 if (isCurrent) {
-                                    if (currentStatus === 'incomplete' || currentStatus === 'past_due') {
+                                    // Plan de pago vencido/suspendido → mostrar "Completar Pago"
+                                    const isExpiredPaid = !plan.planType.includes('FREE') &&
+                                        (currentStatus === 'incomplete' || currentStatus === 'past_due' ||
+                                         currentStatus === 'cancelled' || currentStatus === 'canceled' ||
+                                         currentStatus === 'unpaid');
+
+                                    if (isExpiredPaid) {
                                         return (
                                             <Button 
                                                 variant="outline" 
@@ -237,6 +243,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
                                         );
                                     }
 
+                                    // Plan Actual (FREE o plan activo) → verde, deshabilitado
                                     return (
                                         <Button 
                                             variant="outline" 
