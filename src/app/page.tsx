@@ -174,20 +174,17 @@ export default function Home() {
                          </span>
                      </div>
 
-                     {/* Input Text Real pero 100% Invisible para abrir el teclado velozmente sin cursor local */}
-                     <input
-                         type="text"
-                         style={{ textIndent: '-9999px' }}
-                         className="absolute inset-0 w-full h-full opacity-0 text-[16px] cursor-text bg-transparent border-none outline-none"
-                         onFocus={(e) => {
-                             // Give iOS a tiny micro-delay to trigger the smooth keyboard slide-up
-                             // before we freeze the DOM and navigate, preventing jarring visuals.
-                             setTimeout(() => {
-                                 router.push('/categorias');
-                             }, 100);
-                         }}
-                         onClick={(e) => e.preventDefault()}
-                     />
+                      {/* Botón invisible encima de todo — navega a /categorias solo al tocar/click */}
+                      <button
+                          type="button"
+                          aria-label="Buscar"
+                          className="absolute inset-0 w-full h-full bg-transparent border-none outline-none cursor-text"
+                          onClick={() => router.push('/categorias')}
+                          onTouchEnd={(e) => {
+                              e.preventDefault();
+                              router.push('/categorias');
+                          }}
+                      />
                  </div>
               </div>
 
