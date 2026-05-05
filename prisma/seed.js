@@ -58,17 +58,32 @@ async function main() {
     {
       "name": "Cine",
       "slug": "cine",
-      "group": "Entretenimiento"
+      "group": "Entretenimiento y diversiones"
     },
     {
       "name": "Parque de diversiones",
       "slug": "parque-de-diversiones",
-      "group": "Entretenimiento"
+      "group": "Entretenimiento y diversiones"
     },
     {
       "name": "Centro de diversiones",
       "slug": "centro-de-diversiones",
-      "group": "Entretenimiento"
+      "group": "Entretenimiento y diversiones"
+    },
+    {
+      "name": "Go-karts",
+      "slug": "go-karts",
+      "group": "Entretenimiento y diversiones"
+    },
+    {
+      "name": "Gotcha",
+      "slug": "gotcha",
+      "group": "Entretenimiento y diversiones"
+    },
+    {
+      "name": "Balneario",
+      "slug": "balneario",
+      "group": "Entretenimiento y diversiones"
     },
     {
       "name": "Fotografía",
@@ -193,6 +208,11 @@ async function main() {
     {
       "name": "Tornillería",
       "slug": "tornilleria",
+      "group": "Materiales y acabados"
+    },
+    {
+      "name": "Marmolería",
+      "slug": "marmoleria",
       "group": "Materiales y acabados"
     },
     {
@@ -421,6 +441,11 @@ async function main() {
       "group": "Vehículos, materiales y piezas"
     },
     {
+      "name": "Frenos y suspensiones",
+      "slug": "frenos-y-suspensiones",
+      "group": "Vehículos, materiales y piezas"
+    },
+    {
       "name": "Bordado textil",
       "slug": "bordado-textil",
       "group": "Telas, confección y bordado"
@@ -526,8 +551,8 @@ async function main() {
       "group": "Regalos, artículos festivos y escolares"
     },
     {
-      "name": "Piratería",
-      "slug": "pirateria",
+      "name": "Piñatería",
+      "slug": "pinateria",
       "group": "Regalos, artículos festivos y escolares"
     },
     {
@@ -548,6 +573,11 @@ async function main() {
     {
       "name": "Paseador de mascotas",
       "slug": "paseador-de-mascotas",
+      "group": "Mascotas"
+    },
+    {
+      "name": "Croquetería",
+      "slug": "croqueteria",
       "group": "Mascotas"
     },
     {
@@ -616,6 +646,16 @@ async function main() {
       "group": "Servicios profesionales"
     },
     {
+      "name": "Asesoría legal",
+      "slug": "asesoria-legal",
+      "group": "Servicios profesionales"
+    },
+    {
+      "name": "Inmobiliaria",
+      "slug": "inmobiliaria",
+      "group": "Servicios profesionales"
+    },
+    {
       "name": "Reparación de linea blanca / Electrodomésticos",
       "slug": "reparacion-de-linea-blanca-electrodomesticos",
       "group": "Tecnología, digital y reparaciones electrónicas"
@@ -666,8 +706,8 @@ async function main() {
       "group": "Artesanales, manuales y joyería"
     },
     {
-      "name": "Joyería",
-      "slug": "joyeria",
+      "name": "Joyería artesanal",
+      "slug": "joyeria-artesanal",
       "group": "Artesanales, manuales y joyería"
     },
     {
@@ -851,11 +891,6 @@ async function main() {
       "group": "Comida y bebida"
     },
     {
-      "name": "Cenaduría",
-      "slug": "cenaduria",
-      "group": "Comida y bebida"
-    },
-    {
       "name": "Suplementos",
       "slug": "suplementos",
       "group": "Comida y bebida"
@@ -888,6 +923,11 @@ async function main() {
     {
       "name": "Fonda",
       "slug": "fonda",
+      "group": "Comida y bebida"
+    },
+    {
+      "name": "Pescadería",
+      "slug": "pescaderia",
       "group": "Comida y bebida"
     },
     {
@@ -1435,11 +1475,7 @@ async function main() {
       "slug": "corredor-publico",
       "group": "Trámites y servicios públicos"
     },
-    {
-      "name": "Cine",
-      "slug": "cine",
-      "group": "Entretenimiento"
-    },
+
     {
       "name": "Funeraria",
       "slug": "funeraria",
@@ -1464,13 +1500,21 @@ async function main() {
 
   console.log(`Seeding categories... found ${categories.length} categories.`);
 
-  // Upsert categories
+  // Upsert categories — skip on name conflict (P2002)
   for (const cat of categories) {
-    await prisma.category.upsert({
-      where: { slug: cat.slug },
-      update: { name: cat.name, group: cat.group },
-      create: { name: cat.name, slug: cat.slug, group: cat.group }
-    });
+    try {
+      await prisma.category.upsert({
+        where: { slug: cat.slug },
+        update: { group: cat.group }, // only update group, not name to avoid unique conflicts
+        create: { name: cat.name, slug: cat.slug, group: cat.group }
+      });
+    } catch (e) {
+      if (e.code === 'P2002') {
+        console.log(`  Skipping duplicate name: "${cat.name}" (slug: ${cat.slug})`);
+      } else {
+        throw e;
+      }
+    }
   }
 
   // 2. Set default permissions for existing plans (Optional)
