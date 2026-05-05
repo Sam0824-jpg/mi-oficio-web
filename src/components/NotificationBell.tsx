@@ -39,6 +39,11 @@ export function NotificationBell() {
     }
   };
 
+  // No mostrar campana si el usuario no ha iniciado sesión
+  if (status !== "authenticated") {
+    return null;
+  }
+
   return (
     <Button 
         variant="ghost" 

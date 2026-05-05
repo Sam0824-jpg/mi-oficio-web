@@ -272,24 +272,15 @@ export default function Home() {
               {/* Anuncios Fijos (Ejemplo) */}
               {/* Anuncios Fijos (Ejemplo) */}
               {!isOwner && !hasOficios && (!userPlan || !userPlan.includes('MERCADITO')) && (
-                  <Card className="overflow-hidden border-0 shadow-lg relative bg-gradient-to-r from-blue-900/80 to-purple-900/80 text-white">
-                      <CardContent className="p-6">
-                          <div className="flex items-start gap-4">
-                              <div className="p-3 bg-white/10 rounded-full">
-                                  <Briefcase className="h-6 w-6 text-blue-300" />
-                              </div>
-                              <div>
-                                  <h3 className="text-xl font-bold mb-1">¡Destaca tu negocio aquí!</h3>
-                                  <p className="text-blue-100 text-sm mb-4">Llega a miles de clientes potenciales publicando tus servicios.</p>
-                                  <Button className="rounded-full font-bold bg-white text-blue-900 hover:bg-blue-50 border-0 h-auto py-3 px-6 whitespace-normal text-center leading-tight shadow-lg" asChild>
-                                      <Link href="/register">
-                                          Registrarme como Profesional o Mi Mercadito
-                                      </Link>
-                                  </Button>
-                              </div>
-                          </div>
-                      </CardContent>
-                  </Card>
+                  <div className="flex items-center justify-between gap-4 px-1 py-3 border-b border-border/40">
+                      <div className="flex items-center gap-3 text-muted-foreground">
+                          <Briefcase className="h-4 w-4 shrink-0" />
+                          <span className="text-sm">¿Tienes un negocio o servicio? Destácalo aquí.</span>
+                      </div>
+                      <Button variant="outline" size="sm" className="rounded-full shrink-0 text-xs h-8" asChild>
+                          <Link href="/register">Registrarme</Link>
+                      </Button>
+                  </div>
               )}
 
               {posts.length === 0 ? (
