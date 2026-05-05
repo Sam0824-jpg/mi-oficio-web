@@ -191,7 +191,7 @@ export default function Home() {
               {isOwner && canCreatePosts && (
                   <Button 
                       variant="outline"
-                      className="rounded-xl border border-border/80 bg-transparent shadow-sm h-12 md:h-14 px-5 shrink-0 hover:bg-secondary/50 transition-all"
+                      className="rounded-xl border border-border/80 bg-transparent shadow-sm h-12 md:h-14 w-9 p-0 shrink-0 hover:bg-secondary/50 transition-all"
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
