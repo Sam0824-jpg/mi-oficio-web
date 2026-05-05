@@ -1,9 +1,8 @@
-
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
-import { sendTrialEndingEmail } from "@/lib/email";
+import { sendTrialEndingEmail, sendGracePeriodEmail, sendSubscriptionDowngradedEmail } from "@/lib/email";
 import Stripe from "stripe";
 
 export async function POST(req: Request) {
@@ -118,7 +117,7 @@ export async function POST(req: Request) {
                       }
                   });
 
-                  // Enviar notificación solo si no se había enviado antes
+                  // Enviar email + notificación solo si no se había enviado antes
                   if (!alreadyInGrace && dbSub.user) {
                       const planName = dbSub.planType.includes('PREMIUM')
                           ? (dbSub.planType.includes('MERCADITO') ? 'Mercadito Premium' : 'Profesional Premium')
@@ -169,6 +168,7 @@ export async function POST(req: Request) {
                       const benefitList = benefitLines.join('\n');
                       const graceDate = graceDeadline.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 
+                      // Notificación in-app
                       await prisma.notification.create({
                           data: {
                               userId: dbSub.userId,
@@ -179,6 +179,19 @@ export async function POST(req: Request) {
                               read: false,
                           }
                       });
+
+                      // Email al usuario
+                      try {
+                          await sendGracePeriodEmail(
+                              dbSub.user.email,
+                              dbSub.user.name || 'Usuario',
+                              planName,
+                              graceDeadline,
+                              benefitLines
+                          );
+                      } catch (emailErr) {
+                          console.error('[WEBHOOK] Failed to send grace period email:', emailErr);
+                      }
 
                       console.log(`[WEBHOOK] Grace period set for userId ${dbSub.userId} until ${graceDeadline.toISOString()}`);
                   }
@@ -217,9 +230,11 @@ export async function POST(req: Request) {
   } else if (event.type === "customer.subscription.deleted") {
       const subscription = event.data.object as Stripe.Subscription;
       
-      const dbSub = await prisma.subscription.findFirst({
-          where: { stripeCustomerId: subscription.customer as string }
+      const dbSubWithUser = await prisma.subscription.findFirst({
+          where: { stripeCustomerId: subscription.customer as string },
+          include: { user: true }
       });
+      const dbSub = dbSubWithUser;
       
       if (dbSub) {
           const now = new Date();
@@ -235,6 +250,7 @@ export async function POST(req: Request) {
           } else {
               // Fuera del periodo de gracia o sin él: degradar inmediatamente a FREE
               const freePlan = dbSub.planType.startsWith('MERCADITO') ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+              const freePlanLabel = dbSub.planType.startsWith('MERCADITO') ? 'Mercadito' : 'Profesional';
               console.log(`[WEBHOOK] Grace period expired or not set. Downgrading userId ${dbSub.userId} to ${freePlan}`);
 
               await (prisma.subscription as any).update({
@@ -255,7 +271,7 @@ export async function POST(req: Request) {
                   data: { verified: false, priority: 0 } as any
               });
 
-              // Enviar notificación de degradación
+              // Enviar notificación + email de degradación
               await prisma.notification.create({
                   data: {
                       userId: dbSub.userId,
@@ -266,6 +282,19 @@ export async function POST(req: Request) {
                       read: false,
                   }
               });
+
+              // Email de confirmación de degradación
+              if (dbSubWithUser?.user) {
+                  try {
+                      await sendSubscriptionDowngradedEmail(
+                          dbSubWithUser.user.email,
+                          dbSubWithUser.user.name || 'Usuario',
+                          freePlanLabel
+                      );
+                  } catch (emailErr) {
+                      console.error('[WEBHOOK] Failed to send downgrade email:', emailErr);
+                  }
+              }
           }
       }
   }

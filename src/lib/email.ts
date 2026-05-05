@@ -413,3 +413,86 @@ export async function sendTrialEndingEmail(to: string, userName: string, trialEn
     
     return sendEmail({ to, subject, html });
 }
+
+/**
+ * Notifica al usuario que su pago falló y tiene 3 días de gracia para renovar.
+ * Incluye la lista completa de beneficios que perderá si no renueva.
+ */
+export async function sendGracePeriodEmail(
+    to: string,
+    userName: string,
+    planName: string,
+    graceDeadline: Date,
+    benefits: string[]
+) {
+    const graceDate = new Intl.DateTimeFormat('es-MX', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    }).format(graceDeadline);
+
+    const subject = `⚠️ Acción requerida: Renueva tu plan ${planName} antes del ${graceDate}`;
+
+    const benefitRows = benefits
+        .map(b => `<li style="margin-bottom: 6px;">${b}</li>`)
+        .join('');
+
+    const body = `
+      <p>Hola <strong>${userName}</strong>,</p>
+      <p>Tu pago del plan <strong>${planName}</strong> no pudo procesarse. No te preocupes, tienes <strong>3 días</strong> para completar el pago y conservar todos tus beneficios.</p>
+
+      <div class="quote" style="text-align: center; font-weight: bold; font-size: 16px;">
+        Fecha límite para renovar:<br/>
+        <span style="font-size: 20px; color: #d97706;">${graceDate}</span>
+      </div>
+
+      <p><strong>Beneficios que perderás si no renuevas antes de esa fecha:</strong></p>
+      <ul style="padding-left: 20px; color: #333;">
+        ${benefitRows}
+      </ul>
+
+      <p style="color: #6b7280; font-size: 14px;">
+        💾 <strong>Tus datos están seguros:</strong> Tus fotos, reseñas, catálogo y vacantes se conservarán de forma segura aunque pases al plan gratuito. Podrás recuperarlos en cualquier momento al renovar tu suscripción.
+      </p>
+
+      <p>Haz clic en el botón de abajo para renovar tu plan ahora mismo:</p>
+    `;
+
+    const html = getHtmlTemplate(
+        `⚠️ Tu plan ${planName} requiere atención`,
+        body,
+        `${APP_URL}/suscripcion`,
+        'Renovar mi Plan Ahora'
+    );
+
+    return sendEmail({ to, subject, html });
+}
+
+/**
+ * Notifica al usuario que su suscripción ha sido cancelada y fue degradado al plan gratuito.
+ */
+export async function sendSubscriptionDowngradedEmail(
+    to: string,
+    userName: string,
+    planName: string
+) {
+    const subject = `Tu plan ${planName} ha sido cancelado`;
+
+    const body = `
+      <p>Hola <strong>${userName}</strong>,</p>
+      <p>El periodo de gracia de tu plan <strong>${planName}</strong> ha terminado y tu cuenta ha pasado automáticamente al <strong>Plan Gratuito</strong>.</p>
+
+      <div class="quote">
+        Tu cuenta ahora tiene acceso limitado a las funciones básicas de FyNe. Tus datos (fotos, catálogo, reseñas y vacantes) se han conservado de forma segura.
+      </div>
+
+      <p>Si deseas recuperar todos tus beneficios, puedes volver a suscribirte en cualquier momento desde tu perfil. Tu información estará disponible de inmediato.</p>
+    `;
+
+    const html = getHtmlTemplate(
+        `Plan ${planName} cancelado`,
+        body,
+        `${APP_URL}/suscripcion`,
+        'Volver a Suscribirme'
+    );
+
+    return sendEmail({ to, subject, html });
+}
