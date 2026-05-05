@@ -18,13 +18,16 @@ const iconMap: Record<string, React.ElementType> = {
   "boutique": LayoutGrid,
   "joyeria": Gem,
   "zapateria": LayoutGrid,
-  "lenceria": LayoutGrid,
+  "lenceria-corseteria": LayoutGrid,
   "uniformes": LayoutGrid,
   "sombrereria": LayoutGrid,
-  // Entretenimiento
+  // Entretenimiento y diversiones
   "cine": LayoutGrid,
   "parque-de-diversiones": LayoutGrid,
   "centro-de-diversiones": LayoutGrid,
+  "go-karts": Car,
+  "gotcha": Shield,
+  "balneario": Droplet,
   // Fotografía, video y edición
   "fotografia": LayoutGrid,
   "videografo": Video,
@@ -46,6 +49,7 @@ const iconMap: Record<string, React.ElementType> = {
   "madereria": LayoutGrid,
   "pinturas": LayoutGrid,
   "impermeabilizantes": LayoutGrid,
+  "marmoleria": LayoutGrid,
   // Construcción
   "albanil": BrickWall,
   "yesero": Paintbrush,
@@ -63,7 +67,7 @@ const iconMap: Record<string, React.ElementType> = {
   "soldador": Anvil,
   "instalador-de-aire-acondicionado": Wind,
   "instalador-de-ventanas-y-puertas": LayoutGrid,
-  "instalador-de-cancelaria-aluminio": LayoutGrid,
+  "instalador-de-canceleria-aluminio": LayoutGrid,
   "instalador-de-paneles-solares": Zap,
   "techador": Home,
   "jardinero-podador": Flower,
@@ -85,6 +89,7 @@ const iconMap: Record<string, React.ElementType> = {
   "alineacion-y-balanceo": LayoutGrid,
   "mofles": LayoutGrid,
   "refaccionaria": LayoutGrid,
+  "frenos-y-suspensiones": LayoutGrid,
   // Telas, confección y bordado
   "bordado-textil": LayoutGrid,
   "serigrafia-textil": LayoutGrid,
@@ -105,6 +110,7 @@ const iconMap: Record<string, React.ElementType> = {
   "entrenador-de-mascotas": LayoutGrid,
   "cuidado-de-mascotas": PawPrint,
   "paseador-de-mascotas": LayoutGrid,
+  "croqueteria": PawPrint,
   // Servicios profesionales
   "contador": Calculator,
   "abogado": Gavel,
@@ -112,6 +118,8 @@ const iconMap: Record<string, React.ElementType> = {
   "asesor-financiero": DollarSign,
   "cable": Wifi,
   "internet": Wifi,
+  "asesoria-legal": Gavel,
+  "inmobiliaria": Home,
   // Tecnología, digital y reparaciones
   "reparacion-de-linea-blanca-electrodomesticos": LayoutGrid,
   "tecnico-en-informatica": Monitor,
@@ -123,6 +131,7 @@ const iconMap: Record<string, React.ElementType> = {
   "impresiones-3d": LayoutGrid,
   // Artesanales, manuales y joyería
   "ceramista": Coffee,
+  "joyeria-artesanal": Gem,
   "relojeria": LayoutGrid,
   // Deportes
   "tienda-deportiva": ShoppingBasket,
@@ -162,15 +171,16 @@ const iconMap: Record<string, React.ElementType> = {
   "suplementos": LayoutGrid,
   "energeticos": LayoutGrid,
   "jugos-y-licuados": LayoutGrid,
-  "paleteria": LayoutGrid,
-  "mariscos": LayoutGrid,
-  "fruteria": LayoutGrid,
-  "fonda": LayoutGrid,
+  "peleteria": LayoutGrid,
+  "mariscos": Utensils,
+  "fruteria": Apple,
+  "fonda": Utensils,
+  "pescaderia": Utensils,
   // Comercio general
-  "tienda-de-abarrotes": Utensils,
-  "tienda-de-regalos": ShoppingBasket,
+  "tienda-de-abarrotes": ShoppingBasket,
   "muebleria": Armchair,
   "papeleria": LayoutGrid,
+  "pinateria": PartyPopper,
   "ciber": Monitor,
   "tienda-de-musica": Music,
   "super": LayoutGrid,
@@ -184,8 +194,8 @@ const iconMap: Record<string, React.ElementType> = {
   "floreria": Flower,
   "vivero": LayoutGrid,
   // Ambulante
-  "carrito-de-trolelotes": LayoutGrid,
-  "carrito-de-raspas": LayoutGrid,
+  "carrito-de-elotes": Utensils,
+  "carrito-de-raspas": IceCream,
   // Logística y transporte
   "chofer-privado": Car,
   "repartidor": Truck,
