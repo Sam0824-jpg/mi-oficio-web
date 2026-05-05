@@ -114,6 +114,68 @@ export async function GET(req: Request) {
     const singles = recentMercaditoItems.filter(i => !i.batchId).length;
     const mercaditoCount = uniqueBatches.size + singles;
 
+    // ── GRACE PERIOD ENFORCEMENT ────────────────────────────────────────
+    // Si el graceDeadline ya pasó y la suscripción sigue como canceled con
+    // un plan de pago, degradar automáticamente a FREE aquí mismo.
+    const subToCheck = (user.subscriptions as any[]).find((s: any) =>
+        s.graceDeadline &&
+        new Date(s.graceDeadline) < now &&
+        s.status === 'canceled' &&
+        !s.planType.includes('FREE')
+    );
+
+    if (subToCheck) {
+        const freePlan = subToCheck.planType.startsWith('MERCADITO')
+            ? 'MERCADITO_FREE'
+            : 'PROFESSIONAL_FREE';
+        console.log(`[ME] Grace period expired for userId ${user.id}. Downgrading to ${freePlan}.`);
+
+        await (prisma.subscription as any).update({
+            where: { id: subToCheck.id },
+            data: {
+                planType: freePlan,
+                graceDeadline: null,
+                graceNotified: false,
+                cancelAtPeriodEnd: false,
+                currentPeriodEnd: null,
+            }
+        });
+
+        // Retirar perks del oficio
+        await prisma.oficio.updateMany({
+            where: { ownerId: user.id },
+            data: { verified: false, priority: 0 } as any
+        });
+
+        // Notificación de degradación
+        const alreadyNotified = await prisma.notification.findFirst({
+            where: { userId: user.id, type: 'SUBSCRIPTION_DOWNGRADED' },
+            orderBy: { createdAt: 'desc' }
+        });
+        if (!alreadyNotified || (now.getTime() - new Date(alreadyNotified.createdAt).getTime()) > 24 * 60 * 60 * 1000) {
+            await prisma.notification.create({
+                data: {
+                    userId: user.id,
+                    title: '📋 Tu plan ha pasado al nivel gratuito',
+                    message: 'El periodo de gracia ha terminado. Tu cuenta ahora está en el plan gratuito. Tus datos se conservan de forma segura. Puedes volver a suscribirte en cualquier momento.',
+                    type: 'SUBSCRIPTION_DOWNGRADED',
+                    link: '/suscripcion',
+                    read: false,
+                }
+            });
+        }
+
+        // Re-fetch para devolver datos actualizados
+        const refreshed = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { subscriptions: true }
+        });
+        if (refreshed) {
+            (user as any).subscriptions = refreshed.subscriptions;
+        }
+    }
+    // ── FIN GRACE PERIOD ENFORCEMENT ────────────────────────────────────
+
     return NextResponse.json({
       user: {
         id: user.id,
@@ -125,11 +187,10 @@ export async function GET(req: Request) {
       },
       usage: {
         jobsLastWeek: recentJobsCount,
-
         postsLastWeek: recentPostsCount,
         mercaditoItemsLastWeek: mercaditoCount
       },
-      oficio: oficio, // Deprecated, use oficios
+      oficio: oficio,
       oficios: oficios
     });
 
