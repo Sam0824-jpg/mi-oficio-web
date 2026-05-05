@@ -190,7 +190,8 @@ export default function Home() {
 
               {isOwner && canCreatePosts && (
                   <Button 
-                      className="rounded-full shadow-md bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 p-0 flex items-center justify-center border border-white/10 dark:border-transparent transition-all hover:scale-105 shrink-0 h-12 w-12 md:h-14 md:w-14"
+                      variant="outline"
+                      className="rounded-xl border border-border/80 bg-transparent shadow-sm h-12 md:h-14 px-4 gap-2 shrink-0 hover:bg-secondary/50 transition-all"
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
@@ -200,8 +201,8 @@ export default function Home() {
                            }
                       }}
                   >
-                      <Plus className="h-5 w-5 md:h-6 md:w-6" />
-                      <span className="sr-only">Publicar</span>
+                      <Plus className="h-5 w-5" />
+                      <span className="text-sm font-medium">Publicar</span>
                   </Button>
               )}
           </div>
