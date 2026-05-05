@@ -87,20 +87,23 @@ export default async function RootLayout({
 
                   <div className="flex items-center gap-2 md:gap-3 shrink-0">
 
-                    {/* Mi Mercadito Icon Button */}
+                    {/* Mi Mercadito Icon Button - Oculto a petición del usuario ya que está en BottomNav
                     <Button variant="ghost" asChild className="rounded-full bg-background/50 hover:bg-accent text-foreground border border-input/50 h-9 w-9 md:w-10 gap-0 shadow-sm transition-all hover:scale-105 hidden md:inline-flex">
                         <Link href="/mercado">
                           <Store className="h-4 w-4" />
                           <span className="sr-only">Mi Mercadito</span>
                         </Link>
-                    </Button>
+                    </Button> */}
 
                     <NotificationBell />
 
-                    <UserMenu />
+                    <div className="md:hidden">
+                      <UserMenu />
+                    </div>
+                    {/* MobileNav (tres barras) oculto en escritorio a petición del usuario
                     <div className="hidden md:block">
                       <MobileNav />
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </header>

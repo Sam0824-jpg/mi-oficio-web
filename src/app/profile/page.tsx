@@ -282,8 +282,8 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-40">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex items-center gap-4 w-full md:w-auto">
+      <div className="flex flex-col gap-4 w-full">
+        <div className="flex items-center gap-4 w-full">
            {/* Title Section */}
            <div className="w-full">
             <div className="flex items-center justify-between gap-4">

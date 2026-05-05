@@ -22,41 +22,12 @@ export function MobileNav({ variant = 'default' }: MobileNavProps = {}) {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     const isAuthenticated = !!token || status === "authenticated";
     setIsLoggedIn(isAuthenticated);
-    
-    // Fetch unread notification count when menu opens
-    if (isAuthenticated && open) {
-      fetchUnreadCount();
-    }
-    
-    // Poll for unread count every 30 seconds when logged in
-    if (isAuthenticated) {
-      fetchUnreadCount(); // Fetch immediately
-      
-      const intervalId = setInterval(() => {
-        fetchUnreadCount();
-      }, 30000); // 30 seconds
-      
-      return () => clearInterval(intervalId); // Cleanup
-    }
   }, [open, status]);
-
-  const fetchUnreadCount = async () => {
-    try {
-      const res = await fetch('/api/notifications?unreadOnly=true&limit=1');
-      const data = await res.json();
-      if (res.ok) {
-        setUnreadCount(data.unreadCount || 0);
-      }
-    } catch (error) {
-      console.error('Error fetching unread count:', error);
-    }
-  };
 
   const handleLogout = async () => {
     localStorage.removeItem("token");
