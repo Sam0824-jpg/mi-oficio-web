@@ -279,9 +279,11 @@ export async function POST(req: Request) {
         planType: planType,
         status: finalStatus,
         currentPeriodEnd: periodEnd,
-        // FIX #3: Sincronizar cancelAtPeriodEnd desde Stripe
         cancelAtPeriodEnd: (activeSub as any).cancel_at_period_end ?? false,
-      },
+        // Limpiar periodo de gracia al sincronizar exitosamente
+        graceDeadline: null,
+        graceNotified: false,
+      } as any,
       create: {
         userId: userId,
         stripeCustomerId: stripeCustomerId,

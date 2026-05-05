@@ -14,10 +14,12 @@ interface UserProfile {
     subscriptions?: {
         id: number;
         planType: string;
-        status: 'active' | 'inactive' | 'cancelled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
-        currentPeriodEnd?: string; // Prisma returns ISO string
-        createdAt?: string; // Prisma returns ISO string
+        status: 'active' | 'inactive' | 'cancelled' | 'canceled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
+        currentPeriodEnd?: string;
+        createdAt?: string;
         cancelAtPeriodEnd?: boolean;
+        graceDeadline?: string | null;
+        graceNotified?: boolean;
     }[];
 }
 
@@ -285,28 +287,23 @@ export default function SubscriptionPage() {
     const getRelevantPlan = () => {
         if (!user) return undefined;
         const targetType = isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL';
-        
-        console.log('[getRelevantPlan] targetType:', targetType);
-        console.log('[getRelevantPlan] user.subscriptions:', user.subscriptions);
-        
-        // Check for explicit active subscription of this type
-        const explicitSub = user.subscriptions?.find(s => 
-            (s.status === 'active' || s.status === 'trialing' || s.status === 'incomplete') && 
-            s.planType.includes(targetType)
+
+        const PAID_STATUSES = ['active', 'trialing', 'incomplete', 'past_due', 'canceled', 'cancelled', 'unpaid'];
+
+        // Primero: buscar un plan de pago (no FREE) con cualquier status relevante
+        // Esto asegura que "Completar Pago" se muestre en planes vencidos
+        const paidSub = user.subscriptions?.find(s =>
+            PAID_STATUSES.includes(s.status) &&
+            s.planType.includes(targetType) &&
+            !s.planType.includes('FREE')
         );
-        
-        console.log('[getRelevantPlan] explicitSub:', explicitSub);
-        
-        if (explicitSub) {
-            console.log('[getRelevantPlan] Returning planType:', explicitSub.planType);
-            return explicitSub.planType;
+
+        if (paidSub) {
+            return paidSub.planType;
         }
-        
-        // Default fallback: If I am in Mercadito mode, default is Free Mercadito. 
-        // If Professional mode, default is Free Professional.
-        const fallbackPlan = isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
-        console.log('[getRelevantPlan] Returning fallback:', fallbackPlan);
-        return fallbackPlan;
+
+        // Fallback: plan gratuito del tipo correcto
+        return isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
     };
 
     const formatPlanName = (plan: string) => {
@@ -370,7 +367,7 @@ export default function SubscriptionPage() {
                                 Estado: <span className={`font-medium ${
                                     activeSub.status === 'active' || activeSub.status === 'trialing'
                                         ? 'text-green-600'
-                                        : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'unpaid'
+                                        : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'canceled' || activeSub.status === 'unpaid'
                                             ? 'text-red-600'
                                             : 'text-yellow-600'
                                 }`}>
