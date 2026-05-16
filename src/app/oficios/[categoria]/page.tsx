@@ -2,19 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Search, MapPin, Star, Filter, ChevronDown, ChevronUp, DollarSign, Map as MapIcon, List as ListIcon, Briefcase } from 'lucide-react';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Search, MapPin, Star, DollarSign, Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { normalizeText } from "@/lib/utils";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import dynamic from 'next/dynamic';
@@ -182,21 +173,21 @@ export default function SearchResultsPage() {
             <div className={`mb-10 max-w-4xl mx-auto transition-all duration-300 ${showMap ? 'opacity-50 pointer-events-none scale-95 hidden' : ''}`}>
 
 
-                {/* New Filters Section */}
-                <div className="flex flex-wrap gap-3 mt-6 justify-center">
+                {/* Filters Section */}
+                <div className="flex overflow-x-auto scrollbar-hide gap-1.5 mt-4 pb-2 w-full">
                     {/* Distance Filter (Toggle) */}
                     <button
                         onClick={() => {
                             const newIsNear = !isNear;
                             setIsNear(newIsNear);
                         }}
-                        className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
                             isNear 
-                                ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
-                        } flex items-center gap-2`}
+                        }`}
                     >
-                        <MapPin className="h-4 w-4" /> Más Cerca
+                        <MapPin className="h-2.5 w-2.5" /> Más Cerca
                     </button>
 
                     {[
@@ -207,13 +198,13 @@ export default function SearchResultsPage() {
                         <button
                             key={filter.id}
                             onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
-                            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
                                 sort === filter.id 
-                                    ? 'bg-primary text-primary-foreground border-primary shadow-md' 
+                                    ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                                     : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
-                            } flex items-center gap-2`}
+                            }`}
                         >
-                            {filter.icon && <filter.icon className="h-4 w-4" />}
+                            {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
                             {filter.label}
                         </button>
                     ))}
@@ -221,9 +212,9 @@ export default function SearchResultsPage() {
                     {/* Open Now Filter (Independent) */}
                     <button
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all border ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border whitespace-nowrap shrink-0 ${
                             isOpen 
-                                ? 'bg-green-600 text-white border-green-600 shadow-md' 
+                                ? 'bg-green-600 text-white border-green-600 shadow-sm' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                         }`}
                     >
@@ -243,70 +234,55 @@ export default function SearchResultsPage() {
                 </div>
             ) : (
                 // LIST VIEW
-                // LIST VIEW
-                <div className="bg-card rounded-[2rem] border border-border/40 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <button 
-                        onClick={() => setShowResults(!showResults)}
-                        className="w-full flex items-center justify-between p-6 hover:bg-accent/5 transition-colors"
-                    >
-                        <div className="flex items-center gap-3">
-                            <Briefcase className="h-5 w-5 text-primary" />
-                            <h2 className="text-lg font-bold">Oficios / Servicios</h2>
-                            <span className="bg-secondary text-secondary-foreground text-xs font-bold px-2.5 py-1 rounded-full">{results.length}</span>
-                        </div>
-                        {showResults ? <ChevronUp className="h-5 w-5 text-muted-foreground" /> : <ChevronDown className="h-5 w-5 text-muted-foreground" />}
-                    </button>
-                    
-                    {showResults && (
-                        <div className="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {results.map((oficio) => (
-                                <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border border-border/60 bg-card rounded-3xl overflow-hidden hover:-translate-y-1">
-                                    <CardHeader className="p-6 pb-4">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <CardTitle className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate pr-2 flex-1 min-w-0 flex items-center gap-1">
-                                                {oficio.titulo}
-                                                {oficio.verified && <VerifiedBadge className="h-4 w-4 text-blue-500 shrink-0" />}
-                                            </CardTitle>
-                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
-                                                {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
+                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    {results.map((oficio) => (
+                        <div
+                            key={oficio.id}
+                            onClick={() => router.push(`/profile/${oficio.ownerId}?oficioId=${oficio.id}`)}
+                            className="group cursor-pointer"
+                        >
+                            <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
+                                <div className="p-4 flex-1">
+                                    <div className="flex justify-between items-start mb-3">
+                                        <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
+                                            <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
+                                            {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
+                                        </div>
+                                        <span className={`text-[10px] font-medium shrink-0 ${
+                                            oficio.isOpen ? 'text-green-600' : 'text-red-500'
+                                        }`}>
+                                            {oficio.isOpen ? '● Abierto' : '● Cerrado'}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 text-xs flex-wrap">
+                                        {(oficio.canReceiveReviews ?? true) && (
+                                            <span className="flex items-center gap-1 text-muted-foreground">
+                                                <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                                {oficio.avgRating.toFixed(1)}
                                             </span>
-                                        </div>
-                                        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{oficio.descripcion}</p>
-                                    </CardHeader>
-                                    <CardContent className="p-6 pt-0">
-                                        <div className="flex items-center gap-4 text-sm mt-2">
-                                            {(oficio.canReceiveReviews ?? true) && (
-                                                <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
-                                                    <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
-                                                </div>
-                                            )}
-                                            {oficio.distance !== null && (
-                                                <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium">
-                                                    <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
-                                                </div>
-                                            )}
-                                        </div>
-                                    </CardContent>
-                                    <CardFooter className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
-                                        <div className="flex-1">
-                                            <RequestServiceButton 
-                                                oficioId={oficio.id} 
-                                                oficioName={oficio.titulo}
-                                                canReceiveRequest={oficio.canReceiveRequest}
-                                                ownerId={oficio.ownerId}
-                                                className="w-full rounded-full bg-white hover:bg-gray-100 text-black font-medium text-sm h-10 shadow-sm border border-border/60 hover:border-gray-300 transition-colors" 
-                                            />
-                                        </div>
-                                        <div className="shrink-0">
-                                            <Button variant="default" asChild className="rounded-full bg-zinc-800 hover:bg-zinc-700 text-white h-10 px-5 font-medium text-sm shadow-sm border border-transparent transition-colors">
-                                                <Link href={`/profile/${oficio.ownerId}?oficioId=${oficio.id}`}>Ver Perfil</Link>
-                                            </Button>
-                                        </div>
-                                    </CardFooter>
-                                </Card>
-                            ))}
+                                        )}
+                                        {oficio.distance !== null && (
+                                            <span className="flex items-center gap-1 text-muted-foreground">
+                                                <MapPin className="h-3 w-3" />
+                                                {oficio.distance} km
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
+                                    <RequestServiceButton 
+                                        oficioId={oficio.id} 
+                                        oficioName={oficio.titulo}
+                                        canReceiveRequest={oficio.canReceiveRequest}
+                                        ownerId={oficio.ownerId}
+                                        className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors" 
+                                    />
+                                </div>
+                            </Card>
                         </div>
-                    )}
+                    ))}
                 </div>
             )}
             
