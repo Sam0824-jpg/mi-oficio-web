@@ -166,12 +166,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   // Reset activeTab when searchTerm changes: prefer products > businesses > categories
   useEffect(() => {
     const products = matchingOficios.flatMap(o => o.catalog || []);
-    const businesses = matchingOficios.filter(o =>
-      normalizeText(o.titulo).includes(normalizeText(searchTerm))
-    );
     if (products.length > 0) {
       setActiveTab('products');
-    } else if (businesses.length > 0) {
+    } else if (matchingOficios.length > 0) {
       setActiveTab('businesses');
     } else if (filteredGroups.length > 0) {
       setActiveTab('categories');
@@ -316,9 +313,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 <div className="space-y-3">
                     {/* Tab Switcher — 3 tabs ancho completo */}
                     {(() => {
-                        const matchingBusinesses = matchingOficios.filter(o =>
-                            normalizeText(o.titulo).includes(normalizeText(searchTerm))
-                        );
+                        const matchingBusinesses = matchingOficios; // All API results are relevant
                         const matchingProducts = matchingOficios.flatMap(o =>
                             (o.catalog || []).map(item => ({ ...item, oficio: o }))
                         );
