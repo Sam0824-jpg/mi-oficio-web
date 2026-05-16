@@ -303,70 +303,63 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
       <div className="space-y-4">
         
-        {searchTerm && (matchingOficios.length > 0 || filteredGroups.length > 0) ? (
-            showMap ? (
-                // MAP VIEW GLOBAL
-                <div className="animate-in fade-in zoom-in-95 duration-300">
-                    <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
-                </div>
-            ) : (
-                <div className="space-y-3">
-                    {/* Tab Switcher — 3 tabs ancho completo */}
-                    {(() => {
-                        const matchingBusinesses = matchingOficios; // All API results are relevant
-                        const matchingProducts = matchingOficios.flatMap(o =>
-                            (o.catalog || []).map(item => ({ ...item, oficio: o }))
-                        );
-                        return (
-                            <>
-                                <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
-                                    {matchingProducts.length > 0 && (
-                                        <button
-                                            onClick={() => setActiveTab('products')}
-                                            className={cn(
-                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                                activeTab === 'products'
-                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
-                                                    : "text-muted-foreground hover:text-foreground"
-                                            )}
-                                        >
-                                            Productos
-                                            <span className="ml-1 text-[10px] text-muted-foreground">{matchingProducts.length}</span>
-                                        </button>
+        {showMap ? (
+            // MAP VIEW GLOBAL
+            <div className="animate-in fade-in zoom-in-95 duration-300">
+                <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
+            </div>
+        ) : (
+            <div className="space-y-3">
+                {/* Tab Switcher — 3 tabs ancho completo */}
+                {(() => {
+                    const matchingBusinesses = matchingOficios; // All API results are relevant
+                    const matchingProducts = matchingOficios.flatMap(o =>
+                        (o.catalog || []).map(item => ({ ...item, oficio: o }))
+                    );
+                    return (
+                        <>
+                            <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
+                                <button
+                                    onClick={() => setActiveTab('products')}
+                                    className={cn(
+                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                        activeTab === 'products'
+                                            ? "bg-background text-foreground shadow-sm border border-border/40"
+                                            : "text-muted-foreground hover:text-foreground"
                                     )}
-                                    {matchingBusinesses.length > 0 && (
-                                        <button
-                                            onClick={() => setActiveTab('businesses')}
-                                            className={cn(
-                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                                activeTab === 'businesses'
-                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
-                                                    : "text-muted-foreground hover:text-foreground"
-                                            )}
-                                        >
-                                            Negocios
-                                            <span className="ml-1 text-[10px] text-muted-foreground">{matchingBusinesses.length}</span>
-                                        </button>
+                                >
+                                    Productos
+                                    <span className="ml-1 text-[10px] text-muted-foreground">{matchingProducts.length}</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('businesses')}
+                                    className={cn(
+                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                        activeTab === 'businesses'
+                                            ? "bg-background text-foreground shadow-sm border border-border/40"
+                                            : "text-muted-foreground hover:text-foreground"
                                     )}
-                                    {filteredGroups.length > 0 && (
-                                        <button
-                                            onClick={() => setActiveTab('categories')}
-                                            className={cn(
-                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                                activeTab === 'categories'
-                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
-                                                    : "text-muted-foreground hover:text-foreground"
-                                            )}
-                                        >
-                                            Categorías
-                                            <span className="ml-1 text-[10px] text-muted-foreground">
-                                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                            </span>
-                                        </button>
+                                >
+                                    Negocios
+                                    <span className="ml-1 text-[10px] text-muted-foreground">{matchingBusinesses.length}</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('categories')}
+                                    className={cn(
+                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                        activeTab === 'categories'
+                                            ? "bg-background text-foreground shadow-sm border border-border/40"
+                                            : "text-muted-foreground hover:text-foreground"
                                     )}
-                                </div>
+                                >
+                                    Categorías
+                                    <span className="ml-1 text-[10px] text-muted-foreground">
+                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                    </span>
+                                </button>
+                            </div>
 
-                                {/* Ver Mapa — debajo de los tabs */}
+                            {/* Ver Mapa — debajo de los tabs */}
                                 {matchingOficios.length > 0 && (
                                     <button
                                         onClick={() => setShowMap(!showMap)}
@@ -507,82 +500,31 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
                                     {/* Sin resultados en el tab activo */}
                                     {activeTab === 'products' && matchingProducts.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-6">No se encontraron productos.</p>
+                                        <p className="text-center text-sm text-muted-foreground py-6">
+                                            {searchTerm ? 'No se encontraron productos.' : 'Busca un servicio o producto para ver resultados aquí.'}
+                                        </p>
                                     )}
                                     {activeTab === 'businesses' && matchingBusinesses.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-6">No se encontraron negocios con ese nombre.</p>
+                                        <p className="text-center text-sm text-muted-foreground py-6">
+                                            {searchTerm ? 'No se encontraron negocios con ese nombre.' : 'Busca un servicio o producto para ver negocios aquí.'}
+                                        </p>
+                                    )}
+                                    {activeTab === 'categories' && filteredGroups.length === 0 && (
+                                        <p className="text-center text-sm text-muted-foreground py-6">
+                                            No se encontraron categorías.
+                                        </p>
                                     )}
                                 </div>
                             </>
                         );
                     })()}
                 </div>
-            )
-        ) : (
-            // VISTA ORIGINAL (SIN BÚSQUEDA)
-            filteredGroups.map(({ groupName, cats }) => {
-                const isGroupOpen = openGroups[groupName];
-                return (
-                    <div key={groupName} className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm transition-all duration-200 hover:border-border/80">
-                        <button
-                            onClick={() => toggleGroup(groupName)}
-                            className={cn(
-                                "w-full flex items-center justify-between p-5 md:p-6 text-left transition-colors hover:bg-accent/5"
-                            )}
-                        >
-                            <div className="flex items-center gap-4">
-                                <div className={cn(
-                                    "h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-                                    isGroupOpen ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
-                                )}>
-                                    {isGroupOpen ? <ChevronUp className="h-6 w-6" /> : <ChevronDown className="h-6 w-6" />}
-                                </div>
-                                <h2 className="text-lg md:text-xl font-bold tracking-tight">{groupName}</h2>
-                            </div>
-                            <span className="text-xs font-medium bg-secondary/80 text-secondary-foreground px-3 py-1.5 rounded-full ml-2 shrink-0">
-                                {cats.length} servicios
-                            </span>
-                        </button>
-
-                        {isGroupOpen && (
-                            <div className="p-6 pt-0 animate-in slide-in-from-top-2 duration-200">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-2">
-                                    {cats.map((cat) => (
-                                        <Link 
-                                            key={cat.slug} 
-                                            href={`/oficios/${cat.slug}`} 
-                                            onClick={() => saveRecent(cat)}
-                                            className="group"
-                                        >
-                                            <Card className="h-full bg-background/50 border-border/40 hover:border-primary/50 hover:bg-accent/5 transition-all duration-200 flex items-center p-4 gap-4 rounded-2xl">
-                                                <div className="p-2.5 rounded-full bg-secondary/50 text-foreground group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary transition-all duration-200 shrink-0">
-                                                    <CategoryIcon slug={cat.slug} className="h-5 w-5" />
-                                                </div>
-                                                <div className="overflow-hidden">
-                                                    <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
-                                                    <p className="text-xs text-muted-foreground truncate">{cat.cantidad} profesionales</p>
-                                                </div>
-                                            </Card>
-                                        </Link>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            })
-        )}
+            )}
 
         {filteredGroups.length === 0 && !searchTerm && (
             <div className="text-center py-12 text-muted-foreground">
                 No hay categorías disponibles.
             </div>
-        )}
-        
-        {searchTerm && matchingOficios.length === 0 && filteredGroups.length === 0 && (
-             <div className="text-center py-12 text-muted-foreground">
-                No se encontraron resultados para &quot;{searchTerm}&quot;
-             </div>
         )}
 
       </div>
