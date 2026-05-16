@@ -74,7 +74,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
   // Filter State
   const [sort, setSort] = useState('none');
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenFilter, setIsOpenFilter] = useState(false);
   const [isNear, setIsNear] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
   const [showMap, setShowMap] = useState(false);
@@ -112,14 +112,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         try {
           let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
           
-          if (sort !== 'none') url += `&sort=${sort}`;
-          if (isOpen) url += `&open=true`;
-          
-            // Soft Sort for "Mas Cerca" (Sort by distance, don't filter hard)
+          // "Más Cerca" has priority: always overrides sort to distance
           if (isNear) {
-              // Override sort to distance if "Mas Cerca" is active
-               if (!url.includes('sort=')) url += `&sort=distance`;
+              url += `&sort=distance`;
+          } else if (sort !== 'none') {
+              url += `&sort=${sort}`;
           }
+
+          if (isOpenFilter) url += `&open=true`;
 
           // ALWAYS send user location if available so we get distance data
           if (userLocation) {
@@ -142,7 +142,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, sort, isOpen, isNear, userLocation]);
+  }, [searchTerm, sort, isOpenFilter, isNear, userLocation]);
 
   // Load recents from localStorage on mount
   useEffect(() => {
@@ -162,6 +162,16 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     setRecentCategories(newRecents);
     localStorage.setItem("recent_categories", JSON.stringify(newRecents));
   };
+
+  // Reset activeTab when searchTerm changes: prefer categories if available, else services
+  useEffect(() => {
+    if (filteredGroups.length > 0) {
+      setActiveTab('categories');
+    } else if (matchingOficios.length > 0) {
+      setActiveTab('services');
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   const toggleGroup = (groupName: string) => {
     setOpenGroups(prev => ({
@@ -266,10 +276,10 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             
             {/* Open Now Filter (Independent) */}
             <button
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => setIsOpenFilter(!isOpenFilter)}
                 className={cn(
                     "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
-                    isOpen 
+                    isOpenFilter 
                         ? "bg-green-600 text-white border-green-600 shadow-sm" 
                         : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                 )}
@@ -443,57 +453,10 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                             </div>
                         )}
 
-                        {/* Auto-switch to services if no categories */}
+                        {/* Auto-switch: if on categories tab but no categories, show services */}
                         {activeTab === 'categories' && filteredGroups.length === 0 && matchingOficios.length > 0 && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                {matchingOficios.map((oficio) => (
-                                    <div
-                                        key={oficio.id}
-                                        onClick={() => router.push(`/profile/${oficio.ownerId}`)}
-                                        className="group cursor-pointer"
-                                    >
-                                        <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
-                                            <div className="p-4 flex-1">
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
-                                                        <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
-                                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
-                                                    </div>
-                                                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
-                                                        oficio.isOpen
-                                                            ? 'text-green-600'
-                                                            : 'text-muted-foreground'
-                                                    }`}>
-                                                        {oficio.isOpen ? '● Abierto' : '○ Cerrado'}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
-                                                    {oficio.canReceiveReviews !== false && (
-                                                        <span className="flex items-center gap-1 text-muted-foreground">
-                                                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                                            {oficio.avgRating.toFixed(1)}
-                                                        </span>
-                                                    )}
-                                                    {oficio.distance !== null && oficio.distance !== undefined && (
-                                                        <span className="flex items-center gap-1 text-muted-foreground">
-                                                            <MapPin className="h-3 w-3" />
-                                                            {oficio.distance} km
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
-                                                <RequestServiceButton 
-                                                    oficioId={oficio.id} 
-                                                    oficioName={oficio.titulo}
-                                                    canReceiveRequest={oficio.canReceiveRequest}
-                                                    ownerId={oficio.ownerId}
-                                                    className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors" 
-                                                />
-                                            </div>
-                                        </Card>
-                                    </div>
-                                ))}
+                            <div className="text-center py-6 text-muted-foreground text-sm">
+                                No hay categorías. Ve a la pestaña <button onClick={() => setActiveTab('services')} className="text-primary font-medium underline underline-offset-2">Servicios</button> para ver los resultados.
                             </div>
                         )}
                     </div>
@@ -502,7 +465,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         ) : (
             // VISTA ORIGINAL (SIN BÚSQUEDA)
             filteredGroups.map(({ groupName, cats }) => {
-                const isOpen = openGroups[groupName];
+                const isGroupOpen = openGroups[groupName];
                 return (
                     <div key={groupName} className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm transition-all duration-200 hover:border-border/80">
                         <button
@@ -514,9 +477,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                             <div className="flex items-center gap-4">
                                 <div className={cn(
                                     "h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-                                    isOpen ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
+                                    isGroupOpen ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                                 )}>
-                                    {isOpen ? <ChevronUp className="h-6 w-6" /> : <ChevronDown className="h-6 w-6" />}
+                                    {isGroupOpen ? <ChevronUp className="h-6 w-6" /> : <ChevronDown className="h-6 w-6" />}
                                 </div>
                                 <h2 className="text-lg md:text-xl font-bold tracking-tight">{groupName}</h2>
                             </div>
@@ -525,7 +488,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                             </span>
                         </button>
 
-                        {isOpen && (
+                        {isGroupOpen && (
                             <div className="p-6 pt-0 animate-in slide-in-from-top-2 duration-200">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-2">
                                     {cats.map((cat) => (
