@@ -303,80 +303,95 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
       <div className="space-y-4">
         
-        {showMap ? (
-            // MAP VIEW GLOBAL
-            <div className="animate-in fade-in zoom-in-95 duration-300">
-                <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
-            </div>
-        ) : (
-            <div className="space-y-3">
-                {/* Tab Switcher — 3 tabs ancho completo */}
-                {(() => {
-                    const matchingBusinesses = matchingOficios; // All API results are relevant
-                    const matchingProducts = matchingOficios.flatMap(o =>
-                        (o.catalog || []).map(item => ({ ...item, oficio: o }))
-                    );
-                    return (
-                        <>
-                            <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
-                                <button
-                                    onClick={() => setActiveTab('products')}
-                                    className={cn(
-                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                        activeTab === 'products'
-                                            ? "bg-background text-foreground shadow-sm border border-border/40"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    Productos
-                                    <span className="ml-1 text-[10px] text-muted-foreground">{matchingProducts.length}</span>
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('businesses')}
-                                    className={cn(
-                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                        activeTab === 'businesses'
-                                            ? "bg-background text-foreground shadow-sm border border-border/40"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    Negocios
-                                    <span className="ml-1 text-[10px] text-muted-foreground">{matchingBusinesses.length}</span>
-                                </button>
-                                <button
-                                    onClick={() => setActiveTab('categories')}
-                                    className={cn(
-                                        "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
-                                        activeTab === 'categories'
-                                            ? "bg-background text-foreground shadow-sm border border-border/40"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    Categorías
-                                    <span className="ml-1 text-[10px] text-muted-foreground">
-                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                    </span>
-                                </button>
-                            </div>
+        <div className="space-y-3">
+            {/* Tab Switcher — 3 tabs ancho completo */}
+            {(() => {
+                const matchingBusinesses = matchingOficios; // All API results are relevant
+                const matchingProducts = matchingOficios.flatMap(o =>
+                    (o.catalog || []).map(item => ({ ...item, oficio: o }))
+                );
+                
+                let businessesForMap: any[] = [];
+                let showMapButton = false;
+                
+                if (activeTab === 'products' && matchingProducts.length > 0) {
+                    const uniqueBusinesses = Array.from(new Map(matchingProducts.map(p => [p.oficio.id, p.oficio])).values());
+                    businessesForMap = uniqueBusinesses;
+                    showMapButton = true;
+                } else if (activeTab === 'businesses' && matchingBusinesses.length > 0) {
+                    businessesForMap = matchingBusinesses;
+                    showMapButton = true;
+                }
 
-                            {/* Ver Mapa — debajo de los tabs */}
-                                {matchingOficios.length > 0 && (
-                                    <button
-                                        onClick={() => setShowMap(!showMap)}
-                                        className={cn(
-                                            "w-full py-1.5 rounded-full text-xs font-medium transition-all border flex items-center justify-center gap-1.5",
-                                            showMap
-                                                ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
-                                                : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
-                                        )}
-                                    >
-                                        {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
-                                        {showMap ? "Ver Lista" : "Ver Mapa"}
-                                    </button>
+                return (
+                    <>
+                        <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
+                            <button
+                                onClick={() => { setActiveTab('products'); setShowMap(false); }}
+                                className={cn(
+                                    "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                    activeTab === 'products'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
                                 )}
+                            >
+                                Productos
+                                <span className="ml-1 text-[10px] text-muted-foreground">{matchingProducts.length}</span>
+                            </button>
+                            <button
+                                onClick={() => { setActiveTab('businesses'); setShowMap(false); }}
+                                className={cn(
+                                    "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                    activeTab === 'businesses'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Negocios
+                                <span className="ml-1 text-[10px] text-muted-foreground">{matchingBusinesses.length}</span>
+                            </button>
+                            <button
+                                onClick={() => { setActiveTab('categories'); setShowMap(false); }}
+                                className={cn(
+                                    "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                    activeTab === 'categories'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Categorías
+                                <span className="ml-1 text-[10px] text-muted-foreground">
+                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                </span>
+                            </button>
+                        </div>
 
-                                {/* Tab Content */}
-                                <div className="animate-in fade-in duration-200">
+                        {/* Ver Mapa — debajo de los tabs, solo si aplica al tab actual */}
+                        {showMapButton && (
+                            <button
+                                onClick={() => setShowMap(!showMap)}
+                                className={cn(
+                                    "w-full py-1.5 rounded-full text-xs font-medium transition-all border flex items-center justify-center gap-1.5",
+                                    showMap
+                                        ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
+                                        : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
+                                )}
+                            >
+                                {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
+                                {showMap ? "Ver Lista" : "Ver Mapa"}
+                            </button>
+                        )}
+
+                        {/* Tab Content */}
+                        <div className="animate-in fade-in duration-200">
+                            {showMap && showMapButton ? (
+                                <div className="animate-in fade-in zoom-in-95 duration-300 h-[50vh] min-h-[350px] max-h-[500px] w-full rounded-2xl overflow-hidden shadow-sm border border-border/40 relative">
+                                    <div className="absolute inset-0">
+                                        <BusinessMap businesses={businessesForMap} userLocation={userLocation} />
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
 
                                     {/* Productos Tab */}
                                     {activeTab === 'products' && matchingProducts.length > 0 && (
@@ -498,28 +513,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                         </div>
                                     )}
 
-                                    {/* Sin resultados en el tab activo */}
-                                    {activeTab === 'products' && matchingProducts.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-6">
-                                            {searchTerm ? 'No se encontraron productos.' : 'Busca un servicio o producto para ver resultados aquí.'}
-                                        </p>
-                                    )}
-                                    {activeTab === 'businesses' && matchingBusinesses.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-6">
-                                            {searchTerm ? 'No se encontraron negocios con ese nombre.' : 'Busca un servicio o producto para ver negocios aquí.'}
-                                        </p>
-                                    )}
-                                    {activeTab === 'categories' && filteredGroups.length === 0 && (
-                                        <p className="text-center text-sm text-muted-foreground py-6">
-                                            No se encontraron categorías.
-                                        </p>
-                                    )}
-                                </div>
-                            </>
-                        );
-                    })()}
-                </div>
-            )}
+                                </>
+                            )}
+                        </div>
+                    </>
+                );
+            })()}
+        </div>
 
         {filteredGroups.length === 0 && !searchTerm && (
             <div className="text-center py-12 text-muted-foreground">
