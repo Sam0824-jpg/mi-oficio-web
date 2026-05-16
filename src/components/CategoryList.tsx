@@ -70,7 +70,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [isSearchingOficios, setIsSearchingOficios] = useState(false);
 
   // Tab State for search results
-  const [activeTab, setActiveTab] = useState<'categories' | 'services'>('categories');
+  const [activeTab, setActiveTab] = useState<'categories' | 'businesses' | 'products'>('products');
 
   // Filter State
   const [sort, setSort] = useState('none');
@@ -163,12 +163,18 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     localStorage.setItem("recent_categories", JSON.stringify(newRecents));
   };
 
-  // Reset activeTab when searchTerm changes: prefer categories if available, else services
+  // Reset activeTab when searchTerm changes: prefer products > businesses > categories
   useEffect(() => {
-    if (filteredGroups.length > 0) {
+    const products = matchingOficios.flatMap(o => o.catalog || []);
+    const businesses = matchingOficios.filter(o =>
+      normalizeText(o.titulo).includes(normalizeText(searchTerm))
+    );
+    if (products.length > 0) {
+      setActiveTab('products');
+    } else if (businesses.length > 0) {
+      setActiveTab('businesses');
+    } else if (filteredGroups.length > 0) {
       setActiveTab('categories');
-    } else if (matchingOficios.length > 0) {
-      setActiveTab('services');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
@@ -308,158 +314,213 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {/* Tab Switcher — ocupa todo el ancho */}
-                    <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
-                        {filteredGroups.length > 0 && (
-                            <button
-                                onClick={() => setActiveTab('categories')}
-                                className={cn(
-                                    "flex-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-center",
-                                    activeTab === 'categories'
-                                        ? "bg-background text-foreground shadow-sm border border-border/40"
-                                        : "text-muted-foreground hover:text-foreground"
-                                )}
-                            >
-                                Negocios
-                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
-                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                    </span>
-                                )}
-                            </button>
-                        )}
-                        {matchingOficios.length > 0 && (
-                            <button
-                                onClick={() => setActiveTab('services')}
-                                className={cn(
-                                    "flex-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-center",
-                                    activeTab === 'services'
-                                        ? "bg-background text-foreground shadow-sm border border-border/40"
-                                        : "text-muted-foreground hover:text-foreground"
-                                )}
-                            >
-                                Servicios / Productos
+                    {/* Tab Switcher — 3 tabs ancho completo */}
+                    {(() => {
+                        const matchingBusinesses = matchingOficios.filter(o =>
+                            normalizeText(o.titulo).includes(normalizeText(searchTerm))
+                        );
+                        const matchingProducts = matchingOficios.flatMap(o =>
+                            (o.catalog || []).map(item => ({ ...item, oficio: o }))
+                        );
+                        return (
+                            <>
+                                <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
+                                    {matchingProducts.length > 0 && (
+                                        <button
+                                            onClick={() => setActiveTab('products')}
+                                            className={cn(
+                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                                activeTab === 'products'
+                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            )}
+                                        >
+                                            Productos
+                                            <span className="ml-1 text-[10px] text-muted-foreground">{matchingProducts.length}</span>
+                                        </button>
+                                    )}
+                                    {matchingBusinesses.length > 0 && (
+                                        <button
+                                            onClick={() => setActiveTab('businesses')}
+                                            className={cn(
+                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                                activeTab === 'businesses'
+                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            )}
+                                        >
+                                            Negocios
+                                            <span className="ml-1 text-[10px] text-muted-foreground">{matchingBusinesses.length}</span>
+                                        </button>
+                                    )}
+                                    {filteredGroups.length > 0 && (
+                                        <button
+                                            onClick={() => setActiveTab('categories')}
+                                            className={cn(
+                                                "flex-1 px-2 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-center",
+                                                activeTab === 'categories'
+                                                    ? "bg-background text-foreground shadow-sm border border-border/40"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            )}
+                                        >
+                                            Categorías
+                                            <span className="ml-1 text-[10px] text-muted-foreground">
+                                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                            </span>
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Ver Mapa — debajo de los tabs */}
                                 {matchingOficios.length > 0 && (
-                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                        {matchingOficios.length}
-                                    </span>
+                                    <button
+                                        onClick={() => setShowMap(!showMap)}
+                                        className={cn(
+                                            "w-full py-1.5 rounded-full text-xs font-medium transition-all border flex items-center justify-center gap-1.5",
+                                            showMap
+                                                ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
+                                                : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
+                                        )}
+                                    >
+                                        {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
+                                        {showMap ? "Ver Lista" : "Ver Mapa"}
+                                    </button>
                                 )}
-                            </button>
-                        )}
-                    </div>
 
-                    {/* Ver Mapa — debajo de los tabs, ancho completo */}
-                    {matchingOficios.length > 0 && (
-                        <button
-                            onClick={() => setShowMap(!showMap)}
-                            className={cn(
-                                "w-full py-1.5 rounded-full text-xs font-medium transition-all border flex items-center justify-center gap-1.5",
-                                showMap
-                                    ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
-                                    : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
-                            )}
-                        >
-                            {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
-                            {showMap ? "Ver Lista" : "Ver Mapa"}
-                        </button>
-                    )}
+                                {/* Tab Content */}
+                                <div className="animate-in fade-in duration-200">
 
-                    {/* Tab Content */}
-                    <div className="animate-in fade-in duration-200">
-                        {/* Categorías Tab */}
-                        {activeTab === 'categories' && filteredGroups.length > 0 && (
-                            <div className="space-y-6">
-                                {filteredGroups.map(({ groupName, cats }) => (
-                                    <div key={groupName}>
-                                        <h4 className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider pl-1">{groupName}</h4>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                            {cats.map((cat) => (
-                                                <Link 
-                                                    key={cat.slug} 
-                                                    href={`/oficios/${cat.slug}`} 
-                                                    onClick={() => saveRecent(cat)}
-                                                    className="group"
+                                    {/* Productos Tab */}
+                                    {activeTab === 'products' && matchingProducts.length > 0 && (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                            {matchingProducts.map((product, i) => (
+                                                <div
+                                                    key={`${product.oficio.id}-${i}`}
+                                                    onClick={() => router.push(`/profile/${product.oficio.ownerId}`)}
+                                                    className="group cursor-pointer"
                                                 >
-                                                    <Card className="h-full bg-background/50 border-border/40 hover:border-primary/50 hover:bg-accent/5 transition-all duration-200 flex items-center p-3 gap-3 rounded-xl hover:-translate-y-0.5 hover:shadow-sm">
-                                                        <div className="p-2 rounded-full bg-secondary/50 text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-all duration-200 shrink-0">
-                                                            <CategoryIcon slug={cat.slug} className="h-4 w-4" />
-                                                        </div>
-                                                        <div className="overflow-hidden">
-                                                            <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
-                                                            <p className="text-[10px] text-muted-foreground truncate">{cat.cantidad} servicios</p>
+                                                    <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 h-full">
+                                                        <div className="p-4">
+                                                            <div className="flex justify-between items-start gap-2 mb-1">
+                                                                <h3 className="text-sm font-semibold tracking-tight group-hover:text-primary transition-colors truncate flex-1">{product.name}</h3>
+                                                                {product.price > 0 && (
+                                                                    <span className="text-sm font-bold text-primary shrink-0">${product.price.toLocaleString()}</span>
+                                                                )}
+                                                            </div>
+                                                            {product.description && (
+                                                                <p className="text-[11px] text-muted-foreground line-clamp-2 mb-2">{product.description}</p>
+                                                            )}
+                                                            <div className="flex items-center gap-1.5 mt-2">
+                                                                <span className="text-[10px] text-muted-foreground">por</span>
+                                                                <span className="text-[10px] font-medium truncate">{product.oficio.titulo}</span>
+                                                                {product.oficio.verified && <VerifiedBadge className="h-3 w-3 shrink-0" />}
+                                                                <span className={`ml-auto text-[10px] font-medium ${
+                                                                    product.oficio.isOpen ? 'text-green-600' : 'text-red-500'
+                                                                }`}>
+                                                                    {product.oficio.isOpen ? '● Abierto' : '● Cerrado'}
+                                                                </span>
+                                                            </div>
                                                         </div>
                                                     </Card>
-                                                </Link>
+                                                </div>
                                             ))}
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                                    )}
 
-                        {/* Servicios Tab */}
-                        {activeTab === 'services' && matchingOficios.length > 0 && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                {matchingOficios.map((oficio) => (
-                                    <div
-                                        key={oficio.id}
-                                        onClick={() => router.push(`/profile/${oficio.ownerId}`)}
-                                        className="group cursor-pointer"
-                                    >
-                                        <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
-                                            <div className="p-4 flex-1">
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
-                                                        <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
-                                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
+                                    {/* Negocios Tab */}
+                                    {activeTab === 'businesses' && matchingBusinesses.length > 0 && (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                            {matchingBusinesses.map((oficio) => (
+                                                <div
+                                                    key={oficio.id}
+                                                    onClick={() => router.push(`/profile/${oficio.ownerId}`)}
+                                                    className="group cursor-pointer"
+                                                >
+                                                    <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
+                                                        <div className="p-4 flex-1">
+                                                            <div className="flex justify-between items-start mb-3">
+                                                                <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
+                                                                    <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
+                                                                    {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
+                                                                </div>
+                                                                <span className={`text-[10px] font-medium shrink-0 ${
+                                                                    oficio.isOpen ? 'text-green-600' : 'text-red-500'
+                                                                }`}>
+                                                                    {oficio.isOpen ? '● Abierto' : '● Cerrado'}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
+                                                                {oficio.canReceiveReviews !== false && (
+                                                                    <span className="flex items-center gap-1 text-muted-foreground">
+                                                                        <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                                                        {oficio.avgRating.toFixed(1)}
+                                                                    </span>
+                                                                )}
+                                                                {oficio.distance !== null && oficio.distance !== undefined && (
+                                                                    <span className="flex items-center gap-1 text-muted-foreground">
+                                                                        <MapPin className="h-3 w-3" />
+                                                                        {oficio.distance} km
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                        <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
+                                                            <RequestServiceButton
+                                                                oficioId={oficio.id}
+                                                                oficioName={oficio.titulo}
+                                                                canReceiveRequest={oficio.canReceiveRequest}
+                                                                ownerId={oficio.ownerId}
+                                                                className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors"
+                                                            />
+                                                        </div>
+                                                    </Card>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Categorías Tab */}
+                                    {activeTab === 'categories' && filteredGroups.length > 0 && (
+                                        <div className="space-y-6">
+                                            {filteredGroups.map(({ groupName, cats }) => (
+                                                <div key={groupName}>
+                                                    <h4 className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider pl-1">{groupName}</h4>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                                        {cats.map((cat) => (
+                                                            <Link
+                                                                key={cat.slug}
+                                                                href={`/oficios/${cat.slug}`}
+                                                                onClick={() => saveRecent(cat)}
+                                                                className="group"
+                                                            >
+                                                                <Card className="h-full bg-background/50 border-border/40 hover:border-primary/50 hover:bg-accent/5 transition-all duration-200 flex items-center p-3 gap-3 rounded-xl hover:-translate-y-0.5 hover:shadow-sm">
+                                                                    <div className="p-2 rounded-full bg-secondary/50 text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-all duration-200 shrink-0">
+                                                                        <CategoryIcon slug={cat.slug} className="h-4 w-4" />
+                                                                    </div>
+                                                                    <div className="overflow-hidden">
+                                                                        <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
+                                                                        <p className="text-[10px] text-muted-foreground truncate">{cat.cantidad} servicios</p>
+                                                                    </div>
+                                                                </Card>
+                                                            </Link>
+                                                        ))}
                                                     </div>
-                                                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
-                                                        oficio.isOpen
-                                                            ? 'text-green-600'
-                                                            : 'text-red-500'
-                                                    }`}>
-                                                        {oficio.isOpen ? '● Abierto' : '● Cerrado'}
-                                                    </span>
                                                 </div>
+                                            ))}
+                                        </div>
+                                    )}
 
-                                                <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
-                                                    {oficio.canReceiveReviews !== false && (
-                                                        <span className="flex items-center gap-1 text-muted-foreground">
-                                                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                                            {oficio.avgRating.toFixed(1)}
-                                                        </span>
-                                                    )}
-                                                    {oficio.distance !== null && oficio.distance !== undefined && (
-                                                        <span className="flex items-center gap-1 text-muted-foreground">
-                                                            <MapPin className="h-3 w-3" />
-                                                            {oficio.distance} km
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
-                                                <RequestServiceButton 
-                                                    oficioId={oficio.id} 
-                                                    oficioName={oficio.titulo}
-                                                    canReceiveRequest={oficio.canReceiveRequest}
-                                                    ownerId={oficio.ownerId}
-                                                    className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors" 
-                                                />
-                                            </div>
-                                        </Card>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Auto-switch: if on categories tab but no categories, show services */}
-                        {activeTab === 'categories' && filteredGroups.length === 0 && matchingOficios.length > 0 && (
-                            <div className="text-center py-6 text-muted-foreground text-sm">
-                                No hay categorías. Ve a la pestaña <button onClick={() => setActiveTab('services')} className="text-primary font-medium underline underline-offset-2">Servicios</button> para ver los resultados.
-                            </div>
-                        )}
-                    </div>
+                                    {/* Sin resultados en el tab activo */}
+                                    {activeTab === 'products' && matchingProducts.length === 0 && (
+                                        <p className="text-center text-sm text-muted-foreground py-6">No se encontraron productos.</p>
+                                    )}
+                                    {activeTab === 'businesses' && matchingBusinesses.length === 0 && (
+                                        <p className="text-center text-sm text-muted-foreground py-6">No se encontraron negocios con ese nombre.</p>
+                                    )}
+                                </div>
+                            </>
+                        );
+                    })()}
                 </div>
             )
         ) : (
