@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, MapPin, Star, DollarSign, Map as MapIcon, List as ListIcon } from 'lucide-react';
+import { Search, MapPin, Star, Map as MapIcon, List as ListIcon } from 'lucide-react';
 import { normalizeText } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -144,38 +144,42 @@ export default function SearchResultsPage() {
 
     return (
         <div className="container mx-auto p-4 md:p-8 min-h-screen">
-            {/* Header Moderno */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6 border-b border-border/40 pb-6">
-                <div>
-                    <h1 className="text-4xl md:text-5xl font-bold capitalize mb-2 tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
-                    <p className="text-muted-foreground text-lg">
-                        {results.length} profesionales disponibles cerca de ti
-                    </p>
-                </div>
+            {/* Header Compacto */}
+            <div className="flex items-center justify-between mb-3 gap-3">
+                <h1 className="text-xl font-bold capitalize tracking-tight truncate">{categorySlug.replace(/-/g, ' ')}</h1>
                 
-                <div className="flex gap-3">
+                <div className="flex gap-2 shrink-0">
                     <Button 
                         variant="default" 
                         onClick={() => setShowMap(!showMap)} 
-                        className={`rounded-full h-10 px-6 gap-2 transition-all ${showMap ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80' : 'bg-foreground text-background hover:bg-foreground/90'}`}
+                        className={`rounded-full h-8 px-4 gap-1.5 text-xs transition-all ${showMap ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80' : 'bg-foreground text-background hover:bg-foreground/90'}`}
                     >
-                        {showMap ? <ListIcon className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
+                        {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
                         {showMap ? "Ver Lista" : "Ver Mapa"}
                     </Button>
 
-                    <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-10 px-6">
+                    <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-8 px-4 text-xs">
                         Cambiar Servicio
                     </Button>
                 </div>
             </div>
 
-            {/* Barra de Búsqueda y Ordenamiento Unificada */}
-            <div className={`mb-10 max-w-4xl mx-auto transition-all duration-300 ${showMap ? 'opacity-50 pointer-events-none scale-95 hidden' : ''}`}>
+            {/* Filtros */}
+            <div className={`mb-3 transition-all duration-300 ${showMap ? 'hidden' : ''}`}>
+                <div className="flex overflow-x-auto scrollbar-hide gap-1.5 pb-1 w-full">
+                    {/* Abierto Ahora — primero */}
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                            isOpen 
+                                ? 'bg-green-600 text-white border-green-600 shadow-sm' 
+                                : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
+                        }`}
+                    >
+                        Abierto Ahora
+                    </button>
 
-
-                {/* Filters Section */}
-                <div className="flex overflow-x-auto scrollbar-hide gap-1.5 mt-4 pb-2 w-full">
-                    {/* Distance Filter (Toggle) */}
+                    {/* Más Cerca */}
                     <button
                         onClick={() => {
                             const newIsNear = !isNear;
@@ -190,10 +194,10 @@ export default function SearchResultsPage() {
                         <MapPin className="h-2.5 w-2.5" /> Más Cerca
                     </button>
 
+                    {/* Mejor Calificación, Calidad-Precio */}
                     {[
-                        { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
-                        { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                         { id: 'rating', label: 'Mejor Calificación', icon: Star },
+                        { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                     ].map((filter) => (
                         <button
                             key={filter.id}
@@ -208,18 +212,6 @@ export default function SearchResultsPage() {
                             {filter.label}
                         </button>
                     ))}
-                    
-                    {/* Open Now Filter (Independent) */}
-                    <button
-                        onClick={() => setIsOpen(!isOpen)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border whitespace-nowrap shrink-0 ${
-                            isOpen 
-                                ? 'bg-green-600 text-white border-green-600 shadow-sm' 
-                                : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
-                        }`}
-                    >
-                        Abierto Ahora
-                    </button>
                 </div>
             </div>
 
