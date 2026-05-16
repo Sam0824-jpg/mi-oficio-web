@@ -145,10 +145,10 @@ export default function SearchResultsPage() {
     return (
         <div className="container mx-auto p-4 md:p-8 min-h-screen">
             {/* Header Compacto */}
-            <div className="flex items-center justify-between mb-3 gap-3">
-                <h1 className="text-xl font-bold capitalize tracking-tight truncate">{categorySlug.replace(/-/g, ' ')}</h1>
+            <div className="flex flex-col gap-2 mb-3">
+                <h1 className="text-xl font-bold capitalize tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
                 
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2">
                     <Button 
                         variant="default" 
                         onClick={() => setShowMap(!showMap)} 
