@@ -2,20 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, ShoppingBag, DollarSign, Map as MapIcon, List as ListIcon } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, DollarSign, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import dynamic from 'next/dynamic';
-import { Button } from "./ui/button";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
@@ -62,6 +55,7 @@ interface CategoryListProps {
 
 export function CategoryList({ groupedCategories, groupOrder }: CategoryListProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialQuery = searchParams.get('q') || "";
   
   const [searchTerm, setSearchTerm] = useState(initialQuery);
@@ -74,6 +68,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   // Business Search State
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
   const [isSearchingOficios, setIsSearchingOficios] = useState(false);
+
+  // Tab State for search results
+  const [activeTab, setActiveTab] = useState<'categories' | 'services'>('categories');
 
   // Filter State
   const [sort, setSort] = useState('none');
@@ -216,20 +213,20 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         </div>
 
         {/* Filters Section */}
-        <div className="flex flex-wrap gap-2 mt-4 justify-center">
+        <div className="flex overflow-x-auto scrollbar-hide gap-2 mt-3 pb-2 w-full">
             
             {/* Map Toggle - Only visible when searching and has results */}
             {searchTerm && matchingOficios.length > 0 && (
                 <button
                     onClick={() => setShowMap(!showMap)}
                     className={cn(
-                        "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                        "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
                         showMap
-                            ? "bg-secondary text-secondary-foreground border-secondary shadow-md" 
-                            : "bg-foreground text-background hover:opacity-90 border-transparent shadow-md"
+                            ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
+                            : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
                     )}
                 >
-                    {showMap ? <ListIcon className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
+                    {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
                     {showMap ? "Ver Lista" : "Ver Mapa"}
                 </button>
             )}
@@ -238,13 +235,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <button
                 onClick={() => setIsNear(!isNear)}
                 className={cn(
-                    "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
                     isNear 
-                        ? "bg-primary text-primary-foreground border-primary shadow-md" 
-                        : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                 )}
             >
-                <MapPin className="h-3.5 w-3.5" /> Más Cerca
+                <MapPin className="h-3 w-3" /> Más Cerca
             </button>
 
             {[
@@ -256,13 +253,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     key={filter.id}
                     onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
                     className={cn(
-                        "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                        "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
                         sort === filter.id 
-                            ? "bg-primary text-primary-foreground border-primary shadow-md" 
-                            : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                            : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                     )}
                 >
-                    {filter.icon && <filter.icon className="h-3.5 w-3.5" />}
+                    {filter.icon && <filter.icon className="h-3 w-3" />}
                     {filter.label}
                 </button>
             ))}
@@ -271,10 +268,10 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
-                    "px-4 py-2 rounded-full text-sm font-medium transition-all border flex items-center gap-2",
+                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
                     isOpen 
-                        ? "bg-green-600 text-white border-green-600 shadow-md" 
-                        : "bg-background border-border/60 hover:bg-accent/5 text-muted-foreground"
+                        ? "bg-green-600 text-white border-green-600 shadow-sm" 
+                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                 )}
             >
                 Abierto Ahora
@@ -291,13 +288,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                         <span className="text-blue-500">↺</span> Recientes
                     </h3>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex overflow-x-auto scrollbar-hide gap-2 pb-2 w-full">
                     {recentCategories.map(cat => (
                         <Link 
                             key={cat.slug} 
                             href={`/oficios/${cat.slug}`}
                             onClick={() => saveRecent(cat)} // Update order on click
-                            className="px-4 py-2 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-sm border border-border/50"
+                            className="px-4 py-2 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-sm border border-border/50 whitespace-nowrap shrink-0"
                         >
                             {cat.nombre}
                         </Link>
@@ -316,25 +313,55 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
                 </div>
             ) : (
-                <Accordion type="multiple" defaultValue={["categories", "professionals", "products"]} className="space-y-4">
+                <div className="space-y-4">
+                    {/* Tab Switcher */}
+                    <div className="inline-flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1">
+                        {filteredGroups.length > 0 && (
+                            <button
+                                onClick={() => setActiveTab('categories')}
+                                className={cn(
+                                    "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                                    activeTab === 'categories'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Categorías
+                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
+                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                    </span>
+                                )}
+                            </button>
+                        )}
+                        {matchingOficios.length > 0 && (
+                            <button
+                                onClick={() => setActiveTab('services')}
+                                className={cn(
+                                    "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                                    activeTab === 'services'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Servicios
+                                {matchingOficios.length > 0 && (
+                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                        {matchingOficios.length}
+                                    </span>
+                                )}
+                            </button>
+                        )}
+                    </div>
 
-                {/* 1. Categorías Coincidentes */}
-                {filteredGroups.length > 0 && (
-                    <AccordionItem value="categories" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
-                        <AccordionTrigger className="px-6 hover:no-underline py-4">
-                            <div className="flex items-center gap-3">
-                                <Search className="h-5 w-5 text-primary" />
-                                <span className="text-lg font-bold text-left">Categorías Coincidentes</span>
-                                <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
-                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                </span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-6 pb-6 pt-2">
-                             <div className="space-y-6">
+                    {/* Tab Content */}
+                    <div className="animate-in fade-in duration-200">
+                        {/* Categorías Tab */}
+                        {activeTab === 'categories' && filteredGroups.length > 0 && (
+                            <div className="space-y-6">
                                 {filteredGroups.map(({ groupName, cats }) => (
                                     <div key={groupName}>
-                                        <h4 className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider pl-1 border-l-2 border-primary/50 ml-1">{groupName}</h4>
+                                        <h4 className="text-xs font-medium text-muted-foreground mb-3 uppercase tracking-wider pl-1">{groupName}</h4>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                             {cats.map((cat) => (
                                                 <Link 
@@ -357,140 +384,120 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                         </div>
                                     </div>
                                 ))}
-                             </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                )}
-                
-                {/* 2. Profesionales / Negocios */}
-                {(() => {
-                    // API already filters by relevance (Title, Description, Category, Product)
-                    // So we display all matching oficios returned by the server.
-                    const professionalsToDisplay = matchingOficios;
-
-                    if (professionalsToDisplay.length === 0) return null;
-
-                    return (
-                    <AccordionItem value="professionals" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
-                        <AccordionTrigger className="px-6 hover:no-underline py-4">
-                            <div className="flex items-center gap-3">
-                                <Briefcase className="h-5 w-5 text-primary" />
-                                <span className="text-lg font-bold text-left">Oficios / Servicios</span>
-                                <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
-                                    {professionalsToDisplay.length}
-                                </span>
                             </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-6 pb-6 pt-2">
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {professionalsToDisplay.map((oficio) => (
-                                    <Card key={oficio.id} className="group hover:shadow-xl transition-all duration-300 border-border/40 bg-card rounded-3xl overflow-hidden hover:-translate-y-1 flex flex-col h-full">
-                                        <div className="p-6 pb-4 flex-1">
-                                            <div className="flex justify-between items-start mb-2">
-                                                <div className="flex-1 min-w-0 pr-2">
-                                                    <div className="flex items-center gap-1.5 mb-1">
-                                                        <h3 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
-                                                        {oficio.verified && <VerifiedBadge className="h-5 w-5" />}
-                                                    </div>
-                                                </div>
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${oficio.isOpen ? 'bg-green-100 text-green-600 border border-green-200' : 'bg-red-100 text-red-600 border border-red-200'}`}>
-                                                    {oficio.isOpen ? 'ABIERTO' : 'CERRADO'}
-                                                </span>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-3">{oficio.descripcion}</p>
+                        )}
 
-                                            <div className="flex items-center gap-4 text-sm mt-auto">
-                                                {oficio.canReceiveReviews !== false && (
-                                                    <div className="flex items-center gap-1.5 text-yellow-700 font-bold bg-yellow-100 px-2.5 py-1 rounded-full border border-yellow-200/50">
-                                                        <Star className="h-3.5 w-3.5 fill-current" /> {oficio.avgRating.toFixed(1)}
+                        {/* Servicios Tab */}
+                        {activeTab === 'services' && matchingOficios.length > 0 && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                {matchingOficios.map((oficio) => (
+                                    <div
+                                        key={oficio.id}
+                                        onClick={() => router.push(`/profile/${oficio.ownerId}`)}
+                                        className="group cursor-pointer"
+                                    >
+                                        <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
+                                            <div className="p-4 flex-1">
+                                                <div className="flex justify-between items-start mb-3">
+                                                    <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
+                                                        <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
+                                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
                                                     </div>
-                                                )}
-                                                {oficio.distance !== null && oficio.distance !== undefined && (
-                                                    <div className="flex items-center gap-1.5 text-muted-foreground bg-secondary px-2.5 py-1 rounded-full font-medium border border-border/50">
-                                                        <MapPin className="h-3.5 w-3.5" /> {oficio.distance} km
-                                                    </div>
-                                                )}
+                                                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
+                                                        oficio.isOpen
+                                                            ? 'text-green-600'
+                                                            : 'text-muted-foreground'
+                                                    }`}>
+                                                        {oficio.isOpen ? '● Abierto' : '○ Cerrado'}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
+                                                    {oficio.canReceiveReviews !== false && (
+                                                        <span className="flex items-center gap-1 text-muted-foreground">
+                                                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                                            {oficio.avgRating.toFixed(1)}
+                                                        </span>
+                                                    )}
+                                                    {oficio.distance !== null && oficio.distance !== undefined && (
+                                                        <span className="flex items-center gap-1 text-muted-foreground">
+                                                            <MapPin className="h-3 w-3" />
+                                                            {oficio.distance} km
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
-                                        
-                                        <div className="px-5 pb-5 pt-0 mt-auto flex justify-between items-center gap-2 border-t border-border/10 bg-transparent">
-                                            <div className="flex-1">
+
+                                            <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
                                                 <RequestServiceButton 
                                                     oficioId={oficio.id} 
                                                     oficioName={oficio.titulo}
                                                     canReceiveRequest={oficio.canReceiveRequest}
                                                     ownerId={oficio.ownerId}
-                                                    className="w-full rounded-full bg-white hover:bg-gray-100 text-black font-medium text-sm h-10 shadow-sm border border-border/60 hover:border-gray-300 transition-colors" 
+                                                    className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors" 
                                                 />
                                             </div>
-                                            <div className="shrink-0">
-                                                <Button variant="default" asChild className="rounded-full bg-zinc-800 hover:bg-zinc-700 text-white h-10 px-5 font-medium text-sm shadow-sm border border-transparent transition-colors">
-                                                    <Link href={`/profile/${oficio.ownerId}`}>Ver Perfil</Link>
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </Card>
+                                        </Card>
+                                    </div>
                                 ))}
                             </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    );
-                })()}
+                        )}
 
-                {/* 3. Productos / Servicios */}
-                {(() => {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const foundProducts = matchingOficios.flatMap(o => 
-                        (o.catalog || []).filter((item: any) => 
-                            normalizeText(item.name).includes(normalizeText(searchTerm)) || 
-                            normalizeText(item.description || "").includes(normalizeText(searchTerm))
-                        ).map((item: any) => ({ ...item, ownerId: o.ownerId, ownerName: o.titulo }))
-                    );
-
-                    if (foundProducts.length === 0) return null;
-
-                    return (
-                        <AccordionItem value="products" className="border border-border/40 rounded-3xl overflow-hidden bg-card/50 shadow-sm">
-                            <AccordionTrigger className="px-6 hover:no-underline py-4">
-                                <div className="flex items-center gap-3">
-                                    <ShoppingBag className="h-5 w-5 text-primary" />
-                                    <span className="text-lg font-bold text-left">Productos / Servicios</span>
-                                    <span className="ml-auto mr-2 text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-bold">
-                                        {foundProducts.length}
-                                    </span>
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-6 pb-6 pt-2">
-                                <div className="flex flex-col gap-2">
-                                    {foundProducts.map((prod, idx) => (
-                                        <Card key={idx} className="p-3 flex items-center justify-between hover:shadow-md transition-all border-border/40 hover:border-primary/50 group">
-                                            <div className="flex flex-col gap-0.5 min-w-0">
-                                                <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">{prod.name}</h4>
-                                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                    <Briefcase className="h-3 w-3" />
-                                                    <span className="truncate max-w-[150px]">{prod.ownerName}</span>
+                        {/* Auto-switch to services if no categories */}
+                        {activeTab === 'categories' && filteredGroups.length === 0 && matchingOficios.length > 0 && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                {matchingOficios.map((oficio) => (
+                                    <div
+                                        key={oficio.id}
+                                        onClick={() => router.push(`/profile/${oficio.ownerId}`)}
+                                        className="group cursor-pointer"
+                                    >
+                                        <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
+                                            <div className="p-4 flex-1">
+                                                <div className="flex justify-between items-start mb-3">
+                                                    <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
+                                                        <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
+                                                        {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
+                                                    </div>
+                                                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
+                                                        oficio.isOpen
+                                                            ? 'text-green-600'
+                                                            : 'text-muted-foreground'
+                                                    }`}>
+                                                        {oficio.isOpen ? '● Abierto' : '○ Cerrado'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
+                                                    {oficio.canReceiveReviews !== false && (
+                                                        <span className="flex items-center gap-1 text-muted-foreground">
+                                                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                                            {oficio.avgRating.toFixed(1)}
+                                                        </span>
+                                                    )}
+                                                    {oficio.distance !== null && oficio.distance !== undefined && (
+                                                        <span className="flex items-center gap-1 text-muted-foreground">
+                                                            <MapPin className="h-3 w-3" />
+                                                            {oficio.distance} km
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
-                                            
-                                            <div className="flex items-center gap-3 shrink-0">
-                                                {prod.price > 0 && (
-                                                    <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                                                        ${prod.price}
-                                                    </span>
-                                                )}
-                                                <Link href={`/profile/${prod.ownerId}`} className="text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 rounded-full transition-colors">
-                                                    Ver Perfil
-                                                </Link>
+                                            <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
+                                                <RequestServiceButton 
+                                                    oficioId={oficio.id} 
+                                                    oficioName={oficio.titulo}
+                                                    canReceiveRequest={oficio.canReceiveRequest}
+                                                    ownerId={oficio.ownerId}
+                                                    className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors" 
+                                                />
                                             </div>
                                         </Card>
-                                    ))}
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    );
-                })()}
-
-            </Accordion>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
             )
         ) : (
             // VISTA ORIGINAL (SIN BÚSQUEDA)
