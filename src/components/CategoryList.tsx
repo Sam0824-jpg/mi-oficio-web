@@ -223,35 +223,19 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         </div>
 
         {/* Filters Section */}
-        <div className="flex overflow-x-auto scrollbar-hide gap-2 mt-3 pb-2 w-full">
-            
-            {/* Map Toggle - Only visible when searching and has results */}
-            {searchTerm && matchingOficios.length > 0 && (
-                <button
-                    onClick={() => setShowMap(!showMap)}
-                    className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
-                        showMap
-                            ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
-                            : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
-                    )}
-                >
-                    {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
-                    {showMap ? "Ver Lista" : "Ver Mapa"}
-                </button>
-            )}
+        <div className="flex overflow-x-auto scrollbar-hide gap-1.5 mt-3 pb-2 w-full">
 
             {/* Distance Filter (Toggle) */}
             <button
                 onClick={() => setIsNear(!isNear)}
                 className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
+                    "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0",
                     isNear 
                         ? "bg-primary text-primary-foreground border-primary shadow-sm" 
                         : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                 )}
             >
-                <MapPin className="h-3 w-3" /> Más Cerca
+                <MapPin className="h-2.5 w-2.5" /> Más Cerca
             </button>
 
             {[
@@ -263,13 +247,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     key={filter.id}
                     onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
                     className={cn(
-                        "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
+                        "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0",
                         sort === filter.id 
                             ? "bg-primary text-primary-foreground border-primary shadow-sm" 
                             : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
                     )}
                 >
-                    {filter.icon && <filter.icon className="h-3 w-3" />}
+                    {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
                     {filter.label}
                 </button>
             ))}
@@ -278,7 +262,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             <button
                 onClick={() => setIsOpenFilter(!isOpenFilter)}
                 className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
+                    "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0",
                     isOpenFilter 
                         ? "bg-green-600 text-white border-green-600 shadow-sm" 
                         : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
@@ -324,42 +308,60 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {/* Tab Switcher */}
-                    <div className="inline-flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1">
-                        {filteredGroups.length > 0 && (
-                            <button
-                                onClick={() => setActiveTab('categories')}
-                                className={cn(
-                                    "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
-                                    activeTab === 'categories'
-                                        ? "bg-background text-foreground shadow-sm border border-border/40"
-                                        : "text-muted-foreground hover:text-foreground"
-                                )}
-                            >
-                                Categorías
-                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
-                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                    </span>
-                                )}
-                            </button>
-                        )}
+                    {/* Tab Switcher + Ver Mapa a la derecha */}
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1">
+                            {filteredGroups.length > 0 && (
+                                <button
+                                    onClick={() => setActiveTab('categories')}
+                                    className={cn(
+                                        "px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                                        activeTab === 'categories'
+                                            ? "bg-background text-foreground shadow-sm border border-border/40"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
+                                    Negocios
+                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
+                                        <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                            {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                        </span>
+                                    )}
+                                </button>
+                            )}
+                            {matchingOficios.length > 0 && (
+                                <button
+                                    onClick={() => setActiveTab('services')}
+                                    className={cn(
+                                        "px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                                        activeTab === 'services'
+                                            ? "bg-background text-foreground shadow-sm border border-border/40"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
+                                    Servicios / Productos
+                                    {matchingOficios.length > 0 && (
+                                        <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                            {matchingOficios.length}
+                                        </span>
+                                    )}
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Ver Mapa - pegado a la derecha del tab switcher */}
                         {matchingOficios.length > 0 && (
                             <button
-                                onClick={() => setActiveTab('services')}
+                                onClick={() => setShowMap(!showMap)}
                                 className={cn(
-                                    "px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
-                                    activeTab === 'services'
-                                        ? "bg-background text-foreground shadow-sm border border-border/40"
-                                        : "text-muted-foreground hover:text-foreground"
+                                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
+                                    showMap
+                                        ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
+                                        : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
                                 )}
                             >
-                                Servicios
-                                {matchingOficios.length > 0 && (
-                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                        {matchingOficios.length}
-                                    </span>
-                                )}
+                                {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
+                                {showMap ? "Lista" : "Mapa"}
                             </button>
                         )}
                     </div>
@@ -416,9 +418,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                     <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
                                                         oficio.isOpen
                                                             ? 'text-green-600'
-                                                            : 'text-muted-foreground'
+                                                            : 'text-red-500'
                                                     }`}>
-                                                        {oficio.isOpen ? '● Abierto' : '○ Cerrado'}
+                                                        {oficio.isOpen ? '● Abierto' : '● Cerrado'}
                                                     </span>
                                                 </div>
 
