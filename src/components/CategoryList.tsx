@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, DollarSign, Map as MapIcon, List as ListIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
@@ -222,10 +222,23 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           </div>
         </div>
 
-        {/* Filters Section */}
+        {/* Filters Section — always visible */}
         <div className="flex overflow-x-auto scrollbar-hide gap-1.5 mt-3 pb-2 w-full">
 
-            {/* Distance Filter (Toggle) */}
+            {/* Open Now Filter — first */}
+            <button
+                onClick={() => setIsOpenFilter(!isOpenFilter)}
+                className={cn(
+                    "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0",
+                    isOpenFilter 
+                        ? "bg-green-600 text-white border-green-600 shadow-sm" 
+                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
+                )}
+            >
+                Abierto Ahora
+            </button>
+
+            {/* Distance Filter */}
             <button
                 onClick={() => setIsNear(!isNear)}
                 className={cn(
@@ -238,10 +251,10 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 <MapPin className="h-2.5 w-2.5" /> Más Cerca
             </button>
 
+            {/* Sort Filters: Mejor Calificación, Calidad-Precio */}
             {[
-                { id: 'rating_price', label: 'Mejor Precio', icon: DollarSign },
-                { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                 { id: 'rating', label: 'Mejor Calificación', icon: Star },
+                { id: 'quality_price', label: 'Calidad-Precio', icon: null },
             ].map((filter) => (
                 <button
                     key={filter.id}
@@ -257,19 +270,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     {filter.label}
                 </button>
             ))}
-            
-            {/* Open Now Filter (Independent) */}
-            <button
-                onClick={() => setIsOpenFilter(!isOpenFilter)}
-                className={cn(
-                    "px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0",
-                    isOpenFilter 
-                        ? "bg-green-600 text-white border-green-600 shadow-sm" 
-                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-                )}
-            >
-                Abierto Ahora
-            </button>
         </div>
       </div>
 
@@ -307,64 +307,62 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     <BusinessMap businesses={matchingOficios} userLocation={userLocation} />
                 </div>
             ) : (
-                <div className="space-y-4">
-                    {/* Tab Switcher + Ver Mapa a la derecha */}
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1">
-                            {filteredGroups.length > 0 && (
-                                <button
-                                    onClick={() => setActiveTab('categories')}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
-                                        activeTab === 'categories'
-                                            ? "bg-background text-foreground shadow-sm border border-border/40"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    Negocios
-                                    {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
-                                        <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                            {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
-                                        </span>
-                                    )}
-                                </button>
-                            )}
-                            {matchingOficios.length > 0 && (
-                                <button
-                                    onClick={() => setActiveTab('services')}
-                                    className={cn(
-                                        "px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
-                                        activeTab === 'services'
-                                            ? "bg-background text-foreground shadow-sm border border-border/40"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    )}
-                                >
-                                    Servicios / Productos
-                                    {matchingOficios.length > 0 && (
-                                        <span className="ml-1.5 text-[10px] text-muted-foreground">
-                                            {matchingOficios.length}
-                                        </span>
-                                    )}
-                                </button>
-                            )}
-                        </div>
-
-                        {/* Ver Mapa - pegado a la derecha del tab switcher */}
-                        {matchingOficios.length > 0 && (
+                <div className="space-y-3">
+                    {/* Tab Switcher — ocupa todo el ancho */}
+                    <div className="flex items-center gap-1 bg-muted/50 border border-border/30 rounded-full p-1 w-full">
+                        {filteredGroups.length > 0 && (
                             <button
-                                onClick={() => setShowMap(!showMap)}
+                                onClick={() => setActiveTab('categories')}
                                 className={cn(
-                                    "px-3 py-1.5 rounded-full text-xs font-medium transition-all border flex items-center gap-1.5 whitespace-nowrap shrink-0",
-                                    showMap
-                                        ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
-                                        : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
+                                    "flex-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-center",
+                                    activeTab === 'categories'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
                                 )}
                             >
-                                {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
-                                {showMap ? "Lista" : "Mapa"}
+                                Negocios
+                                {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0) > 0 && (
+                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                        {filteredGroups.reduce((sum, g) => sum + g.cats.length, 0)}
+                                    </span>
+                                )}
+                            </button>
+                        )}
+                        {matchingOficios.length > 0 && (
+                            <button
+                                onClick={() => setActiveTab('services')}
+                                className={cn(
+                                    "flex-1 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-center",
+                                    activeTab === 'services'
+                                        ? "bg-background text-foreground shadow-sm border border-border/40"
+                                        : "text-muted-foreground hover:text-foreground"
+                                )}
+                            >
+                                Servicios / Productos
+                                {matchingOficios.length > 0 && (
+                                    <span className="ml-1.5 text-[10px] text-muted-foreground">
+                                        {matchingOficios.length}
+                                    </span>
+                                )}
                             </button>
                         )}
                     </div>
+
+                    {/* Ver Mapa — debajo de los tabs, ancho completo */}
+                    {matchingOficios.length > 0 && (
+                        <button
+                            onClick={() => setShowMap(!showMap)}
+                            className={cn(
+                                "w-full py-1.5 rounded-full text-xs font-medium transition-all border flex items-center justify-center gap-1.5",
+                                showMap
+                                    ? "bg-secondary text-secondary-foreground border-secondary shadow-sm" 
+                                    : "bg-foreground text-background hover:opacity-90 border-transparent shadow-sm"
+                            )}
+                        >
+                            {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
+                            {showMap ? "Ver Lista" : "Ver Mapa"}
+                        </button>
+                    )}
 
                     {/* Tab Content */}
                     <div className="animate-in fade-in duration-200">
