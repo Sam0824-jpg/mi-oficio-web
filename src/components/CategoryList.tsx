@@ -306,9 +306,15 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         <div className="space-y-3">
             {/* Tab Switcher — 3 tabs ancho completo */}
             {(() => {
-                const matchingBusinesses = matchingOficios; // All API results are relevant
+                const safeSearchTerm = normalizeText(searchTerm || '');
+                const matchingBusinesses = matchingOficios.filter(o => 
+                    normalizeText(o.titulo).includes(safeSearchTerm)
+                );
+                
                 const matchingProducts = matchingOficios.flatMap(o =>
                     (o.catalog || []).map(item => ({ ...item, oficio: o }))
+                ).filter(p => 
+                    normalizeText(p.name).includes(safeSearchTerm)
                 );
                 
                 let businessesForMap: any[] = [];
