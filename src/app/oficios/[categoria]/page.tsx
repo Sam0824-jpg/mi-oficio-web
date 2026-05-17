@@ -166,11 +166,11 @@ export default function SearchResultsPage() {
 
             {/* Filtros */}
             <div className={`mb-3 transition-all duration-300 ${showMap ? 'hidden' : ''}`}>
-                <div className="flex overflow-x-auto scrollbar-hide gap-1.5 pb-1 w-full">
+                <div className="flex gap-1.5 pb-1 w-full">
                     {/* Abierto Ahora — primero */}
                     <button
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                        className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
                             isOpen 
                                 ? 'bg-green-600 text-white border-green-600 shadow-sm' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
@@ -185,7 +185,7 @@ export default function SearchResultsPage() {
                             const newIsNear = !isNear;
                             setIsNear(newIsNear);
                         }}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                        className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
                             isNear 
                                 ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                                 : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
@@ -201,7 +201,7 @@ export default function SearchResultsPage() {
                         <button
                             key={filter.id}
                             onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-all border flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                            className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
                                 sort === filter.id 
                                     ? 'bg-primary text-primary-foreground border-primary shadow-sm' 
                                     : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
