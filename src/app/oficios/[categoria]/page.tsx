@@ -194,10 +194,9 @@ export default function SearchResultsPage() {
                         <MapPin className="h-2.5 w-2.5" /> Más Cerca
                     </button>
 
-                    {/* Mejor Calificación, Calidad-Precio */}
+                    {/* Mejor Calificación */}
                     {[
                         { id: 'rating', label: 'Mejor Calificación', icon: Star },
-                        { id: 'quality_price', label: 'Calidad-Precio', icon: null },
                     ].map((filter) => (
                         <button
                             key={filter.id}

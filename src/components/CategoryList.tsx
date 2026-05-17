@@ -254,10 +254,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 <MapPin className="h-2.5 w-2.5" /> Más Cerca
             </button>
 
-            {/* Sort Filters: Mejor Calificación, Calidad-Precio */}
+            {/* Sort Filters: Mejor Calificación */}
             {[
                 { id: 'rating', label: 'Mejor Calificación', icon: Star },
-                { id: 'quality_price', label: 'Calidad-Precio', icon: null },
             ].map((filter) => (
                 <button
                     key={filter.id}
