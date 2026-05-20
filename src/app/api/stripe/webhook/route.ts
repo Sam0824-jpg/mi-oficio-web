@@ -172,8 +172,8 @@ export async function POST(req: Request) {
                       await prisma.notification.create({
                           data: {
                               userId: dbSub.userId,
-                              title: `⚠️ Tienes 3 días para renovar tu plan ${planName}`,
-                              message: `Tu pago no pudo procesarse. Tienes hasta el ${graceDate} para completar el pago y conservar todos tus beneficios actuales:\n\n${benefitList}\n\nSi no renuevas antes del ${graceDate}, tu cuenta pasará automáticamente al plan gratuito y perderás todos los beneficios anteriores. Tus datos se conservarán de forma segura.`,
+                              title: `⚠️ Problema con tu pago del plan ${planName}`,
+                              message: `Tu pago no pudo procesarse. El sistema intentará realizar el cobro nuevamente en 2 días. Tienes hasta el ${graceDate} para que el pago se acredite y conservar todos tus beneficios actuales:\n\n${benefitList}\n\nSi el pago no se logra antes del ${graceDate}, tu cuenta pasará automáticamente al plan gratuito. Tus datos se conservarán de forma segura.`,
                               type: 'PAYMENT_FAILED',
                               link: '/suscripcion',
                               read: false,

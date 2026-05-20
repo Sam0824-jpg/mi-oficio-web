@@ -429,7 +429,7 @@ export async function sendGracePeriodEmail(
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     }).format(graceDeadline);
 
-    const subject = `⚠️ Acción requerida: Renueva tu plan ${planName} antes del ${graceDate}`;
+    const subject = `⚠️ Problema con tu pago: El cobro de tu plan ${planName} se reintentará en 2 días`;
 
     const benefitRows = benefits
         .map(b => `<li style="margin-bottom: 6px;">${b}</li>`)
@@ -437,7 +437,8 @@ export async function sendGracePeriodEmail(
 
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
-      <p>Tu pago del plan <strong>${planName}</strong> no pudo procesarse. No te preocupes, tienes <strong>3 días</strong> para completar el pago y conservar todos tus beneficios.</p>
+      <p>Tu pago del plan <strong>${planName}</strong> no pudo procesarse.</p>
+      <p>El sistema intentará realizar el cobro nuevamente en <strong>2 días</strong>. Tienes un periodo de gracia hasta la fecha límite para que el pago se acredite y conservar todos tus beneficios.</p>
 
       <div class="quote" style="text-align: center; font-weight: bold; font-size: 16px;">
         Fecha límite para renovar:<br/>
