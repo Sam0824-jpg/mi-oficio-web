@@ -188,8 +188,7 @@ export default function SubscriptionPage() {
              const planPriceMap: Record<string, string | undefined> = {
                 "PROFESSIONAL_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC,
                 "PROFESSIONAL_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM,
-                "MERCADITO_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC,
-                "MERCADITO_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM,
+                "MERCADITO_PLUS": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS,
             };
 
             const priceId = planPriceMap[planType];
@@ -312,8 +311,9 @@ export default function SubscriptionPage() {
             'PROFESSIONAL_BASIC': 'Profesional Básico',
             'PROFESSIONAL_PREMIUM': 'Profesional Premium',
             'MERCADITO_FREE': 'Mercadito Gratuito',
-            'MERCADITO_BASIC': 'Mercadito Básico',
-            'MERCADITO_PREMIUM': 'Mercadito Premium',
+            'MERCADITO_BASIC': 'Mercadito Gratuito',   // Deprecated
+            'MERCADITO_PLUS': 'Mercadito Plus',
+            'MERCADITO_PREMIUM': 'Mercadito Plus',      // Deprecated
         };
         return map[plan] || plan.replace(/_/g, " ");
     };
@@ -333,8 +333,8 @@ export default function SubscriptionPage() {
     };
 
     const activeSub = getActiveSubscription();
-    const isPremium = activeSub?.planType.includes('PREMIUM');
-    const basicPlanType = isMercaditoUser ? 'MERCADITO_BASIC' : 'PROFESSIONAL_BASIC';
+    const isPremium = activeSub?.planType.includes('PREMIUM') || activeSub?.planType.includes('PLUS');
+    const basicPlanType = isMercaditoUser ? 'MERCADITO_PLUS' : 'PROFESSIONAL_BASIC';
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">

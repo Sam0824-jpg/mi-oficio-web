@@ -26,8 +26,7 @@ export async function POST(req: Request) {
     const PRICE_MAP: Record<string, string> = {
         [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
         [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS!]: 'MERCADITO_PLUS',
     };
 
     const getPlanType = (sub: any) => {
@@ -37,9 +36,10 @@ export async function POST(req: Request) {
     };
 
      const PLAN_PRIORITY_LOCAL: Record<string, number> = {
-        'MERCADITO_PREMIUM': 50,
+        'MERCADITO_PLUS': 50,
         'PROFESSIONAL_PREMIUM': 40,
-        'MERCADITO_BASIC': 30,
+        'MERCADITO_PREMIUM': 50,    // Deprecated
+        'MERCADITO_BASIC': 10,      // Deprecated
         'PROFESSIONAL_BASIC': 20,
         'MERCADITO_FREE': 10,
         'PROFESSIONAL_FREE': 0,

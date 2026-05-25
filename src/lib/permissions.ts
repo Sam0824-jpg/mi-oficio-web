@@ -6,8 +6,9 @@ export const SubscriptionPlans = {
   PROFESSIONAL_BASIC: 'PROFESSIONAL_BASIC',
   PROFESSIONAL_PREMIUM: 'PROFESSIONAL_PREMIUM',
   MERCADITO_FREE: 'MERCADITO_FREE',
-  MERCADITO_BASIC: 'MERCADITO_BASIC',
-  MERCADITO_PREMIUM: 'MERCADITO_PREMIUM'
+  MERCADITO_BASIC: 'MERCADITO_BASIC',    // Deprecated — maps to MERCADITO_FREE features
+  MERCADITO_PLUS: 'MERCADITO_PLUS',      // New: replaces MERCADITO_PREMIUM
+  MERCADITO_PREMIUM: 'MERCADITO_PREMIUM' // Deprecated — maps to MERCADITO_PLUS features
 } as const;
 
 export type SubscriptionPlanType = keyof typeof SubscriptionPlans;
@@ -32,7 +33,7 @@ export const SUBSCRIPTION_FEATURES = {
     canVerifyProfile: false,
     maxProductUploadsPerWeek: 2,
   },
-  [SubscriptionPlans.PROFESSIONAL_BASIC]: { // $75/mo
+  [SubscriptionPlans.PROFESSIONAL_BASIC]: { // $69/mo
     maxOficios: 3,
     maxJobsPerWeek: 3,
     canPostJobs: true,
@@ -52,7 +53,7 @@ export const SUBSCRIPTION_FEATURES = {
     canVerifyProfile: false,
     maxProductUploadsPerWeek: 5,
   },
-  [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $150/mo
+  [SubscriptionPlans.PROFESSIONAL_PREMIUM]: { // $119/mo
     maxOficios: 999, 
     maxJobsPerWeek: 10,
     canPostJobs: true,
@@ -74,28 +75,30 @@ export const SUBSCRIPTION_FEATURES = {
     canVerifyProfile: true,
     maxProductUploadsPerWeek: 15,
   },
+  // MERCADITO_FREE — now includes old MERCADITO_BASIC benefits (free tier improved)
   [SubscriptionPlans.MERCADITO_FREE]: {
     maxOficios: 1, 
     maxJobsPerWeek: 0,
     canPostJobs: false,
     maxProfiles: 1,
-    maxPostsPerWeek: 1,
-    imagesPerPost: 2,
-    galleryLimit: 0, 
+    maxPostsPerWeek: 3,       // Upgraded from 1
+    imagesPerPost: 5,         // Upgraded from 2
+    galleryLimit: 3,          // Upgraded from 0
     isVerified: false,
     priority: 0,
     mercaditoEnabled: true,
-    canReceiveReviews: false,
+    canReceiveReviews: true,  // Upgraded from false
     canUseAgenda: false,
-    canHaveGallery: false,
-    maxProducts: 1,
+    canHaveGallery: true,     // Upgraded from false
+    maxProducts: 5,           // Upgraded from 1
     canUseChat: true, 
     maxCategories: 3,
-    canCreatePosts: false,
+    canCreatePosts: true,     // Upgraded from false
     canVerifyProfile: false,
-    maxProductUploadsPerWeek: 2,
+    maxProductUploadsPerWeek: 15,
   },
-  [SubscriptionPlans.MERCADITO_BASIC]: { // $50/mo
+  // MERCADITO_BASIC — Deprecated: kept for historical data. Uses MERCADITO_FREE features.
+  [SubscriptionPlans.MERCADITO_BASIC]: { // Deprecated ($50/mo) — same as MERCADITO_FREE now
     maxOficios: 1,
     maxJobsPerWeek: 0,
     canPostJobs: false,
@@ -104,7 +107,7 @@ export const SUBSCRIPTION_FEATURES = {
     imagesPerPost: 5,
     galleryLimit: 3,
     isVerified: false,
-    priority: 1,
+    priority: 0,
     mercaditoEnabled: true,
     canReceiveReviews: true,
     canUseAgenda: false,
@@ -112,10 +115,33 @@ export const SUBSCRIPTION_FEATURES = {
     maxProducts: 5,
     canUseChat: true,
     maxCategories: 3,
-    canCreatePosts: false,
+    canCreatePosts: true,
     canVerifyProfile: false,
     maxProductUploadsPerWeek: 15,
   },
+  // MERCADITO_PLUS — New plan ($89/mo), replaces old MERCADITO_PREMIUM
+  [SubscriptionPlans.MERCADITO_PLUS]: { // $89/mo
+    maxOficios: 3,
+    maxJobsPerWeek: 0,
+    canPostJobs: false,
+    maxProfiles: 3,
+    maxPostsPerWeek: 999,
+    imagesPerPost: 999,
+    galleryLimit: 999,
+    isVerified: true,
+    priority: 2,
+    mercaditoEnabled: true,
+    canReceiveReviews: true,
+    canUseAgenda: false,
+    canHaveGallery: true,
+    maxProducts: 999,
+    canUseChat: true,
+    maxCategories: 3,
+    canCreatePosts: true,
+    canVerifyProfile: true,
+    maxProductUploadsPerWeek: 999,
+  },
+
   [SubscriptionPlans.MERCADITO_PREMIUM]: { // $100/mo
     maxOficios: 3,
     maxJobsPerWeek: 0,
@@ -146,9 +172,10 @@ export function getSubscriptionFeatures(plan: string) {
 // Ensure migration for existing users defaults to FREE
 
 export const PLAN_PRIORITY: Record<string, number> = {
-  [SubscriptionPlans.MERCADITO_PREMIUM]: 50,
+  [SubscriptionPlans.MERCADITO_PLUS]: 50,
   [SubscriptionPlans.PROFESSIONAL_PREMIUM]: 40,
-  [SubscriptionPlans.MERCADITO_BASIC]: 30,
+  [SubscriptionPlans.MERCADITO_PREMIUM]: 50,   // Deprecated, same priority as PLUS
+  [SubscriptionPlans.MERCADITO_BASIC]: 10,      // Deprecated, same priority as FREE
   [SubscriptionPlans.PROFESSIONAL_BASIC]: 20,
   [SubscriptionPlans.MERCADITO_FREE]: 10,
   [SubscriptionPlans.PROFESSIONAL_FREE]: 0,

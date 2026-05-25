@@ -143,8 +143,7 @@ export async function POST(req: Request) {
     const PRICE_MAP: Record<string, string> = {
         [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC!]: 'PROFESSIONAL_BASIC',
         [process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM!]: 'PROFESSIONAL_PREMIUM',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC!]: 'MERCADITO_BASIC',
-        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM!]: 'MERCADITO_PREMIUM',
+        [process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS!]: 'MERCADITO_PLUS',
     };
     const planType = activeSub.metadata?.planType || PRICE_MAP[priceId] || 'PROFESSIONAL_BASIC';
 

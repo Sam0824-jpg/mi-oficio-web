@@ -53,7 +53,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
         },
         {
             name: "Básico",
-            price: "$75/mes",
+            price: "$69/mes",
             description: "Impulsa tu negocio",
             planType: "PROFESSIONAL_BASIC",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC || "", 
@@ -71,7 +71,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
         },
         {
             name: "Premium",
-            price: "$150/mes",
+            price: "$119/mes",
             description: "Máxima visibilidad y confianza",
             planType: "PROFESSIONAL_PREMIUM",
             priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM || "",
@@ -95,31 +95,22 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
             planType: "MERCADITO_FREE",
             priceId: "",
             features: [
-                { text: "Cuenta Profesional Básica (Sin imágenes de perfil)", included: true },
-                { text: "Sin recepción de reseñas", included: true },
-                { text: "1 Publicación por semana", included: true },
-                { text: "2 Imágenes por publicación", included: true },
-            ]
-        },
-        {
-            name: "Básico",
-            price: "$50/mes",
-            description: "Para vendedores constantes",
-            planType: "MERCADITO_BASIC",
-            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC || "",
-            features: [
-                { text: "5 Imágenes por publicación", included: true },
                 { text: "3 Publicaciones por semana", included: true },
+                { text: "5 Imágenes por publicación", included: true },
                 { text: "Galería de perfil (3 imágenes)", included: true },
                 { text: "Recepción de reseñas y calificaciones", included: true },
+                { text: "Catálogo básico de productos", included: true },
+                { text: "Perfil Verificado (Palomita Azul)", included: false },
+                { text: "Prioridad en publicaciones", included: false },
+                { text: "Publicaciones ilimitadas", included: false },
             ]
         },
         {
-            name: "Premium",
-            price: "$100/mes",
+            name: "Plus",
+            price: "$89/mes",
             description: "Para vendedores profesionales",
-            planType: "MERCADITO_PREMIUM",
-            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM || "",
+            planType: "MERCADITO_PLUS",
+            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS || "",
             recommended: true,
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
@@ -135,7 +126,9 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
     const plans = type === 'PROFESSIONAL' ? PROFESSIONAL_PLANS : MERCADITO_PLANS;
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-8 px-4">
+        <div className={`grid grid-cols-1 gap-8 py-8 px-4 ${
+            type === 'MERCADITO' ? 'md:grid-cols-2 max-w-3xl mx-auto' : 'md:grid-cols-3'
+        }`}>
             {plans.map((plan) => {
                 const isRecommended = plan.recommended;
                 const isCurrent = currentPlan === plan.planType;
@@ -160,7 +153,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
                         <div className="mb-6 space-y-2 text-center md:text-left">
                             <div className="flex flex-col items-center md:items-start gap-2">
                                 <h3 className="text-lg font-medium text-muted-foreground">{plan.name}</h3>
-                                {plan.planType.includes('BASIC') && isTrialEligible && (
+                                {(plan.planType === 'PROFESSIONAL_BASIC' || plan.planType === 'MERCADITO_PLUS') && isTrialEligible && (
                                     <div className="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-800">
                                         <span className="relative flex h-2 w-2">
                                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -216,8 +209,9 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
                                     'PROFESSIONAL_BASIC': 1,
                                     'PROFESSIONAL_PREMIUM': 2,
                                     'MERCADITO_FREE': 0,
-                                    'MERCADITO_BASIC': 1,
-                                    'MERCADITO_PREMIUM': 2
+                                    'MERCADITO_BASIC': 0,   // Deprecated — treated as FREE level
+                                    'MERCADITO_PLUS': 1,
+                                    'MERCADITO_PREMIUM': 1, // Deprecated — treated as PLUS level
                                 };
                                 
                                 const currentLevel = currentPlan ? (PLAN_LEVELS[currentPlan] ?? -1) : -1;

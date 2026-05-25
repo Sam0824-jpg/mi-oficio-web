@@ -147,9 +147,10 @@ export default function ProfilePage() {
         const sorted = [...user.subscriptions].sort((a: any, b: any) => {
              // Plan Priority
              const PRIORITY: Record<string, number> = {
-                'MERCADITO_PREMIUM': 50,
+                'MERCADITO_PLUS': 50,
                 'PROFESSIONAL_PREMIUM': 40,
-                'MERCADITO_BASIC': 30,
+                'MERCADITO_PREMIUM': 50,    // Deprecated
+                'MERCADITO_BASIC': 10,      // Deprecated
                 'PROFESSIONAL_BASIC': 20,
                 'MERCADITO_FREE': 10,
                 'PROFESSIONAL_FREE': 0,
@@ -601,8 +602,7 @@ export default function ProfilePage() {
                   <Link href={`/checkout?priceId=${
                       selectedSub.planType === 'PROFESSIONAL_BASIC' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC :
                       selectedSub.planType === 'PROFESSIONAL_PREMIUM' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM :
-                      selectedSub.planType === 'MERCADITO_BASIC' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_BASIC :
-                      selectedSub.planType === 'MERCADITO_PREMIUM' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PREMIUM : ''
+                      selectedSub.planType === 'MERCADITO_PLUS' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS : ''
                   }&planType=${selectedSub.planType}`}>
                       Completar Pago
                   </Link>

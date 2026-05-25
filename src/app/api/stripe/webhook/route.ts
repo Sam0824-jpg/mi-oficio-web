@@ -119,15 +119,15 @@ export async function POST(req: Request) {
 
                   // Enviar email + notificación solo si no se había enviado antes
                   if (!alreadyInGrace && dbSub.user) {
-                      const planName = dbSub.planType.includes('PREMIUM')
-                          ? (dbSub.planType.includes('MERCADITO') ? 'Mercadito Premium' : 'Profesional Premium')
-                          : (dbSub.planType.includes('MERCADITO') ? 'Mercadito Básico' : 'Profesional Básico');
+                      const planName = dbSub.planType.includes('PREMIUM') || dbSub.planType.includes('PLUS')
+                          ? (dbSub.planType.includes('MERCADITO') ? 'Mercadito Plus' : 'Profesional Premium')
+                          : (dbSub.planType.includes('MERCADITO') ? 'Mercadito Plus' : 'Profesional Básico');
 
-                      const isPremium = dbSub.planType.includes('PREMIUM');
+                      const isPremiumOrPlus = dbSub.planType.includes('PREMIUM') || dbSub.planType.includes('PLUS');
                       const isMercadito = dbSub.planType.includes('MERCADITO');
 
                       const benefitLines = isMercadito
-                          ? isPremium
+                          ? isPremiumOrPlus
                               ? [
                                   '✅ Perfil Verificado (Palomita Azul)',
                                   '✅ Prioridad en publicaciones',
@@ -137,12 +137,12 @@ export async function POST(req: Request) {
                                   '✅ Catálogo de productos ilimitado',
                                 ]
                               : [
-                                  '✅ 5 Imágenes por publicación',
                                   '✅ 3 Publicaciones por semana',
+                                  '✅ 5 Imágenes por publicación',
                                   '✅ Galería de perfil (3 imágenes)',
                                   '✅ Recepción de reseñas y calificaciones',
                                 ]
-                          : isPremium
+                          : isPremiumOrPlus
                               ? [
                                   '✅ Perfil Verificado (Palomita Azul)',
                                   '✅ Prioridad destacada en búsquedas',

@@ -112,7 +112,7 @@ export async function POST(req: Request) {
 
         });
 
-        const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
         
         console.log(`[STRIPE_CHECKOUT] Creating new subscription:`, {
             planType,
@@ -284,7 +284,7 @@ export async function POST(req: Request) {
         }
 
         // CRITICAL CHECK (Using finalInvoice):
-        const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC');
+        const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
         // Ensure saftey on status check using the FRESH invoice
         const isPaid = (finalInvoice?.status === 'paid') || (typeof finalInvoice === 'object' && finalInvoice.paid);
         const isZeroAmount = (invoiceAmountDue === 0);

@@ -27,8 +27,9 @@ enum SubscriptionPlan {
   PROFESSIONAL_BASIC
   PROFESSIONAL_PREMIUM
   MERCADITO_FREE
-  MERCADITO_BASIC
-  MERCADITO_PREMIUM
+  MERCADITO_BASIC    // Deprecated — kept for historical data only
+  MERCADITO_PLUS     // Replaces MERCADITO_PREMIUM (renamed + new price $89)
+  MERCADITO_PREMIUM  // Kept for historical data only
 }
 
 // ----------------------------------------------------

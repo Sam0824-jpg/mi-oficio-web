@@ -156,7 +156,7 @@ function CheckoutForm({ planType, flowType, subscriptionId, isTrialEligible }: {
                         Procesando...
                     </>
                 ) : (
-                    (isTrialEligible && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC')) ? "Iniciar Prueba Gratis" : "Suscribirse"
+                    (isTrialEligible && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS')) ? "Iniciar Prueba Gratis" : "Suscribirse"
                 )}
             </Button>
         </form>
@@ -363,7 +363,7 @@ export default function CheckoutPage() {
                         ) : clientSecret ? (
                             <div className="flex flex-col">
                             {/* Trust Banner for Trial - ONLY SHOW IF ELIGIBLE */}
-                            {isTrialEligible && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_BASIC') && (
+                            {isTrialEligible && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS') && (
                                 <div className="mb-8 p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/10 border border-green-200/60 dark:border-green-800/40 rounded-2xl flex items-start gap-3 shadow-sm">
                                     <div className="h-8 w-8 bg-green-500 rounded-lg flex items-center justify-center shrink-0 shadow-md">
                                         <ShieldCheck className="h-5 w-5 text-white" />
