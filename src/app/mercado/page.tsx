@@ -828,23 +828,13 @@ export default function MercadoPage() {
                                                 : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
                                         }`}
                                     >
-                                        {s === 'localidad' ? '📍 Mi Localidad' : s === 'estado' ? '🗺️ Mi Estado' : '🌎 Todo el País'}
+                                        {s === 'localidad' ? 'Mi Localidad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
                                     </button>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Detect GPS or Manual */}
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
-                                disabled={userLoc.loading}
-                                className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
-                            >
-                                {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
-                                Usar mi ubicación
-                            </button>
-                        </div>
+
 
 
                         {/* Localidades Vecinas (only in localidad scope) */}
