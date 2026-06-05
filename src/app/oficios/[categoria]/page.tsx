@@ -48,6 +48,20 @@ export default function SearchResultsPage() {
     const [debouncedQuery, setDebouncedQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [showMap, setShowMap] = useState(false);
+    const [isNear, setIsNear] = useState(false);
+    const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
+
+    // Keep user's GPS state for distance sorting
+    useEffect(() => {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
+                },
+                (error) => console.error("Error getting location:", error)
+            );
+        }
+    }, []);
 
     // Location state (NEW - locality based)
     const userLoc = useUserLocation();
@@ -95,7 +109,17 @@ export default function SearchResultsPage() {
         setLoading(true);
 
         const locationQs = buildLocationParams();
-        let url = `/api/search?category=${categorySlug}&sort=${sort}${locationQs ? `&${locationQs}` : ''}`;
+        let url = `/api/search?category=${categorySlug}`;
+        if (locationQs) url += `&${locationQs}`;
+
+        if (isNear) {
+            url += `&sort=distance`;
+        } else if (sort !== 'none') {
+            url += `&sort=${sort}`;
+        }
+        if (userLocation) {
+            url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
+        }
 
         if (debouncedQuery) url += `&query=${debouncedQuery}`;
         if (isOpen) url += `&open=true`;
@@ -114,7 +138,7 @@ export default function SearchResultsPage() {
         } finally {
             setLoading(false);
         }
-    }, [categorySlug, sort, debouncedQuery, isOpen, buildLocationParams]);
+    }, [categorySlug, sort, debouncedQuery, isOpen, isNear, userLocation, buildLocationParams]);
 
     useEffect(() => {
         fetchResults();
@@ -148,13 +172,14 @@ export default function SearchResultsPage() {
         <div className="container mx-auto p-4 md:p-8 min-h-screen">
             {/* Header */}
             <div className="flex flex-col gap-2 mb-3">
-                <h1 className="text-xl font-bold capitalize tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
-
-                <div className="flex gap-2">
+                <div className="flex items-center gap-3">
                     <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full border-border/60 hover:bg-accent/10 h-8 w-8 shrink-0">
                         <ArrowLeft className="h-4 w-4" />
                     </Button>
+                    <h1 className="text-xl font-bold capitalize tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
+                </div>
 
+                <div className="flex gap-2">
                     <Button
                         variant="default"
                         onClick={() => setShowMap(!showMap)}
@@ -167,7 +192,7 @@ export default function SearchResultsPage() {
             </div>
 
             {/* Location Scope Selector */}
-            <div className="mb-3">
+            <div className="mb-3 flex justify-end">
                 <button
                     onClick={() => setShowLocalidadPanel(v => !v)}
                     className="flex items-center gap-1.5 text-sm text-primary font-medium hover:underline transition-all"
@@ -270,6 +295,18 @@ export default function SearchResultsPage() {
                         }`}
                     >
                         Abierto Ahora
+                    </button>
+
+                    {/* Más Cerca */}
+                    <button
+                        onClick={() => setIsNear(!isNear)}
+                        className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
+                            isNear
+                                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                                : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
+                        }`}
+                    >
+                        <MapPin className="h-3 w-3" /> Más Cerca
                     </button>
 
                     {/* Mejor Calificación */}
