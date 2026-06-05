@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,6 +49,21 @@ export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalA
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saveForFuture, setSaveForFuture] = useState(true);
+
+  // Load saved data on mount
+  useEffect(() => {
+      const saved = localStorage.getItem("saved_application_form");
+      if (saved) {
+          try {
+              const parsed = JSON.parse(saved);
+              // Merge saved data with default structure to prevent missing keys
+              setFormData(prev => ({ ...prev, ...parsed }));
+          } catch (e) {
+              console.error("Error parsing saved form data", e);
+          }
+      }
+  }, []);
 
   const isRequired = (section: string, field: string) => {
       // Default requirements (if no config provided, fallback to basic)
@@ -107,6 +122,11 @@ export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalA
 
   const handleSubmit = () => {
       if (validate()) {
+          if (saveForFuture) {
+              localStorage.setItem("saved_application_form", JSON.stringify(formData));
+          } else {
+              localStorage.removeItem("saved_application_form");
+          }
           onSubmit(formData, null);
       }
   };
@@ -428,9 +448,20 @@ export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalA
 
       </Accordion>
 
+      <div className="pt-4 flex items-center space-x-2">
+         <input 
+            type="checkbox" 
+            id="save-future" 
+            checked={saveForFuture}
+            onChange={(e) => setSaveForFuture(e.target.checked)}
+            className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
+         />
+         <Label htmlFor="save-future" className="text-sm font-medium cursor-pointer">
+            Guardar esta información para mis futuras postulaciones
+         </Label>
+      </div>
 
-
-      <div className="pt-6">
+      <div className="pt-2">
          <Button onClick={handleSubmit} className="w-full h-12 text-lg" disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
             Enviar Solicitud Digital
