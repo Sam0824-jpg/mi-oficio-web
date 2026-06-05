@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Search, MapPin, Star, Map as MapIcon, List as ListIcon, ChevronDown, ChevronUp, Navigation, Check, Loader2, Edit } from 'lucide-react';
+import { Search, MapPin, Star, Map as MapIcon, List as ListIcon, ChevronDown, ChevronUp, Navigation, Check, Loader2, Edit, ArrowLeft } from 'lucide-react';
 import { normalizeText } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -151,17 +151,17 @@ export default function SearchResultsPage() {
                 <h1 className="text-xl font-bold capitalize tracking-tight">{categorySlug.replace(/-/g, ' ')}</h1>
 
                 <div className="flex gap-2">
+                    <Button variant="outline" size="icon" onClick={() => router.back()} className="rounded-full border-border/60 hover:bg-accent/10 h-8 w-8 shrink-0">
+                        <ArrowLeft className="h-4 w-4" />
+                    </Button>
+
                     <Button
                         variant="default"
                         onClick={() => setShowMap(!showMap)}
-                        className={`rounded-full h-8 px-4 gap-1.5 text-xs transition-all ${showMap ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80' : 'bg-foreground text-background hover:bg-foreground/90'}`}
+                        className={`rounded-full h-8 px-4 gap-1.5 text-xs transition-all flex-1 sm:flex-none ${showMap ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80' : 'bg-foreground text-background hover:bg-foreground/90'}`}
                     >
                         {showMap ? <ListIcon className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
                         {showMap ? "Ver Lista" : "Ver Mapa"}
-                    </Button>
-
-                    <Button variant="outline" onClick={() => router.push('/categorias')} className="rounded-full border-border/60 hover:bg-accent/10 h-8 px-4 text-xs">
-                        Cambiar Servicio
                     </Button>
                 </div>
             </div>
