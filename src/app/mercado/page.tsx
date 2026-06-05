@@ -844,39 +844,7 @@ export default function MercadoPage() {
                                 {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
                                 Usar mi ubicación
                             </button>
-                            <button
-                                onClick={() => setShowManualInput(v => !v)}
-                                className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border/50 px-3 py-1.5 rounded-full hover:bg-accent/10 transition-all"
-                            >
-                                <Edit className="h-3 w-3" /> Escribir manualmente
-                            </button>
-                        </div>
 
-                        {/* Manual Input */}
-                        {showManualInput && (
-                            <div className="flex gap-2 animate-in fade-in duration-200">
-                                <input
-                                    type="text"
-                                    placeholder="Localidad (ej. Rioverde)"
-                                    value={manualLocalidad}
-                                    onChange={e => setManualLocalidad(e.target.value)}
-                                    className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Estado (ej. SLP)"
-                                    value={manualEstado}
-                                    onChange={e => setManualEstado(e.target.value)}
-                                    className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
-                                />
-                                <button
-                                    onClick={() => { userLoc.setManual(manualLocalidad, manualEstado); setShowManualInput(false); }}
-                                    className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-all"
-                                >
-                                    OK
-                                </button>
-                            </div>
-                        )}
 
                         {/* Localidades Vecinas (only in localidad scope) */}
                         {userLoc.scope === 'localidad' && userLoc.localidad && (
