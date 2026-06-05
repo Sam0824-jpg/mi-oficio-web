@@ -384,7 +384,17 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
             </div>
           </div>
 
-
+          {/* GPS */}
+          <div className="flex gap-2 flex-wrap mb-3 mt-3">
+            <button
+              onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
+              disabled={userLoc.loading}
+              className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
+            >
+              {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
+              Usar mi ubicación actual
+            </button>
+          </div>
 
           {/* Localidades vecinas */}
           {userLoc.scope === 'localidad' && userLoc.localidad && (
