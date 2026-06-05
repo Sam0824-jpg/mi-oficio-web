@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon, Navigation, Check, Loader2, Edit } from "lucide-react";
+import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
 import dynamic from 'next/dynamic';
 import { VerifiedBadge } from "@/components/ui/verified-badge";
+import { LocalidadMapPicker } from "@/components/LocalidadMapPicker";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
   ssr: false,
@@ -76,10 +78,37 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [sort, setSort] = useState('none');
   const [isOpenFilter, setIsOpenFilter] = useState(false);
   const [isNear, setIsNear] = useState(false);
-  const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
   const [showMap, setShowMap] = useState(false);
 
-  // Get User Location
+  // Location state (NEW — locality based)
+  const userLoc = useUserLocation();
+  const [selectedLocalidades, setSelectedLocalidades] = useState<string[]>([]);
+  const [showLocalidadPanel, setShowLocalidadPanel] = useState(false);
+  const [manualLocalidad, setManualLocalidad] = useState('');
+  const [manualEstado, setManualEstado] = useState('');
+  const [showManualInput, setShowManualInput] = useState(false);
+
+  const toggleLocalidad = (loc: string) => {
+    setSelectedLocalidades(prev =>
+      prev.includes(loc) ? prev.filter(l => l !== loc) : [...prev, loc]
+    );
+  };
+
+  const buildLocationParams = () => {
+    const p = new URLSearchParams();
+    p.set('scope', userLoc.scope);
+    if (userLoc.estado) p.set('estado', userLoc.estado);
+    if (userLoc.localidad) {
+      const all = [userLoc.localidad, ...selectedLocalidades].filter(Boolean);
+      p.set('localidades', all.join(','));
+      p.set('localidad', userLoc.localidad);
+    }
+    return p.toString();
+  };
+
+  const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
+
+  // Get User Location (for map and distance calculation)
   useEffect(() => {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -93,6 +122,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         );
     }
   }, []);
+
 
   // Search Effect
   useEffect(() => {
@@ -112,7 +142,11 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         try {
           let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
           
-          // "Más Cerca" has priority: always overrides sort to distance
+          // Add location params
+          const locationQs = buildLocationParams();
+          if (locationQs) url += `&${locationQs}`;
+
+          // "Más Cerca" overrides sort to distance
           if (isNear) {
               url += `&sort=distance`;
           } else if (sort !== 'none') {
@@ -142,7 +176,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, sort, isOpenFilter, isNear, userLocation]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm, sort, isOpenFilter, isNear, userLocation, userLoc.scope, userLoc.localidad, userLoc.estado, selectedLocalidades]);
 
   // Load recents from localStorage on mount
   useEffect(() => {
@@ -273,6 +308,139 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 </button>
             ))}
         </div>
+
+        {/* Location Link — RIGHT ALIGNED, between filters and tabs */}
+        <div className="flex justify-end mt-1 mb-1">
+          <button
+            onClick={() => setShowLocalidadPanel(v => !v)}
+            className="flex items-center gap-1 text-[11px] text-primary font-medium hover:underline transition-all"
+          >
+            <MapPin className="h-3 w-3" />
+            <span>
+              {userLoc.scope === 'pais'
+                ? (userLoc.pais || 'Todo el País')
+                : userLoc.scope === 'estado'
+                  ? (userLoc.estado || 'Seleccionar Estado')
+                  : userLoc.localidad
+                    ? [userLoc.localidad, userLoc.estado].filter(Boolean).join(', ')
+                    : 'Seleccionar ubicación'
+              }
+            </span>
+            {selectedLocalidades.length > 0 && (
+              <span className="text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-full">
+                +{selectedLocalidades.length}
+              </span>
+            )}
+            {showLocalidadPanel ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
+        </div>
+
+        {/* Location Panel */}
+        {showLocalidadPanel && (
+          <div className="mb-3 p-4 bg-card border border-border/50 rounded-2xl shadow-lg space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            {/* Scope Pills */}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2 font-medium">Mostrar resultados de:</p>
+              <div className="flex gap-2">
+                {(['localidad', 'estado', 'pais'] as LocationScope[]).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => userLoc.setScope(s)}
+                    className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
+                      userLoc.scope === s
+                        ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                        : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
+                    }`}
+                  >
+                    {s === 'localidad' ? '📍 Mi Localidad' : s === 'estado' ? '🗺️ Mi Estado' : '🌎 Todo el País'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* GPS + Manual */}
+            <div className="flex gap-2 flex-wrap">
+              <button
+                onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
+                disabled={userLoc.loading}
+                className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
+              >
+                {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
+                Usar mi ubicación
+              </button>
+              <button
+                onClick={() => setShowManualInput(v => !v)}
+                className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border/50 px-3 py-1.5 rounded-full hover:bg-accent/10 transition-all"
+              >
+                <Edit className="h-3 w-3" /> Escribir manualmente
+              </button>
+            </div>
+
+            {showManualInput && (
+              <div className="flex gap-2 animate-in fade-in duration-200">
+                <input
+                  type="text"
+                  placeholder="Localidad (ej. Rioverde)"
+                  value={manualLocalidad}
+                  onChange={e => setManualLocalidad(e.target.value)}
+                  className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
+                />
+                <input
+                  type="text"
+                  placeholder="Estado (ej. SLP)"
+                  value={manualEstado}
+                  onChange={e => setManualEstado(e.target.value)}
+                  className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
+                />
+                <button
+                  onClick={() => { userLoc.setManual(manualLocalidad, manualEstado); setShowManualInput(false); }}
+                  className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-all"
+                >
+                  OK
+                </button>
+              </div>
+            )}
+
+            {/* Localidades vecinas */}
+            {userLoc.scope === 'localidad' && userLoc.localidad && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-2 font-medium">Incluir localidades vecinas:</p>
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {selectedLocalidades.map(loc => (
+                    <button
+                      key={loc}
+                      onClick={() => toggleLocalidad(loc)}
+                      className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium"
+                    >
+                      <Check className="h-2.5 w-2.5" /> {loc} ✕
+                    </button>
+                  ))}
+                </div>
+                
+                {/* Map Picker for neighbors */}
+                <div className="mt-2">
+                  <LocalidadMapPicker 
+                    onPick={(loc) => {
+                      if (!selectedLocalidades.includes(loc)) {
+                        toggleLocalidad(loc);
+                      }
+                    }}
+                    center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
+                  />
+                </div>
+              </div>
+            )}
+
+            {userLoc.error && <p className="text-xs text-red-500">{userLoc.error}</p>}
+
+            <button
+              onClick={() => setShowLocalidadPanel(false)}
+              className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
+            >
+              Aplicar
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Recents Section (Only show when not searching) */}
@@ -464,11 +632,16 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                                         {oficio.avgRating.toFixed(1)}
                                                                     </span>
                                                                 )}
-                                                                {oficio.distance !== null && oficio.distance !== undefined && (
-                                                                    <span className="flex items-center gap-1 text-muted-foreground">
+                                                                {/* Location as clickable text link */}
+                                                                {((oficio as any).localidad || (oficio as any).estado) && (
+                                                                    <a
+                                                                        href={`/oficios/${oficio.category?.slug || 'todos'}?scope=localidad&localidad=${encodeURIComponent((oficio as any).localidad || '')}&estado=${encodeURIComponent((oficio as any).estado || '')}`}
+                                                                        onClick={e => e.stopPropagation()}
+                                                                        className="flex items-center gap-1 text-muted-foreground hover:text-primary hover:underline transition-colors"
+                                                                    >
                                                                         <MapPin className="h-3 w-3" />
-                                                                        {oficio.distance} km
-                                                                    </span>
+                                                                        {[(oficio as any).localidad, (oficio as any).estado].filter(Boolean).join(', ')}
+                                                                    </a>
                                                                 )}
                                                             </div>
                                                         </div>

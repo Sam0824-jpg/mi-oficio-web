@@ -115,6 +115,11 @@ model Oficio {
   longitud      Float?        // Coordenada longitudinal
   googleMapsUrl String?       // Link directo a Google Maps
   
+  // Ubicación por localidad (para búsqueda por zona)
+  localidad     String?       // Nombre del municipio/ciudad (ej: "Ciudad Fernández")
+  estado        String?       // Nombre del estado (ej: "San Luis Potosí")
+  pais          String?       @default("México") // País
+  
   // Estado del negocio (para filtro "Abierto hoy")
   isOpen        Boolean       @default(true) // Estado actual manual
   schedule      String?       // Horarios de apertura/cierre (JSON string: { "mon": { "open": "09:00", "close": "18:00" }, ... })

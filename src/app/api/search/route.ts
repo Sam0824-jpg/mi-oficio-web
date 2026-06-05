@@ -5,63 +5,61 @@ import { getPrisma } from '@/lib/prisma';
 import { Category, Oficio, CatalogItem } from '@prisma/client';
 import { getUserActivePlan } from '@/lib/permissions';
 
-const EARTH_RADIUS_KM = 6371; // Radio de la Tierra en kilómetros
-
-// Función para calcular la distancia Haversine (usada para ordenar por cercanía)
+// Función para calcular la distancia Haversine (usada para ordenar internamente si hay coords)
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
     const deg2rad = (deg: number) => deg * (Math.PI / 180);
     const dLat = deg2rad(lat2 - lat1);
     const dLon = deg2rad(lon2 - lon1);
-    
-    const a = 
+    const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return EARTH_RADIUS_KM * c;
+    return 6371 * c;
+}
+
+// Scoring: 3 = exact localidad match, 2 = estado match, 1 = pais, 0 = no match
+function getLocalityScore(
+    result: { localidad?: string | null; estado?: string | null },
+    userLocalidad: string,
+    userEstado: string
+): number {
+    const norm = (s?: string | null) =>
+        (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const resLocalidad = norm(result.localidad);
+    const resEstado = norm(result.estado);
+    if (userLocalidad && resLocalidad && resLocalidad.includes(userLocalidad)) return 3;
+    if (userEstado && resEstado && resEstado.includes(userEstado)) return 2;
+    if (result.localidad || result.estado) return 1;
+    return 0;
 }
 
 type OficioWithRelations = Oficio & { categories: Category[], catalog: CatalogItem[] };
 type OficioWithDistance = OficioWithRelations & { distance?: number, owner: any };
 
-// Función auxiliar para normalizar texto (quitar acentos y minúsculas)
 function normalizeText(text: string): string {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 function isBusinessOpen(scheduleStr: string | null): boolean {
-    if (!scheduleStr) return false; // Default closed if no schedule? Or true? Usually Closed logic safer for filtering.
+    if (!scheduleStr) return false;
 
     try {
         const schedule = JSON.parse(scheduleStr);
-        // Get current time in Mexico City
         const now = new Date();
         const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
-        
         const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
         const currentDay = dayMap[mxTime.getDay()];
-        
         const todaySchedule = schedule[currentDay];
-        
-        if (!todaySchedule || !todaySchedule.open || !todaySchedule.close) {
-             return false; // Closed today
-        }
+        if (!todaySchedule || !todaySchedule.open || !todaySchedule.close) return false;
 
-        // Parse HH:mm
         const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
         const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
-        
-        const currentHour = mxTime.getHours();
-        const currentMin = mxTime.getMinutes();
-        
-        const timeInMinutes = currentHour * 60 + currentMin;
+        const timeInMinutes = mxTime.getHours() * 60 + mxTime.getMinutes();
         const openInMinutes = openHour * 60 + openMin;
         const closeInMinutes = closeHour * 60 + closeMin;
-        
         return timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes;
-
-    } catch (e) {
-        return false; // Error parsing schedule
+    } catch {
+        return false;
     }
 }
 
@@ -69,32 +67,48 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
 
-    // Parámetros de la URL
+    // Parámetros de búsqueda base
     const categorySlug = searchParams.get('category') as string;
+    const sort = searchParams.get('sort') as string;
+    const query = searchParams.get('query') as string;
+    const isOpen = searchParams.get('open') === 'true';
+
+    // Parámetros de ubicación por localidad (NUEVO SISTEMA)
+    const scope = searchParams.get('scope') || 'localidad'; // 'localidad' | 'estado' | 'pais'
+    const localidad = searchParams.get('localidad') || '';
+    const estado = searchParams.get('estado') || '';
+    // localidades adicionales (vecinas) separadas por coma
+    const localidadesParam = searchParams.get('localidades') || '';
+    const localidades = localidadesParam
+        ? localidadesParam.split(',').map(l => l.trim()).filter(Boolean)
+        : localidad ? [localidad] : [];
+
+    // Coordenadas del usuario (solo para ordenar por cercanía si se piden)
     const userLat = parseFloat(searchParams.get('userLat') || '0');
     const userLon = parseFloat(searchParams.get('userLon') || '0');
-    const sort = searchParams.get('sort') as string; // 'rating', 'price', 'distance'
-    const query = searchParams.get('query') as string; // Búsqueda de producto/nombre
-    const isOpen = searchParams.get('open') === 'true';
-    const maxDistance = parseFloat(searchParams.get('maxDistance') || '0');
 
     try {
-        // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        // 1. Configuración de los filtros base (Solo filtros exactos que Prisma maneja bien)
+        // 1. Filtros base de Prisma
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const whereClause: any = {};
-        
-        // REMOVED: isOpen strict filter to allow "Soft Sort" (Open items first)
-        
+
         if (categorySlug) {
-            whereClause.categories = {
-                some: { slug: categorySlug },
-            };
+            whereClause.categories = { some: { slug: categorySlug } };
         }
 
-        // 2. Obtener candidatos iniciales de la BD
-        const allOficios = await prisma.oficio.findMany({ // eslint-disable-line
+        // Filtro por localidad/estado/país usando el scope
+        if (scope === 'localidad' && localidades.length > 0) {
+            // Buscar en múltiples localidades (propia + vecinas seleccionadas)
+            whereClause.OR = localidades.map(loc => ({
+                localidad: { contains: loc, mode: 'insensitive' }
+            }));
+        } else if (scope === 'estado' && estado) {
+            whereClause.estado = { contains: estado, mode: 'insensitive' };
+        }
+        // scope === 'pais': sin filtro geográfico (muestra todo el país)
+
+        // 2. Obtener candidatos de la BD
+        const allOficios = await prisma.oficio.findMany({
             where: whereClause,
             include: {
                 categories: true,
@@ -105,46 +119,33 @@ export async function GET(req: Request) {
             },
         }) as (OficioWithRelations & { owner: any })[];
 
-        // 3. Filtrado Avanzado en Memoria (Insensitive + Acentos + Distancia)
-        let filteredOficios = allOficios;
-
-        // Calcular distancias primero si tenemos ubicación
+        // 3. Calcular distancias si tenemos coords (para orden interno)
         let oficiosWithDistance: OficioWithDistance[] = allOficios.map(oficio => {
             if (userLat && userLon && oficio.latitud && oficio.longitud) {
-                return { 
-                    ...oficio, 
-                    distance: calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud) 
+                return {
+                    ...oficio,
+                    distance: calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud)
                 };
             }
             return { ...oficio, distance: undefined };
         });
 
-        // Filtrar por distancia si se requiere
-        if (maxDistance > 0 && userLat && userLon) {
-            oficiosWithDistance = oficiosWithDistance.filter(o => (o.distance || Infinity) <= maxDistance);
-        }
-
-        filteredOficios = oficiosWithDistance;
-
+        // 4. Filtro de texto (nombre, descripción, categoría, catálogo)
         if (query) {
             const STOP_WORDS = ["de", "del", "la", "el", "en", "y", "a", "los", "las", "con", "por", "para", "un", "una", "al", "o", "es", "son", "se"];
             const normalizedQueryFull = normalizeText(query);
             const keywords = normalizedQueryFull.split(/\s+/).filter(w => !STOP_WORDS.includes(w) && w.length > 0);
             const searchTerms = keywords.length > 0 ? keywords : [normalizedQueryFull];
-            
-            filteredOficios = filteredOficios.filter(oficio => {
+
+            oficiosWithDistance = oficiosWithDistance.filter(oficio => {
                 const titleNorm = normalizeText(oficio.titulo);
                 const descNorm = normalizeText(oficio.descripcion);
-                
-                // Pre-calculate mapped arrays for performance if list is huge, but here it's fine
                 const categoriesNorm = oficio.categories.map(c => normalizeText(c.name));
-                const catalogNorm = oficio.catalog.map(i => ({ 
-                    name: normalizeText(i.name), 
-                    desc: i.description ? normalizeText(i.description) : "" 
+                const catalogNorm = oficio.catalog.map(i => ({
+                    name: normalizeText(i.name),
+                    desc: i.description ? normalizeText(i.description) : ""
                 }));
 
-                // Logic: MATCH if ALL keywords are present in the "document" (any field)
-                // This allows searching "Plomero Centro" -> Matches Title "Plomero" and Address/Desc "Centro"
                 return searchTerms.every(term => {
                     if (titleNorm.includes(term)) return true;
                     if (descNorm.includes(term)) return true;
@@ -155,19 +156,16 @@ export async function GET(req: Request) {
             });
         }
 
-        // 4. Aplicar ordenamiento avanzado (ORDER BY)
-        let sortedOficios: OficioWithDistance[] = filteredOficios;
+        // 5. Ordenamiento
+        let sortedOficios: OficioWithDistance[] = oficiosWithDistance;
 
-        // Apply primary sort
         switch (sort) {
             case 'rating':
                 sortedOficios.sort((a, b) => b.avgRating - a.avgRating);
                 break;
-
             case 'rating_price':
                 sortedOficios.sort((a, b) => (b.avgRatingPrice || 0) - (a.avgRatingPrice || 0));
                 break;
-
             case 'quality_price':
                 sortedOficios.sort((a, b) => {
                     const scoreA = ((a.avgRatingQuality || 0) + (a.avgRatingPrice || 0)) / 2;
@@ -175,7 +173,6 @@ export async function GET(req: Request) {
                     return scoreB - scoreA;
                 });
                 break;
-
             case 'price':
                 sortedOficios.sort((a, b) => {
                     const minPriceA = a.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity);
@@ -183,38 +180,25 @@ export async function GET(req: Request) {
                     return minPriceA - minPriceB;
                 });
                 break;
-                
             case 'distance':
-                // Ya tenemos la distancia calculada, solo ordenar
                 sortedOficios.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
                 break;
         }
 
-        // 5. Formatear la respuesta (Calculando isOpen dinámicamente)
+        // 6. Formatear respuesta
         const results = sortedOficios.map(oficio => {
             const calculatedIsOpen = isBusinessOpen(oficio.schedule);
-            
-            // Calculate if user can accept requests (Agenda)
             const owner = (oficio as any).owner;
+            const activePlan = getUserActivePlan(owner);
+
             let canReceiveRequest = false;
-            
-            // Check permissions using shared logic
-            // Note: We import dynamically or standard if acceptable. 
-            // Since this is a route handler, standard import is fine if lib is safe.
-            // But for consistency with local manual logic removal:
-            
-            const activePlan = getUserActivePlan(owner); // Helper handling priority and status
-            
             if (activePlan === 'PROFESSIONAL_BASIC' || activePlan === 'PROFESSIONAL_PREMIUM') {
                 canReceiveRequest = true;
             }
 
-            // Calculate Reviews Permission
-            // Only PROFESSIONAL_FREE is blocked. All others including Mercadito can receive reviews?
-            // Checking permissions.ts: PROFESSIONAL_FREE is false. All others true.
             let canReceiveReviews = true;
             if (activePlan === 'PROFESSIONAL_FREE') {
-                 canReceiveReviews = false;
+                canReceiveReviews = false;
             }
 
             return {
@@ -224,14 +208,20 @@ export async function GET(req: Request) {
                 logo: oficio.logo,
                 descripcion: oficio.descripcion,
                 avgRating: oficio.avgRating,
-                distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
+                // Ubicación textual (NUEVO) — ya no retornamos distancia como dato principal
+                localidad: (oficio as any).localidad || null,
+                estado: (oficio as any).estado || null,
+                pais: (oficio as any).pais || 'México',
+                // Coordenadas (siguen disponibles para mapa)
                 latitud: oficio.latitud,
                 longitud: oficio.longitud,
+                // Distancia (solo si el usuario tiene coords, para orden interno)
+                distance: oficio.distance ? parseFloat(oficio.distance.toFixed(2)) : null,
                 minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
-                isOpen: calculatedIsOpen, 
-                canReceiveRequest: canReceiveRequest, 
-                canReceiveReviews: canReceiveReviews, 
-                verified: (owner?.verified === true) || (activePlan === 'PROFESSIONAL_PREMIUM'), // Premium = Verified
+                isOpen: calculatedIsOpen,
+                canReceiveRequest,
+                canReceiveReviews,
+                verified: (owner?.verified === true) || (activePlan === 'PROFESSIONAL_PREMIUM'),
                 schedule: oficio.schedule,
                 category: oficio.categories[0] ? {
                     slug: oficio.categories[0].slug,
@@ -241,17 +231,27 @@ export async function GET(req: Request) {
             };
         });
 
-        // 6. Filtrar por "Abierto Ahora" si se solicita (Post-Calculation)
-        const finalResults = isOpen 
-            ? results.filter(r => r.isOpen)
-            : results;
-            
-        // 7. Sort by Open Status for "Soft Sort" (Open first) if not strictly filtering
-        if (!isOpen && sort === 'none') { // optional: nice to have open ones top
-             finalResults.sort((a, b) => {
-                if (a.isOpen === b.isOpen) return 0;
-                return a.isOpen ? -1 : 1;
-             });
+        // 7. Filtrar abiertos si se solicita
+        const finalResults = isOpen ? results.filter(r => r.isOpen) : results;
+
+        // 8. Ordenar: localidad exacta primero, luego estado, luego resto
+        // (salvo que el usuario haya pedido un sort específico)
+        if (sort === 'none' || !sort) {
+            const userLocalidadNorm = localidad
+                ? localidad.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                : '';
+            const userEstadoNorm = estado
+                ? estado.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                : '';
+
+            finalResults.sort((a, b) => {
+                const scoreA = getLocalityScore(a, userLocalidadNorm, userEstadoNorm);
+                const scoreB = getLocalityScore(b, userLocalidadNorm, userEstadoNorm);
+                if (scoreA !== scoreB) return scoreB - scoreA; // higher = better match
+                // secondary: open businesses first
+                if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+                return 0;
+            });
         }
 
         return NextResponse.json(finalResults);

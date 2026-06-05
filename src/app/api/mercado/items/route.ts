@@ -8,9 +8,27 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const userId = await getCurrentUserId();
     
-    // Fetch all items from professionals with "Compra / Venta en general" category
-    // We need to find Oficios that have this category, and then get their CatalogItems
-    
+    const { searchParams: sp } = new URL(req.url);
+    const scope = sp.get('scope') || 'localidad';
+    const localidad = sp.get('localidad') || '';
+    const estado = sp.get('estado') || '';
+    const localidadesParam = sp.get('localidades') || '';
+    const localidades = localidadesParam
+      ? localidadesParam.split(',').map(l => l.trim()).filter(Boolean)
+      : localidad ? [localidad] : [];
+
+    // Build location filter
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const locationWhere: any = {};
+    if (scope === 'localidad' && localidades.length > 0) {
+      locationWhere.OR = localidades.map(loc => ({
+        localidad: { contains: loc, mode: 'insensitive' }
+      }));
+    } else if (scope === 'estado' && estado) {
+      locationWhere.estado = { contains: estado, mode: 'insensitive' };
+    }
+    // scope === 'pais': no geo filter
+
     const items = await prisma.catalogItem.findMany({
       where: {
         oficio: {
@@ -18,7 +36,8 @@ export async function GET(req: Request) {
             some: {
               slug: { in: ["mi-mercadito", "mercado"] }
             }
-          }
+          },
+          ...locationWhere
         }
       },
       include: {
@@ -28,8 +47,12 @@ export async function GET(req: Request) {
             titulo: true,
             telefono: true,
             direccionText: true,
+            localidad: true,
+            estado: true,
+            pais: true,
             latitud: true,
             longitud: true,
+            avgRating: true,
             owner: {
                 select: {
                     id: true,
@@ -48,6 +71,7 @@ export async function GET(req: Request) {
       },
       // Remove DB sorting
     });
+
 
     // --- ID BOOST LOGIC (PREMIUM PRIORITY) ---
     // Since we lack 'createdAt' on CatalogItem, we use ID as proxy for time.

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2, AlertTriangle, PlusCircle, ImagePlus, Edit } from "lucide-react";
+import { ChevronDown, Plus, Loader2, CheckCircle2, ShoppingBag, Layers, MessageCircle, MoreVertical, Pencil, Trash, User, Search, Filter, Tag, X, ChevronRight, Image as ImageIcon, MapPin, XCircle, DollarSign, Star, Share2, AlertTriangle, PlusCircle, ImagePlus, Edit, Globe2, Navigation, ChevronUp, Check } from "lucide-react";
+import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,9 @@ interface MarketItem {
         id: number;
         titulo: string;
         direccionText: string | null;
+        localidad: string | null;
+        estado: string | null;
+        pais: string | null;
         latitud?: number | null;
         longitud?: number | null;
         avgRating?: number | null;
@@ -103,6 +107,15 @@ export default function MercadoPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
     const [activeFilters, setActiveFilters] = useState<string[]>([]);
+
+    // Location State (NEW — localidad-based)
+    const userLoc = useUserLocation();
+    const [selectedLocalidades, setSelectedLocalidades] = useState<string[]>([]);
+    const [showLocalidadPanel, setShowLocalidadPanel] = useState(false);
+    const [manualLocalidad, setManualLocalidad] = useState("");
+    const [manualEstado, setManualEstado] = useState("");
+    const [showManualInput, setShowManualInput] = useState(false);
+    // Legacy GPS coords — kept only for map display
     const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
 
     // Schedule Repost State
@@ -128,28 +141,28 @@ export default function MercadoPage() {
     const limitReached = postsThisWeek >= maxPostsPerWeek;
 
     const handleSortChange = (type: string) => {
-        if (type === 'closest' && !userLocation) {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-                         setActiveFilters(prev => {
-                            if (prev.includes('closest')) return prev; // Don't toggle off if setting up? Or toggle? User clicked.
-                            // If user clicked and we didn't have location, we get location then enable it.
-                            return [...prev, 'closest'];
-                        });
-                    },
-                    (err) => {
-                        console.error("Geolocation error:", err);
-                        alert("No se pudo obtener tu ubicación. Asegúrate de permitir el acceso.");
-                    }
-                );
-            } else {
-                alert("Geolocalización no soportada en este navegador.");
-            }
-        } else {
-            setActiveFilters(prev => prev.includes(type) ? prev.filter(f => f !== type) : [...prev, type]);
+        setActiveFilters(prev => prev.includes(type) ? prev.filter(f => f !== type) : [...prev, type]);
+    };
+
+    // Toggle a localidad vecina in the selection
+    const toggleLocalidad = (loc: string) => {
+        setSelectedLocalidades(prev =>
+            prev.includes(loc) ? prev.filter(l => l !== loc) : [...prev, loc]
+        );
+    };
+
+    // Build query string for location params
+    const buildLocationParams = () => {
+        const params = new URLSearchParams();
+        params.set('scope', userLoc.scope);
+        if (userLoc.estado) params.set('estado', userLoc.estado);
+        if (userLoc.localidad) {
+            // Include own localidad + selected neighbors
+            const all = [userLoc.localidad, ...selectedLocalidades].filter(Boolean);
+            params.set('localidades', all.join(','));
+            params.set('localidad', userLoc.localidad);
         }
+        return params.toString();
     };
     
     // Handle Deep Link for itemId
@@ -225,7 +238,8 @@ export default function MercadoPage() {
 
     const fetchItems = async () => {
         try {
-            const res = await fetch("/api/mercado/items");
+            const locationQs = buildLocationParams();
+            const res = await fetch(`/api/mercado/items${locationQs ? `?${locationQs}` : ''}`);
             if (res.ok) {
                 const data = await res.json();
                 setItems(data);
@@ -776,19 +790,144 @@ export default function MercadoPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Filter Buttons */}
-            <div className="w-full mt-2 mb-6 grid grid-cols-3 gap-2 px-1">
-                <Button 
-                    variant={activeFilters.includes('closest') ? "default" : "outline"} 
-                    size="sm" 
-                    className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
-                    onClick={() => handleSortChange('closest')}
+            {/* Location Scope Selector (NEW) */}
+            <div className="w-full mt-2 mb-3">
+                {/* Location Header Button */}
+                <button
+                    onClick={() => setShowLocalidadPanel(v => !v)}
+                    className="flex items-center gap-2 text-sm text-primary font-medium hover:underline transition-all"
                 >
-                    <MapPin className="h-3.5 w-3.5" /> Más Cerca
-                </Button>
-                <Button 
-                    variant={activeFilters.includes('rating') ? "default" : "outline"} 
-                    size="sm" 
+                    <MapPin className="h-4 w-4" />
+                    <span>
+                        {userLoc.scope === 'pais'
+                            ? (userLoc.pais || 'Todo el País')
+                            : userLoc.scope === 'estado'
+                                ? (userLoc.estado || 'Seleccionar Estado')
+                                : userLoc.localidad
+                                    ? [userLoc.localidad, userLoc.estado].filter(Boolean).join(', ')
+                                    : 'Seleccionar ubicación'
+                        }
+                    </span>
+                    {showLocalidadPanel ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
+
+                {/* Scope Selector + Manual Panel */}
+                {showLocalidadPanel && (
+                    <div className="mt-3 p-4 bg-card border border-border/50 rounded-2xl shadow-lg space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+                        {/* Scope Pills */}
+                        <div>
+                            <p className="text-xs text-muted-foreground mb-2 font-medium">Mostrar resultados de:</p>
+                            <div className="flex gap-2">
+                                {(['localidad', 'estado', 'pais'] as LocationScope[]).map(s => (
+                                    <button
+                                        key={s}
+                                        onClick={() => userLoc.setScope(s)}
+                                        className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
+                                            userLoc.scope === s
+                                                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                                                : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
+                                        }`}
+                                    >
+                                        {s === 'localidad' ? '📍 Mi Localidad' : s === 'estado' ? '🗺️ Mi Estado' : '🌎 Todo el País'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Detect GPS or Manual */}
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
+                                disabled={userLoc.loading}
+                                className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
+                            >
+                                {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
+                                Usar mi ubicación
+                            </button>
+                            <button
+                                onClick={() => setShowManualInput(v => !v)}
+                                className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border/50 px-3 py-1.5 rounded-full hover:bg-accent/10 transition-all"
+                            >
+                                <Edit className="h-3 w-3" /> Escribir manualmente
+                            </button>
+                        </div>
+
+                        {/* Manual Input */}
+                        {showManualInput && (
+                            <div className="flex gap-2 animate-in fade-in duration-200">
+                                <input
+                                    type="text"
+                                    placeholder="Localidad (ej. Rioverde)"
+                                    value={manualLocalidad}
+                                    onChange={e => setManualLocalidad(e.target.value)}
+                                    className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="Estado (ej. SLP)"
+                                    value={manualEstado}
+                                    onChange={e => setManualEstado(e.target.value)}
+                                    className="flex-1 text-xs border border-border/50 rounded-lg px-3 py-1.5 bg-background focus:outline-none focus:border-primary/50"
+                                />
+                                <button
+                                    onClick={() => { userLoc.setManual(manualLocalidad, manualEstado); setShowManualInput(false); }}
+                                    className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-all"
+                                >
+                                    OK
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Localidades Vecinas (only in localidad scope) */}
+                        {userLoc.scope === 'localidad' && userLoc.localidad && (
+                            <div>
+                                <p className="text-xs text-muted-foreground mb-2 font-medium">Incluir localidades vecinas:</p>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {/* Hint: In a real implementation, you'd fetch nearby localities from an API.
+                                        For now we show a text input to add them manually. */}
+                                    {selectedLocalidades.map(loc => (
+                                        <button
+                                            key={loc}
+                                            onClick={() => toggleLocalidad(loc)}
+                                            className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium"
+                                        >
+                                            <Check className="h-2.5 w-2.5" /> {loc}
+                                        </button>
+                                    ))}
+                                    <input
+                                        type="text"
+                                        placeholder="+ Agregar localidad vecina"
+                                        className="text-[10px] border border-dashed border-border/60 rounded-full px-2.5 py-1 bg-background focus:outline-none focus:border-primary/50 min-w-[140px]"
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                                                toggleLocalidad(e.currentTarget.value.trim());
+                                                e.currentTarget.value = '';
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {userLoc.error && (
+                            <p className="text-xs text-red-500">{userLoc.error}</p>
+                        )}
+
+                        <button
+                            onClick={() => { setShowLocalidadPanel(false); fetchItems(); }}
+                            className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
+                        >
+                            Aplicar búsqueda
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {/* Filter Buttons */}
+            <div className="w-full mb-6 grid grid-cols-2 gap-2 px-1">
+                <Button
+                    variant={activeFilters.includes('rating') ? "default" : "outline"}
+                    size="sm"
                     className="rounded-full h-8 px-1 text-[10px] sm:text-xs font-medium w-full border-border/60 hover:border-primary/50 transition-all shadow-none flex items-center justify-center gap-1"
                     onClick={() => handleSortChange('rating')}
                 >
@@ -1696,10 +1835,16 @@ export default function MercadoPage() {
                                              <PostLikeButton id={item.id} type="item" initialIsSaved={!!item.savedBy?.length} />
                                          </div>
                                      </div>
-                                    {item.oficio.direccionText && (
-                                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground justify-center">
-                                            <MapPin className="h-3 w-3" />
-                                            <span className="truncate max-w-[200px]">{item.oficio.direccionText}</span>
+                                    {(item.oficio.localidad || item.oficio.estado) && (
+                                        <div className="flex items-center gap-1 text-[10px] text-muted-foreground justify-center">
+                                            <MapPin className="h-3 w-3 shrink-0" />
+                                            <a
+                                                href={`/oficios/todos?scope=localidad&localidad=${encodeURIComponent(item.oficio.localidad || '')}&estado=${encodeURIComponent(item.oficio.estado || '')}`}
+                                                onClick={e => e.stopPropagation()}
+                                                className="truncate max-w-[180px] hover:text-primary hover:underline transition-colors font-medium"
+                                            >
+                                                {[item.oficio.localidad, item.oficio.estado].filter(Boolean).join(', ')}
+                                            </a>
                                         </div>
                                     )}
                                 </div>
