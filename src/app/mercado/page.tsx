@@ -844,6 +844,7 @@ export default function MercadoPage() {
                                 {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
                                 Usar mi ubicación
                             </button>
+                        </div>
 
 
                         {/* Localidades Vecinas (only in localidad scope) */}
