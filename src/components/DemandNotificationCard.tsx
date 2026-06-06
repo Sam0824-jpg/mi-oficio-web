@@ -1,0 +1,149 @@
+"use client";
+
+import { useState } from "react";
+import { Check, X, Loader2, MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+interface DemandNotificationCardProps {
+  notificationId: number;
+  demandRequestId: number;
+  oficioId: number;
+  description: string;
+  imageUrl?: string | null;
+  scope: string;
+  locationLabel: string;
+  onResponded?: () => void;
+}
+
+export function DemandNotificationCard({
+  notificationId,
+  demandRequestId,
+  oficioId,
+  description,
+  imageUrl,
+  scope,
+  locationLabel,
+  onResponded,
+}: DemandNotificationCardProps) {
+  const [status, setStatus] = useState<"PENDING" | "ACCEPTED" | "REJECTED">("PENDING");
+  const [note, setNote] = useState("");
+  const [showNoteInput, setShowNoteInput] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const respond = async (newStatus: "ACCEPTED" | "REJECTED") => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/demand-requests/${demandRequestId}/respond`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oficioId, status: newStatus, responseNote: note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error al responder");
+      setStatus(newStatus);
+      onResponded?.();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const scopeLabel =
+    scope === "localidad" ? "Tu localidad" : scope === "estado" ? "Tu estado" : "Todo el país";
+
+  return (
+    <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 space-y-3">
+      {/* Header */}
+      <div className="flex items-start gap-2">
+        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+          <MessageSquare className="h-4 w-4 text-primary" />
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-foreground">Solicitud de cliente</p>
+          <p className="text-[10px] text-muted-foreground">
+            Alcance: <span className="font-medium">{scopeLabel}</span>
+            {locationLabel && <> — {locationLabel}</>}
+          </p>
+        </div>
+      </div>
+
+      {/* Description */}
+      <p className="text-sm text-foreground leading-relaxed border-l-2 border-primary/30 pl-3">
+        {description}
+      </p>
+
+      {/* Image */}
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt="Imagen de referencia"
+          className="rounded-xl w-full max-h-48 object-cover border border-border/40"
+        />
+      )}
+
+      {/* Response area */}
+      {status === "PENDING" ? (
+        <div className="space-y-2">
+          {showNoteInput && (
+            <textarea
+              className="w-full rounded-xl border border-border/50 bg-muted/30 p-2.5 text-xs focus:outline-none focus:border-primary/50 resize-none min-h-[70px] placeholder:text-muted-foreground/60"
+              placeholder="Opcional: Agrega precio, disponibilidad u otro detalle..."
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={300}
+            />
+          )}
+
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 rounded-full text-xs gap-1.5 border-green-500/60 text-green-700 hover:bg-green-50 hover:border-green-500"
+              onClick={() => {
+                if (!showNoteInput) { setShowNoteInput(true); return; }
+                respond("ACCEPTED");
+              }}
+              disabled={loading}
+            >
+              {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+              {showNoteInput ? "Confirmar aceptar" : "Aceptar"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 rounded-full text-xs gap-1.5 border-red-400/60 text-red-600 hover:bg-red-50 hover:border-red-400"
+              onClick={() => respond("REJECTED")}
+              disabled={loading}
+            >
+              <X className="h-3 w-3" /> Rechazar
+            </Button>
+          </div>
+
+          {!showNoteInput && (
+            <button
+              className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
+              onClick={() => setShowNoteInput(true)}
+            >
+              + Agregar nota (precio, estado del producto, etc.)
+            </button>
+          )}
+
+          {error && <p className="text-[10px] text-red-500">{error}</p>}
+        </div>
+      ) : (
+        <div
+          className={`text-xs font-semibold py-2 px-3 rounded-xl text-center ${
+            status === "ACCEPTED"
+              ? "bg-green-50 text-green-700 border border-green-200"
+              : "bg-red-50 text-red-600 border border-red-200"
+          }`}
+        >
+          {status === "ACCEPTED" ? "✓ Aceptada — El cliente fue notificado" : "✕ Solicitud rechazada"}
+        </div>
+      )}
+    </div>
+  );
+}

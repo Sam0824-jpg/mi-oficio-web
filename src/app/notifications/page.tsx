@@ -14,6 +14,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { DemandNotificationCard } from "@/components/DemandNotificationCard";
+import { DemandResponsesModal } from "@/components/DemandResponsesModal";
 
 interface Notification {
   id: number;
@@ -27,12 +30,19 @@ interface Notification {
 
 export default function NotificationsPage() {
   const { data: session } = useSession();
+  const searchParams = useSearchParams();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [demandResponsesId, setDemandResponsesId] = useState<number | null>(null);
+  const [showDemandResponsesModal, setShowDemandResponsesModal] = useState(false);
+
+  // Auto-open demand responses modal if redirected from notification link
+  const demandRequestIdParam = searchParams.get('demandRequestId');
+  const oficioIdParam = searchParams.get('oficioId');
 
   const fetchNotifications = async () => {
     try {
@@ -132,6 +142,10 @@ export default function NotificationsPage() {
         return '💳';
       case 'VERIFICATION_APPROVED':
         return '✅';
+      case 'DEMAND_REQUEST':
+        return '📣';
+      case 'DEMAND_ACCEPTED':
+        return '🎉';
       default:
         return '📬';
     }
@@ -181,9 +195,30 @@ export default function NotificationsPage() {
         return 'Ver mi perfil';
       case 'NEW_POST':
         return 'Ver publicación';
+      case 'DEMAND_ACCEPTED':
+        return 'Ver respuestas';
       default:
         return 'Ver detalles';
     }
+  };
+
+  // Extract demandRequestId from notification link
+  const getDemandRequestId = (link: string | null): number | null => {
+    if (!link) return null;
+    try {
+      const url = new URL(link, window.location.origin);
+      const id = url.searchParams.get('demandRequestId');
+      return id ? parseInt(id) : null;
+    } catch { return null; }
+  };
+
+  const getDemandOficioId = (link: string | null): number | null => {
+    if (!link) return null;
+    try {
+      const url = new URL(link, window.location.origin);
+      const id = url.searchParams.get('oficioId');
+      return id ? parseInt(id) : null;
+    } catch { return null; }
   };
 
   if (!session) {
@@ -261,7 +296,68 @@ export default function NotificationsPage() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {notifications.map((notification) => (
+            {notifications.map((notification) => {
+              // DEMAND_REQUEST: show inline card for business to respond
+              if (notification.type === 'DEMAND_REQUEST') {
+                const reqId = getDemandRequestId(notification.link);
+                const ofId = getDemandOficioId(notification.link);
+                if (reqId && ofId) {
+                  return (
+                    <div key={notification.id}>
+                      <DemandNotificationCard
+                        notificationId={notification.id}
+                        demandRequestId={reqId}
+                        oficioId={ofId}
+                        description={notification.message}
+                        scope="localidad"
+                        locationLabel=""
+                        onResponded={() => markAsRead([notification.id])}
+                      />
+                    </div>
+                  );
+                }
+              }
+
+              // DEMAND_ACCEPTED: client sees who accepted, click opens modal
+              if (notification.type === 'DEMAND_ACCEPTED') {
+                const reqId = getDemandRequestId(notification.link);
+                return (
+                  <Card
+                    key={notification.id}
+                    className={`p-4 transition-all hover:shadow-md cursor-pointer ${
+                      !notification.read
+                        ? 'bg-green-50/60 border-green-200 dark:bg-green-950/30 dark:border-green-500'
+                        : ''
+                    }`}
+                    onClick={() => {
+                      if (!notification.read) markAsRead([notification.id]);
+                      if (reqId) {
+                        setDemandResponsesId(reqId);
+                        setShowDemandResponsesModal(true);
+                      }
+                    }}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="text-2xl flex-shrink-0 mt-1">🎉</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <h3 className={`font-semibold ${!notification.read ? 'text-green-800 dark:text-green-400' : ''}`}>
+                            {notification.title}
+                          </h3>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            {formatDate(notification.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{notification.message}</p>
+                        <p className="text-xs text-primary mt-2 font-medium">Toca para ver quién respondió →</p>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              }
+
+              // Default notification card
+              return (
               <Card
                 key={notification.id}
                 className={`p-4 transition-all hover:shadow-md ${
@@ -325,7 +421,8 @@ export default function NotificationsPage() {
                   </div>
                 </div>
               </Card>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -375,6 +472,13 @@ export default function NotificationsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Demand Responses Modal (for client) */}
+      <DemandResponsesModal
+        open={showDemandResponsesModal}
+        onClose={() => setShowDemandResponsesModal(false)}
+        demandRequestId={demandResponsesId}
+      />
     </div>
   );
 }

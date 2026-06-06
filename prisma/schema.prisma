@@ -76,6 +76,7 @@ model User {
 
   notifications        Notification[]
   scheduledReposts     ScheduledRepost[]
+  demandRequests       DemandRequest[]
 }
 
 model Account {
@@ -161,6 +162,7 @@ model Oficio {
   posts            Post[]
   followers        Follow[]
   conversations    Conversation[]
+  demandResponses  DemandResponse[]
 }
 
 model Follow {
@@ -513,4 +515,56 @@ model ScheduledRepost {
 enum FrequencyUnit {
   WEEK
   MONTH
+}
+
+// ----------------------------------------------------
+// MODELOS DE NOTIFICACIÓN DE DEMANDA
+// ----------------------------------------------------
+
+model DemandRequest {
+  id          Int      @id @default(autoincrement())
+
+  // Quién solicita
+  clientId    Int
+  client      User     @relation(fields: [clientId], references: [id])
+
+  // Descripción de lo que necesita
+  description String   @db.Text
+  imageUrl    String?  // Imagen adjunta opcional
+
+  // Alcance geográfico
+  scope       String   @default("localidad") // localidad | estado | pais
+  localidades String   @default("[]")        // JSON: ["Ciudad Fernández", ...]
+  estado      String?
+  pais        String?  @default("México")
+
+  // Categorías/oficios a los que se notifica
+  categoryIds String   @default("[]") // JSON: ["papeleria", "ferreteria", ...]
+
+  status      String   @default("OPEN") // OPEN | CLOSED
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  responses   DemandResponse[]
+}
+
+model DemandResponse {
+  id          Int      @id @default(autoincrement())
+
+  requestId   Int
+  request     DemandRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  // Negocio que responde
+  oficioId    Int
+  oficio      Oficio   @relation(fields: [oficioId], references: [id])
+
+  // Respuesta
+  status      String   @default("PENDING") // PENDING | ACCEPTED | REJECTED
+  responseNote String? // Precio, disponibilidad, etc.
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([requestId, oficioId])
 }

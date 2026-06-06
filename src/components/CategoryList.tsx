@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon, Navigation, Check, Loader2, Edit } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon, Navigation, Check, Loader2, Edit, Send } from "lucide-react";
 import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -12,6 +12,7 @@ import { RequestServiceButton } from "@/components/RequestServiceButton";
 import dynamic from 'next/dynamic';
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { LocalidadMapPicker } from "@/components/LocalidadMapPicker";
+import { NotifyModal } from "@/components/NotifyModal";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
   ssr: false,
@@ -79,6 +80,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [isOpenFilter, setIsOpenFilter] = useState(false);
   const [isNear, setIsNear] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [showNotifyModal, setShowNotifyModal] = useState(false);
 
   // Location state (NEW — locality based)
   const userLoc = useUserLocation();
@@ -307,6 +309,16 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     {filter.label}
                 </button>
             ))}
+        </div>
+
+        {/* Notificar Button — below filters */}
+        <div className="mt-2 flex justify-center">
+          <button
+            onClick={() => setShowNotifyModal(true)}
+            className="flex items-center gap-2 text-xs font-semibold text-foreground bg-background border border-border/50 hover:border-primary/50 hover:bg-primary/5 hover:text-primary px-4 py-1.5 rounded-full transition-all shadow-sm"
+          >
+            <Send className="h-3 w-3" /> Notificar
+          </button>
         </div>
       </div>
 
@@ -700,6 +712,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         )}
 
       </div>
+
+      {/* Notify Modal */}
+      <NotifyModal
+        open={showNotifyModal}
+        onClose={() => setShowNotifyModal(false)}
+        allCategories={Object.values(groupedCategories).flat()}
+      />
     </div>
   );
 }
