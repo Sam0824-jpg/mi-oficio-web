@@ -145,41 +145,26 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                     </div>
 
                                     {/* Job Content */}
-                                    <div className="px-4 pb-4">
-                                        <div className="bg-accent/30 rounded-xl p-5 border border-accent">
-                                            <div className="flex justify-between items-start mb-2">
-                                                <h4 className="font-bold text-lg">{vacante.titulo}</h4>
-                                                <Badge variant="secondary" className="bg-background border-border">Empleo</Badge>
-                                            </div>
-                                            
-                                            <p className="text-sm text-muted-foreground line-clamp-3 mb-4 whitespace-pre-line">
-                                                {vacante.descripcion}
-                                            </p>
-
-                                            <div className="flex flex-wrap gap-3 mb-4">
-                                                {vacante.sueldo && (
-                                                    <div className="flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
-                                                        <DollarSign className="h-3.5 w-3.5" /> {vacante.sueldo}
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-background px-2.5 py-1 rounded-full border">
-                                                    <Briefcase className="h-3.5 w-3.5" /> Presencial / Híbrido
-                                                </div>
+                                    <div className="px-4 pb-3">
+                                        <div className="bg-accent/30 rounded-xl p-4 border border-accent">
+                                            <div className="flex justify-between items-center mb-3">
+                                                <h4 className="font-bold text-base leading-tight">{vacante.titulo}</h4>
+                                                <Badge variant="secondary" className="bg-background border-border shrink-0">Empleo</Badge>
                                             </div>
 
-                                            <Button className="w-full rounded-full" onClick={() => window.location.href = `/empleos?q=${encodeURIComponent(vacante.titulo)}`}>
+                                            <Button className="w-full rounded-full h-9 text-xs" onClick={() => window.location.href = `/empleos?vacanteId=${vacante.id}`}>
                                                 Ver Empleo
                                             </Button>
                                         </div>
                                     </div>
                                     
                                     {/* Footer */}
-                                    <div className="px-4 py-2 border-t flex justify-between items-center text-muted-foreground">
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-primary">
-                                            <Bookmark className="h-4 w-4" /> Guardar
+                                    <div className="px-4 py-2 border-t flex justify-end gap-2 items-center text-muted-foreground">
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-primary">
+                                            <Bookmark className="h-4 w-4" />
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos/${vacante.id}` })}>
-                                            <Share2 className="h-4 w-4" /> Compartir
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos?vacanteId=${vacante.id}` })}>
+                                            <Share2 className="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </CardContent>
