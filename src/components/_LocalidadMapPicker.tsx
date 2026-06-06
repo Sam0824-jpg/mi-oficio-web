@@ -94,13 +94,11 @@ export function LocalidadMapPicker({
   const [loading, setLoading] = useState(false);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-border/50 shadow-sm">
-      {/* Instructional overlay */}
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
-        <span className="bg-black/70 text-white text-[10px] px-3 py-1 rounded-full font-medium backdrop-blur-sm">
-          Toca el mapa para seleccionar una localidad
-        </span>
-      </div>
+    <div className="space-y-2">
+      <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+        Toca el mapa para seleccionar una localidad
+      </p>
+      <div className="relative rounded-2xl overflow-hidden border border-border/50 shadow-sm">
 
       {/* Loading overlay */}
       {loading && (
@@ -148,6 +146,7 @@ export function LocalidadMapPicker({
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }
