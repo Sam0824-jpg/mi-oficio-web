@@ -335,7 +335,7 @@ export default function EmpleosPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEmpleos.map((empleo) => (
-            <Card key={empleo.id} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
+            <Card key={empleo.id} id={`vacante-${empleo.id}`} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
                 <CardHeader>
                 <div className="flex justify-between items-start gap-2">
                     <div className="flex-1">
