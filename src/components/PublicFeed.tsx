@@ -159,7 +159,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                     </div>
                                     
                                     {/* Footer */}
-                                    <div className="px-4 py-2 border-t flex justify-end gap-2 items-center text-muted-foreground">
+                                    <div className="px-4 py-2 border-t flex justify-center gap-8 items-center text-muted-foreground">
                                         <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-primary">
                                             <Bookmark className="h-4 w-4" />
                                         </Button>
