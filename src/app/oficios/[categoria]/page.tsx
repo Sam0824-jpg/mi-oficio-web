@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
+import { LocalidadMapPicker } from "@/components/_LocalidadMapPicker";
 import dynamic from 'next/dynamic';
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
@@ -191,101 +192,9 @@ export default function SearchResultsPage() {
                 </div>
             </div>
 
-            {/* Location Scope Selector */}
-            <div className="mb-3 flex justify-end">
-                <button
-                    onClick={() => setShowLocalidadPanel(v => !v)}
-                    className="flex items-center gap-1.5 text-sm text-primary font-medium hover:underline transition-all"
-                >
-                    <MapPin className="h-4 w-4" />
-                    <span>{locationLabel}</span>
-                    {selectedLocalidades.length > 0 && (
-                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">
-                            +{selectedLocalidades.length} vecinas
-                        </span>
-                    )}
-                    {showLocalidadPanel ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                </button>
-
-                {showLocalidadPanel && (
-                    <div className="mt-3 p-4 bg-card border border-border/50 rounded-2xl shadow-lg space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                        {/* Scope Pills */}
-                        <div>
-                            <p className="text-xs text-muted-foreground mb-2 font-medium">Mostrar resultados de:</p>
-                            <div className="flex gap-2">
-                                {(['localidad', 'estado', 'pais'] as LocationScope[]).map(s => (
-                                    <button
-                                        key={s}
-                                        onClick={() => userLoc.setScope(s)}
-                                        className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
-                                            userLoc.scope === s
-                                                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                                                : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
-                                        }`}
-                                    >
-                                        {s === 'localidad' ? 'Mi Localidad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* GPS */}
-                        <div className="flex gap-2 flex-wrap mb-3 mt-3">
-                            <button
-                                onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
-                                disabled={userLoc.loading}
-                                className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
-                            >
-                                {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
-                                Usar mi ubicación actual
-                            </button>
-                        </div>
-
-                        {/* Localidades Vecinas */}
-                        {userLoc.scope === 'localidad' && userLoc.localidad && (
-                            <div>
-                                <p className="text-xs text-muted-foreground mb-2 font-medium">Incluir localidades vecinas:</p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {selectedLocalidades.map(loc => (
-                                        <button
-                                            key={loc}
-                                            onClick={() => toggleLocalidad(loc)}
-                                            className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium"
-                                        >
-                                            <Check className="h-2.5 w-2.5" /> {loc} ✕
-                                        </button>
-                                    ))}
-                                    <input
-                                        type="text"
-                                        placeholder="+ Agregar localidad vecina"
-                                        className="text-[10px] border border-dashed border-border/60 rounded-full px-2.5 py-1 bg-background focus:outline-none focus:border-primary/50 min-w-[150px]"
-                                        onKeyDown={e => {
-                                            if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                                                toggleLocalidad(e.currentTarget.value.trim());
-                                                e.currentTarget.value = '';
-                                            }
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        {userLoc.error && <p className="text-xs text-red-500">{userLoc.error}</p>}
-
-                        <button
-                            onClick={() => { setShowLocalidadPanel(false); fetchResults(); }}
-                            className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
-                        >
-                            Aplicar búsqueda
-                        </button>
-                    </div>
-                )}
-            </div>
-
             {/* Filtros de resultados */}
             <div className={`mb-3 transition-all duration-300 ${showMap ? 'hidden' : ''}`}>
                 <div className="flex gap-1.5 pb-1 w-full">
-                    {/* Abierto Ahora */}
                     <button
                         onClick={() => setIsOpen(!isOpen)}
                         className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
@@ -296,8 +205,6 @@ export default function SearchResultsPage() {
                     >
                         Abierto Ahora
                     </button>
-
-                    {/* Más Cerca */}
                     <button
                         onClick={() => setIsNear(!isNear)}
                         className={`flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0 ${
@@ -308,8 +215,6 @@ export default function SearchResultsPage() {
                     >
                         <MapPin className="h-3 w-3" /> Más Cerca
                     </button>
-
-                    {/* Mejor Calificación */}
                     {[
                         { id: 'rating', label: 'Mejor Calificación', icon: Star },
                     ].map((filter) => (
@@ -322,12 +227,104 @@ export default function SearchResultsPage() {
                                     : 'bg-background border-border/40 hover:bg-accent/10 text-muted-foreground'
                             }`}
                         >
-                            {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
-                            {filter.label}
+                            <filter.icon className="h-3 w-3" /> {filter.label}
                         </button>
                     ))}
                 </div>
             </div>
+
+            {/* Location Scope Selector */}
+            <div className="flex justify-end mt-2 mb-2">
+                <button
+                    onClick={() => setShowLocalidadPanel(v => !v)}
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-all group"
+                >
+                    <MapPin className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+                    <span className="font-medium">{locationLabel}</span>
+                    {selectedLocalidades.length > 0 && (
+                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">
+                            +{selectedLocalidades.length}
+                        </span>
+                    )}
+                    <ChevronDown className={`h-3 w-3 opacity-50 transition-transform ${showLocalidadPanel ? 'rotate-180' : ''}`} />
+                </button>
+            </div>
+
+            {/* Location Panel */}
+            {showLocalidadPanel && (
+                <div className="mb-4 p-4 bg-card border border-border/50 rounded-2xl shadow-lg space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                    {/* Scope Pills */}
+                    <div>
+                        <p className="text-xs text-muted-foreground mb-2 font-medium">Mostrar resultados de:</p>
+                        <div className="flex gap-2">
+                            {(['localidad', 'estado', 'pais'] as LocationScope[]).map(s => (
+                                <button
+                                    key={s}
+                                    onClick={() => userLoc.setScope(s)}
+                                    className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
+                                        userLoc.scope === s
+                                            ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                                            : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
+                                    }`}
+                                >
+                                    {s === 'localidad' ? 'Mi Localidad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* GPS */}
+                    <div className="flex gap-2 flex-wrap mb-3 mt-3">
+                        <button
+                            onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
+                            disabled={userLoc.loading}
+                            className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
+                        >
+                            {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
+                            Usar mi ubicación actual
+                        </button>
+                    </div>
+
+                    {/* Localidades Vecinas */}
+                    {userLoc.scope === 'localidad' && userLoc.localidad && (
+                        <div>
+                            <p className="text-xs text-muted-foreground mb-2 font-medium">Incluir localidades vecinas:</p>
+                            <div className="flex flex-wrap gap-1.5 mb-3">
+                                {selectedLocalidades.map(loc => (
+                                    <button
+                                        key={loc}
+                                        onClick={() => toggleLocalidad(loc)}
+                                        className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium"
+                                    >
+                                        <Check className="h-2.5 w-2.5" /> {loc} ✕
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            {/* Map Picker for neighbors */}
+                            <div className="mt-2">
+                                <LocalidadMapPicker 
+                                    onPick={(loc) => {
+                                        if (!selectedLocalidades.includes(loc)) {
+                                            toggleLocalidad(loc);
+                                        }
+                                    }}
+                                    center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {userLoc.error && <p className="text-xs text-red-500">{userLoc.error}</p>}
+
+                    <button
+                        onClick={() => { setShowLocalidadPanel(false); fetchResults(); }}
+                        className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
+                    >
+                        Aplicar búsqueda
+                    </button>
+                </div>
+            )}
 
             {loading ? (
                 <div className="flex justify-center items-center py-32">
