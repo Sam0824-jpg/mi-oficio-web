@@ -23,15 +23,10 @@ interface UserProfile {
     }[];
 }
 
-interface OficioProfile {
-    categories: { slug: string }[];
-}
-
 export default function SubscriptionPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState<UserProfile | null>(null);
-    const [isMercaditoUser, setIsMercaditoUser] = useState(false);
     const [error, setError] = useState("");
 
     // Cancellation State
@@ -91,16 +86,6 @@ export default function SubscriptionPage() {
 
                 if (isMounted) {
                     setUser(userData);
-                    // Calcular isMercadito
-                    const subs = userData?.subscriptions || [];
-                    const topSub = subs[0];
-                    let isMercadito = topSub ? topSub.planType.includes('MERCADITO') : false;
-                    if (!topSub && data.oficios?.length > 0) {
-                        isMercadito = data.oficios.every((o: OficioProfile) =>
-                            o.categories.some((c: {slug: string}) => c.slug === 'mi-mercadito')
-                        );
-                    }
-                    setIsMercaditoUser(isMercadito);
                     setLoading(false);
                 }
 
@@ -185,10 +170,9 @@ export default function SubscriptionPage() {
         setLoading(true);
         try {
             // Check if FREE or PAID
-             const planPriceMap: Record<string, string | undefined> = {
+            const planPriceMap: Record<string, string | undefined> = {
                 "PROFESSIONAL_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC,
                 "PROFESSIONAL_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM,
-                "MERCADITO_PLUS": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS,
             };
 
             const priceId = planPriceMap[planType];
@@ -285,15 +269,12 @@ export default function SubscriptionPage() {
 
     const getRelevantPlan = () => {
         if (!user) return undefined;
-        const targetType = isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL';
 
         const PAID_STATUSES = ['active', 'trialing', 'incomplete', 'past_due', 'canceled', 'cancelled', 'unpaid'];
 
-        // Primero: buscar un plan de pago (no FREE) con cualquier status relevante
-        // Esto asegura que "Completar Pago" se muestre en planes vencidos
         const paidSub = user.subscriptions?.find(s =>
             PAID_STATUSES.includes(s.status) &&
-            s.planType.includes(targetType) &&
+            s.planType.includes('PROFESSIONAL') &&
             !s.planType.includes('FREE')
         );
 
@@ -301,8 +282,7 @@ export default function SubscriptionPage() {
             return paidSub.planType;
         }
 
-        // Fallback: plan gratuito del tipo correcto
-        return isMercaditoUser ? 'MERCADITO_FREE' : 'PROFESSIONAL_FREE';
+        return 'PROFESSIONAL_FREE';
     };
 
     const formatPlanName = (plan: string) => {
@@ -333,8 +313,8 @@ export default function SubscriptionPage() {
     };
 
     const activeSub = getActiveSubscription();
-    const isPremium = activeSub?.planType.includes('PREMIUM') || activeSub?.planType.includes('PLUS');
-    const basicPlanType = isMercaditoUser ? 'MERCADITO_PLUS' : 'PROFESSIONAL_BASIC';
+    const isPremium = activeSub?.planType.includes('PREMIUM');
+    const basicPlanType = 'PROFESSIONAL_BASIC';
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
@@ -502,7 +482,7 @@ export default function SubscriptionPage() {
                     
                     return (
                         <SubscriptionPlans 
-                            type={isMercaditoUser ? 'MERCADITO' : 'PROFESSIONAL'}
+                            type="PROFESSIONAL"
                             currentPlan={getRelevantPlan()}
                             currentStatus={activeSub?.status}
                             onSelect={handlePlanSelect}

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Briefcase, Store, User, Home } from "lucide-react";
+import { Briefcase, User, Home, Search } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { MobileNav } from "./MobileNav";
 
@@ -16,8 +17,40 @@ export function BottomNav() {
         <NavItem href="/" icon={Home} label="Inicio" active={pathname === '/'} />
         
         <NavItem href="/empleos" icon={Briefcase} label="Empleo" active={pathname.startsWith('/empleos')} />
-        
-        <NavItem href="/mercado" icon={Store} label="Mercadito" active={pathname.startsWith('/mercado')} />
+
+        {/* Centro: Botón prominente de búsqueda con logo */}
+        <Link
+          href="/categorias"
+          className="relative flex flex-col items-center justify-center -mt-6"
+        >
+          <div className={cn(
+            "flex items-center justify-center w-14 h-14 rounded-full shadow-xl border-2 transition-all duration-300",
+            pathname.startsWith('/categorias') || pathname.startsWith('/oficios')
+              ? "bg-primary border-primary scale-110 shadow-primary/30"
+              : "bg-foreground border-foreground hover:scale-110 hover:shadow-foreground/20 active:scale-95"
+          )}>
+            <Image
+              src="/3.png"
+              alt="Buscar"
+              width={28}
+              height={28}
+              className={cn(
+                "object-contain transition-all",
+                pathname.startsWith('/categorias') || pathname.startsWith('/oficios')
+                  ? "invert-0 brightness-0 invert"
+                  : "invert brightness-0 invert"
+              )}
+            />
+          </div>
+          <span className={cn(
+            "text-[10px] mt-1 font-semibold whitespace-nowrap",
+            pathname.startsWith('/categorias') || pathname.startsWith('/oficios')
+              ? "text-primary"
+              : "text-muted-foreground"
+          )}>
+            Buscar
+          </span>
+        </Link>
 
         <NavItem href="/profile" icon={User} label="Perfil" active={pathname.startsWith('/profile')} />
         
@@ -30,16 +63,12 @@ export function BottomNav() {
 
 function NavItem({ href, icon: Icon, label, active }: { href: string, icon: React.ElementType, label: string, active: boolean }) {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Si el usuario vuelve a presionar el tab activo, lo llevamos hasta arriba y recargamos la vista limpiecita
     if (active) {
       e.preventDefault();
-      // Desactivar la restauración de scroll del navegador temporalmente
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual';
       }
-      // Forzar el scroll hasta arriba
       window.scrollTo(0, 0);
-      // Recargar la página
       window.location.reload();
     }
   };

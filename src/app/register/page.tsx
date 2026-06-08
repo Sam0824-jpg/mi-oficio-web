@@ -8,7 +8,7 @@ import { signIn, useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Briefcase, ArrowLeft, Loader2, Store, Check } from "lucide-react";
+import { User, Briefcase, ArrowLeft, Loader2, Check } from "lucide-react";
 
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 
@@ -22,7 +22,6 @@ export default function RegisterPage() {
   // Step 3: Plan Selection (Professional or Mercadito)
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
-  const [isMercadito, setIsMercadito] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,20 +92,13 @@ export default function RegisterPage() {
     }
   };
 
-  const handleRoleSelect = (selectedRole: "USER" | "OWNER" | "MERCADITO") => {
+  const handleRoleSelect = (selectedRole: "USER" | "OWNER") => {
     if (selectedRole === "USER") {
          // Client just goes to profile or home
          router.push("/profile");
          return;
     }
-
-    if (selectedRole === "MERCADITO") {
-        setRole("OWNER");
-        setIsMercadito(true);
-    } else {
-        setRole("OWNER");
-        setIsMercadito(false);
-    }
+    setRole("OWNER");
     setStep(3); // Go to Plan Selection
   };
 
@@ -183,7 +175,7 @@ export default function RegisterPage() {
           <CardTitle className="text-2xl font-bold text-center pt-2">
             {step === 1 && "Crear Cuenta"}
             {step === 2 && "Elige tu Perfil"}
-            {step === 3 && (isMercadito ? "Planes Mercadito" : "Planes Profesionales")}
+            {step === 3 && "Planes Profesionales"}
           </CardTitle>
           <CardDescription className="text-center">
             {step === 1 && "Ingresa tus datos o usa Google para comenzar"}
@@ -278,7 +270,7 @@ export default function RegisterPage() {
                         id: 'USER', 
                         icon: User, 
                         title: 'Cliente', 
-                        desc: 'Solo quiero buscar servicios y productos.',
+                        desc: 'Solo quiero buscar y contratar servicios.',
                         iconClass: 'text-blue-600',
                         bgClass: 'bg-blue-100 dark:bg-blue-900/20'
                     },
@@ -290,18 +282,10 @@ export default function RegisterPage() {
                          iconClass: 'text-purple-600',
                         bgClass: 'bg-purple-100 dark:bg-purple-900/20'
                     },
-                    { 
-                        id: 'MERCADITO', 
-                        icon: Store, 
-                        title: 'Mi Mercadito', 
-                        desc: 'Quiero vender productos (ej. Ropa, Comida, etc.).',
-                        iconClass: 'text-orange-600',
-                        bgClass: 'bg-orange-100 dark:bg-orange-900/20'
-                    }
                 ].map((option) => (
                     <button
                         key={option.id}
-                        onClick={() => handleRoleSelect(option.id as "USER" | "OWNER" | "MERCADITO")}
+                        onClick={() => handleRoleSelect(option.id as "USER" | "OWNER")}
                         className="flex items-center p-5 border border-border rounded-xl bg-card hover:bg-accent/50 hover:border-primary/50 transition-all duration-300 gap-5 text-left group relative shadow-sm hover:shadow-md"
                     >
                         <div className={`p-3 rounded-full ${option.bgClass} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
@@ -313,7 +297,6 @@ export default function RegisterPage() {
                             <p className="text-xs text-muted-foreground group-hover:text-foreground/80 leading-relaxed">{option.desc}</p>
                         </div>
                         
-                        {/* Selected Indicator (Optional, but nice) */}
                         <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
                              <Check className="h-5 w-5 text-primary" />
                         </div>
@@ -322,7 +305,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* STEP 3: PLAN SELECTION (UNIFIED) */}
+          {/* STEP 3: PLAN SELECTION (PROFESSIONAL ONLY) */}
           {step === 3 && (
             <div className="space-y-4">
                 {isLoading ? (
@@ -333,7 +316,7 @@ export default function RegisterPage() {
                     </div>
                 ) : (
                     <SubscriptionPlans 
-                        type={isMercadito ? 'MERCADITO' : 'PROFESSIONAL'} 
+                        type="PROFESSIONAL"
                         onSelect={handlePlanSelect} 
                         isTrialEligible={true}
                     />
