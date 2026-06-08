@@ -32,8 +32,8 @@ export function BottomNav() {
             <Image
               src="/3.png"
               alt="Buscar"
-              width={26}
-              height={26}
+              width={38}
+              height={38}
               quality={100}
               className={cn(
                 "object-contain transition-all",
