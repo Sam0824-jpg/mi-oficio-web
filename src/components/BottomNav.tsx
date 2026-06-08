@@ -21,24 +21,25 @@ export function BottomNav() {
         {/* Centro: Botón prominente de búsqueda con logo */}
         <Link
           href="/categorias"
-          className="relative flex flex-col items-center justify-center -mt-6"
+          className="relative flex flex-col items-center justify-center -mt-3"
         >
           <div className={cn(
-            "flex items-center justify-center w-14 h-14 rounded-full shadow-xl border-2 transition-all duration-300",
+            "flex items-center justify-center w-12 h-12 rounded-full shadow-md border transition-all duration-300",
             pathname.startsWith('/categorias') || pathname.startsWith('/oficios')
-              ? "bg-primary border-primary scale-110 shadow-primary/30"
-              : "bg-foreground border-foreground hover:scale-110 hover:shadow-foreground/20 active:scale-95"
+              ? "bg-primary border-primary/30 scale-105 shadow-primary/20"
+              : "bg-white border-white/80 dark:bg-zinc-900 dark:border-zinc-700 hover:scale-105 active:scale-95 shadow-black/10"
           )}>
             <Image
               src="/3.png"
               alt="Buscar"
-              width={28}
-              height={28}
+              width={26}
+              height={26}
+              quality={100}
               className={cn(
                 "object-contain transition-all",
                 pathname.startsWith('/categorias') || pathname.startsWith('/oficios')
-                  ? "invert-0 brightness-0 invert"
-                  : "invert brightness-0 invert"
+                  ? "brightness-0 invert"
+                  : "dark:brightness-0 dark:invert"
               )}
             />
           </div>
