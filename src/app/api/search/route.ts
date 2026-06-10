@@ -96,21 +96,17 @@ export async function GET(req: Request) {
             whereClause.categories = { some: { slug: categorySlug } };
         }
 
-        // Filtro geográfico en WHERE:
-        // - Si hay query de texto: NO filtrar por ubicación en WHERE.
-        //   Se devuelven todos los negocios que coincidan con el nombre/texto,
-        //   y luego se ordenan: primero los de la ubicación seleccionada.
-        // - Si NO hay query (navegación por categoría): filtrar por ubicación.
-        if (!query) {
-            if (scope === 'localidad' && localidades.length > 0) {
-                whereClause.OR = localidades.map(loc => ({
-                    localidad: { contains: loc, mode: 'insensitive' }
-                }));
-            } else if (scope === 'estado' && estado) {
-                whereClause.estado = { contains: estado, mode: 'insensitive' };
-            }
+        // Filtro geográfico: SIEMPRE se aplica por la ubicación seleccionada.
+        // Los resultados solo incluirán negocios de la(s) localidad(es) elegida(s).
+        if (scope === 'localidad' && localidades.length > 0) {
+            // Buscar en múltiples localidades (propia + vecinas seleccionadas)
+            whereClause.OR = localidades.map(loc => ({
+                localidad: { contains: loc, mode: 'insensitive' }
+            }));
+        } else if (scope === 'estado' && estado) {
+            whereClause.estado = { contains: estado, mode: 'insensitive' };
         }
-        // scope === 'pais' o query presente: sin filtro geográfico (muestra todo el país y ordena)
+        // scope === 'pais': sin filtro geográfico (muestra todo el país)
 
         // 2. Obtener candidatos de la BD
         const allOficios = await prisma.oficio.findMany({
