@@ -253,15 +253,24 @@ export default function SubscriptionPage() {
         const top = sorted[0];
         if (!top) return null;
 
-        // Si la suscripción dice "active" o "trialing" pero currentPeriodEnd ya pasó,
-        // se considera vencida aunque la BD no se haya sincronizado todavía.
+        // Si la suscripción dice "active" pero currentPeriodEnd ya pasó,
+        // se considera con pago atrasado aunque la BD no se haya sincronizado todavía.
         if (
-            (top.status === 'active' || top.status === 'trialing') &&
+            top.status === 'active' &&
             top.currentPeriodEnd &&
             new Date(top.currentPeriodEnd) < now
         ) {
-            // Devolver con status sobreescrito localmente para que la UI refleje el estado real
             return { ...top, status: 'past_due' as const };
+        }
+
+        // Si la prueba gratuita (trialing) ya terminó, mostrar mensaje específico,
+        // NO "Vencido" ya que lo que terminó fue la prueba, no un plan pagado.
+        if (
+            top.status === 'trialing' &&
+            top.currentPeriodEnd &&
+            new Date(top.currentPeriodEnd) < now
+        ) {
+            return { ...top, status: 'trial_ended' as any };
         }
 
         return top;
@@ -301,11 +310,13 @@ export default function SubscriptionPage() {
     const formatStatus = (status: string) => {
         const map: Record<string, string> = {
             'active': 'Activo',
-            'trialing': 'Activo', // Display as Active per user request ("No debe existir el status de trialing")
-            'past_due': 'Vencido',
+            'trialing': 'En Prueba Gratuita',
+            'trial_ended': 'Prueba Gratuita Terminada',
+            'past_due': 'Pago Fallido',
             'canceled': 'Cancelado',
-            'unpaid': 'Impago',
-            'incomplete': 'Procesando / Verificando', // User friendly status while we check
+            'cancelled': 'Cancelado',
+            'unpaid': 'Pago Pendiente',
+            'incomplete': 'Pago Pendiente',
             'incomplete_expired': 'Expirado',
             'paused': 'Pausado',
         };
@@ -345,16 +356,21 @@ export default function SubscriptionPage() {
                             {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
                             <div className="text-sm text-muted-foreground mt-1">
                                 Estado: <span className={`font-medium ${
-                                    activeSub.status === 'active' || activeSub.status === 'trialing'
+                                    activeSub.status === 'active'
                                         ? 'text-green-600'
-                                        : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'canceled' || activeSub.status === 'unpaid'
-                                            ? 'text-red-600'
-                                            : 'text-yellow-600'
+                                        : activeSub.status === 'trialing'
+                                            ? 'text-blue-600'
+                                            : (activeSub as any).status === 'trial_ended'
+                                                ? 'text-amber-600'
+                                                : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'canceled' || activeSub.status === 'unpaid' || activeSub.status === 'incomplete'
+                                                    ? 'text-orange-600'
+                                                    : 'text-yellow-600'
                                 }`}>
-                                    {formatStatus(activeSub.status)}
+                                    {formatStatus((activeSub as any).status)}
                                 </span>
                             </div>
 
+                            {/* PRUEBA GRATUITA ACTIVA */}
                             {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
                                 <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
                                     <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 font-medium text-sm mb-1">
@@ -362,17 +378,67 @@ export default function SubscriptionPage() {
                                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                                           <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
                                         </span>
-                                        Prueba Gratuita Activa
+                                        Prueba Gratuita Activa (7 días)
                                     </div>
                                     <div className="text-sm text-muted-foreground">
-                                        <p>Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de prueba.</p>
-                                        <p className="mt-1 text-xs opacity-90">El cobro iniciará el: <span className="font-semibold">{new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
+                                        <p>Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de prueba gratuita.</p>
+                                        <p className="mt-1 text-xs opacity-90">El primer cobro iniciará el: <span className="font-semibold">{new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
                                     </div>
                                 </div>
                             )}
-                            {activeSub.status !== 'trialing' && activeSub.currentPeriodEnd && (
+
+                            {/* PRUEBA GRATUITA TERMINADA */}
+                            {(activeSub as any).status === 'trial_ended' && (
+                                <div className="mt-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+                                    <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-medium text-sm mb-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <line x1="12" y1="8" x2="12" y2="12" />
+                                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                                        </svg>
+                                        Tu prueba gratuita de 7 días ha terminado
+                                    </div>
+                                    <div className="text-sm text-muted-foreground">
+                                        <p>Para seguir usando los beneficios del plan, suscríbete ahora. Tus datos están seguros y listos.</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* PAGO FALLIDO - Banner prominente */}
+                            {(activeSub.status === 'past_due' || activeSub.status === 'incomplete') && (
+                                <div className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-4">
+                                    <div className="flex items-start gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5">
+                                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                            <line x1="12" y1="9" x2="12" y2="13"/>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                        </svg>
+                                        <div className="flex-1">
+                                            <p className="font-semibold text-orange-800 dark:text-orange-300 text-sm">⚠️ Tu pago no pudo procesarse</p>
+                                            <div className="mt-2 space-y-1 text-sm text-orange-700 dark:text-orange-400">
+                                                <p>🔄 <span className="font-medium">Reintentos automáticos:</span> el sistema intentará cobrar de nuevo <span className="font-bold">mañana</span> y si falla, <span className="font-bold">4 días después del fallo original</span>.</p>
+                                                {activeSub.graceDeadline && (
+                                                    <p>📅 <span className="font-medium">Fecha límite:</span> <span className="font-bold">{new Date(activeSub.graceDeadline).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p>
+                                                )}
+                                            </div>
+                                            <div className="mt-3 p-2 bg-orange-100 dark:bg-orange-900/30 rounded-md text-xs text-orange-700 dark:text-orange-400">
+                                                <p className="font-semibold">Mientras no se procese el pago:</p>
+                                                <ul className="mt-1 list-disc list-inside space-y-0.5">
+                                                    <li>Tu cuenta tendrá las restricciones del Plan Gratuito</li>
+                                                    <li>Tus datos, fotos y reseñas están <strong>seguros y conservados</strong></li>
+                                                    <li>Si el pago se acredita, todos tus beneficios se recuperan automáticamente</li>
+                                                    <li>Si fallan todos los intentos, la cuenta pasará al Plan Gratuito permanentemente</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* FECHA DE VENCIMIENTO (solo para planes activos normales) */}
+                            {activeSub.status === 'active' && !activeSub.cancelAtPeriodEnd && activeSub.currentPeriodEnd && (
                                 <div className="text-sm text-muted-foreground mt-0.5">
-                                    Vence el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString()}
+                                    Se renueva el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}
                                 </div>
                             )}
 
@@ -424,14 +490,24 @@ export default function SubscriptionPage() {
                                     </Button>
                                 </>
                             )}
-                            
-                            {/* INCOMPLETE / UNPAID ACTIONS */}
-                            {activeSub.status === 'incomplete' && (
-                                 <Button 
-                                    className="bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-500/20"
+
+                            {/* TRIAL ENDED - CTA to subscribe */}
+                            {(activeSub as any).status === 'trial_ended' && (
+                                <Button
+                                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
                                     onClick={() => handlePlanSelect(activeSub.planType)}
                                 >
-                                    Completar Pago
+                                    Suscribirme ahora
+                                </Button>
+                            )}
+                            
+                            {/* PAGO FALLIDO / PENDIENTE ACTIONS */}
+                            {(activeSub.status === 'incomplete' || activeSub.status === 'past_due') && (
+                                 <Button 
+                                    className="bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-500/20"
+                                    onClick={() => handlePlanSelect(activeSub.planType)}
+                                >
+                                    Actualizar método de pago
                                 </Button>
                             )}
                         </div>
