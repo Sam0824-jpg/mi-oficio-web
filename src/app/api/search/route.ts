@@ -96,16 +96,21 @@ export async function GET(req: Request) {
             whereClause.categories = { some: { slug: categorySlug } };
         }
 
-        // Filtro por localidad/estado/país usando el scope
-        if (scope === 'localidad' && localidades.length > 0) {
-            // Buscar en múltiples localidades (propia + vecinas seleccionadas)
-            whereClause.OR = localidades.map(loc => ({
-                localidad: { contains: loc, mode: 'insensitive' }
-            }));
-        } else if (scope === 'estado' && estado) {
-            whereClause.estado = { contains: estado, mode: 'insensitive' };
+        // Filtro geográfico en WHERE:
+        // - Si hay query de texto: NO filtrar por ubicación en WHERE.
+        //   Se devuelven todos los negocios que coincidan con el nombre/texto,
+        //   y luego se ordenan: primero los de la ubicación seleccionada.
+        // - Si NO hay query (navegación por categoría): filtrar por ubicación.
+        if (!query) {
+            if (scope === 'localidad' && localidades.length > 0) {
+                whereClause.OR = localidades.map(loc => ({
+                    localidad: { contains: loc, mode: 'insensitive' }
+                }));
+            } else if (scope === 'estado' && estado) {
+                whereClause.estado = { contains: estado, mode: 'insensitive' };
+            }
         }
-        // scope === 'pais': sin filtro geográfico (muestra todo el país)
+        // scope === 'pais' o query presente: sin filtro geográfico (muestra todo el país y ordena)
 
         // 2. Obtener candidatos de la BD
         const allOficios = await prisma.oficio.findMany({
@@ -234,8 +239,10 @@ export async function GET(req: Request) {
         // 7. Filtrar abiertos si se solicita
         const finalResults = isOpen ? results.filter(r => r.isOpen) : results;
 
-        // 8. Ordenar: localidad exacta primero, luego estado, luego resto
-        // (salvo que el usuario haya pedido un sort específico)
+        // 8. Ordenar: localidad(es) seleccionadas primero, luego estado, luego resto
+        // SIEMPRE se aplica este ordenamiento por ubicación como criterio base,
+        // incluso cuando hay un sort adicional (rating, distancia, etc.) — la ubicación
+        // es el primer criterio cuando el usuario ha seleccionado una localidad.
         if (sort === 'none' || !sort) {
             const userLocalidadNorm = localidad
                 ? localidad.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -243,12 +250,29 @@ export async function GET(req: Request) {
             const userEstadoNorm = estado
                 ? estado.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
                 : '';
+            // Todas las localidades seleccionadas (principal + vecinas)
+            const allSelectedLocalidades = [
+                userLocalidadNorm,
+                ...localidades.map(l => l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
+            ].filter(Boolean);
+
+            const getMultiLocalityScore = (result: { localidad?: string | null; estado?: string | null }) => {
+                const norm = (s?: string | null) =>
+                    (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                const resLocalidad = norm(result.localidad);
+                const resEstado = norm(result.estado);
+                // Coincide con cualquiera de las localidades seleccionadas → máxima prioridad
+                if (allSelectedLocalidades.some(loc => loc && resLocalidad && resLocalidad.includes(loc))) return 3;
+                if (userEstadoNorm && resEstado && resEstado.includes(userEstadoNorm)) return 2;
+                if (result.localidad || result.estado) return 1;
+                return 0;
+            };
 
             finalResults.sort((a, b) => {
-                const scoreA = getLocalityScore(a, userLocalidadNorm, userEstadoNorm);
-                const scoreB = getLocalityScore(b, userLocalidadNorm, userEstadoNorm);
-                if (scoreA !== scoreB) return scoreB - scoreA; // higher = better match
-                // secondary: open businesses first
+                const scoreA = getMultiLocalityScore(a);
+                const scoreB = getMultiLocalityScore(b);
+                if (scoreA !== scoreB) return scoreB - scoreA; // mayor score = mejor ubicación
+                // secundario: negocios abiertos primero
                 if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
                 return 0;
             });

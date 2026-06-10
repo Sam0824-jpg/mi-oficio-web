@@ -200,18 +200,16 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     localStorage.setItem("recent_categories", JSON.stringify(newRecents));
   };
 
-  // Reset activeTab when searchTerm changes: prefer products > businesses > categories
+  // Reset activeTab when search results change: prefer businesses > products > categories
   useEffect(() => {
-    const products = matchingOficios.flatMap(o => o.catalog || []);
-    if (products.length > 0) {
-      setActiveTab('products');
-    } else if (matchingOficios.length > 0) {
+    if (matchingOficios.length > 0) {
+      // If there are businesses matching, prefer showing businesses tab
       setActiveTab('businesses');
     } else if (filteredGroups.length > 0) {
       setActiveTab('categories');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm]);
+  }, [matchingOficios]);
 
   const toggleGroup = (groupName: string) => {
     setOpenGroups(prev => ({
@@ -453,15 +451,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         <div className="space-y-3">
             {/* Tab Switcher — 3 tabs ancho completo */}
             {(() => {
-                const safeSearchTerm = normalizeText(searchTerm || '');
-                const matchingBusinesses = matchingOficios.filter(o => 
-                    normalizeText(o.titulo).includes(safeSearchTerm)
-                );
+                // No re-filtrar aquí — el API ya hizo la búsqueda por texto
+                // (busca en título, descripción, categorías y catálogo).
+                // Re-filtrar solo por título causaría perder resultados válidos.
+                const matchingBusinesses = matchingOficios;
                 
                 const matchingProducts = matchingOficios.flatMap(o =>
                     (o.catalog || []).map(item => ({ ...item, oficio: o }))
-                ).filter(p => 
-                    normalizeText(p.name).includes(safeSearchTerm)
                 );
                 
                 let businessesForMap: any[] = [];
