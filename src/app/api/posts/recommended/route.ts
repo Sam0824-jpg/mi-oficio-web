@@ -8,103 +8,127 @@ export async function GET(req: Request) {
     const userId = await getCurrentUserId();
 
     if (!userId) {
-      return NextResponse.json([]); // No recommendations for guests
+      return NextResponse.json([]);
     }
 
-    // 1. Gather User Interests: Followed Oficios and Saved Content Oficios
-    const [follows, savedPosts, savedJobs, savedItems] = await Promise.all([
-      prisma.follow.findMany({ 
-        where: { userId }, 
-        select: { oficioId: true } 
-      }),
-      prisma.savedPost.findMany({ 
-        where: { userId }, 
-        select: { post: { select: { oficioId: true } } } 
-      }),
-      prisma.savedVacante.findMany({ 
-        where: { userId }, 
-        select: { vacante: { select: { oficioId: true } } } 
-      }),
-      prisma.savedCatalogItem.findMany({ 
-        where: { userId }, 
-        select: { item: { select: { oficioId: true } } } 
-      })
-    ]);
+    const { searchParams } = new URL(req.url);
+    const localidadesParam = searchParams.get('localidades') || '';
+    const estado = searchParams.get('estado') || '';
+    const scope = searchParams.get('scope') || 'pais';
+    const feedLocalidades = localidadesParam
+      ? localidadesParam.split(',').map((l: string) => l.trim()).filter(Boolean)
+      : [];
 
-    // Extract unique Oficio IDs
-    const directOficioIds = new Set<number>();
-    follows.forEach((f: any) => directOficioIds.add(f.oficioId));
-    savedPosts.forEach((s: any) => { if (s.post.oficioId) directOficioIds.add(s.post.oficioId); });
-    savedJobs.forEach((s: any) => directOficioIds.add(s.vacante.oficioId));
-    savedItems.forEach((s: any) => directOficioIds.add(s.item.oficioId));
-
-    const directIdsArray = Array.from(directOficioIds);
-
-    if (directIdsArray.length === 0) {
-        // Fallback: If user has no interactions, maybe return nothing or trending? 
-        // For now, return empty as per "based on saved/followed".
-        return NextResponse.json([]);
-    }
-
-    // 2. Find Categories of these Oficios to find "Similar"
-    const relevantOficios = await prisma.oficio.findMany({
-        where: { id: { in: directIdsArray } },
-        select: { categories: { select: { id: true } } }
+    // 1. Obtener los oficios que el usuario sigue directamente
+    const follows = await prisma.follow.findMany({
+      where: { userId },
+      select: { oficioId: true }
     });
 
-    const categoryIds = new Set<number>();
-    relevantOficios.forEach(o => o.categories.forEach(c => categoryIds.add(c.id)));
-    const categoryIdsArray = Array.from(categoryIds);
+    const followedOficioIds = follows.map((f: any) => f.oficioId);
 
-    // 3. Fetch Recommended Posts
-    // Criteria: 
-    // - From followed/saved Oficios (High Priority - implicitly handled by sort or just included)
-    // - From Oficios in same categories (Similar)
-    // - Exclude own posts
-    
-    const posts = await prisma.post.findMany({
-      where: {
-        authorId: { not: userId }, // Exclude own posts
-        OR: [
-            { oficioId: { in: directIdsArray } }, // Direct interest
-            { 
-              oficio: { 
-                categories: { 
-                    some: { id: { in: categoryIdsArray } } 
-                } 
-              } 
-            } // Similar interest
-        ]
-      },
-      include: {
-        oficio: {
-            select: {
-                id: true,
-                titulo: true,
-                logo: true
-            }
-        },
-        author: {
-          select: {
-            name: true,
-            oficios: {
-              select: { titulo: true },
-              take: 1
+    let posts: any[] = [];
+
+    if (followedOficioIds.length > 0) {
+      // 2. Obtener las categorías de los oficios seguidos
+      const followedOficios = await prisma.oficio.findMany({
+        where: { id: { in: followedOficioIds } },
+        select: { categories: { select: { id: true } } }
+      });
+
+      const categoryIds = new Set<number>();
+      followedOficios.forEach((o: any) => o.categories.forEach((c: any) => categoryIds.add(c.id)));
+      const categoryIdsArray = Array.from(categoryIds);
+
+      // 3. Buscar posts de negocios que tengan el mismo oficio/categoría
+      //    PERO que NO sean los que el usuario ya sigue (para que sea "descubrimiento")
+      posts = await prisma.post.findMany({
+        where: {
+          authorId: { not: userId },
+          oficioId: { notIn: followedOficioIds }, // Excluir seguidos (ya aparecen en feed)
+          oficio: {
+            categories: {
+              some: { id: { in: categoryIdsArray } }
             }
           }
         },
-        savedBy: {
-            where: { userId: userId },
+        include: {
+          oficio: {
+            select: { id: true, titulo: true, logo: true, localidad: true, estado: true }
+          },
+          author: {
+            select: {
+              name: true,
+              oficios: { select: { titulo: true }, take: 1 }
+            }
+          },
+          savedBy: {
+            where: { userId },
             select: { userId: true }
-        }
-      },
-      orderBy: {
-        createdAt: 'desc'
-      },
-      take: 20
-    });
+          }
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 30
+      });
+    }
 
-    return NextResponse.json(posts);
+    // 4. Fallback: si no hay recomendados por seguidos, usar posts populares de la localidad
+    if (posts.length === 0) {
+      const where: any = {
+        authorId: { not: userId },
+      };
+
+      // Filtrar por localidad si hay scope configurado
+      if (scope === 'localidad' && feedLocalidades.length > 0) {
+        where.oficio = {
+          OR: feedLocalidades.map((loc: string) => ({
+            localidad: { contains: loc, mode: 'insensitive' }
+          }))
+        };
+      } else if (scope === 'estado' && estado) {
+        where.oficio = { estado: { contains: estado, mode: 'insensitive' } };
+      }
+
+      posts = await prisma.post.findMany({
+        where,
+        include: {
+          oficio: {
+            select: { id: true, titulo: true, logo: true, localidad: true, estado: true }
+          },
+          author: {
+            select: {
+              name: true,
+              oficios: { select: { titulo: true }, take: 1 }
+            }
+          },
+          savedBy: {
+            where: { userId },
+            select: { userId: true }
+          }
+        },
+        // Ordenar por guardados (popularidad) + recientes
+        orderBy: { createdAt: 'desc' },
+        take: 20
+      });
+    }
+
+    // 5. Si hay scope de localidad, priorizar los de la localidad en recomendados
+    if (scope === 'localidad' && feedLocalidades.length > 0) {
+      const normalize = (s?: string | null) =>
+        (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const normLocs = feedLocalidades.map(normalize);
+
+      posts.sort((a: any, b: any) => {
+        const aLocal = normalize(a.oficio?.localidad);
+        const bLocal = normalize(b.oficio?.localidad);
+        const aMatch = normLocs.some(loc => aLocal.includes(loc) || loc.includes(aLocal)) ? 1 : 0;
+        const bMatch = normLocs.some(loc => bLocal.includes(loc) || loc.includes(bLocal)) ? 1 : 0;
+        if (bMatch !== aMatch) return bMatch - aMatch;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+    }
+
+    return NextResponse.json(posts.slice(0, 20));
   } catch (error) {
     console.error("Error fetching recommended posts:", error);
     return NextResponse.json({ error: "Error fetching recommendations" }, { status: 500 });

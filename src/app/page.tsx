@@ -1,25 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowRight, Search, MapPin, Briefcase, User, Clock, ShoppingBag, Plus, X, Tag, MoreHorizontal, Flag, EyeOff } from "lucide-react";
+import { Search, MapPin, Briefcase, User, Clock, Plus, X, ChevronDown, ChevronUp, Navigation, Loader2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { ExpandableText } from "@/components/ExpandableText";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { PostCarousel } from "@/components/PostCarousel";
+import { useFeedLocation } from "@/hooks/useFeedLocation";
+import { cn } from "@/lib/utils";
 
 interface Post {
   id: number;
@@ -28,10 +24,13 @@ interface Post {
   images?: string[];
   createdAt: string;
   authorId: number;
+  priority?: number;
   oficio?: {
       id: number;
       titulo: string;
       logo?: string;
+      localidad?: string;
+      estado?: string;
   };
   author: {
     name: string;
@@ -54,8 +53,33 @@ export default function Home() {
   const [maxPostsPerWeek, setMaxPostsPerWeek] = useState(0);
   const [postsCreatedCount, setPostsCreatedCount] = useState(0);
   const [userPlan, setUserPlan] = useState<string | null>(null);
-
   const [canCreatePosts, setCanCreatePosts] = useState(false);
+  const [followedOficioIds, setFollowedOficioIds] = useState<number[]>([]);
+
+  // Feed location (independent from search)
+  const feedLoc = useFeedLocation();
+  const [showFeedLocPanel, setShowFeedLocPanel] = useState(false);
+  const [selectedFeedLocalidades, setSelectedFeedLocalidades] = useState<string[]>([]);
+  const feedLocRef = useRef<HTMLDivElement>(null);
+
+  const toggleFeedLocalidad = (loc: string) => {
+    setSelectedFeedLocalidades(prev =>
+      prev.includes(loc) ? prev.filter(l => l !== loc) : [...prev, loc]
+    );
+  };
+
+  // Build location params for the feed API
+  const buildFeedParams = () => {
+    const p = new URLSearchParams();
+    p.set('scope', feedLoc.scope);
+    if (feedLoc.estado) p.set('estado', feedLoc.estado);
+    if (feedLoc.localidad) {
+      const all = [feedLoc.localidad, ...selectedFeedLocalidades].filter(Boolean);
+      p.set('localidades', all.join(','));
+      p.set('localidad', feedLoc.localidad);
+    }
+    return p.toString();
+  };
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts(prev => prev.filter(p => p.id !== deletedPostId));
@@ -102,10 +126,31 @@ export default function Home() {
                 }
             })
             .catch(err => console.error("Error fetching user data", err));
-    }
 
-    // Fetch posts
-    fetch('/api/posts')
+        // Obtener IDs de oficios seguidos para priorizar en el feed
+        fetch('/api/follows')
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setFollowedOficioIds(data.map((f: any) => f.oficioId).filter(Boolean));
+                }
+            })
+            .catch(() => {});
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
+  // Fetch posts cuando cambia la ubicación del feed o los seguidos
+  useEffect(() => {
+    const locationQs = buildFeedParams();
+    const followedQs = followedOficioIds.length > 0
+      ? `followedOficioIds=${followedOficioIds.join(',')}`
+      : '';
+    const qs = [locationQs, followedQs].filter(Boolean).join('&');
+    const url = `/api/posts${qs ? `?${qs}` : ''}`;
+
+    setLoading(true);
+    fetch(url)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) setPosts(data);
@@ -115,20 +160,24 @@ export default function Home() {
         console.error("Error fetching posts:", err);
         setLoading(false);
       });
-  }, [session]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades, followedOficioIds]);
 
   const [recommendedPosts, setRecommendedPosts] = useState<Post[]>([]);
 
   useEffect(() => {
     if (session) {
-      fetch('/api/posts/recommended')
+      const locationQs = buildFeedParams();
+      const url = `/api/posts/recommended${locationQs ? `?${locationQs}` : ''}`;
+      fetch(url)
         .then(res => res.json())
         .then(data => {
             if (Array.isArray(data)) setRecommendedPosts(data);
         })
         .catch(err => console.error("Error fetching recommendations:", err));
     }
-  }, [session]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades]);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -159,7 +208,7 @@ export default function Home() {
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
 
           {/* Barra de Búsqueda y Botón Publicar */}
-          <div className="mb-6 flex items-center justify-between gap-3 md:gap-4 animate-in fade-in duration-500">
+          <div className="mb-2 flex items-center justify-between gap-3 md:gap-4 animate-in fade-in duration-500">
               <div className="flex-1 min-w-0">
                  <div
                      style={{ viewTransitionName: 'search-bar' }}
@@ -207,51 +256,141 @@ export default function Home() {
               )}
           </div>
 
+          {/* Selector de ubicación del feed — independiente del de búsqueda */}
+          <div className="flex justify-end mb-4 relative" ref={feedLocRef}>
+            <button
+              onClick={() => setShowFeedLocPanel(v => !v)}
+              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary font-medium transition-all"
+            >
+              <MapPin className="h-3 w-3" />
+              <span>
+                {feedLoc.scope === 'pais'
+                  ? (feedLoc.pais || 'Todo el País')
+                  : feedLoc.scope === 'estado'
+                    ? (feedLoc.estado || 'Todo el Estado')
+                    : feedLoc.localidad
+                      ? [feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')
+                      : 'Selecc. ubicación'
+                }
+              </span>
+              {selectedFeedLocalidades.length > 0 && (
+                <span className="text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-full">
+                  +{selectedFeedLocalidades.length}
+                </span>
+              )}
+              {showFeedLocPanel ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </button>
+
+            {/* Panel de ubicación del feed */}
+            {showFeedLocPanel && (
+              <div className="absolute top-6 right-0 z-50 w-72 p-4 bg-card border border-border/50 rounded-2xl shadow-xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                <p className="text-xs font-semibold text-foreground">Ver publicaciones de:</p>
+
+                {/* Scope Pills */}
+                <div className="flex gap-1.5">
+                  {(['localidad', 'estado', 'pais'] as const).map(s => (
+                    <button
+                      key={s}
+                      onClick={() => feedLoc.setScope(s)}
+                      className={cn(
+                        "flex-1 py-1.5 rounded-full text-[10px] font-semibold border transition-all",
+                        feedLoc.scope === s
+                          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                          : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
+                      )}
+                    >
+                      {s === 'localidad' ? 'Mi Ciudad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Localidad actual detectada */}
+                {feedLoc.localidad && (
+                  <div className="text-[10px] text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2">
+                    <span className="font-medium">Ubicación actual:</span>{' '}
+                    {[feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')}
+                  </div>
+                )}
+
+                {/* Vecinas seleccionadas */}
+                {feedLoc.scope === 'localidad' && selectedFeedLocalidades.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {selectedFeedLocalidades.map(loc => (
+                      <button
+                        key={loc}
+                        onClick={() => toggleFeedLocalidad(loc)}
+                        className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
+                      >
+                        <Check className="h-2.5 w-2.5" /> {loc} ✕
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setShowFeedLocPanel(false)}
+                  className="w-full py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
+                >
+                  Aplicar
+                </button>
+              </div>
+            )}
+          </div>
+
           {!loading && recommendedPosts.length > 0 && (
                 <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="flex items-center gap-2 mb-4 px-1">
-                        <Tag className="h-4 w-4 text-foreground/70" />
+                        <MapPin className="h-4 w-4 text-foreground/70" />
                         <h2 className="text-sm font-bold text-foreground/70 tracking-wider uppercase">RECOMENDADO PARA TI</h2>
                     </div>
                     
-                    <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x snap-mandatory w-full -mx-4 px-4 md:mx-0 md:px-0" style={{ overscrollBehaviorX: 'contain' }}>
+                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory w-full -mx-4 px-4 md:mx-0 md:px-0" style={{ overscrollBehaviorX: 'contain' }}>
                         {recommendedPosts.map((post) => (
-                             <Card key={post.id} className="min-w-[200px] max-w-[200px] snap-start border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col h-full rounded-2xl group cursor-pointer" onClick={() => router.push(`/profile/${post.authorId}${post.oficio?.id ? `?oficioId=${post.oficio.id}` : ''}`)}>
-                                  <CardHeader className="p-4 pb-2 flex-row gap-3 items-center space-y-0">
-                                      <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
-                                        {post.oficio?.logo ? (
-                                            <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
-                                        ) : (
-                                            <User className="h-4 w-4" />
-                                        )}
-                                      </div>
-                                      <div className="flex-1 min-w-0">
-                                          <h3 className="font-bold text-xs text-foreground truncate">
-                                              {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
-                                          </h3>
-                                           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                             <div
+                               key={post.id}
+                               className="min-w-[180px] max-w-[180px] snap-start shrink-0 h-[210px] cursor-pointer group"
+                               onClick={() => router.push(`/profile/${post.authorId}${post.oficio?.id ? `?oficioId=${post.oficio.id}` : ''}`)}
+                             >
+                               <Card className="w-full h-full border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col rounded-2xl">
+                                   <CardHeader className="p-3 pb-2 flex-row gap-2 items-center space-y-0 shrink-0">
+                                       <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
+                                         {post.oficio?.logo ? (
+                                             <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+                                         ) : (
+                                             <User className="h-3.5 w-3.5" />
+                                         )}
+                                       </div>
+                                       <div className="flex-1 min-w-0">
+                                           <h3 className="font-bold text-[11px] text-foreground truncate">
+                                               {post.oficio?.titulo || post.author.oficios[0]?.titulo || post.author.name}
+                                           </h3>
+                                           <span className="text-[9px] text-muted-foreground">
                                                {new Date(post.createdAt).toLocaleDateString()}
                                            </span>
-                                      </div>
-                                  </CardHeader>
-                                  <CardContent className="p-4 pt-2 flex-1 space-y-2">
-                                      <div className="text-sm leading-snug line-clamp-3 text-muted-foreground">
-                                          {post.content}
-                                      </div>
-                                      {post.imageUrl && (
-                                        <div className="rounded-lg overflow-hidden border border-border/50 bg-secondary/10 relative aspect-video">
-                                          <img 
-                                            src={post.imageUrl} 
-                                            alt="Preview" 
-                                            className="w-full h-full object-cover"
-                                          />
-                                        </div>
-                                      )}
-                                  </CardContent>
-                                  <CardFooter className="p-3 pt-0 flex justify-between items-center text-xs text-primary font-medium">
-                                      <span className="flex items-center gap-1">Ver Publicación <ArrowRight className="h-3 w-3" /></span>
-                                  </CardFooter>
-                             </Card>
+                                       </div>
+                                   </CardHeader>
+                                   <CardContent className="p-3 pt-0 flex-1 overflow-hidden">
+                                       {/* Imagen fija si existe */}
+                                       {(post.images?.[0] || post.imageUrl) ? (
+                                           <div className="w-full h-[90px] rounded-lg overflow-hidden mb-1.5 shrink-0">
+                                               <img
+                                                   src={post.images?.[0] || post.imageUrl}
+                                                   alt=""
+                                                   className="w-full h-full object-cover"
+                                               />
+                                           </div>
+                                       ) : null}
+                                       <p className="text-[10px] leading-snug text-muted-foreground line-clamp-3">
+                                           {post.content}
+                                       </p>
+                                   </CardContent>
+                                   <CardFooter className="p-2 pt-0 shrink-0">
+                                       <span className="text-[10px] text-primary font-medium flex items-center gap-1">
+                                           Ver Publicación <span>→</span>
+                                       </span>
+                                   </CardFooter>
+                               </Card>
+                             </div>
                         ))}
                     </div>
                 </div>
