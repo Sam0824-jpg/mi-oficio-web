@@ -477,18 +477,17 @@ export default function CompleteProfilePage() {
                             <Label className="text-sm font-medium">Información Financiera</Label>
                             
                             <div className="flex flex-col gap-4">
-                                <div className="space-y-2">
-                                    <Label className="text-xs text-muted-foreground">Métodos de Pago Aceptados</Label>
-                                    <div className="flex gap-4 flex-wrap">
-                                        {['Efectivo', 'Tarjeta', 'Transferencia'].map(method => (
-                                            <div key={method} className="flex items-center space-x-2">
-                                                <input 
-                                                    type="checkbox"
+                                <div className="space-y-0">
+                                    <Label className="text-xs text-muted-foreground block mb-2 font-bold px-1 uppercase tracking-wider">Métodos de Pago</Label>
+                                    <div className="flex flex-col">
+                                        {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
+                                            <div key={method} className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
+                                                <Label htmlFor={`pay-${method}`} className="text-sm font-medium cursor-pointer text-foreground flex-1">{method}</Label>
+                                                <Switch 
+                                                    id={`pay-${method}`}
                                                     checked={oficioData.paymentMethods.includes(method)}
-                                                    onChange={() => togglePaymentMethod(method)}
-                                                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                    onCheckedChange={() => togglePaymentMethod(method)}
                                                 />
-                                                <span className="text-sm">{method}</span>
                                             </div>
                                         ))}
                                     </div>
