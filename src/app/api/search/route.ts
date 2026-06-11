@@ -96,16 +96,8 @@ export async function GET(req: Request) {
             whereClause.categories = { some: { slug: categorySlug } };
         }
 
-        // Filtro geográfico: SIEMPRE se aplica por la ubicación seleccionada.
-        // Los resultados solo incluirán negocios de la(s) localidad(es) elegida(s).
-        if (scope === 'localidad' && localidades.length > 0) {
-            // Buscar en múltiples localidades (propia + vecinas seleccionadas)
-            whereClause.OR = localidades.map(loc => ({
-                localidad: { contains: loc, mode: 'insensitive' }
-            }));
-        } else if (scope === 'estado' && estado) {
-            whereClause.estado = { contains: estado, mode: 'insensitive' };
-        }
+        // Filtro geográfico movido a memoria para soportar acentos y pequeñas diferencias de string.
+        // Solo conservamos el filtro por categoría en Prisma.
         // scope === 'pais': sin filtro geográfico (muestra todo el país)
 
         // 2. Obtener candidatos de la BD
@@ -123,8 +115,24 @@ export async function GET(req: Request) {
             },
         }) as (OficioWithRelations & { owner: any; _count: { reviews: number } })[];
 
-        // 3. Calcular distancias si tenemos coords (para orden interno)
-        let oficiosWithDistance: OficioWithDistance[] = allOficios.map(oficio => {
+        // 3. Filtro Geográfico en Memoria (Soporta acentos y diferencias menores)
+        let filteredByLocation = allOficios;
+        if (scope === 'localidad' && localidades.length > 0) {
+            const locNorms = localidades.map(l => normalizeText(l));
+            filteredByLocation = allOficios.filter(o => {
+                const oLoc = normalizeText(o.localidad || '');
+                return locNorms.some(ln => oLoc.includes(ln) || ln.includes(oLoc));
+            });
+        } else if (scope === 'estado' && estado) {
+            const estNorm = normalizeText(estado);
+            filteredByLocation = allOficios.filter(o => {
+                const oEst = normalizeText(o.estado || '');
+                return oEst.includes(estNorm) || estNorm.includes(oEst);
+            });
+        }
+
+        // 4. Calcular distancias si tenemos coords (para orden interno)
+        let oficiosWithDistance: OficioWithDistance[] = filteredByLocation.map(oficio => {
             if (userLat && userLon && oficio.latitud && oficio.longitud) {
                 return {
                     ...oficio,
