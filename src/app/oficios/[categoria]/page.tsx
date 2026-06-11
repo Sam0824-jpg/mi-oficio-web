@@ -238,16 +238,16 @@ export default function SearchResultsPage() {
             <div className="flex justify-end mt-2 mb-2">
                 <button
                     onClick={() => setShowLocalidadPanel(v => !v)}
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-all group"
+                    className="flex items-center gap-1 text-[11px] text-primary font-medium hover:underline transition-all"
                 >
-                    <MapPin className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-medium">{locationLabel}</span>
+                    <MapPin className="h-3 w-3" />
+                    <span>{locationLabel}</span>
                     {selectedLocalidades.length > 0 && (
-                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold">
+                        <span className="text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-full">
                             +{selectedLocalidades.length}
                         </span>
                     )}
-                    <ChevronDown className={`h-3 w-3 opacity-50 transition-transform ${showLocalidadPanel ? 'rotate-180' : ''}`} />
+                    {showLocalidadPanel ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 </button>
             </div>
 
@@ -322,7 +322,7 @@ export default function SearchResultsPage() {
                         onClick={() => { setShowLocalidadPanel(false); fetchResults(); }}
                         className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
                     >
-                        Aplicar búsqueda
+                        Aplicar
                     </button>
                 </div>
             )}
