@@ -27,7 +27,8 @@ export async function POST(req: Request) {
         lat,
         lng,
         catalogItems,
-        catalog // Add this to match frontend
+        catalog, // Add this to match frontend
+        galleryImages // New field for gallery
     } = body;
 
     // Relaxed validation: Allow empty submissions as per user request
@@ -114,6 +115,10 @@ export async function POST(req: Request) {
                     description: item.description || "",
                     isProduct: false // Default to service/false for now, or infer?
                 }))
+            } : undefined,
+            // Create gallery images if present
+            fotos: galleryImages && Array.isArray(galleryImages) && galleryImages.length > 0 ? {
+                create: galleryImages.map((url: string) => ({ url }))
             } : undefined
         }
     });
