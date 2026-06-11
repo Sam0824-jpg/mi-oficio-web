@@ -69,6 +69,8 @@ export default function EditProfilePage() {
         },
         servicioDomicilio: false,
         paymentMethods: [] as string[],
+        factura: false,
+        aceptaVales: false,
         catalog: [] as CatalogItem[],
         showOwnerName: true,
         showContact: true,
@@ -148,6 +150,8 @@ export default function EditProfilePage() {
                         },
                         servicioDomicilio: data.servicioDomicilio || false,
                         paymentMethods: data.paymentMethods || [],
+                        factura: data.factura || false,
+                        aceptaVales: data.aceptaVales || false,
                         catalog: data.catalog || [],
                         showOwnerName: data.showOwnerName ?? true,
                         showContact: data.showContact ?? true,
@@ -489,21 +493,51 @@ export default function EditProfilePage() {
                             </Label>
                         </div>
 
-                        {/* Métodos de Pago */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Métodos de Pago Aceptados</label>
-                            <div className="flex gap-4 flex-wrap">
-                                {['Efectivo', 'Tarjeta', 'Transferencia'].map(method => (
-                                    <div key={method} className="flex items-center space-x-2">
-                                        <input 
-                                            type="checkbox"
-                                            checked={oficioData.paymentMethods.includes(method)}
-                                            onChange={() => togglePaymentMethod(method)}
-                                            className="rounded border-gray-300 text-primary focus:ring-primary"
-                                        />
-                                        <span className="text-sm">{method}</span>
+                        {/* Información Financiera */}
+                        <div className="space-y-4 border p-4 rounded-lg bg-secondary/10">
+                            <Label className="text-sm font-medium">Información Financiera</Label>
+                            
+                            <div className="flex flex-col gap-4">
+                                <div className="space-y-2">
+                                    <Label className="text-xs text-muted-foreground">Métodos de Pago Aceptados</Label>
+                                    <div className="flex gap-4 flex-wrap">
+                                        {['Efectivo', 'Tarjeta', 'Transferencia'].map(method => (
+                                            <div key={method} className="flex items-center space-x-2">
+                                                <input 
+                                                    type="checkbox"
+                                                    checked={oficioData.paymentMethods.includes(method)}
+                                                    onChange={() => togglePaymentMethod(method)}
+                                                    className="rounded border-gray-300 text-primary focus:ring-primary"
+                                                />
+                                                <span className="text-sm">{method}</span>
+                                            </div>
+                                        ))}
                                     </div>
-                                ))}
+                                </div>
+
+                                <div className="flex items-center justify-between border-t pt-4">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="factura" className="text-sm font-medium cursor-pointer">¿Emites Factura?</Label>
+                                        <p className="text-xs text-muted-foreground">Indica si tu negocio emite facturas.</p>
+                                    </div>
+                                    <Switch 
+                                        id="factura"
+                                        checked={oficioData.factura}
+                                        onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, factura: checked }))}
+                                    />
+                                </div>
+
+                                <div className="flex items-center justify-between border-t pt-4">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="aceptaVales" className="text-sm font-medium cursor-pointer">¿Aceptas vales de despensa?</Label>
+                                        <p className="text-xs text-muted-foreground">Indica si aceptas vales de despensa como método de pago.</p>
+                                    </div>
+                                    <Switch 
+                                        id="aceptaVales"
+                                        checked={oficioData.aceptaVales}
+                                        onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, aceptaVales: checked }))}
+                                    />
+                                </div>
                             </div>
                         </div>
 

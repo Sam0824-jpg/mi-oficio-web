@@ -73,6 +73,8 @@ export async function PUT(
         schedule, 
         servicioDomicilio, 
         paymentMethods,
+        factura,
+        aceptaVales,
         categorySlugs,
         lat,
         lng,
@@ -124,6 +126,8 @@ export async function PUT(
     if (schedule !== undefined) updateData.schedule = typeof schedule === 'string' ? schedule : JSON.stringify(schedule);
     if (servicioDomicilio !== undefined) updateData.servicioDomicilio = servicioDomicilio;
     if (paymentMethods !== undefined) updateData.paymentMethods = paymentMethods;
+    if (factura !== undefined) updateData.factura = factura;
+    if (aceptaVales !== undefined) updateData.aceptaVales = aceptaVales;
     
     // Visibility flags
     if (reviewsVisible !== undefined) updateData.reviewsVisible = reviewsVisible;

@@ -23,6 +23,8 @@ export async function POST(req: Request) {
         schedule, 
         servicioDomicilio, 
         paymentMethods,
+        factura,
+        aceptaVales,
         categorySlugs,
         lat,
         lng,
@@ -107,6 +109,8 @@ export async function POST(req: Request) {
             schedule: schedule ? JSON.stringify(schedule) : null,
             servicioDomicilio: servicioDomicilio || false,
             paymentMethods: paymentMethods || [],
+            factura: factura || false,
+            aceptaVales: aceptaVales || false,
             // Create catalog items if present
             catalog: (catalog || catalogItems) && Array.isArray((catalog || catalogItems)) && (catalog || catalogItems).length > 0 ? {
                 create: (catalog || catalogItems).map((item: any) => ({

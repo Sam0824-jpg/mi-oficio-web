@@ -47,6 +47,8 @@ interface OficioProfile {
   latitud: number | null;
   longitud: number | null;
   paymentMethods: string[];
+  factura?: boolean;
+  aceptaVales?: boolean;
   reviewsVisible: boolean;
   showContact: boolean;
   showLocation: boolean;
@@ -99,6 +101,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     // Payment Methods Editing State
     const [isEditingPayments, setIsEditingPayments] = useState(false);
     const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
+    const [editFactura, setEditFactura] = useState<boolean>(oficio.factura || false);
+    const [editAceptaVales, setEditAceptaVales] = useState<boolean>(oficio.aceptaVales || false);
 
 
 
@@ -106,6 +110,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
         setEditDescription(oficio.descripcion);
         setEditCategories(oficio.categories || []);
         setEditPaymentMethods(oficio.paymentMethods || []);
+        setEditFactura(oficio.factura || false);
+        setEditAceptaVales(oficio.aceptaVales || false);
     }, [oficio]);
 
     useEffect(() => {
@@ -189,11 +195,20 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             const res = await fetch(`/api/oficios/${oficio.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paymentMethods: editPaymentMethods })
+                body: JSON.stringify({ 
+                    paymentMethods: editPaymentMethods,
+                    factura: editFactura,
+                    aceptaVales: editAceptaVales
+                })
             });
 
             if (res.ok) {
-                onUpdate({ ...oficio, paymentMethods: editPaymentMethods });
+                onUpdate({ 
+                    ...oficio, 
+                    paymentMethods: editPaymentMethods,
+                    factura: editFactura,
+                    aceptaVales: editAceptaVales
+                });
                 setIsEditingPayments(false);
             } else {
                 alert('Error al guardar los métodos de pago');
@@ -589,7 +604,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Métodos de Pago</label>
+                            <label className="text-sm font-medium text-muted-foreground">Información Financiera</label>
                             <div className="flex flex-wrap gap-2">
                                 {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? (
                                     oficio.paymentMethods.map(method => (
@@ -600,34 +615,69 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 ) : (
                                     <span className="text-muted-foreground text-sm italic">No especificados</span>
                                 )}
+                                
+                                {oficio.factura && (
+                                    <span className="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm border border-blue-200">
+                                        Factura: Sí
+                                    </span>
+                                )}
+                                {oficio.aceptaVales && (
+                                    <span className="flex items-center gap-1 bg-purple-50 text-purple-700 px-3 py-1 rounded-full text-sm border border-purple-200">
+                                        Vales: Sí
+                                    </span>
+                                )}
+
                                 {!isEditingPayments ? (
                                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => setIsEditingPayments(true)}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
                                     </Button>
                                 ) : (
-                                    <div className="w-full mt-2 bg-muted/30 p-4 rounded-xl space-y-3">
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                            {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
-                                                <div key={method} className="flex items-center space-x-2">
-                                                    <input 
-                                                        type="checkbox"
-                                                        id={`payment-${method}`}
-                                                        checked={editPaymentMethods.includes(method)}
-                                                        onChange={() => {
-                                                            setEditPaymentMethods(prev => 
-                                                                prev.includes(method) 
-                                                                    ? prev.filter(m => m !== method)
-                                                                    : [...prev, method]
-                                                            );
-                                                        }}
-                                                        className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
-                                                    />
-                                                    <label htmlFor={`payment-${method}`} className="text-sm cursor-pointer select-none">
-                                                        {method}
-                                                    </label>
-                                                </div>
-                                            ))}
+                                    <div className="w-full mt-2 bg-muted/30 p-4 rounded-xl space-y-4">
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-medium">Métodos de Pago</label>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
+                                                    <div key={method} className="flex items-center space-x-2">
+                                                        <input 
+                                                            type="checkbox"
+                                                            id={`payment-${method}`}
+                                                            checked={editPaymentMethods.includes(method)}
+                                                            onChange={() => {
+                                                                setEditPaymentMethods(prev => 
+                                                                    prev.includes(method) 
+                                                                        ? prev.filter(m => m !== method)
+                                                                        : [...prev, method]
+                                                                );
+                                                            }}
+                                                            className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
+                                                        />
+                                                        <label htmlFor={`payment-${method}`} className="text-sm cursor-pointer select-none">
+                                                            {method}
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
+                                        
+                                        <div className="flex flex-col gap-3 pt-2 border-t border-muted-foreground/10">
+                                            <div className="flex items-center justify-between">
+                                                <label htmlFor="edit-factura" className="text-sm cursor-pointer select-none">¿Emites Factura?</label>
+                                                <Switch 
+                                                    id="edit-factura"
+                                                    checked={editFactura}
+                                                    onCheckedChange={setEditFactura}
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <label htmlFor="edit-vales" className="text-sm cursor-pointer select-none">¿Aceptas vales de despensa?</label>
+                                                <Switch 
+                                                    id="edit-vales"
+                                                    checked={editAceptaVales}
+                                                    onCheckedChange={setEditAceptaVales}
+                                                />
+                                            </div>
+                                        </div>
+
                                         <div className="flex justify-end gap-2 pt-2 border-t border-muted-foreground/10">
                                             <Button size="sm" variant="outline" onClick={() => setIsEditingPayments(false)}>
                                                 Cancelar

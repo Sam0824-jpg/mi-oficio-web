@@ -116,9 +116,12 @@ export async function GET(req: Request) {
                 catalog: true,
                 owner: {
                     include: { subscriptions: true }
+                },
+                _count: {
+                    select: { reviews: true }
                 }
             },
-        }) as (OficioWithRelations & { owner: any })[];
+        }) as (OficioWithRelations & { owner: any; _count: { reviews: number } })[];
 
         // 3. Calcular distancias si tenemos coords (para orden interno)
         let oficiosWithDistance: OficioWithDistance[] = allOficios.map(oficio => {
@@ -209,6 +212,7 @@ export async function GET(req: Request) {
                 logo: oficio.logo,
                 descripcion: oficio.descripcion,
                 avgRating: oficio.avgRating,
+                reviewsCount: (oficio as any)._count?.reviews || 0,
                 // Ubicación textual (NUEVO) — ya no retornamos distancia como dato principal
                 localidad: (oficio as any).localidad || null,
                 estado: (oficio as any).estado || null,

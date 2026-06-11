@@ -32,6 +32,7 @@ interface OficioResult {
   logo?: string | null;
   descripcion: string;
   avgRating: number;
+  reviewsCount?: number;
   minPrice: number;
   latitud: number | null;
   longitud: number | null;
@@ -605,7 +606,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                                 {oficio.canReceiveReviews !== false && (
                                                                     <span className="flex items-center gap-1 text-muted-foreground">
                                                                         <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                                                        {oficio.avgRating.toFixed(1)}
+                                                                        {oficio.avgRating.toFixed(1)} <span className="text-[10px]">({oficio.reviewsCount || 0})</span>
                                                                     </span>
                                                                 )}
                                                                 {/* Location as clickable text link */}

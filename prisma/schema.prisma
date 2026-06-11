@@ -127,6 +127,8 @@ model Oficio {
   servicioDomicilio Boolean   @default(false) // Si ofrece servicio a domicilio
 
   paymentMethods String[]      @default([])    // Métodos de pago aceptados (Efectivo, Tarjeta, Transferencia, etc.)
+  factura        Boolean       @default(false) // Si factura o no
+  aceptaVales    Boolean       @default(false) // Si acepta vales de despensa
 
   // Verification & Priority (Subs)
   verified      Boolean       @default(false)
