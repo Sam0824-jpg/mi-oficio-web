@@ -304,13 +304,37 @@ export default function Home() {
                   ))}
                 </div>
 
-                {/* Localidad actual detectada */}
-                {feedLoc.localidad && (
-                  <div className="text-[10px] text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2">
-                    <span className="font-medium">Ubicación actual:</span>{' '}
-                    {[feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')}
-                  </div>
-                )}
+                {/* Botón para detectar ubicación */}
+                <div className="pt-1">
+                  <Button
+                    variant="outline"
+                    className="w-full text-xs h-9 flex items-center gap-2 rounded-xl"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      feedLoc.detectFromGPS();
+                    }}
+                    disabled={feedLoc.loading}
+                  >
+                    {feedLoc.loading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Navigation className="h-4 w-4" />
+                    )}
+                    Usar mi ubicación actual
+                  </Button>
+                  
+                  {feedLoc.localidad && !feedLoc.loading && (
+                    <div className="mt-2 text-[11px] text-muted-foreground text-center bg-secondary/30 rounded-lg py-1.5 px-2">
+                      <span className="font-medium text-foreground">Actual:</span>{' '}
+                      {[feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')}
+                    </div>
+                  )}
+                  {feedLoc.error && (
+                    <div className="mt-2 text-[11px] text-destructive text-center">
+                      {feedLoc.error}
+                    </div>
+                  )}
+                </div>
 
                 {/* Vecinas seleccionadas */}
                 {feedLoc.scope === 'localidad' && selectedFeedLocalidades.length > 0 && (

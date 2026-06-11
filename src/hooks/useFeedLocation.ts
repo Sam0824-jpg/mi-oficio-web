@@ -16,6 +16,29 @@ export interface FeedLocationState {
 const FEED_STORAGE_KEY = "feed_location_v1";
 const SEARCH_STORAGE_KEY = "user_location_v2";
 
+async function reverseGeocode(
+  lat: number,
+  lon: number
+): Promise<{ localidad: string; estado: string; pais: string } | null> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=es`,
+      { headers: { "User-Agent": "MiOficioWeb/1.0" } }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data.address || {};
+
+    const localidad = addr.municipality || addr.city || addr.town || addr.village || addr.suburb || addr.county || null;
+    const estado = addr.state || addr.region || null;
+    const pais = addr.country || "México";
+
+    return localidad ? { localidad, estado: estado || "", pais } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useFeedLocation() {
   const [state, setState] = useState<FeedLocationState>({
     localidad: null,
@@ -76,5 +99,39 @@ export function useFeedLocation() {
     persist({ localidad, estado, loading: false, error: null });
   }, [persist]);
 
-  return { ...state, setScope, setManual, persist };
+  const detectFromGPS = useCallback(async () => {
+    if (!navigator.geolocation) {
+      persist({ error: "Tu navegador no soporta geolocalización." });
+      return;
+    }
+
+    persist({ loading: true, error: null });
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const coords = { lat: position.coords.latitude, lon: position.coords.longitude };
+        const result = await reverseGeocode(coords.lat, coords.lon);
+
+        if (result) {
+          persist({
+            localidad: result.localidad,
+            estado: result.estado,
+            pais: result.pais,
+            loading: false,
+            error: null,
+          });
+        } else {
+          persist({ loading: false, error: "No se pudo determinar tu localidad." });
+        }
+      },
+      (err) => {
+        let msg = "No se pudo obtener tu ubicación.";
+        if (err.code === 1) msg = "Permiso de ubicación denegado.";
+        persist({ loading: false, error: msg });
+      },
+      { timeout: 10000, maximumAge: 60000 }
+    );
+  }, [persist]);
+
+  return { ...state, setScope, setManual, persist, detectFromGPS };
 }
