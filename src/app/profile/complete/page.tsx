@@ -405,19 +405,21 @@ export default function CompleteProfilePage() {
                         )}
 
                         {/* Galería de Trabajos */}
-                        <div className="space-y-2 border-t pt-4">
-                            <Label className="text-sm font-medium">Galería de Trabajos (Opcional)</Label>
-                            <p className="text-xs text-muted-foreground mb-2">
-                                Sube algunas fotos de tus trabajos anteriores o productos para que los clientes vean lo que haces. (Máx {featurePlan?.galleryLimit || 3})
-                            </p>
-                            <ImageUpload 
-                                value={oficioData.galleryImages}
-                                onChange={(urls) => setOficioData(prev => ({ ...prev, galleryImages: Array.isArray(urls) ? urls : [urls] }))}
-                                onRemove={(urlToRemove) => setOficioData(prev => ({ ...prev, galleryImages: prev.galleryImages.filter(u => u !== urlToRemove) }))}
-                                maxFiles={featurePlan?.galleryLimit || 3}
-                                className="w-24 h-24 sm:w-32 sm:h-32"
-                            />
-                        </div>
+                        {featurePlan?.canHaveGallery && (
+                            <div className="space-y-2 border-t pt-4">
+                                <Label className="text-sm font-medium">Galería de Trabajos (Opcional)</Label>
+                                <p className="text-xs text-muted-foreground mb-2">
+                                    Sube algunas fotos de tus trabajos anteriores o productos para que los clientes vean lo que haces. (Máx {featurePlan?.galleryLimit || 3})
+                                </p>
+                                <ImageUpload 
+                                    value={oficioData.galleryImages}
+                                    onChange={(urls) => setOficioData(prev => ({ ...prev, galleryImages: Array.isArray(urls) ? urls : [urls] }))}
+                                    onRemove={(urlToRemove) => setOficioData(prev => ({ ...prev, galleryImages: prev.galleryImages.filter(u => u !== urlToRemove) }))}
+                                    maxFiles={featurePlan?.galleryLimit || 3}
+                                    className="w-24 h-24 sm:w-32 sm:h-32"
+                                />
+                            </div>
+                        )}
 
                          {/* Redes Sociales */}
                          <div className="grid gap-4 md:grid-cols-2">
