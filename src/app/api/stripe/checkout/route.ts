@@ -97,12 +97,12 @@ export async function POST(req: Request) {
         // CHECK ONE-TIME TRIAL ELIGIBILITY
         // FIX E: Solo se considera "suscripción previa" si el usuario tuvo un plan
         // que realmente le dio acceso (active, trialing, past_due, unpaid).
-        // 'incomplete' y 'canceled' son checkouts abandonados o fallidos sin acceso real,
-        // por lo que NO bloquean el trial.
+        // 'incomplete' y 'incomplete_expired' son checkouts abandonados o fallidos sin acceso real,
+        // por lo que NO bloquean el trial. 'canceled' significa que ya tuvieron el trial/plan y lo cancelaron.
         const hasPriorSubscription = await prisma.subscription.findFirst({
             where: {
                 userId: userIdInt,
-                status: { in: ['active', 'past_due', 'unpaid', 'trialing'] },
+                status: { in: ['active', 'past_due', 'unpaid', 'trialing', 'canceled'] },
                 NOT: {
                     planType: {
                         in: ['PROFESSIONAL_FREE', 'MERCADITO_FREE']
@@ -113,6 +113,8 @@ export async function POST(req: Request) {
         });
 
         const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
+        // Save the eligibility flag on the request scope to send it back in the response
+        (req as any).isTrialEligible = isTrialEligible;
         
         console.log(`[STRIPE_CHECKOUT] Creating new subscription:`, {
             planType,
@@ -379,7 +381,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ 
         clientSecret, 
         subscriptionId: subscription.id, 
-        flowType 
+        flowType,
+        isTrialEligible: (req as any).isTrialEligible || false
     });
     
   } catch (error: any) {
