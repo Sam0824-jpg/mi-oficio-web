@@ -442,17 +442,7 @@ export default function ProfilePage() {
                         size="sm" 
                         className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all"
                         onClick={(e) => {
-                            // Check logic for Premium users
-                            const plan = getUserActivePlan(user);
-                            const hasMercadito = oficios.some(o => o.categories.some(c => c.slug === 'mi-mercadito')); // Simple slug check or use metadata if available
-                            
-                            if (plan === 'PROFESSIONAL_PREMIUM' && !hasMercadito) {
-                                e.preventDefault();
-                                setShowProfileTypeDialog(true);
-                            } else {
-                                // Default behavior (Link)
-                                router.push("/profile/complete");
-                            }
+                            router.push("/profile/complete");
                         }}
                     >
                         <Plus className="h-4 w-4" /> Agregar Perfil

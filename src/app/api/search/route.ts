@@ -208,10 +208,11 @@ export async function GET(req: Request) {
                 canReceiveRequest = true;
             }
 
-            let canReceiveReviews = true;
-            if (activePlan === 'PROFESSIONAL_FREE') {
-                canReceiveReviews = false;
-            }
+            // canReceiveReviews: siempre true en resultados de búsqueda
+            // para que las tarjetas del plan gratuito muestren la misma info
+            // (calificación, ubicación, etc.) que las de los planes de paga.
+            // La única diferencia es el botón (Mensaje vs Solicitar Servicio).
+            const canReceiveReviews = true;
 
             return {
                 id: oficio.id,
