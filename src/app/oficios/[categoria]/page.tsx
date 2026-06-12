@@ -140,7 +140,7 @@ export default function SearchResultsPage() {
         } finally {
             setLoading(false);
         }
-    }, [categorySlug, sort, debouncedQuery, isOpen, isNear, userLocation, buildLocationParams]);
+    }, [categorySlug, sort, debouncedQuery, isOpen, isNear, userLocation, buildLocationParams, userLoc.scope, userLoc.localidad, userLoc.estado, selectedLocalidades]);
 
     useEffect(() => {
         fetchResults();
