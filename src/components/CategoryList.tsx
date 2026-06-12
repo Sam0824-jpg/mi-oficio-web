@@ -452,14 +452,32 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         <div className="space-y-3">
             {/* Tab Switcher — 3 tabs ancho completo */}
             {(() => {
-                // No re-filtrar aquí — el API ya hizo la búsqueda por texto
-                // (busca en título, descripción, categorías y catálogo).
-                // Re-filtrar solo por título causaría perder resultados válidos.
                 const matchingBusinesses = matchingOficios;
                 
-                const matchingProducts = matchingOficios.flatMap(o =>
-                    (o.catalog || []).map(item => ({ ...item, oficio: o }))
+                // Filter products: only show catalog items whose name or description
+                // matches the search term (accent/case insensitive)
+                const searchNorm = normalizeText(searchTerm);
+                const searchKeywords = searchNorm.split(/\s+/).filter(w => w.length > 0);
+                
+                let matchingProducts = matchingOficios.flatMap(o =>
+                    (o.catalog || [])
+                        .filter(item => {
+                            if (!searchTerm || searchTerm.length === 0) return true;
+                            const nameNorm = normalizeText(item.name);
+                            const descNorm = normalizeText(item.description || '');
+                            return searchKeywords.some(kw => nameNorm.includes(kw) || descNorm.includes(kw));
+                        })
+                        .map(item => ({ ...item, oficio: o }))
                 );
+                
+                // Apply sorting to products based on active filter
+                if (sort === 'rating') {
+                    matchingProducts = [...matchingProducts].sort((a, b) => b.oficio.avgRating - a.oficio.avgRating);
+                } else if (sort === 'price' || sort === 'rating_price') {
+                    matchingProducts = [...matchingProducts].sort((a, b) => (a.price || 0) - (b.price || 0));
+                } else if (isNear && userLocation) {
+                    matchingProducts = [...matchingProducts].sort((a, b) => (a.oficio.distance ?? Infinity) - (b.oficio.distance ?? Infinity));
+                }
                 
                 let businessesForMap: any[] = [];
                 let showMapButton = false;
