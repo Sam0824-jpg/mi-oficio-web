@@ -452,13 +452,28 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         <div className="space-y-3">
             {/* Tab Switcher — 3 tabs ancho completo */}
             {(() => {
-                const matchingBusinesses = matchingOficios;
+                // Normalize search for accent/case insensitive matching
+                const searchNorm = normalizeText(searchTerm);
+                const searchKeywords = searchNorm.split(/\s+/).filter(w => w.length > 0);
+
+                // Negocios tab: only businesses whose NAME matches the search query
+                let matchingBusinesses = matchingOficios.filter(o => {
+                    if (!searchTerm || searchTerm.length === 0) return true;
+                    const tituloNorm = normalizeText(o.titulo);
+                    return searchKeywords.some(kw => tituloNorm.includes(kw));
+                });
+
+                // Apply sorting to businesses based on active filter
+                if (sort === 'rating') {
+                    matchingBusinesses = [...matchingBusinesses].sort((a, b) => b.avgRating - a.avgRating);
+                } else if (sort === 'price' || sort === 'rating_price') {
+                    matchingBusinesses = [...matchingBusinesses].sort((a, b) => (a.minPrice || Infinity) - (b.minPrice || Infinity));
+                } else if (isNear && userLocation) {
+                    matchingBusinesses = [...matchingBusinesses].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+                }
                 
                 // Filter products: only show catalog items whose name or description
                 // matches the search term (accent/case insensitive)
-                const searchNorm = normalizeText(searchTerm);
-                const searchKeywords = searchNorm.split(/\s+/).filter(w => w.length > 0);
-                
                 let matchingProducts = matchingOficios.flatMap(o =>
                     (o.catalog || [])
                         .filter(item => {
