@@ -517,6 +517,15 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     matchingProducts = [...matchingProducts].sort((a, b) => (a.oficio.distance ?? Infinity) - (b.oficio.distance ?? Infinity));
                 }
                 
+                // Build location-aware category counts from the location-filtered businesses
+                // so the Categorías tab shows accurate counts per selected location
+                const locationAwareCounts: Record<string, number> = {};
+                locationFilteredOficios.forEach(o => {
+                    if (o.category?.slug) {
+                        locationAwareCounts[o.category.slug] = (locationAwareCounts[o.category.slug] || 0) + 1;
+                    }
+                });
+
                 let businessesForMap: any[] = [];
                 let showMapButton = false;
                 
@@ -736,7 +745,12 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                                                 </div>
                                                                                 <div className="overflow-hidden">
                                                                                     <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
-                                                                                    <p className="text-[10px] text-muted-foreground truncate">{cat.cantidad} servicios</p>
+                                                                                    <p className="text-[10px] text-muted-foreground truncate">
+                                                                                        {searchTerm
+                                                                                            ? (locationAwareCounts[cat.slug] ?? 0)
+                                                                                            : cat.cantidad
+                                                                                        } servicios
+                                                                                    </p>
                                                                                 </div>
                                                                             </Card>
                                                                         </Link>
