@@ -261,62 +261,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           </div>
         </div>
 
-        {/* Filters Section — always visible */}
-        <div className="flex gap-1.5 mt-3 pb-2 w-full">
-
-            {/* Open Now Filter — first */}
-            <button
-                onClick={() => setIsOpenFilter(!isOpenFilter)}
-                className={cn(
-                    "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                    isOpenFilter 
-                        ? "bg-green-600 text-white border-green-600 shadow-sm" 
-                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-                )}
-            >
-                Abierto Ahora
-            </button>
-
-            {/* Distance Filter */}
-            <button
-                onClick={() => setIsNear(!isNear)}
-                className={cn(
-                    "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                    isNear 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-                )}
-            >
-                <MapPin className="h-2.5 w-2.5" /> Más Cerca
-            </button>
-
-            {/* Sort Filters: Mejor Calificación */}
-            {[
-                { id: 'rating', label: 'Mejor Calificación', icon: Star },
-            ].map((filter) => (
-                <button
-                    key={filter.id}
-                    onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
-                    className={cn(
-                        "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                        sort === filter.id 
-                            ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                            : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-                    )}
-                >
-                    {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
-                    {filter.label}
-                </button>
-            ))}
-        </div>
-
-        {/* Notificar Button — below filters */}
-        <div className="mt-2 flex justify-center">
+        {/* Notificar Button — edge-to-edge, inverted colors */}
+        <div className="mt-3 w-full">
           <button
             onClick={() => setShowNotifyModal(true)}
-            className="flex items-center gap-2 text-xs font-semibold text-foreground bg-background border border-border/50 hover:border-primary/50 hover:bg-primary/5 hover:text-primary px-4 py-1.5 rounded-full transition-all shadow-sm"
+            className="w-full flex items-center justify-center gap-2 text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 px-4 py-3 rounded-full transition-all shadow-md"
           >
-            <Send className="h-3 w-3" /> Notificar
+            <Send className="h-4 w-4" /> Notificar
           </button>
         </div>
       </div>
@@ -449,6 +400,54 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       )}
 
       <div className="space-y-4">
+        {/* Filters Section — always visible */}
+        <div className="flex gap-1.5 pb-2 w-full">
+            {/* Open Now Filter — first */}
+            <button
+                onClick={() => setIsOpenFilter(!isOpenFilter)}
+                className={cn(
+                    "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
+                    isOpenFilter 
+                        ? "bg-green-600 text-white border-green-600 shadow-sm" 
+                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
+                )}
+            >
+                Abierto Ahora
+            </button>
+
+            {/* Distance Filter */}
+            <button
+                onClick={() => setIsNear(!isNear)}
+                className={cn(
+                    "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
+                    isNear 
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                        : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
+                )}
+            >
+                <MapPin className="h-2.5 w-2.5" /> Más Cerca
+            </button>
+
+            {/* Sort Filters: Mejor Calificación */}
+            {[
+                { id: 'rating', label: 'Mejor Calificación', icon: Star },
+            ].map((filter) => (
+                <button
+                    key={filter.id}
+                    onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
+                    className={cn(
+                        "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
+                        sort === filter.id 
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                            : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
+                    )}
+                >
+                    {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
+                    {filter.label}
+                </button>
+            ))}
+        </div>
+
         <div className="space-y-3">
             {/* Tab Switcher — 3 tabs ancho completo */}
             {(() => {
