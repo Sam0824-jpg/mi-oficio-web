@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Send, Image as ImageIcon, X, MapPin, Check, Loader2, Navigation } from "lucide-react";
 import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
+import { LocalidadMapPicker } from "@/components/LocalidadMapPicker";
 
 interface Category {
   slug: string;
@@ -271,28 +272,26 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
                 {userLoc.scope === "localidad" && userLoc.localidad && (
                   <div className="mt-2">
                     <p className="text-[10px] text-muted-foreground mb-1.5">Incluir localidades vecinas:</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedLocalidades.map((loc) => (
-                        <button
-                          key={loc}
-                          onClick={() => toggleLocalidad(loc)}
-                          className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
-                        >
-                          <Check className="h-2.5 w-2.5" /> {loc} ✕
-                        </button>
-                      ))}
-                      <input
-                        type="text"
-                        placeholder="+ Agregar localidad"
-                        className="text-[10px] border border-dashed border-border/60 rounded-full px-2 py-0.5 bg-background focus:outline-none focus:border-primary/50 min-w-[130px]"
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && e.currentTarget.value.trim()) {
-                            toggleLocalidad(e.currentTarget.value.trim());
-                            e.currentTarget.value = "";
-                          }
-                        }}
-                      />
-                    </div>
+                    {selectedLocalidades.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-2">
+                        {selectedLocalidades.map((loc) => (
+                          <button
+                            key={loc}
+                            onClick={() => toggleLocalidad(loc)}
+                            className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
+                          >
+                            <Check className="h-2.5 w-2.5" /> {loc} ✕
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <LocalidadMapPicker
+                      onPick={(loc) => {
+                        if (!selectedLocalidades.includes(loc)) {
+                          toggleLocalidad(loc);
+                        }
+                      }}
+                    />
                   </div>
                 )}
               </div>
