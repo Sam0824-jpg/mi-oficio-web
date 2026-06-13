@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapPin, Navigation, Map as MapIcon, Link as LinkIcon } from "lucide-react";
+import { MapPin, Navigation, Map as MapIcon, Link as LinkIcon, ChevronDown, ChevronUp } from "lucide-react";
 import dynamic from "next/dynamic";
 
 const LocationPickerMap = dynamic(() => import('@/components/LocationPickerMap'), {
@@ -23,6 +23,7 @@ interface LocationSectionProps {
 
 export function LocationSection({ lat, lng, direccionText, googleMapsUrl, onLocationChange }: LocationSectionProps) {
     const [showMapModal, setShowMapModal] = useState(false);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
     const handleGpsCurrentLocation = () => {
         if (navigator.geolocation) {
@@ -58,7 +59,7 @@ export function LocationSection({ lat, lng, direccionText, googleMapsUrl, onLoca
                          )}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                        Esta ubicación se usa SOLO para que los clientes te encuentren cuando filtren por cercanía.
+                        Agrega tu ubicacion para que puedas tener mayor alcance
                     </p>
                     
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -86,47 +87,52 @@ export function LocationSection({ lat, lng, direccionText, googleMapsUrl, onLoca
                     )}
                 </div>
 
-                 {/* SECCIÓN 2: VISIBLE (INFO) */}
-                 <div className="bg-secondary/5 p-4 rounded-xl border space-y-3">
-                    <Label className="text-base font-semibold block mb-2">2. Ubicación Visible para el Cliente</Label>
-                    <p className="text-sm text-muted-foreground mb-4">
-                        Esta es la información que verán los usuarios en tu perfil.
-                    </p>
-
-                    <Tabs defaultValue="text" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 mb-4">
-                            <TabsTrigger value="text">Dirección Escrita</TabsTrigger>
-                            <TabsTrigger value="link">Link de Google Maps</TabsTrigger>
-                        </TabsList>
-                        
-                        <TabsContent value="text" className="space-y-3">
-                             <div className="space-y-2">
-                                <Label>Dirección Completa</Label>
-                                <Input 
-                                    placeholder="Ej. Av. Reforma 123, Col. Centro, CDMX"
-                                    value={direccionText}
-                                    onChange={(e) => onLocationChange({ direccionText: e.target.value })}
-                                />
-                                <p className="text-xs text-muted-foreground">Escribe la dirección tal como quieres que aparezca.</p>
-                             </div>
-                        </TabsContent>
-                        
-                        <TabsContent value="link" className="space-y-3">
-                            <div className="space-y-2">
-                                <Label className="flex items-center gap-2">
-                                    <LinkIcon className="h-4 w-4" /> Link de Google Maps
-                                </Label>
-                                <Input 
-                                    placeholder="https://maps.app.goo.gl/..."
-                                    value={googleMapsUrl || ""}
-                                    onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    Pega aquí el enlace de "Compartir ubicación" de Google Maps.
-                                </p>
-                            </div>
-                        </TabsContent>
-                    </Tabs>
+                 {/* SECCIÓN 2: VISIBLE (INFO) - Collapsible */}
+                 <div className="bg-secondary/5 rounded-xl border overflow-hidden transition-all">
+                    <button 
+                        type="button"
+                        onClick={() => setIsDetailsOpen(!isDetailsOpen)}
+                        className="w-full flex items-center justify-between p-4 hover:bg-secondary/10 transition-colors text-left"
+                    >
+                        <Label className="text-base font-semibold cursor-pointer">Agrega detalles del lugar (opcional)</Label>
+                        {isDetailsOpen ? <ChevronUp className="h-5 w-5 text-muted-foreground" /> : <ChevronDown className="h-5 w-5 text-muted-foreground" />}
+                    </button>
+                    
+                    {isDetailsOpen && (
+                        <div className="p-4 pt-0 space-y-4 animate-in slide-in-from-top-2 duration-200">
+                            <Tabs defaultValue="text" className="w-full">
+                                <TabsList className="grid w-full grid-cols-2 mb-4">
+                                    <TabsTrigger value="text">Descripción</TabsTrigger>
+                                    <TabsTrigger value="link">Google Maps</TabsTrigger>
+                                </TabsList>
+                                
+                                <TabsContent value="text" className="space-y-3">
+                                     <div className="space-y-2">
+                                        <Label>Dirección Completa</Label>
+                                        <Input 
+                                            placeholder="Ej. Av. Reforma 123, Col. Centro, CDMX"
+                                            value={direccionText}
+                                            onChange={(e) => onLocationChange({ direccionText: e.target.value })}
+                                        />
+                                        <p className="text-xs text-muted-foreground">Escribe la dirección tal como quieres que aparezca.</p>
+                                     </div>
+                                </TabsContent>
+                                
+                                <TabsContent value="link" className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label className="flex items-center gap-2">
+                                            <LinkIcon className="h-4 w-4" /> Link de Google Maps
+                                        </Label>
+                                        <Input 
+                                            placeholder="https://maps.app.goo.gl/..."
+                                            value={googleMapsUrl || ""}
+                                            onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
+                                        />
+                                    </div>
+                                </TabsContent>
+                            </Tabs>
+                        </div>
+                    )}
                  </div>
             </div>
 
