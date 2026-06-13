@@ -47,6 +47,8 @@ interface OficioResult {
     price: number;
   }[];
   isOpen: boolean;
+  localidad?: string | null;
+  estado?: string | null;
   canReceiveRequest?: boolean;
   canReceiveReviews?: boolean;
   verified: boolean;
@@ -455,8 +457,29 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 const searchNorm = normalizeText(searchTerm);
                 const searchKeywords = searchNorm.split(/\s+/).filter(w => w.length > 0);
 
+                // Client-side location filter: ensure businesses match the selected location
+                // This catches any edge cases where the API's DB filter missed due to accent differences
+                const locationFilteredOficios = matchingOficios.filter(o => {
+                    if (userLoc.scope === 'pais') return true; // No location restriction
+                    if (userLoc.scope === 'estado' && userLoc.estado) {
+                        const estNorm = normalizeText(userLoc.estado);
+                        const oEstNorm = normalizeText(o.estado || '');
+                        return oEstNorm.includes(estNorm) || estNorm.includes(oEstNorm);
+                    }
+                    if (userLoc.scope === 'localidad') {
+                        const allLocs = [userLoc.localidad, ...selectedLocalidades].filter(Boolean) as string[];
+                        if (allLocs.length === 0) return true;
+                        const oLocNorm = normalizeText(o.localidad || '');
+                        return allLocs.some(loc => {
+                            const locNorm = normalizeText(loc);
+                            return oLocNorm.includes(locNorm) || locNorm.includes(oLocNorm);
+                        });
+                    }
+                    return true;
+                });
+
                 // Negocios tab: only businesses whose NAME matches the search query
-                let matchingBusinesses = matchingOficios.filter(o => {
+                let matchingBusinesses = locationFilteredOficios.filter(o => {
                     if (!searchTerm || searchTerm.length === 0) return true;
                     const tituloNorm = normalizeText(o.titulo);
                     return searchKeywords.some(kw => tituloNorm.includes(kw));
@@ -473,7 +496,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 
                 // Filter products: only show catalog items whose name or description
                 // matches the search term (accent/case insensitive)
-                let matchingProducts = matchingOficios.flatMap(o =>
+                // Use locationFilteredOficios to ensure products only come from businesses in the right location
+                let matchingProducts = locationFilteredOficios.flatMap(o =>
                     (o.catalog || [])
                         .filter(item => {
                             if (!searchTerm || searchTerm.length === 0) return true;
