@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Loader2 } from "lucide-react";
@@ -30,7 +30,7 @@ interface PickedLocation {
 interface LocalidadMapPickerProps {
   /** Called when user confirms a picked locality */
   onPick: (localidad: string, estado: string) => void;
-  /** Initial center (user current location) */
+  /** Optional explicit center — if not provided, GPS is auto-detected */
   center?: [number, number];
 }
 
@@ -86,12 +86,54 @@ function ClickHandler({
   return null;
 }
 
+// Flies the map to a new center whenever coordinates change
+function FlyToCenter({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.flyTo(center, 12, { duration: 1.2 });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [center[0], center[1]]);
+  return null;
+}
+
 export function LocalidadMapPicker({
   onPick,
-  center = [22.15, -100.97], // San Luis Potosí by default
+  center: centerProp,
 }: LocalidadMapPickerProps) {
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [loading, setLoading] = useState(false);
+  // Default to SLP until GPS resolves
+  const [center, setCenter] = useState<[number, number]>(centerProp ?? [22.15, -100.97]);
+  const [gpsReady, setGpsReady] = useState(!!centerProp);
+
+  // Auto-detect GPS on mount if no explicit center was provided
+  useEffect(() => {
+    if (centerProp) {
+      setCenter(centerProp);
+      setGpsReady(true);
+      return;
+    }
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setCenter([pos.coords.latitude, pos.coords.longitude]);
+          setGpsReady(true);
+        },
+        () => setGpsReady(true) // GPS denied — keep default
+      );
+    } else {
+      setGpsReady(true);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Respond to parent passing new explicit center
+  useEffect(() => {
+    if (centerProp) {
+      setCenter(centerProp);
+      setGpsReady(true);
+    }
+  }, [centerProp]);
 
   return (
     <div className="space-y-2">
@@ -109,7 +151,7 @@ export function LocalidadMapPicker({
 
       <MapContainer
         center={center}
-        zoom={10}
+        zoom={12}
         scrollWheelZoom={true}
         style={{ height: "220px", width: "100%" }}
       >
@@ -117,6 +159,8 @@ export function LocalidadMapPicker({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
         />
+        {/* Fly to GPS location once detected */}
+        {gpsReady && <FlyToCenter center={center} />}
         <ClickHandler onPick={setPicked} setLoading={setLoading} />
         {picked && <Marker position={[picked.lat, picked.lng]} />}
       </MapContainer>

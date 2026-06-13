@@ -39,11 +39,18 @@ export async function POST(req: Request) {
     });
 
     // Find all oficios in the selected categories that match the location scope
-    const locationFilter: Record<string, unknown> = {};
+    // Use flexible contains matching (case-insensitive) to handle slight name variations
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let locationWhere: any = {};
     if (scope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
-      locationFilter.localidad = { in: localidades };
+      // OR condition: oficio.localidad contains ANY of the selected localidades
+      locationWhere = {
+        OR: localidades.map((loc: string) => ({
+          localidad: { contains: loc, mode: "insensitive" },
+        })),
+      };
     } else if (scope === "estado" && estado) {
-      locationFilter.estado = estado;
+      locationWhere = { estado: { contains: estado, mode: "insensitive" } };
     }
     // If scope === 'pais', no location filter needed
 
@@ -54,7 +61,7 @@ export async function POST(req: Request) {
             slug: { in: categoryIds },
           },
         },
-        ...locationFilter,
+        ...locationWhere,
       },
       select: { id: true, ownerId: true, titulo: true },
     });
