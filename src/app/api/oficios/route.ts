@@ -79,16 +79,9 @@ export async function POST(req: Request) {
         });
     }
 
-    let finalLat = lat ? parseFloat(lat) : null;
-    let finalLng = lng ? parseFloat(lng) : null;
-
-    if ((!finalLat || !finalLng) && direccionText) {
-        const coords = await geocodeAddress(direccionText);
-        if (coords) {
-            finalLat = coords.lat;
-            finalLng = coords.lng;
-        }
-    }
+    // Location only comes from GPS / map — no geocoding from text
+    const finalLat = lat ? parseFloat(lat) : null;
+    const finalLng = lng ? parseFloat(lng) : null;
 
     const newOficio = await prisma.oficio.create({
         data: {

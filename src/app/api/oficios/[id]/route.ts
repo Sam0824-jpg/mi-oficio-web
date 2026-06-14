@@ -153,22 +153,7 @@ export async function PUT(
         locationChanged = true;
     }
 
-    // Geocoding fallback
-    if (direccionText !== undefined && direccionText !== existingOficio.direccionText && !locationChanged) {
-         try {
-             if (lat === undefined && lng === undefined) {
-                 const coords = await geocodeAddress(direccionText);
-                 if (coords) {
-                     finalLat = coords.lat;
-                     finalLng = coords.lng;
-                     locationChanged = true;
-                 }
-             }
-         } catch (e) {
-             console.error("Geocoding failed", e);
-         }
-    }
-
+    // Location only comes from GPS / map — no geocoding from text
     if (locationChanged) {
         updateData.latitud = finalLat;
         updateData.longitud = finalLng;

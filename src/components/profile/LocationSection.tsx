@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MapPin, Navigation, Map as MapIcon, Link as LinkIcon, ChevronDown, ChevronUp } from "lucide-react";
 import dynamic from "next/dynamic";
 
@@ -98,39 +97,19 @@ export function LocationSection({ lat, lng, direccionText, googleMapsUrl, onLoca
                         {isDetailsOpen ? <ChevronUp className="h-5 w-5 text-muted-foreground" /> : <ChevronDown className="h-5 w-5 text-muted-foreground" />}
                     </button>
                     
-                    {isDetailsOpen && (
+                     {isDetailsOpen && (
                         <div className="p-4 pt-0 space-y-4 animate-in slide-in-from-top-2 duration-200">
-                            <Tabs defaultValue="text" className="w-full">
-                                <TabsList className="grid w-full grid-cols-2 mb-4">
-                                    <TabsTrigger value="text">Descripción</TabsTrigger>
-                                    <TabsTrigger value="link">Google Maps</TabsTrigger>
-                                </TabsList>
-                                
-                                <TabsContent value="text" className="space-y-3">
-                                     <div className="space-y-2">
-                                        <Label>Dirección Completa</Label>
-                                        <Input 
-                                            placeholder="Ej. Av. Reforma 123, Col. Centro, CDMX"
-                                            value={direccionText}
-                                            onChange={(e) => onLocationChange({ direccionText: e.target.value })}
-                                        />
-                                        <p className="text-xs text-muted-foreground">Escribe la dirección tal como quieres que aparezca.</p>
-                                     </div>
-                                </TabsContent>
-                                
-                                <TabsContent value="link" className="space-y-3">
-                                    <div className="space-y-2">
-                                        <Label className="flex items-center gap-2">
-                                            <LinkIcon className="h-4 w-4" /> Link de Google Maps
-                                        </Label>
-                                        <Input 
-                                            placeholder="https://maps.app.goo.gl/..."
-                                            value={googleMapsUrl || ""}
-                                            onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
-                                        />
-                                    </div>
-                                </TabsContent>
-                            </Tabs>
+                            <div className="space-y-2">
+                                <Label className="flex items-center gap-2">
+                                    <LinkIcon className="h-4 w-4" /> Google Maps (opcional)
+                                </Label>
+                                <Input 
+                                    placeholder="https://maps.app.goo.gl/..."
+                                    value={googleMapsUrl || ""}
+                                    onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
+                                />
+                                <p className="text-xs text-muted-foreground">Pega el link de Google Maps de tu negocio para que los clientes puedan llegar fácilmente.</p>
+                            </div>
                         </div>
                     )}
                  </div>

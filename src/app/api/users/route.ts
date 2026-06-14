@@ -131,19 +131,9 @@ export async function POST(req: Request) {
 
       // Si es OWNER, crear Oficio
       if (role === UserRole.OWNER && oficioData) {
-        let lat = oficioData.lat ? parseFloat(oficioData.lat) : null;
-        let lng = oficioData.lng ? parseFloat(oficioData.lng) : null;
-
-        // Si no hay coordenadas pero hay dirección, geocodificar (SOLO UNA VEZ)
-        if ((!lat || !lng) && oficioData.direccionText) {
-            console.log("Geocoding address:", oficioData.direccionText);
-            const coords = await geocodeAddress(oficioData.direccionText);
-            if (coords) {
-                lat = coords.lat;
-                lng = coords.lng;
-                console.log("Geocoding success:", coords);
-            }
-        }
+        // Location only comes from GPS / map — no geocoding from text
+        const lat = oficioData.lat ? parseFloat(oficioData.lat) : null;
+        const lng = oficioData.lng ? parseFloat(oficioData.lng) : null;
 
         await tx.oficio.create({
           data: {
