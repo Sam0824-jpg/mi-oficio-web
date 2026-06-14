@@ -58,6 +58,8 @@ export default function EditProfilePage() {
         logo: "",
         lat: "",
         lng: "",
+        localidad: "",
+        estado: "",
         schedule: {
             mon: { open: "09:00", close: "18:00", active: true },
             tue: { open: "09:00", close: "18:00", active: true },
@@ -139,6 +141,8 @@ export default function EditProfilePage() {
                         logo: data.logo || "",
                         lat: data.latitud?.toString() || "",
                         lng: data.longitud?.toString() || "",
+                        localidad: data.localidad || "",
+                        estado: data.estado || "",
                         schedule: data.horario ? JSON.parse(data.horario) : {
                             mon: { open: "09:00", close: "18:00", active: true },
                             tue: { open: "09:00", close: "18:00", active: true },
@@ -594,7 +598,9 @@ export default function EditProfilePage() {
                         <div className="space-y-3 border-t pt-4">
                             <LocationSection 
                                 lat={oficioData.lat} 
-                                lng={oficioData.lng} 
+                                lng={oficioData.lng}
+                                localidad={oficioData.localidad}
+                                estado={oficioData.estado}
                                 direccionText={oficioData.direccionText}
                                 googleMapsUrl={oficioData.googleMapsUrl}
                                 onLocationChange={(data) => setOficioData(prev => ({ ...prev, ...data }))}

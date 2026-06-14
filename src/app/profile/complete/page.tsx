@@ -573,7 +573,9 @@ export default function CompleteProfilePage() {
                         <div className="space-y-3 border-t pt-4">
                             <LocationSection 
                                 lat={oficioData.lat} 
-                                lng={oficioData.lng} 
+                                lng={oficioData.lng}
+                                localidad={null}
+                                estado={null}
                                 direccionText={oficioData.direccionText}
                                 googleMapsUrl={oficioData.googleMapsUrl}
                                 onLocationChange={(data) => setOficioData(prev => ({ ...prev, ...data }))}
