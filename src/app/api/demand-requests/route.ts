@@ -38,33 +38,36 @@ export async function POST(req: Request) {
       },
     });
 
-    // Find all oficios in the selected categories that match the location scope
-    // Use flexible contains matching (case-insensitive) to handle slight name variations
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let locationWhere: any = {};
-    if (scope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
-      // OR condition: oficio.localidad contains ANY of the selected localidades
-      locationWhere = {
-        OR: localidades.map((loc: string) => ({
-          localidad: { contains: loc, mode: "insensitive" },
-        })),
-      };
-    } else if (scope === "estado" && estado) {
-      locationWhere = { estado: { contains: estado, mode: "insensitive" } };
-    }
-    // If scope === 'pais', no location filter needed
-
-    const targetOficios = await prisma.oficio.findMany({
+    // Find all oficios in the selected categories
+    const allCategoryOficios = await prisma.oficio.findMany({
       where: {
         categories: {
           some: {
             slug: { in: categoryIds },
           },
         },
-        ...locationWhere,
       },
-      select: { id: true, ownerId: true, titulo: true },
+      select: { id: true, ownerId: true, titulo: true, localidad: true, estado: true },
     });
+
+    // In-memory location filtering to properly handle accents (normalizeText)
+    const normalizeText = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    let targetOficios = allCategoryOficios;
+    
+    if (scope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
+      const locNorms = localidades.map(l => normalizeText(l));
+      targetOficios = allCategoryOficios.filter(o => {
+        const oLoc = normalizeText(o.localidad || "");
+        return locNorms.some(ln => oLoc.includes(ln) || ln.includes(oLoc));
+      });
+    } else if (scope === "estado" && estado) {
+      const estNorm = normalizeText(estado);
+      targetOficios = allCategoryOficios.filter(o => {
+        const oEst = normalizeText(o.estado || "");
+        return oEst.includes(estNorm) || estNorm.includes(oEst);
+      });
+    }
 
     if (targetOficios.length === 0) {
       return NextResponse.json({

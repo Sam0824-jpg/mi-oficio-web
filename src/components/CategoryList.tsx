@@ -141,11 +141,11 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       // For now, let's Stick to requiring a term to show distinct results, unless user explicitly wants to browse all.
       // However, "CategoryList" shows Categories by default. The "Search" reveals professionals.
       // So filtering makes sense primarily when searching.
-      
-      if (searchTerm.length >= 1) { 
-        setIsSearchingOficios(true);
-        try {
-          let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
+      // We want to fetch based on location even if the search term is empty,
+      // so the categories tab and map reflect the currently available businesses.
+      setIsSearchingOficios(true);
+      try {
+        let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
           
           // Add location params
           const locationQs = buildLocationParams();
@@ -175,9 +175,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         } finally {
           setIsSearchingOficios(false);
         }
-      } else {
-        setMatchingOficios([]);
-      }
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
@@ -221,14 +218,28 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     }));
   };
 
+  // Build locationAwareCounts here so we can use it to filter filteredGroups
+  // (We replicate the logic because matchingOficios is already location-filtered by the API,
+  // but we also have client-side locationFilteredOficios generated below. To avoid circular dependencies,
+  // we can just use matchingOficios which the API ALREADY filtered by location!)
+  const locationAwareCounts: Record<string, number> = {};
+  matchingOficios.forEach(o => {
+      if (o.category?.slug) {
+          locationAwareCounts[o.category.slug] = (locationAwareCounts[o.category.slug] || 0) + 1;
+      }
+  });
+
   // Filter logic for categories
   const filteredGroups = groupOrder.map(groupName => {
     const cats = groupedCategories[groupName] || [];
-    if (!searchTerm) return { groupName, cats, hasMatch: true };
-
-    const filteredCats = cats.filter(cat => 
-      normalizeText(cat.nombre).includes(normalizeText(searchTerm))
-    );
+    
+    // Filter categories by search term AND by whether they have any businesses in the current location
+    const filteredCats = cats.filter(cat => {
+      const matchesSearch = !searchTerm || normalizeText(cat.nombre).includes(normalizeText(searchTerm));
+      // If we have any location filter active (not 'pais'), only show categories that actually have businesses there
+      const hasBusinessesInLocation = userLoc.scope === 'pais' || (locationAwareCounts[cat.slug] || 0) > 0;
+      return matchesSearch && hasBusinessesInLocation;
+    });
     
     return {
       groupName,
@@ -517,14 +528,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                     matchingProducts = [...matchingProducts].sort((a, b) => (a.oficio.distance ?? Infinity) - (b.oficio.distance ?? Infinity));
                 }
                 
-                // Build location-aware category counts from the location-filtered businesses
-                // so the Categorías tab shows accurate counts per selected location
-                const locationAwareCounts: Record<string, number> = {};
-                locationFilteredOficios.forEach(o => {
-                    if (o.category?.slug) {
-                        locationAwareCounts[o.category.slug] = (locationAwareCounts[o.category.slug] || 0) + 1;
-                    }
-                });
+                // locationAwareCounts is now calculated at the top level so filteredGroups can use it
+                // We just keep the reference here for consistency in the UI if needed
+
 
                 let businessesForMap: any[] = [];
                 let showMapButton = false;
@@ -746,10 +752,9 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                                                 <div className="overflow-hidden">
                                                                                     <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
                                                                                     <p className="text-[10px] text-muted-foreground truncate">
-                                                                                        {searchTerm
-                                                                                            ? (locationAwareCounts[cat.slug] ?? 0)
-                                                                                            : cat.cantidad
-                                                                                        } servicios
+                                                                                        {userLoc.scope === 'pais' 
+                                                                                            ? cat.cantidad 
+                                                                                            : (locationAwareCounts[cat.slug] || 0)} servicios
                                                                                     </p>
                                                                                 </div>
                                                                             </Card>
