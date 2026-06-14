@@ -78,13 +78,14 @@ export async function POST(req: Request) {
     const finalLng = lng ? parseFloat(lng) : null;
 
     const newOficio = await prisma.oficio.create({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         data: {
             titulo,
             descripcion: descripcion || `Servicios de ${titulo}`,
             telefono,
-        direccionText, 
-        googleMapsUrl, // NEW FIELD
-        facebook,
+            direccionText,
+            googleMapsUrl,
+            facebook,
             instagram,
             logo,
             latitud: finalLat,
@@ -104,14 +105,14 @@ export async function POST(req: Request) {
                     name: item.name,
                     price: item.price ? parseFloat(item.price) : 0,
                     description: item.description || "",
-                    isProduct: false // Default to service/false for now, or infer?
+                    isProduct: false
                 }))
             } : undefined,
             // Create gallery images if present
             fotos: galleryImages && Array.isArray(galleryImages) && galleryImages.length > 0 ? {
                 create: galleryImages.map((url: string) => ({ url }))
             } : undefined
-        }
+        } as any
     });
 
     return NextResponse.json(newOficio, { status: 201 });
