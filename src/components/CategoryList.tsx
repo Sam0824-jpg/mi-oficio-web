@@ -473,21 +473,23 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 const searchKeywords = searchNorm.split(/\s+/).filter(w => w.length > 0);
 
                 // Client-side location filter: ensure businesses match the selected location
-                // This catches any edge cases where the API's DB filter missed due to accent differences
+                // Businesses with no registered location are EXCLUDED when a location filter is active.
                 const locationFilteredOficios = matchingOficios.filter(o => {
                     if (userLoc.scope === 'pais') return true; // No location restriction
                     if (userLoc.scope === 'estado' && userLoc.estado) {
                         const estNorm = normalizeText(userLoc.estado);
                         const oEstNorm = normalizeText(o.estado || '');
+                        if (!oEstNorm) return false; // no location registered — exclude
                         return oEstNorm.includes(estNorm) || estNorm.includes(oEstNorm);
                     }
                     if (userLoc.scope === 'localidad') {
                         const allLocs = [userLoc.localidad, ...selectedLocalidades].filter(Boolean) as string[];
                         if (allLocs.length === 0) return true;
                         const oLocNorm = normalizeText(o.localidad || '');
+                        if (!oLocNorm) return false; // no location registered — exclude
                         return allLocs.some(loc => {
                             const locNorm = normalizeText(loc);
-                            return oLocNorm.includes(locNorm) || locNorm.includes(oLocNorm);
+                            return locNorm && (oLocNorm.includes(locNorm) || locNorm.includes(oLocNorm));
                         });
                     }
                     return true;

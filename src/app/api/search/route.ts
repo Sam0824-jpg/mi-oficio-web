@@ -116,17 +116,20 @@ export async function GET(req: Request) {
         }) as (OficioWithRelations & { owner: any; _count: { reviews: number } })[];
 
         // 3. Filtro Geográfico en Memoria (Soporta acentos y diferencias menores)
+        // Negocios sin localidad/estado registrada son EXCLUIDOS cuando el filtro está activo.
         let filteredByLocation = allOficios;
         if (scope === 'localidad' && localidades.length > 0) {
             const locNorms = localidades.map(l => normalizeText(l));
             filteredByLocation = allOficios.filter(o => {
                 const oLoc = normalizeText(o.localidad || '');
-                return locNorms.some(ln => oLoc.includes(ln) || ln.includes(oLoc));
+                if (!oLoc) return false; // no location registered — exclude
+                return locNorms.some(ln => ln && (oLoc.includes(ln) || ln.includes(oLoc)));
             });
         } else if (scope === 'estado' && estado) {
             const estNorm = normalizeText(estado);
             filteredByLocation = allOficios.filter(o => {
                 const oEst = normalizeText(o.estado || '');
+                if (!oEst) return false; // no estado registered — exclude
                 return oEst.includes(estNorm) || estNorm.includes(oEst);
             });
         }
