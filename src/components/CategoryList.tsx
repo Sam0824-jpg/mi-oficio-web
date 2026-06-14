@@ -202,14 +202,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
   // Reset activeTab when search results change: prefer businesses > products > categories
   useEffect(() => {
-    if (matchingOficios.length > 0) {
-      // If there are businesses matching, prefer showing businesses tab
+    if (searchTerm.trim().length > 0 && matchingOficios.length > 0) {
+      // If user actually searched and there are results, prefer showing businesses tab
       setActiveTab('businesses');
-    } else if (filteredGroups.length > 0) {
+    } else {
       setActiveTab('categories');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matchingOficios]);
+  }, [matchingOficios, searchTerm]);
 
   const toggleGroup = (groupName: string) => {
     setOpenGroups(prev => ({
@@ -491,7 +491,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
                 // Negocios tab: only businesses whose NAME matches the search query
                 let matchingBusinesses = locationFilteredOficios.filter(o => {
-                    if (!searchTerm || searchTerm.length === 0) return true;
+                    if (!searchTerm || searchTerm.length === 0) return false;
                     const tituloNorm = normalizeText(o.titulo);
                     return searchKeywords.some(kw => tituloNorm.includes(kw));
                 });
@@ -511,7 +511,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                 let matchingProducts = locationFilteredOficios.flatMap(o =>
                     (o.catalog || [])
                         .filter(item => {
-                            if (!searchTerm || searchTerm.length === 0) return true;
+                            if (!searchTerm || searchTerm.length === 0) return false;
                             const nameNorm = normalizeText(item.name);
                             const descNorm = normalizeText(item.description || '');
                             return searchKeywords.some(kw => nameNorm.includes(kw) || descNorm.includes(kw));
