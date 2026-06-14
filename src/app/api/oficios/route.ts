@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { geocodeAddress } from "@/lib/geocoding";
 
 export async function POST(req: Request) {
   try {
@@ -64,11 +63,6 @@ export async function POST(req: Request) {
         }, { status: 403 });
     }
 
-    if (categorySlugs.includes('mi-mercadito') && !features.mercaditoEnabled) {
-        return NextResponse.json({
-            error: "Para crear un perfil de 'Mi Mercadito' necesitas la Suscripción Premium."
-        }, { status: 403 });
-    }
     // ---------------------------
 
     // Auto-upgrade user to OWNER if they are adding their first oficio
