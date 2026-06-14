@@ -1,9 +1,24 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
-// ✅ CORREGIDO: Importa UserRole desde la ruta generada
 import { UserRole } from "@prisma/client"; 
-import { geocodeAddress } from "@/lib/geocoding"; 
+
+// Reverse geocode coordinates → localidad, estado via Nominatim
+async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=es`;
+    const res = await fetch(url, { headers: { 'User-Agent': 'mi-oficio-web/1.0' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data.address || {};
+    const localidad = addr.city || addr.town || addr.municipality || addr.village || addr.county || null;
+    const estado = addr.state || null;
+    if (!localidad && !estado) return null;
+    return { localidad: localidad || '', estado: estado || '', pais: addr.country || 'México' };
+  } catch {
+    return null;
+  }
+}
 
 const SALT_ROUNDS = 10; 
 
@@ -131,9 +146,23 @@ export async function POST(req: Request) {
 
       // Si es OWNER, crear Oficio
       if (role === UserRole.OWNER && oficioData) {
-        // Location only comes from GPS / map — no geocoding from text
+        // Location only comes from GPS / map — reverse geocode to get localidad/estado
         const lat = oficioData.lat ? parseFloat(oficioData.lat) : null;
         const lng = oficioData.lng ? parseFloat(oficioData.lng) : null;
+
+        let geoLocalidad: string | null = null;
+        let geoEstado: string | null = null;
+        let geoPais: string | null = null;
+        if (lat && lng) {
+          try {
+            const geo = await reverseGeocode(lat, lng);
+            if (geo) {
+              geoLocalidad = geo.localidad;
+              geoEstado = geo.estado;
+              geoPais = geo.pais;
+            }
+          } catch { /* coords still saved */ }
+        }
 
         await tx.oficio.create({
           data: {
@@ -141,13 +170,16 @@ export async function POST(req: Request) {
             descripcion: oficioData.descripcion || `Servicios de ${oficioData.titulo}`,
             telefono: oficioData.telefono,
             direccionText: oficioData.direccionText,
-            googleMapsUrl: oficioData.googleMapsUrl, // NEW FIELD
+            googleMapsUrl: oficioData.googleMapsUrl,
             facebook: oficioData.facebook,
             instagram: oficioData.instagram,
             whatsapp: oficioData.whatsapp,
             logo: oficioData.logo,
             latitud: lat,
             longitud: lng,
+            localidad: geoLocalidad,
+            estado: geoEstado,
+            pais: geoPais,
             owner: {
               connect: { id: newUser.id }
             },

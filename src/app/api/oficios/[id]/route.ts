@@ -1,7 +1,23 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { geocodeAddress } from "@/lib/geocoding";
+
+// Reverse geocode coordinates → localidad, estado via Nominatim
+async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=es`;
+    const res = await fetch(url, { headers: { 'User-Agent': 'mi-oficio-web/1.0' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data.address || {};
+    const localidad = addr.city || addr.town || addr.municipality || addr.village || addr.county || null;
+    const estado = addr.state || null;
+    if (!localidad && !estado) return null;
+    return { localidad: localidad || '', estado: estado || '', pais: addr.country || 'México' };
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(
   req: Request,
@@ -153,10 +169,21 @@ export async function PUT(
         locationChanged = true;
     }
 
-    // Location only comes from GPS / map — no geocoding from text
-    if (locationChanged) {
+    // Location only comes from GPS / map — reverse geocode to get localidad/estado
+    if (locationChanged && finalLat && finalLng) {
         updateData.latitud = finalLat;
         updateData.longitud = finalLng;
+        // Reverse geocode in background (non-blocking for the response)
+        try {
+            const geo = await reverseGeocode(finalLat, finalLng);
+            if (geo) {
+                updateData.localidad = geo.localidad;
+                updateData.estado = geo.estado;
+                updateData.pais = geo.pais;
+            }
+        } catch {
+            // Silently fail — location coords are still saved
+        }
     }
 
     // Category Logic

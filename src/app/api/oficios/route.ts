@@ -2,6 +2,23 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
+// Reverse geocode coordinates → localidad, estado via Nominatim
+async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=es`;
+    const res = await fetch(url, { headers: { 'User-Agent': 'mi-oficio-web/1.0' } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data.address || {};
+    const localidad = addr.city || addr.town || addr.municipality || addr.village || addr.county || null;
+    const estado = addr.state || null;
+    if (!localidad && !estado) return null;
+    return { localidad: localidad || '', estado: estado || '', pais: addr.country || 'México' };
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const session = await auth();
@@ -73,9 +90,23 @@ export async function POST(req: Request) {
         });
     }
 
-    // Location only comes from GPS / map — no geocoding from text
+    // Location only comes from GPS / map — reverse geocode to get localidad/estado
     const finalLat = lat ? parseFloat(lat) : null;
     const finalLng = lng ? parseFloat(lng) : null;
+
+    let geoLocalidad: string | null = null;
+    let geoEstado: string | null = null;
+    let geoPais: string | null = null;
+    if (finalLat && finalLng) {
+        try {
+            const geo = await reverseGeocode(finalLat, finalLng);
+            if (geo) {
+                geoLocalidad = geo.localidad;
+                geoEstado = geo.estado;
+                geoPais = geo.pais;
+            }
+        } catch { /* coords still saved */ }
+    }
 
     const newOficio = await prisma.oficio.create({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,6 +121,9 @@ export async function POST(req: Request) {
             logo,
             latitud: finalLat,
             longitud: finalLng,
+            localidad: geoLocalidad,
+            estado: geoEstado,
+            pais: geoPais,
             owner: { connect: { id: user.id } },
             categories: {
                 connect: categorySlugs.map((slug: string) => ({ slug }))
