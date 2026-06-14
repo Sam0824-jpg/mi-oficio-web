@@ -233,9 +233,13 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const filteredGroups = groupOrder.map(groupName => {
     const cats = groupedCategories[groupName] || [];
     
-    // Filter categories by search term AND by whether they have any businesses in the current location
+    // Filter categories:
+    // If no search term, show ALL categories.
+    // If there is a search term, filter by the name AND ensure they exist in the current location.
     const filteredCats = cats.filter(cat => {
-      const matchesSearch = !searchTerm || normalizeText(cat.nombre).includes(normalizeText(searchTerm));
+      if (!searchTerm || searchTerm.trim().length === 0) return true;
+      
+      const matchesSearch = normalizeText(cat.nombre).includes(normalizeText(searchTerm));
       // If we have any location filter active (not 'pais'), only show categories that actually have businesses there
       const hasBusinessesInLocation = userLoc.scope === 'pais' || (locationAwareCounts[cat.slug] || 0) > 0;
       return matchesSearch && hasBusinessesInLocation;
@@ -752,7 +756,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
                                                                                 <div className="overflow-hidden">
                                                                                     <h3 className="font-semibold text-sm capitalize truncate group-hover:text-primary transition-colors">{cat.nombre}</h3>
                                                                                     <p className="text-[10px] text-muted-foreground truncate">
-                                                                                        {userLoc.scope === 'pais' 
+                                                                                        {(!searchTerm || searchTerm.trim().length === 0 || userLoc.scope === 'pais')
                                                                                             ? cat.cantidad 
                                                                                             : (locationAwareCounts[cat.slug] || 0)} servicios
                                                                                     </p>
