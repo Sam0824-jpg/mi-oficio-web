@@ -38,7 +38,8 @@ interface Vacante {
   applicationConfig?: string | null; // JSON string
   oficio: {
     titulo: string;
-    direccionText: string | null;
+    localidad: string | null;
+    estado: string | null;
     ownerId: number;
     logo: string | null;
   };
@@ -363,9 +364,10 @@ export default function EmpleosPage() {
                 </div>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-3">
-                {empleo.oficio.direccionText && (
+                {(empleo.oficio.localidad || empleo.oficio.estado) && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <MapPin className="h-4 w-4 shrink-0" /> {empleo.oficio.direccionText}
+                        <MapPin className="h-4 w-4 shrink-0" />
+                        {[empleo.oficio.localidad, empleo.oficio.estado].filter(Boolean).join(', ')}
                     </div>
                 )}
                 <div className="flex items-center gap-2 text-sm font-medium text-primary">

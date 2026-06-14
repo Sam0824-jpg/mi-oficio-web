@@ -38,9 +38,10 @@ export async function GET(req: Request) {
       where,
       include: {
         oficio: {
-           select: {
+         select: {
              titulo: true,
-             direccionText: true,
+             localidad: true,
+             estado: true,
              logo: true,
              ownerId: true
            }

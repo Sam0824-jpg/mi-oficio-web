@@ -535,10 +535,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
                             
                             <div className="space-y-3">
-                                {oficio.direccionText && (
+                                {(oficio.localidad || oficio.estado) && (
                                    <div className="flex items-center gap-2 font-medium">
                                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                                       <span>{oficio.direccionText}</span>
+                                       <span>{[oficio.localidad, oficio.estado].filter(Boolean).join(', ')}</span>
                                    </div>
                                 )}
                                 

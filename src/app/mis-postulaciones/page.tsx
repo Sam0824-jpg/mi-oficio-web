@@ -20,7 +20,8 @@ interface Application {
     oficio: {
       titulo: string;
       logo: string | null;
-      direccionText: string | null;
+      localidad: string | null;
+      estado: string | null;
       ownerId: number;
     };
   };
@@ -110,7 +111,8 @@ export default function MisPostulacionesPage() {
                                 <p className="text-muted-foreground font-medium">{app.vacante.oficio.titulo}</p>
                                 <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                                     <span className="flex items-center gap-1">
-                                        <MapPin className="h-3.5 w-3.5" /> {app.vacante.oficio.direccionText || "Remoto / Sin ubicación"}
+                                        <MapPin className="h-3.5 w-3.5" />
+                                        {[app.vacante.oficio.localidad, app.vacante.oficio.estado].filter(Boolean).join(', ') || "Sin ubicación registrada"}
                                     </span>
                                     <span className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" /> {new Date(app.createdAt).toLocaleDateString()}

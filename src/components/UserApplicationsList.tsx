@@ -14,7 +14,8 @@ interface Application {
         oficio: {
             titulo: string;
             logo: string | null;
-            direccionText: string | null;
+            localidad: string | null;
+            estado: string | null;
         };
     };
 }
@@ -77,10 +78,10 @@ export function UserApplicationsList() {
                                 </div>
                                 
                                 <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                                    {app.vacante.oficio.direccionText && (
+                                    {(app.vacante.oficio.localidad || app.vacante.oficio.estado) && (
                                         <div className="flex items-center gap-1.5">
                                             <MapPin className="h-3 w-3" />
-                                            <span>{app.vacante.oficio.direccionText}</span>
+                                            <span>{[app.vacante.oficio.localidad, app.vacante.oficio.estado].filter(Boolean).join(', ')}</span>
                                         </div>
                                     )}
                                     <div className="flex items-center gap-1.5">
