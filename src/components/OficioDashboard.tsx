@@ -46,6 +46,8 @@ interface OficioProfile {
   servicioDomicilio: boolean;
   latitud: number | null;
   longitud: number | null;
+  localidad?: string | null;
+  estado?: string | null;
   paymentMethods: string[];
   factura?: boolean;
   aceptaVales?: boolean;
