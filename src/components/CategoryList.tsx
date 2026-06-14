@@ -238,11 +238,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     // If there is a search term, filter by the name AND ensure they exist in the current location.
     const filteredCats = cats.filter(cat => {
       if (!searchTerm || searchTerm.trim().length === 0) return true;
-      
-      const matchesSearch = normalizeText(cat.nombre).includes(normalizeText(searchTerm));
-      // If we have any location filter active (not 'pais'), only show categories that actually have businesses there
-      const hasBusinessesInLocation = userLoc.scope === 'pais' || (locationAwareCounts[cat.slug] || 0) > 0;
-      return matchesSearch && hasBusinessesInLocation;
+      // Show all categories whose name matches the search — count will be 0 if none in this location
+      return normalizeText(cat.nombre).includes(normalizeText(searchTerm));
     });
     
     return {
