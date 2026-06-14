@@ -72,8 +72,36 @@ export function useFeedLocation() {
         }
       }
     } catch {}
-    // Sin ubicación guardada — no auto-detectar; mostrar todo el país
-    setState(prev => ({ ...prev, scope: 'pais', loading: false }));
+    // Sin ubicación guardada — auto-detectar; default a localidad
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      setState(prev => ({ ...prev, loading: true }));
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const result = await reverseGeocode(
+            position.coords.latitude,
+            position.coords.longitude
+          );
+          if (result) {
+            const feedState = {
+              localidad: result.localidad,
+              estado: result.estado,
+              pais: result.pais,
+              scope: 'localidad' as LocationScope,
+            };
+            try { localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(feedState)); } catch {}
+            setState(prev => ({ ...prev, ...feedState, loading: false }));
+          } else {
+            setState(prev => ({ ...prev, scope: 'localidad', loading: false }));
+          }
+        },
+        () => {
+          setState(prev => ({ ...prev, scope: 'localidad', loading: false }));
+        },
+        { timeout: 8000, maximumAge: 300000 }
+      );
+    } else {
+      setState(prev => ({ ...prev, scope: 'localidad', loading: false }));
+    }
   }, []);
 
   const persist = useCallback((updates: Partial<FeedLocationState>) => {
