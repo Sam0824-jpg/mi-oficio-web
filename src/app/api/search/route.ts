@@ -4,6 +4,28 @@ import { NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/prisma';
 import { Category, Oficio, CatalogItem } from '@prisma/client';
 import { getUserActivePlan } from '@/lib/permissions';
+import { headers } from 'next/headers';
+
+// ── Rate Limiting ─────────────────────────────────────────────────────────────
+// Simple in-memory rate limiter (no Redis needed).
+// Resets automatically every window. Works well for single-instance deployments.
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_MAX = 30;   // requests
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute in ms
+
+function checkRateLimit(ip: string): { ok: boolean; retryAfter?: number } {
+    const now = Date.now();
+    const entry = rateLimitMap.get(ip);
+    if (!entry || now > entry.resetAt) {
+        rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
+        return { ok: true };
+    }
+    if (entry.count >= RATE_LIMIT_MAX) {
+        return { ok: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) };
+    }
+    entry.count++;
+    return { ok: true };
+}
 
 // Función para calcular la distancia Haversine (usada para ordenar internamente si hay coords)
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -67,11 +89,26 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
 
+    // ── Rate Limit ─────────────────────────────────────────────────────────────
+    const headersList = await headers();
+    const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
+    const rateCheck = checkRateLimit(ip);
+    if (!rateCheck.ok) {
+        return NextResponse.json(
+            { error: 'Demasiadas solicitudes. Intenta de nuevo en un momento.' },
+            { status: 429, headers: { 'Retry-After': String(rateCheck.retryAfter) } }
+        );
+    }
+
     // Parámetros de búsqueda base
     const categorySlug = searchParams.get('category') as string;
     const sort = searchParams.get('sort') as string;
     const query = searchParams.get('query') as string;
     const isOpen = searchParams.get('open') === 'true';
+
+    // Paginación
+    const page  = Math.max(1, parseInt(searchParams.get('page')  || '1'));
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get('limit') || '20')));
 
     // Parámetros de ubicación por localidad (NUEVO SISTEMA)
     const scope = searchParams.get('scope') || 'localidad'; // 'localidad' | 'estado' | 'pais'
@@ -96,11 +133,29 @@ export async function GET(req: Request) {
             whereClause.categories = { some: { slug: categorySlug } };
         }
 
-        // Filtro geográfico movido a memoria para soportar acentos y pequeñas diferencias de string.
-        // Solo conservamos el filtro por categoría en Prisma.
-        // scope === 'pais': sin filtro geográfico (muestra todo el país)
+        // 2. Filtro geográfico a nivel de DB
+        // Construir la cláusula WHERE directamente en Prisma para evitar
+        // cargar TODOS los negocios en memoria cuando hay filtro activo.
+        // Los negocios sin localidad/estado registrada quedan excluidos automáticamente.
+        if (scope === 'localidad' && localidades.length > 0) {
+            whereClause.AND = [
+                { localidad: { not: null } },
+                { localidad: { not: '' } },
+                {
+                    OR: localidades.map(loc => ({
+                        localidad: { contains: loc, mode: 'insensitive' as const }
+                    }))
+                }
+            ];
+        } else if (scope === 'estado' && estado) {
+            whereClause.AND = [
+                { estado: { not: null } },
+                { estado: { not: '' } },
+                { estado: { contains: estado, mode: 'insensitive' as const } }
+            ];
+        }
 
-        // 2. Obtener candidatos de la BD
+        // 3. Obtener candidatos de la BD (ya filtrados geográficamente)
         const allOficios = await prisma.oficio.findMany({
             where: whereClause,
             include: {
@@ -115,24 +170,34 @@ export async function GET(req: Request) {
             },
         }) as (OficioWithRelations & { owner: any; _count: { reviews: number } })[];
 
-        // 3. Filtro Geográfico en Memoria (Soporta acentos y diferencias menores)
-        // Negocios sin localidad/estado registrada son EXCLUIDOS cuando el filtro está activo.
+        // 4. Thin in-memory fallback para casos edge (variaciones de acentos en Nominatim)
+        // Solo se activa si el filtro DB no encontró nada pero hay localidades solicitadas.
         let filteredByLocation = allOficios;
-        if (scope === 'localidad' && localidades.length > 0) {
-            const locNorms = localidades.map(l => normalizeText(l));
-            filteredByLocation = allOficios.filter(o => {
-                const oLoc = normalizeText(o.localidad || '');
-                if (!oLoc) return false; // no location registered — exclude
-                return locNorms.some(ln => ln && (oLoc.includes(ln) || ln.includes(oLoc)));
-            });
-        } else if (scope === 'estado' && estado) {
-            const estNorm = normalizeText(estado);
-            filteredByLocation = allOficios.filter(o => {
-                const oEst = normalizeText(o.estado || '');
-                if (!oEst) return false; // no estado registered — exclude
-                return oEst.includes(estNorm) || estNorm.includes(oEst);
-            });
+        if (allOficios.length === 0 && scope === 'localidad' && localidades.length > 0) {
+            // Eliminar filtro de localidad y re-fetch solo por estado (más amplio)
+            if (estado) {
+                const fallbackWhere: any = { ...whereClause };
+                delete fallbackWhere.AND;
+                fallbackWhere.estado = { contains: estado, mode: 'insensitive' as const };
+                fallbackWhere.estado = { not: null };
+                const fallbackOficios = await prisma.oficio.findMany({
+                    where: fallbackWhere,
+                    include: {
+                        categories: true, catalog: true,
+                        owner: { include: { subscriptions: true } },
+                        _count: { select: { reviews: true } }
+                    },
+                }) as (OficioWithRelations & { owner: any; _count: { reviews: number } })[];
+                // Filter in memory with accent normalization
+                const locNorms = localidades.map(l => normalizeText(l));
+                filteredByLocation = fallbackOficios.filter(o => {
+                    const oLoc = normalizeText(o.localidad || '');
+                    if (!oLoc) return false;
+                    return locNorms.some(ln => ln && (oLoc.includes(ln) || ln.includes(oLoc)));
+                });
+            }
         }
+
 
         // 4. Calcular distancias si tenemos coords (para orden interno)
         let oficiosWithDistance: OficioWithDistance[] = filteredByLocation.map(oficio => {
@@ -249,12 +314,9 @@ export async function GET(req: Request) {
         });
 
         // 7. Filtrar abiertos si se solicita
-        const finalResults = isOpen ? results.filter(r => r.isOpen) : results;
+        let finalResults = isOpen ? results.filter(r => r.isOpen) : results;
 
-        // 8. Ordenar: localidad(es) seleccionadas primero, luego estado, luego resto
-        // SIEMPRE se aplica este ordenamiento por ubicación como criterio base,
-        // incluso cuando hay un sort adicional (rating, distancia, etc.) — la ubicación
-        // es el primer criterio cuando el usuario ha seleccionado una localidad.
+        // 8. Ordenar: localidad(es) seleccionadas primero
         if (sort === 'none' || !sort) {
             const userLocalidadNorm = localidad
                 ? localidad.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -262,7 +324,6 @@ export async function GET(req: Request) {
             const userEstadoNorm = estado
                 ? estado.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
                 : '';
-            // Todas las localidades seleccionadas (principal + vecinas)
             const allSelectedLocalidades = [
                 userLocalidadNorm,
                 ...localidades.map(l => l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
@@ -273,7 +334,6 @@ export async function GET(req: Request) {
                     (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
                 const resLocalidad = norm(result.localidad);
                 const resEstado = norm(result.estado);
-                // Coincide con cualquiera de las localidades seleccionadas → máxima prioridad
                 if (allSelectedLocalidades.some(loc => loc && resLocalidad && resLocalidad.includes(loc))) return 3;
                 if (userEstadoNorm && resEstado && resEstado.includes(userEstadoNorm)) return 2;
                 if (result.localidad || result.estado) return 1;
@@ -283,14 +343,28 @@ export async function GET(req: Request) {
             finalResults.sort((a, b) => {
                 const scoreA = getMultiLocalityScore(a);
                 const scoreB = getMultiLocalityScore(b);
-                if (scoreA !== scoreB) return scoreB - scoreA; // mayor score = mejor ubicación
-                // secundario: negocios abiertos primero
+                if (scoreA !== scoreB) return scoreB - scoreA;
                 if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
                 return 0;
             });
         }
 
-        return NextResponse.json(finalResults);
+        // 9. Paginación
+        const totalCount = finalResults.length;
+        const totalPages = Math.ceil(totalCount / limit);
+        const start = (page - 1) * limit;
+        const paginatedResults = finalResults.slice(start, start + limit);
+
+        return NextResponse.json({
+            results: paginatedResults,
+            pagination: {
+                page,
+                limit,
+                totalCount,
+                totalPages,
+                hasMore: page < totalPages
+            }
+        });
 
     } catch (error) {
         console.error("Error en la búsqueda avanzada:", error);

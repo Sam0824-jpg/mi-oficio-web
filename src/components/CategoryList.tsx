@@ -168,7 +168,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           const res = await fetch(url);
           if (res.ok) {
             const data = await res.json();
-            setMatchingOficios(data);
+            // API now returns { results, pagination } — support both formats for safety
+            setMatchingOficios(Array.isArray(data) ? data : (data.results || []));
           }
         } catch (error) {
           console.error("Error searching oficios:", error);

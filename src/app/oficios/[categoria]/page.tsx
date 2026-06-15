@@ -130,7 +130,8 @@ export default function SearchResultsPage() {
             const res = await fetch(url);
             const data = await res.json();
             if (res.ok) {
-                setResults(data);
+                // API now returns { results, pagination } — support both formats for safety
+                setResults(Array.isArray(data) ? data : (data.results || []));
             } else {
                 console.error("Error al buscar:", data.error);
                 setResults([]);
