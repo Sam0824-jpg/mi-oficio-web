@@ -497,3 +497,45 @@ export async function sendSubscriptionDowngradedEmail(
 
     return sendEmail({ to, subject, html });
 }
+
+export async function sendDemandResponseEmail(
+    to: string,
+    clientName: string,
+    businessName: string,
+    requestDescription: string,
+    status: 'ACCEPTED' | 'REJECTED',
+    responseNote?: string | null
+) {
+    const isAccepted = status === 'ACCEPTED';
+    const subject = isAccepted
+        ? `✅ ${businessName} tiene lo que buscas`
+        : `Tu solicitud no pudo ser atendida por ${businessName}`;
+
+    const body = `
+      <p>Hola <strong>${clientName}</strong>,</p>
+      <p>${isAccepted
+        ? `Buenas noticias: <strong>${businessName}</strong> respondió a tu búsqueda.`
+        : `Lamentamos informarte que <strong>${businessName}</strong> no pudo atender tu solicitud en este momento.`
+      }</p>
+      <div class="quote">
+        <strong>Tu búsqueda:</strong> ${requestDescription}
+      </div>
+      ${responseNote ? `
+      <p><strong>Respuesta del negocio:</strong></p>
+      <div class="quote">${responseNote}</div>
+      ` : ''}
+      ${isAccepted
+        ? `<p>Puedes contactarlos directamente a través de la plataforma.</p>`
+        : `<p>Te invitamos a explorar otros negocios que puedan ayudarte.</p>`
+      }
+    `;
+
+    const html = getHtmlTemplate(
+        isAccepted ? `¡${businessName} puede ayudarte!` : 'Solicitud no atendida',
+        body,
+        `${APP_URL}/notifications`,
+        isAccepted ? 'Ver Respuesta' : 'Buscar Otros Negocios'
+    );
+
+    return sendEmail({ to, subject, html });
+}

@@ -87,15 +87,23 @@ export function DemandNotificationCard({
       {/* Response area */}
       {status === "PENDING" ? (
         <div className="space-y-2">
-          {showNoteInput && (
-            <textarea
-              className="w-full rounded-xl border border-border/50 bg-muted/30 p-2.5 text-xs focus:outline-none focus:border-primary/50 resize-none min-h-[70px] placeholder:text-muted-foreground/60"
-              placeholder="Opcional: Agrega precio, disponibilidad u otro detalle..."
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={300}
-            />
-          )}
+          {/* Respuesta opcional — siempre visible cuando showNoteInput es true */}
+          {showNoteInput ? (
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+                Agrega una respuesta (opcional)
+              </label>
+              <textarea
+                className="w-full rounded-xl border-2 border-primary/40 bg-background p-3 text-xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none min-h-[80px] placeholder:text-muted-foreground/50 transition-all duration-200 shadow-sm"
+                placeholder="Ej: Sí tenemos disponible, precio $250..."
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={300}
+                autoFocus
+              />
+              <p className="text-[10px] text-muted-foreground text-right">{note.length}/300</p>
+            </div>
+          ) : null}
 
           <div className="flex gap-2">
             <Button
@@ -124,10 +132,10 @@ export function DemandNotificationCard({
 
           {!showNoteInput && (
             <button
-              className="text-[10px] text-muted-foreground hover:text-primary transition-colors"
+              className="text-[11px] text-primary/70 hover:text-primary transition-colors flex items-center gap-1 font-medium"
               onClick={() => setShowNoteInput(true)}
             >
-              + Agregar nota (precio, estado del producto, etc.)
+              <span className="text-base leading-none">+</span> Agrega una respuesta (opcional)
             </button>
           )}
 

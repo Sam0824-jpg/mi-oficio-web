@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
+import { sendDemandResponseEmail } from "@/lib/email";
 
 // POST /api/demand-requests/[id]/respond — El negocio acepta o rechaza
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -36,7 +37,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       data: { status, responseNote: responseNote?.trim() || null },
       include: {
         request: {
-          select: { clientId: true, description: true },
+          include: {
+            client: { select: { id: true, name: true, email: true } },
+          },
         },
         oficio: {
           select: { titulo: true },
@@ -44,19 +47,47 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       },
     });
 
-    // If accepted, notify the client
+    const client = response.request.client;
+    const businessName = response.oficio.titulo;
+    const trimmedNote = responseNote?.trim() || null;
+
+    // 1. In-app notification
     if (status === "ACCEPTED") {
       await prisma.notification.create({
         data: {
-          userId: response.request.clientId,
-          title: `${response.oficio.titulo} tiene lo que buscas`,
-          message: responseNote?.trim()
-            ? `"${responseNote.trim().slice(0, 120)}"`
-            : `${response.oficio.titulo} aceptó tu solicitud. ¡Contáctalo ahora!`,
+          userId: client.id,
+          title: `${businessName} tiene lo que buscas`,
+          message: trimmedNote
+            ? `"${trimmedNote.slice(0, 120)}"`
+            : `${businessName} aceptó tu solicitud. ¡Contáctalo ahora!`,
           type: "DEMAND_ACCEPTED",
           link: `/notifications?demandRequestId=${requestId}`,
         },
       });
+    } else {
+      await prisma.notification.create({
+        data: {
+          userId: client.id,
+          title: `${businessName} no pudo atender tu solicitud`,
+          message: trimmedNote
+            ? `"${trimmedNote.slice(0, 120)}"`
+            : `Sigue buscando — hay más negocios disponibles.`,
+          type: "DEMAND_REJECTED",
+          link: `/notifications?demandRequestId=${requestId}`,
+        },
+      });
+    }
+
+    // 2. Email notification to client (non-blocking)
+    if (client.email) {
+      sendDemandResponseEmail(
+        client.email,
+        client.name || "Cliente",
+        businessName,
+        response.request.description,
+        status as "ACCEPTED" | "REJECTED",
+        trimmedNote
+      ).catch(err => console.error("Error sending demand response email:", err));
     }
 
     return NextResponse.json({ success: true, response });
