@@ -406,7 +406,7 @@ export default function ProfilePage() {
                 ? (activePlan === 'MERCADITO_FREE' ? 'Mi Mercadito (Gratis)' : 'Mi Mercadito')
                 : (activePlan !== 'PROFESSIONAL_FREE' 
                     ? 'Profesional / Negocio' 
-                    : (user?.role === 'OWNER' ? 'Profesional Gratis' : 'Cliente / Usuario'))}
+                    : (user?.role === 'OWNER' ? 'Profesional' : 'Cliente / Usuario'))}
             </div>
           </div>
           <div className="space-y-1">
