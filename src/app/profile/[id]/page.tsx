@@ -256,6 +256,12 @@ export default function PublicProfilePage() {
                         <p className="text-sm md:text-base text-muted-foreground mt-0.5 line-clamp-1">
                             {oficio.categories.map(c => c.name).join(', ')}
                         </p>
+                        {oficio.direccionText && (
+                            <div className="flex items-center gap-1.5 mt-1.5 text-sm text-muted-foreground">
+                                <MapPin className="h-4 w-4 shrink-0" />
+                                <span className="line-clamp-2">{oficio.direccionText}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
 
