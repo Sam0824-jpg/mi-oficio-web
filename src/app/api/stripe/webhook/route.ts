@@ -95,7 +95,7 @@ export async function POST(req: Request) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId as string);
           if (subscription) {
               const stripeCustomerId = subscription.customer as string;
-              const graceDeadline = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000); // +3 días (cubre reintentos: día 1 + día 2)
+              const graceDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000); // +2 días (cubre el único reintento del día 1 y un día de margen)
 
               // Find the DB subscription
               const dbSub = await prisma.subscription.findFirst({
@@ -173,7 +173,7 @@ export async function POST(req: Request) {
                           data: {
                               userId: dbSub.userId,
                               title: `⚠️ Pago fallido — Plan ${planName} suspendido temporalmente`,
-                              message: `Tu pago del plan ${planName} no pudo procesarse.\n\n🔄 Reintentos automáticos: el sistema intentará cobrar nuevamente mañana (1 día) y si falla, 2 días después del fallo original.\n\n📅 Fecha límite: ${graceDate}. Si el pago no se acredita antes de esa fecha, tu cuenta pasará automáticamente al Plan Gratuito.\n\nMientras no se procese el pago, tus beneficios estarán SUSPENDIDOS (no eliminados):\n\n${benefitList}\n\nTus datos, fotos y reseñas están seguros. En cuanto el pago sea exitoso, todos tus beneficios se recuperarán automáticamente.`,
+                              message: `Tu pago del plan ${planName} no pudo procesarse.\n\n🔄 Reintento automático: el sistema intentará cobrar nuevamente mañana (en 1 día). Si este cobro falla, tu cuenta pasará automáticamente al Plan Gratuito.\n\nMientras no se procese el pago, tus beneficios estarán SUSPENDIDOS (no eliminados):\n\n${benefitList}\n\nTus datos, fotos y reseñas están seguros. En cuanto el pago sea exitoso, todos tus beneficios se recuperarán automáticamente.`,
                               type: 'PAYMENT_FAILED',
                               link: '/suscripcion',
                               read: false,
