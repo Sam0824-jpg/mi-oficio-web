@@ -132,10 +132,10 @@ export function DemandNotificationCard({
 
           {!showNoteInput && (
             <button
-              className="text-[11px] text-primary/70 hover:text-primary transition-colors flex items-center gap-1 font-medium"
+              className="w-full text-left rounded-xl border border-border/80 bg-muted/20 px-3 py-2.5 text-xs text-muted-foreground hover:border-primary/40 hover:bg-muted/40 transition-all flex items-center gap-2 shadow-sm"
               onClick={() => setShowNoteInput(true)}
             >
-              <span className="text-base leading-none">+</span> Agrega una respuesta (opcional)
+              <span className="text-base leading-none font-medium mb-[2px]">+</span> Agrega una respuesta (opcional)
             </button>
           )}
 
