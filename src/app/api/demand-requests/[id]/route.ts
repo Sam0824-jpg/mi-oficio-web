@@ -30,6 +30,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 whatsapp: true,
                 localidad: true,
                 estado: true,
+                avgRating: true,
+                _count: { select: { reviews: true } },
               },
             },
           },
