@@ -29,7 +29,25 @@ export function DemandNotificationCard({
   const [note, setNote] = useState("");
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [initialFetchLoading, setInitialFetchLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch(`/api/demand-requests/${demandRequestId}/status?oficioId=${oficioId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setStatus(data.status);
+        }
+      } catch (err) {
+        console.error("Error fetching status:", err);
+      } finally {
+        setInitialFetchLoading(false);
+      }
+    };
+    fetchStatus();
+  }, [demandRequestId, oficioId]);
 
   const respond = async (newStatus: "ACCEPTED" | "REJECTED") => {
     setLoading(true);
@@ -53,6 +71,14 @@ export function DemandNotificationCard({
 
   const scopeLabel =
     scope === "localidad" ? "Tu localidad" : scope === "estado" ? "Tu estado" : "Todo el país";
+
+  if (initialFetchLoading) {
+    return (
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 flex justify-center items-center h-32">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 space-y-3">
@@ -143,13 +169,21 @@ export function DemandNotificationCard({
         </div>
       ) : (
         <div
-          className={`text-xs font-semibold py-2 px-3 rounded-xl text-center ${
+          className={`text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 border shadow-sm ${
             status === "ACCEPTED"
-              ? "bg-green-50 text-green-700 border border-green-200"
-              : "bg-red-50 text-red-600 border border-red-200"
+              ? "bg-green-50/50 text-green-700 border-green-200"
+              : "bg-red-50/50 text-red-600 border-red-200"
           }`}
         >
-          {status === "ACCEPTED" ? "✓ Aceptada — El cliente fue notificado" : "✕ Solicitud rechazada"}
+          {status === "ACCEPTED" ? (
+            <>
+              <Check className="h-4 w-4" /> Aceptaste esta solicitud
+            </>
+          ) : (
+            <>
+              <X className="h-4 w-4" /> Rechazaste esta solicitud
+            </>
+          )}
         </div>
       )}
     </div>
