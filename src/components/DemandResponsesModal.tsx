@@ -146,32 +146,30 @@ export function DemandResponsesModal({ open, onClose, demandRequestId }: DemandR
                     <MessageCircle className="h-3.5 w-3.5" />
                     Mensaje
                   </Button>
+
+                  {(response.oficio.localidad || response.oficio.estado) && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 rounded-full border border-border/50 hover:bg-accent/10 shrink-0"
+                      onClick={() => {
+                        const query = encodeURIComponent(`${response.oficio.localidad || ''} ${response.oficio.estado || ''}`.trim());
+                        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+                      }}
+                      title="Ver ubicación en mapa"
+                    >
+                      <MapPin className="h-3.5 w-3.5 text-blue-600/80" />
+                    </Button>
+                  )}
+
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-full border border-border/50 hover:bg-accent/10"
-                    onClick={() => handleMessage(response.oficio.ownerId, response.oficio.id)}
-                    title="Enviar mensaje"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full border border-border/50 hover:bg-accent/10"
+                    className="h-8 w-8 rounded-full border border-border/50 hover:bg-accent/10 shrink-0"
                     onClick={() => handleProfile(response.oficio.ownerId)}
                     title="Ver perfil"
                   >
-                    <User className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full border border-border/50 hover:bg-accent/10"
-                    onClick={() => handleProfile(response.oficio.ownerId)}
-                    title="Ver perfil"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <User className="h-3.5 w-3.5 text-muted-foreground" />
                   </Button>
                 </div>
               </div>
