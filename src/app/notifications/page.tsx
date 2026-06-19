@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { DemandNotificationCard } from "@/components/DemandNotificationCard";
 import { DemandResponsesModal } from "@/components/DemandResponsesModal";
 
@@ -31,14 +31,29 @@ interface Notification {
 export default function NotificationsPage() {
   const { data: session } = useSession();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  // Persiste el filtro en la URL (?filter=unread) para que survive el botón Atrás
+  const filterParam = searchParams.get('filter') as 'all' | 'unread' | null;
+  const [filter, setFilterState] = useState<'all' | 'unread'>(filterParam === 'unread' ? 'unread' : 'all');
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [demandResponsesId, setDemandResponsesId] = useState<number | null>(null);
   const [showDemandResponsesModal, setShowDemandResponsesModal] = useState(false);
+
+  // Función para cambiar el filtro y reflejarlo en la URL
+  const setFilter = (f: 'all' | 'unread') => {
+    setFilterState(f);
+    const params = new URLSearchParams(searchParams.toString());
+    if (f === 'unread') {
+      params.set('filter', 'unread');
+    } else {
+      params.delete('filter');
+    }
+    router.replace(`/notifications?${params.toString()}`, { scroll: false });
+  };
 
   // Auto-open demand responses modal if redirected from notification link
   const demandRequestIdParam = searchParams.get('demandRequestId');

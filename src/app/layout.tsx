@@ -33,6 +33,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
 import { GracePeriodChecker } from "@/components/GracePeriodChecker";
+import { ScrollRestorer } from "@/components/ScrollRestorer";
 
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
@@ -118,6 +119,7 @@ export default async function RootLayout({
 
               {/* CONTENIDO PRINCIPAL */}
               <GracePeriodChecker />
+              <ScrollRestorer />
               <main className="flex-1 w-full">
                 {children}
               </main>
