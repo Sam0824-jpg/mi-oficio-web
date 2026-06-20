@@ -6,6 +6,7 @@ import Credentials from "next-auth/providers/credentials"
 import Google from "next-auth/providers/google"
 import Facebook from "next-auth/providers/facebook"
 import bcrypt from "bcryptjs"
+import { checkRateLimit, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -34,22 +35,33 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const email = credentials.email as string;
             const password = credentials.password as string;
 
+            // Simple identifier based on email since we don't have req object easily here for IP
+            const identifier = `nextauth-${email}`;
+            const rateLimit = checkRateLimit(identifier);
+            if (!rateLimit.success) {
+                console.log(`[RateLimit] Blocked login attempt for ${email}`);
+                throw new Error(rateLimit.message);
+            }
+
             const prisma = getPrisma();
             const user = await prisma.user.findUnique({ 
                 where: { email } 
             });
 
             if (!user || !user.password) {
+                recordFailedAttempt(identifier);
                 return null;
             }
 
             const passwordsMatch = await bcrypt.compare(password, user.password);
 
             if (passwordsMatch) {
+                resetAttempts(identifier);
                 return { ...user, id: String(user.id) };
             }
 
             console.log("Invalid credentials");
+            recordFailedAttempt(identifier);
             return null;
         },
     })

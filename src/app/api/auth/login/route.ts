@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
-import jwt from "jsonwebtoken"; // Importamos la librería JWT
+import jwt from "jsonwebtoken";
+import { checkRateLimit, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit";
 
 // JWT_SECRET DEBE estar definido en variables de entorno — nunca usar fallback
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -22,13 +23,25 @@ export async function POST(req: Request) {
             );
         }
 
+        // Obtener IP del cliente (fallback a email si falla en Vercel)
+        const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown-ip";
+        const identifier = `${ip}-${email}`;
+
+        const rateLimit = checkRateLimit(identifier);
+        if (!rateLimit.success) {
+            return NextResponse.json(
+                { error: rateLimit.message },
+                { status: 429 } // Too Many Requests
+            );
+        }
+
         // 2. Buscar usuario
         const user = await prisma.user.findUnique({
             where: { email },
         });
 
         if (!user) {
-            // Mensaje genérico para seguridad: no confirmamos si el email existe
+            recordFailedAttempt(identifier);
             return NextResponse.json(
                 { error: "Credenciales inválidas (email o contraseña incorrectos)." },
                 { status: 401 } 
@@ -49,11 +62,15 @@ export async function POST(req: Request) {
         const isPasswordValid = await bcrypt.compare(password, userPassword);
 
         if (!isPasswordValid) {
+            recordFailedAttempt(identifier);
             return NextResponse.json(
                 { error: "Credenciales inválidas (email o contraseña incorrectos)." },
                 { status: 401 }
             );
         }
+
+        // Si llegó aquí, login exitoso
+        resetAttempts(identifier);
 
         // 4. Creación del Token JWT (Sesión)
         const token = jwt.sign(

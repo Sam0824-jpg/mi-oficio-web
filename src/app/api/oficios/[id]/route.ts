@@ -51,7 +51,8 @@ export async function GET(
     });
 
     if (!user || oficio.ownerId !== user.id) {
-      return NextResponse.json({ error: "No tienes permiso para ver este oficio" }, { status: 403 });
+      // Devolver 404 en lugar de 403 para mitigar ataques IDOR de enumeración de recursos
+      return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
     return NextResponse.json(oficio);
@@ -123,7 +124,8 @@ export async function PUT(
     }
 
     if (!user || existingOficio.ownerId !== user.id) {
-      return NextResponse.json({ error: "No tienes permiso para editar este oficio" }, { status: 403 });
+      // Devolver 404 en lugar de 403 para mitigar ataques IDOR
+      return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
     // Prepare update data dynamic object
@@ -251,7 +253,8 @@ export async function DELETE(
     }
 
     if (!user || existingOficio.ownerId !== user.id) {
-        return NextResponse.json({ error: "No tienes permiso para eliminar este oficio" }, { status: 403 });
+        // Devolver 404 en lugar de 403 para mitigar ataques IDOR
+        return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
     // Delete related records manually to ensure no FK constraint errors
