@@ -102,7 +102,7 @@ export async function POST(req: Request) {
         const hasPriorSubscription = await prisma.subscription.findFirst({
             where: {
                 userId: userIdInt,
-                status: { in: ['active', 'past_due', 'unpaid', 'trialing', 'canceled'] },
+                status: { in: ['active', 'past_due', 'unpaid', 'trialing', 'canceled', 'cancelled'] },
                 NOT: {
                     planType: {
                         in: ['PROFESSIONAL_FREE', 'MERCADITO_FREE']
