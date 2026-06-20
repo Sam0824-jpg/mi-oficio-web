@@ -11,8 +11,9 @@ export async function POST(req: Request) {
 
     const { postId } = await req.json();
 
-    if (!postId) {
-      return NextResponse.json({ error: "Post ID required" }, { status: 400 });
+    const parsedPostId = parseInt(String(postId));
+    if (!postId || isNaN(parsedPostId) || parsedPostId <= 0) {
+      return NextResponse.json({ error: "Post ID inválido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
       where: {
         userId_postId: {
             userId: user.id,
-            postId: parseInt(postId)
+            postId: parsedPostId
         }
       }
     });
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
       await prisma.savedPost.create({
         data: {
           userId: user.id,
-          postId: parseInt(postId)
+          postId: parsedPostId
         }
       });
       isSaved = true;

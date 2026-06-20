@@ -11,8 +11,9 @@ export async function POST(req: Request) {
 
     const { itemId } = await req.json();
 
-    if (!itemId) {
-      return NextResponse.json({ error: "Item ID required" }, { status: 400 });
+    const parsedItemId = parseInt(String(itemId));
+    if (!itemId || isNaN(parsedItemId) || parsedItemId <= 0) {
+      return NextResponse.json({ error: "Item ID inválido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
       where: {
         userId_catalogItemId: {
             userId: user.id,
-            catalogItemId: parseInt(itemId)
+            catalogItemId: parsedItemId
         }
       }
     });
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
       await prisma.savedCatalogItem.create({
         data: {
             userId: user.id,
-            catalogItemId: parseInt(itemId)
+            catalogItemId: parsedItemId
         }
       });
       isSaved = true;

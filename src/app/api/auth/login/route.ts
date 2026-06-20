@@ -3,8 +3,9 @@ import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
 import jwt from "jsonwebtoken"; // Importamos la librería JWT
 
-// JWT_SECRET debe estar definido en .env y cargado
-const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+// JWT_SECRET DEBE estar definido en variables de entorno — nunca usar fallback
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('[auth/login] JWT_SECRET no está definido en las variables de entorno.');
 
 export async function POST(req: Request) {
     try {
@@ -55,10 +56,9 @@ export async function POST(req: Request) {
         }
 
         // 4. Creación del Token JWT (Sesión)
-        // El token contendrá el ID y el Rol del usuario para identificarlo
         const token = jwt.sign(
             { userId: user.id, role: user.role, email: user.email },
-            JWT_SECRET,
+            JWT_SECRET as string,
             { expiresIn: '7d' } // El token expira en 7 días
         );
 

@@ -104,21 +104,29 @@ export async function POST(req: Request) {
               });
 
               if (dbSub) {
-                  // Solo establecer graceDeadline si no se ha notificado ya
-                  const alreadyInGrace = (dbSub as any).graceNotified;
+                  // Validar y actualizar graceNotified en una transacción atómica para evitar race conditions
+                  const result = await prisma.$transaction(async (tx) => {
+                      const currentSub = await tx.subscription.findUnique({
+                          where: { id: dbSub.id },
+                          select: { graceNotified: true, graceDeadline: true }
+                      });
+                      
+                      const alreadyInGrace = (currentSub as any).graceNotified;
 
-                  await (prisma.subscription as any).update({
-                      where: { id: dbSub.id },
-                      data: {
-                          status: subscription.status,
-                          currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
-                          graceDeadline: alreadyInGrace ? (dbSub as any).graceDeadline : graceDeadline,
-                          graceNotified: true,
-                      }
+                      const updated = await (tx.subscription as any).update({
+                          where: { id: dbSub.id },
+                          data: {
+                              status: subscription.status,
+                              currentPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+                              graceDeadline: alreadyInGrace ? (currentSub as any).graceDeadline : graceDeadline,
+                              graceNotified: true,
+                          }
+                      });
+                      return { updated, alreadyInGrace };
                   });
 
-                  // Enviar email + notificación solo si no se había enviado antes
-                  if (!alreadyInGrace && dbSub.user) {
+                  // Enviar email + notificación solo si no se había enviado antes (determinado atómicamente)
+                  if (!result.alreadyInGrace && dbSub.user) {
                       const planName = dbSub.planType.includes('PREMIUM') || dbSub.planType.includes('PLUS')
                           ? (dbSub.planType.includes('MERCADITO') ? 'Mercadito Plus' : 'Profesional Premium')
                           : (dbSub.planType.includes('MERCADITO') ? 'Mercadito Plus' : 'Profesional Básico');

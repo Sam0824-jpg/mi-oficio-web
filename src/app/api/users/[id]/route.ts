@@ -9,7 +9,7 @@ export async function GET(
     const { id } = await params;
     const userId = parseInt(id);
 
-    if (isNaN(userId)) {
+    if (isNaN(userId) || userId <= 0) {
       return NextResponse.json(
         { error: "ID de usuario inválido." },
         { status: 400 }
@@ -130,16 +130,16 @@ export async function GET(
       user: {
         id: user.id,
         name: user.name,
-        email: userEmail, 
+        // Email solo se incluye si el requester es el mismo usuario — aqui es público, no lo exponemos
         role: user.role,
         createdAt: user.createdAt,
       },
       oficio: oficio,
-      canReceiveReviews, // Include this so public profile knows if reviews are allowed
+      canReceiveReviews,
       enableServiceRequest: [
           'PROFESSIONAL_BASIC', 
           'PROFESSIONAL_PREMIUM'
-      ].includes(activePlan), // Strict check as requested
+      ].includes(activePlan),
     });
 
   } catch (error) {

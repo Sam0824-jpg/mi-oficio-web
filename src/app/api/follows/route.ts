@@ -35,8 +35,9 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { oficioId } = body;
 
-    if (!oficioId) {
-      return NextResponse.json({ error: "Oficio ID required" }, { status: 400 });
+    const parsedOficioId = parseInt(String(oficioId));
+    if (!oficioId || isNaN(parsedOficioId) || parsedOficioId <= 0) {
+      return NextResponse.json({ error: "Oficio ID inválido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
       where: {
         userId_oficioId: {
           userId: user.id,
-          oficioId: parseInt(oficioId)
+          oficioId: parsedOficioId
         }
       }
     });
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
       await prisma.follow.create({
         data: {
           userId: user.id,
-          oficioId: parseInt(oficioId)
+          oficioId: parsedOficioId
         }
       });
       isFollowing = true;
@@ -91,8 +92,9 @@ export async function PUT(req: Request) {
 
     const { oficioId, notifyJobs, notifyPosts } = await req.json();
 
-    if (!oficioId) {
-      return NextResponse.json({ error: "Oficio ID required" }, { status: 400 });
+    const parsedId = parseInt(String(oficioId));
+    if (!oficioId || isNaN(parsedId) || parsedId <= 0) {
+      return NextResponse.json({ error: "Oficio ID inválido" }, { status: 400 });
     }
 
     const prisma = getPrisma();
@@ -113,7 +115,7 @@ export async function PUT(req: Request) {
       where: {
         userId_oficioId: {
           userId: user.id,
-          oficioId: parseInt(oficioId)
+          oficioId: parsedId
         }
       }
     });
@@ -123,7 +125,7 @@ export async function PUT(req: Request) {
       const newFollow = await prisma.follow.create({
         data: {
           userId: user.id,
-          oficioId: parseInt(oficioId),
+          oficioId: parsedId,
           notifyJobs: notifyJobs ?? false,
           notifyPosts: notifyPosts ?? false
         }

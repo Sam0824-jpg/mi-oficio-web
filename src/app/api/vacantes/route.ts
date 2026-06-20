@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { sendNewJobEmail } from "@/lib/email";
 
-const JWT_SECRET = process.env.JWT_SECRET || "SECRETO_DE_FALLBACK";
+
 
 export async function GET(req: Request) {
   try {
