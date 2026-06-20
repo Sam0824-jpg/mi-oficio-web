@@ -361,6 +361,22 @@ export async function DELETE(req: Request) {
         // 8.8 Delete Scheduled Reposts
         await tx.scheduledRepost.deleteMany({ where: { userId: user.id } });
 
+        // 8.9 Delete DemandResponses for each oficio (the business responded to clients)
+        for (const oficio of user.oficios) {
+            await tx.demandResponse.deleteMany({ where: { oficioId: oficio.id } });
+        }
+
+        // 8.10 Delete DemandRequests made by the user as a client (and their responses)
+        const clientDemands = await tx.demandRequest.findMany({
+            where: { clientId: user.id },
+            select: { id: true }
+        });
+        const clientDemandIds = clientDemands.map(d => d.id);
+        if (clientDemandIds.length > 0) {
+            await tx.demandResponse.deleteMany({ where: { requestId: { in: clientDemandIds } } });
+            await tx.demandRequest.deleteMany({ where: { id: { in: clientDemandIds } } });
+        }
+
         // 9. Delete Oficios and related data
         for (const oficio of user.oficios) {
             // Find Vacancies to clear incoming relations
