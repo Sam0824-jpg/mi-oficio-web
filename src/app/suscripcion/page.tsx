@@ -406,32 +406,24 @@ export default function SubscriptionPage() {
 
                             {/* PAGO FALLIDO - Banner prominente */}
                             {(activeSub.status === 'past_due' || activeSub.status === 'incomplete') && (
-                                <div className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-4">
-                                    <div className="flex items-start gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5">
-                                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                                            <line x1="12" y1="9" x2="12" y2="13"/>
-                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
-                                        </svg>
-                                        <div className="flex-1">
-                                            <p className="font-semibold text-orange-800 dark:text-orange-300 text-sm">⚠️ Tu pago no pudo procesarse</p>
-                                            <div className="mt-2 space-y-1 text-sm text-orange-700 dark:text-orange-400">
-                                                <p>🔄 <span className="font-medium">Reintentos automáticos:</span> el sistema intentará cobrar de nuevo <span className="font-bold">mañana</span> y si falla, <span className="font-bold">4 días después del fallo original</span>.</p>
-                                                {activeSub.graceDeadline && (
-                                                    <p>📅 <span className="font-medium">Fecha límite:</span> <span className="font-bold">{new Date(activeSub.graceDeadline).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p>
-                                                )}
-                                            </div>
-                                            <div className="mt-3 p-2 bg-orange-100 dark:bg-orange-900/30 rounded-md text-xs text-orange-700 dark:text-orange-400">
-                                                <p className="font-semibold">Mientras no se procese el pago:</p>
-                                                <ul className="mt-1 list-disc list-inside space-y-0.5">
-                                                    <li>Tu cuenta tendrá las restricciones del Plan Gratuito</li>
-                                                    <li>Tus datos, fotos y reseñas están <strong>seguros y conservados</strong></li>
-                                                    <li>Si el pago se acredita, todos tus beneficios se recuperan automáticamente</li>
-                                                    <li>Si fallan todos los intentos, la cuenta pasará al Plan Gratuito permanentemente</li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-3">
+                                    <p className="font-semibold text-orange-800 dark:text-orange-300 text-sm">⚠️ Tu pago no pudo procesarse</p>
+                                    <p className="mt-1 text-sm text-orange-700 dark:text-orange-400">
+                                        Actualiza tu método de pago para recuperar tu plan.
+                                        {activeSub.graceDeadline && (
+                                            <> Tienes hasta el <span className="font-bold">{new Date(activeSub.graceDeadline).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}</span>.</>  
+                                        )}
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* SUSCRIPCIÓN CANCELADA */}
+                            {(activeSub.status === 'canceled' || activeSub.status === 'cancelled') && (
+                                <div className="mt-3 bg-gray-50 dark:bg-gray-900/20 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                                    <p className="font-semibold text-gray-700 dark:text-gray-300 text-sm">✖ Suscripción cancelada</p>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Tu cuenta está en el plan gratuito. La prueba gratis ya fue utilizada y no puede usarse de nuevo.
+                                    </p>
                                 </div>
                             )}
 
@@ -550,11 +542,15 @@ export default function SubscriptionPage() {
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 {(() => {
+                    // trialUsed es la fuente de verdad permanente — nunca se borra aunque cambien status/planType
+                    const alreadyUsedTrial = user?.subscriptions?.some((s: any) => s.trialUsed === true);
+                    
+                    // Fallback: verificar si hay historial de suscripción pagada cancelada
                     const hasPriorValidSubscription = user?.subscriptions?.some(s => 
                         ['active', 'trialing', 'past_due', 'unpaid', 'canceled', 'cancelled'].includes(s.status) &&
                         !['PROFESSIONAL_FREE', 'MERCADITO_FREE'].includes(s.planType)
                     );
-                    const isTrialEligible = !hasPriorValidSubscription;
+                    const isTrialEligible = !alreadyUsedTrial && !hasPriorValidSubscription;
                     
                     return (
                         <SubscriptionPlans 

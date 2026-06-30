@@ -427,8 +427,11 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     }
 
     try {
+        // Si la suscripción está en modo trial, marcamos trialUsed = true de forma permanente
+        const isTrialing = finalStatus === 'trialing';
+
         // Upsert Subscription — also clear grace period on payment success
-        const sub = await prisma.subscription.upsert({
+        const sub = await (prisma.subscription as any).upsert({
           where: {
             userId: userId,
           },
@@ -440,7 +443,9 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
             graceDeadline: null,   // limpia el periodo de gracia al pagar
             graceNotified: false,
-          } as any,
+            // IMPORTANTE: Solo activar trialUsed, nunca desactivarlo
+            ...(isTrialing ? { trialUsed: true } : {}),
+          },
           create: {
             userId: userId,
             stripeCustomerId: subAny.customer as string,
@@ -448,7 +453,8 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
             status: finalStatus,
             currentPeriodEnd: expiryDate,
             cancelAtPeriodEnd: subAny.cancel_at_period_end || false,
-          } as any,
+            trialUsed: isTrialing,
+          },
         });
         console.log(`[WEBHOOK] Subscription upserted:`, sub);
 

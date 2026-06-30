@@ -289,6 +289,9 @@ model Subscription {
   graceDeadline      DateTime? // Fecha límite del periodo de gracia (currentPeriodEnd + 3 días)
   graceNotified      Boolean   @default(false) // Si ya se envió la notificación de gracia
   
+  // Control de prueba gratuita — bandera permanente que NUNCA se borra aunque haya downgrade
+  trialUsed          Boolean   @default(false) // true si el usuario ya activó su prueba gratis alguna vez
+  
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
