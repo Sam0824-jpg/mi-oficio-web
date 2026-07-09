@@ -103,10 +103,12 @@ export async function POST(req: Request) {
         });
 
         // También verificar si hubo una suscripción previa significativa (fallback por compatibilidad)
+        // NOTA: NO excluimos PROFESSIONAL_FREE/MERCADITO_FREE del fallback, ya que esos son
+        // exactamente los planes que quedan después de una cancelación por falta de pago post-trial.
+        // La fuente de verdad es trialUsed; el fallback de status es por si trialUsed no se guardó.
         const hasPriorSubscription = existingSub?.trialUsed === true ||
             (existingSub &&
-             ['active', 'past_due', 'unpaid', 'trialing', 'canceled', 'cancelled'].includes(existingSub.status) &&
-             !['PROFESSIONAL_FREE', 'MERCADITO_FREE'].includes(existingSub.planType));
+             ['active', 'past_due', 'unpaid', 'trialing', 'canceled', 'cancelled'].includes(existingSub.status));
 
         const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
         // Save the eligibility flag on the request scope to send it back in the response

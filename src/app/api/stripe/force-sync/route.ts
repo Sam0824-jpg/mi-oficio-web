@@ -154,6 +154,8 @@ export async function POST(req: Request) {
         : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     // FORCE UPDATE DATABASE
+    // Si la suscripción de Stripe tiene trial_end, hubo trial — marcar trialUsed permanentemente
+    const hadTrial = subAny.trial_end != null;
     await prisma.subscription.upsert({
         where: { userId: userId },
         update: {
@@ -161,6 +163,7 @@ export async function POST(req: Request) {
             planType: planType as any,
             status: finalStatus,
             currentPeriodEnd: periodEnd,
+            ...(hadTrial ? { trialUsed: true } : {}),
         },
         create: {
             userId: userId,
@@ -168,6 +171,7 @@ export async function POST(req: Request) {
             planType: planType as any,
             status: finalStatus,
             currentPeriodEnd: periodEnd,
+            trialUsed: hadTrial,
         },
     });
 

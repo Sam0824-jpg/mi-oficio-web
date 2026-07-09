@@ -545,10 +545,11 @@ export default function SubscriptionPage() {
                     // trialUsed es la fuente de verdad permanente — nunca se borra aunque cambien status/planType
                     const alreadyUsedTrial = user?.subscriptions?.some((s: any) => s.trialUsed === true);
                     
-                    // Fallback: verificar si hay historial de suscripción pagada cancelada
+                    // Fallback: verificar si hay historial de suscripción (cualquier plan, incluyendo FREE post-cancel)
+                    // NOTA: NO excluimos PROFESSIONAL_FREE/MERCADITO_FREE porque esos planes son el resultado
+                    // de una degradación automática al cancelar por falta de pago post-trial.
                     const hasPriorValidSubscription = user?.subscriptions?.some(s => 
-                        ['active', 'trialing', 'past_due', 'unpaid', 'canceled', 'cancelled'].includes(s.status) &&
-                        !['PROFESSIONAL_FREE', 'MERCADITO_FREE'].includes(s.planType)
+                        ['active', 'trialing', 'past_due', 'unpaid', 'canceled', 'cancelled'].includes(s.status)
                     );
                     const isTrialEligible = !alreadyUsedTrial && !hasPriorValidSubscription;
                     
