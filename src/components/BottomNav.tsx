@@ -53,7 +53,12 @@ export function BottomNav() {
           </span>
         </Link>
 
-        <NavItem href="/profile" icon={User} label="Perfil" active={pathname.startsWith('/profile')} />
+        <NavItem 
+          href="/profile" 
+          icon={User} 
+          label="Perfil" 
+          active={pathname.startsWith('/profile') && !pathname.match(/^\/profile\/\d+$/)} 
+        />
         
         <MobileNav variant="bottomNav" />
         
