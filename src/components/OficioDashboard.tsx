@@ -507,11 +507,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             <h3 className="font-semibold text-base flex items-center gap-2">
                                 <ImageIcon className="h-4 w-4 text-primary" /> Galería de Trabajos
                             </h3>
-                            <Button size="sm" variant="outline" className="h-8 rounded-full gap-1 text-xs" asChild>
-                                <Link href={`/profile/edit/${oficio.id}`}>
-                                    <Pencil className="h-3 w-3" /> Editar Galería
-                                </Link>
-                            </Button>
                         </div>
                         
                         {oficio.fotos && oficio.fotos.length > 0 ? (
@@ -525,7 +520,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         ) : (
                             <div className="text-center py-8 bg-muted/30 rounded-xl border border-dashed">
                                 <ImageIcon className="h-6 w-6 mx-auto mb-2 text-muted-foreground opacity-50" />
-                                <p className="text-sm text-muted-foreground">Tu galería está vacía. Haz clic en Editar Galería para subir fotos.</p>
+                                <p className="text-sm text-muted-foreground">Tu galería está vacía.</p>
                             </div>
                         )}
                     </div>
