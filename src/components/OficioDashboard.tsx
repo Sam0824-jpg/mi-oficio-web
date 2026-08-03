@@ -414,14 +414,14 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                     </div>
                                 )}
                             </div>
-                            <div className="space-y-0.5">
-                                <div className="font-bold text-3xl flex items-center gap-2">
+                            <div className="space-y-1">
+                                <div className="font-bold text-xl flex items-center gap-2">
                                     {oficio.titulo}
                                     {oficio.verified && (
-                                        <VerifiedBadge className="w-5 h-5 text-blue-500" />
+                                        <VerifiedBadge className="w-4 h-4 text-blue-500" />
                                     )}
                                 </div>
-                                <div className="text-sm text-muted-foreground font-medium">
+                                <div className="text-sm">
                                     <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
                                 </div>
                                 {!oficio.verified && (
