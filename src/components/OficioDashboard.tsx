@@ -444,7 +444,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         {/* BIO / DESCRIPTION */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Descripción</label>
+                                <label className="text-sm font-bold text-foreground uppercase tracking-wider">Descripción</label>
                                 {!isEditing ? (
                                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsEditing(true)}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
@@ -481,15 +481,14 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="w-full h-px bg-border/50" />
 
                         {/* DETALLES */}
-                        <div className="space-y-3">
-                            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Detalles</label>
+                        <div className="space-y-4 pt-2">
                             
                             {/* Categorías */}
                             <div className="flex items-start gap-3">
                                 <Briefcase className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                 <div className="flex-1">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm font-medium">Categorías</span>
+                                        <span className="text-base font-bold text-foreground">Categorías</span>
                                         {!isEditingCategories && !isMercadito ? (
                                             <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => {
                                                 setEditCategories(oficio.categories);
@@ -551,7 +550,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             <div className="flex items-start gap-3">
                                 <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                 <div className="flex-1">
-                                    <span className="text-sm font-medium block">Ubicación</span>
+                                    <span className="text-base font-bold text-foreground block">Ubicación</span>
                                     <div className="text-sm text-muted-foreground mt-0.5 flex flex-wrap items-center gap-2">
                                         {oficio.localidad || oficio.estado ? (
                                             <span>{[oficio.localidad, oficio.estado].filter(Boolean).join(', ')}</span>
@@ -602,7 +601,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                     <X className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                 )}
                                 <div className="flex-1">
-                                    <span className="text-sm font-medium block">Servicio a Domicilio</span>
+                                    <span className="text-base font-bold text-foreground block">Servicio a Domicilio</span>
                                     <div className="text-sm text-muted-foreground mt-0.5">
                                         {oficio.servicioDomicilio ? 'Ofrece servicio a domicilio' : 'No ofrece servicio a domicilio'}
                                     </div>
@@ -613,7 +612,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             <div className="flex items-start gap-3 pt-2">
                                 <ShoppingBag className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                 <div className="flex-1">
-                                    <span className="text-sm font-medium block mb-2">Servicios o Productos</span>
+                                    <span className="text-base font-bold text-foreground block mb-2">Servicios o Productos</span>
                                     <div className="bg-muted/10 p-2 rounded-lg border border-border/50">
                                         <ServiceKeywordsEditor 
                                             oficioId={oficio.id} 
@@ -631,7 +630,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         {/* FINANZAS */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Información Financiera</label>
+                                <label className="text-sm font-bold text-foreground uppercase tracking-wider">Información Financiera</label>
                                 {!isEditingPayments ? (
                                     <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setIsEditingPayments(true)}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
@@ -712,8 +711,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="w-full h-px bg-border/50" />
 
                         {/* CONTACTO */}
-                        <div className="space-y-3">
-                            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Información de contacto y redes</label>
+                        <div className="space-y-4 pt-2">
+                            <label className="text-sm font-bold text-foreground uppercase tracking-wider">Información de contacto y redes</label>
                             
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                                 {oficio.telefono && (
