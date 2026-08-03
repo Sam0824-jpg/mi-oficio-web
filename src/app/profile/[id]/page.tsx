@@ -476,11 +476,11 @@ export default function PublicProfilePage() {
                                      </DialogContent>
                                  </Dialog>
                              )}
-                         </div>                     </div>
+                         </div>
                      </div>
                    </div>
                )}
-
+               
                {/* Modo de Servicio (Separado) */}
                <div className="space-y-3">
                  <h3 className="font-semibold text-lg flex items-center gap-2">
