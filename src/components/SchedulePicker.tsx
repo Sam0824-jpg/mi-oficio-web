@@ -77,22 +77,22 @@ export function SchedulePicker({ value, onChange }: SchedulePickerProps) {
               </div>
               
               {schedule.active ? (
-                <div className="flex items-center gap-2 flex-1 justify-end animate-in fade-in slide-in-from-right-2 duration-200">
-                  <div className="relative">
+                <div className="flex items-center gap-1.5 flex-1 justify-end animate-in fade-in slide-in-from-right-2 duration-200 overflow-hidden">
+                  <div className="relative flex-shrink-0">
                     <Input
                       type="time"
                       value={schedule.open}
                       onChange={(e) => handleTimeChange(day.key, "open", e.target.value)}
-                      className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-8 w-[85px] sm:w-[100px] text-xs rounded-lg text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors px-1"
+                      className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-8 w-[75px] sm:w-[90px] text-[11px] sm:text-xs rounded-lg text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors px-0.5"
                     />
                   </div>
-                  <span className="text-muted-foreground text-xs font-medium">-</span>
-                  <div className="relative">
+                  <span className="text-muted-foreground text-xs font-medium flex-shrink-0">-</span>
+                  <div className="relative flex-shrink-0">
                     <Input
                       type="time"
                       value={schedule.close}
                       onChange={(e) => handleTimeChange(day.key, "close", e.target.value)}
-                      className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-8 w-[85px] sm:w-[100px] text-xs rounded-lg text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors px-1"
+                      className="bg-secondary/30 border-transparent focus-visible:ring-primary/30 h-8 w-[75px] sm:w-[90px] text-[11px] sm:text-xs rounded-lg text-center font-medium shadow-sm hover:bg-secondary/50 transition-colors px-0.5"
                     />
                   </div>
                 </div>
