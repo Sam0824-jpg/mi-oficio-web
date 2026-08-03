@@ -91,30 +91,13 @@ interface OficioDashboardProps {
 
 export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999, canReceiveReviews = true, canHaveGallery = true, canVerifyProfile = false, galleryLimit = 10, otherVerifiedProfiles = [], isMercadito = false }: OficioDashboardProps) {
     const router = useRouter();
-    const [isEditing, setIsEditing] = useState(false);
-    const [editDescription, setEditDescription] = useState(oficio.descripcion);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
-
-    // Category Editing State
-    const [isEditingCategories, setIsEditingCategories] = useState(false);
-    const [availableCategories, setAvailableCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
-    const [editCategories, setEditCategories] = useState<{ name: string; slug: string }[]>(oficio.categories || []);
-
-    // Payment Methods Editing State
-    const [isEditingPayments, setIsEditingPayments] = useState(false);
-    const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
-    const [editFactura, setEditFactura] = useState<boolean>(oficio.factura || false);
-    const [editAceptaVales, setEditAceptaVales] = useState<boolean>(oficio.aceptaVales || false);
     
     const [activeTab, setActiveTab] = useState<'informacion' | 'anuncios' | 'galeria'>('informacion');
 
     useEffect(() => {
-        setEditDescription(oficio.descripcion);
-        setEditCategories(oficio.categories || []);
-        setEditPaymentMethods(oficio.paymentMethods || []);
-        setEditFactura(oficio.factura || false);
-        setEditAceptaVales(oficio.aceptaVales || false);
+        // Form states were removed, so we don't need to sync them here anymore
     }, [oficio]);
 
     useEffect(() => {
@@ -126,103 +109,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
             .catch(err => console.error("Error loading categories", err));
     }, []);
 
-    const handleSaveDescription = async () => {
-        setSaving(true);
-        try {
-            // We need to update the specific oficio. The API /api/users/me updates the user's profile or the "current" oficio context?
-            // Wait, the previous code used /api/users/me with PUT. 
-            // Does /api/users/me update the *selected* oficio? 
-            // The API likely infers the oficio from context or updates the User?
-            // Actually, looking at previous code, it seemed to assume a single oficio or updated the "main" one.
-            // BUT, if we have multiple oficios, we should probably update /api/oficios/[id].
-            
-            // Let's check /api/oficios/[id]. 
-            // If not, I might need to update the API call to target the specific oficio.
-            // The previous code: await fetch('/api/users/me', ... body: { descripcion: ... })
-            // This suggests /api/users/me handles it. But for multiple profiles, this is ambiguous.
-            // I should probably use `/api/oficios/${oficio.id}` if available.
-            // Let's assume `/api/oficios/${oficio.id}` exists and supports PUT (it usually does in REST).
-            
-            const res = await fetch(`/api/oficios/${oficio.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ descripcion: editDescription })
-            });
 
-            if (res.ok) {
-                const updated = await res.json();
-                onUpdate({ ...oficio, descripcion: updated.descripcion });
-                setIsEditing(false);
-            } else {
-                alert('Error al guardar la descripción');
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Error de conexión');
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    const handleSaveCategories = async () => {
-        setSaving(true);
-        try {
-            const slugs = editCategories.map(c => c.slug);
-            const res = await fetch(`/api/oficios/${oficio.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ categorySlugs: slugs })
-            });
-
-            if (res.ok) {
-                const updated = await res.json();
-                // The API returns the updated oficio object usually
-                // We need to make sure we update the local state correctly
-                // Assuming API returns the full object or we construct it
-                onUpdate({ ...oficio, categories: editCategories });
-                setIsEditingCategories(false);
-            } else {
-                alert('Error al guardar las categorías');
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Error de conexión');
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    const handleSavePayments = async () => {
-        setSaving(true);
-        try {
-            const res = await fetch(`/api/oficios/${oficio.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    paymentMethods: editPaymentMethods,
-                    factura: editFactura,
-                    aceptaVales: editAceptaVales
-                })
-            });
-
-            if (res.ok) {
-                onUpdate({ 
-                    ...oficio, 
-                    paymentMethods: editPaymentMethods,
-                    factura: editFactura,
-                    aceptaVales: editAceptaVales
-                });
-                setIsEditingPayments(false);
-            } else {
-                alert('Error al guardar los métodos de pago');
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Error de conexión');
-        } finally {
-            setSaving(false);
-        }
-    };
 
     const handleVisibilityChange = async (field: string, value: boolean) => {
         // Optimistic update
@@ -481,36 +368,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
                                 <h3 className="font-semibold text-lg">Sobre Nosotros</h3>
-                                {!isEditing ? (
-                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsEditing(true)}>
-                                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
-                                    </Button>
-                                ) : (
-                                    <div className="flex items-center gap-1">
-                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveDescription} disabled={saving}>
-                                            <Check className="h-4 w-4" />
-                                        </Button>
-                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600" onClick={() => {
-                                            setIsEditing(false);
-                                            setEditDescription(oficio.descripcion);
-                                        }}>
-                                            <X className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                )}
                             </div>
-                            {isEditing ? (
-                                <textarea 
-                                    className="w-full min-h-[100px] p-3 rounded-xl bg-background border border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-sm"
-                                    value={editDescription}
-                                    onChange={(e) => setEditDescription(e.target.value)}
-                                    disabled={saving}
-                                />
-                            ) : (
-                                <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                                    {oficio.descripcion || <span className="italic">Sin descripción</span>}
-                                </p>
-                            )}
+                            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                                {oficio.descripcion || <span className="italic">Sin descripción</span>}
+                            </p>
                         </div>
 
                         <div className="w-full h-px bg-border/50" />
@@ -696,83 +557,30 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 <h3 className="font-semibold text-lg flex items-center gap-2">
                                     <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
                                 </h3>
-                                {!isEditingPayments ? (
-                                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setIsEditingPayments(true)}>
-                                        <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
-                                    </Button>
-                                ) : null}
                             </div>
-                            {!isEditingPayments ? (
-                                <div className="space-y-1.5">
-                                    <p className="text-green-600 font-medium flex flex-wrap items-center gap-x-1.5">
-                                        {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? oficio.paymentMethods.map((method, idx, arr) => (
-                                            <span key={method} className="flex items-center gap-1">
-                                                <Check className="h-4 w-4" /> {method}
-                                                {idx < arr.length - 1 && <span className="mx-1 text-muted-foreground/40 select-none font-normal">·</span>}
+                            <div className="space-y-1.5">
+                                <p className="text-green-600 font-medium flex flex-wrap items-center gap-x-1.5">
+                                    {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? oficio.paymentMethods.map((method, idx, arr) => (
+                                        <span key={method} className="flex items-center gap-1">
+                                            <Check className="h-4 w-4" /> {method}
+                                            {idx < arr.length - 1 && <span className="mx-1 text-muted-foreground/40 select-none font-normal">·</span>}
+                                        </span>
+                                    )) : <span className="text-sm text-muted-foreground italic text-foreground font-normal">No especificados</span>}
+                                </p>
+                                {(oficio.factura || oficio.aceptaVales) && (
+                                    <p className="text-muted-foreground font-medium text-sm flex flex-wrap items-center gap-x-1.5 mt-1">
+                                        {[
+                                            oficio.factura && "Factura: Sí",
+                                            oficio.aceptaVales && "Vales: Sí"
+                                        ].filter(Boolean).map((text, idx, arr) => (
+                                            <span key={text as string} className="flex items-center">
+                                                {text}
+                                                {idx < arr.length - 1 && <span className="mx-2 text-muted-foreground/40 select-none">·</span>}
                                             </span>
-                                        )) : <span className="text-sm text-muted-foreground italic text-foreground font-normal">No especificados</span>}
+                                        ))}
                                     </p>
-                                    {(oficio.factura || oficio.aceptaVales) && (
-                                        <p className="text-muted-foreground font-medium text-sm flex flex-wrap items-center gap-x-1.5 mt-1">
-                                            {[
-                                                oficio.factura && "Factura: Sí",
-                                                oficio.aceptaVales && "Vales: Sí"
-                                            ].filter(Boolean).map((text, idx, arr) => (
-                                                <span key={text as string} className="flex items-center">
-                                                    {text}
-                                                    {idx < arr.length - 1 && <span className="mx-2 text-muted-foreground/40 select-none">·</span>}
-                                                </span>
-                                            ))}
-                                        </p>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="w-full mt-2 bg-muted/20 p-3 rounded-2xl border border-border/50 space-y-3">
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-medium">Selecciona métodos de pago</label>
-                                        <div className="grid grid-cols-2 gap-2">
-                                            {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
-                                                <div key={method} className="flex items-center space-x-2">
-                                                    <input 
-                                                        type="checkbox"
-                                                        id={`payment-${method}`}
-                                                        checked={editPaymentMethods.includes(method)}
-                                                        onChange={() => {
-                                                            setEditPaymentMethods(prev => 
-                                                                prev.includes(method) 
-                                                                    ? prev.filter(m => m !== method)
-                                                                    : [...prev, method]
-                                                            );
-                                                        }}
-                                                        className="rounded border-gray-300 text-primary h-3.5 w-3.5"
-                                                    />
-                                                    <label htmlFor={`payment-${method}`} className="text-xs cursor-pointer select-none">
-                                                        {method}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
-                                        <div className="flex items-center justify-between">
-                                            <label htmlFor="edit-factura" className="text-xs cursor-pointer select-none">¿Emites Factura?</label>
-                                            <Switch id="edit-factura" checked={editFactura} onCheckedChange={setEditFactura} />
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <label htmlFor="edit-vales" className="text-xs cursor-pointer select-none">¿Aceptas vales?</label>
-                                            <Switch id="edit-vales" checked={editAceptaVales} onCheckedChange={setEditAceptaVales} />
-                                        </div>
-                                    </div>
-
-                                    <div className="flex justify-end gap-2 pt-2 border-t border-border/50">
-                                        <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setIsEditingPayments(false)}>Cancelar</Button>
-                                        <Button size="sm" className="h-7 text-xs" onClick={handleSavePayments} disabled={saving}>
-                                            {saving ? "Guardando..." : "Guardar"}
-                                        </Button>
-                                    </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </div>
                     )}
