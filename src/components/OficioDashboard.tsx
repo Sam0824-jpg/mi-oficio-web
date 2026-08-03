@@ -100,14 +100,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
         // Form states were removed, so we don't need to sync them here anymore
     }, [oficio]);
 
-    useEffect(() => {
-        fetch("/api/categories")
-            .then(res => res.json())
-            .then(data => {
-                if (Array.isArray(data)) setAvailableCategories(data);
-            })
-            .catch(err => console.error("Error loading categories", err));
-    }, []);
+
 
 
 
