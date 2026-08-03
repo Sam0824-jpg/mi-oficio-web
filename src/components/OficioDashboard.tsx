@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag, Plus, Upload, Trash2, Star, Loader2, AlertCircle } from "lucide-react";
+import { Briefcase, Clock, Facebook, Instagram, Pencil, Check, X, Phone, MapPin, CreditCard, Image as ImageIcon, MessageCircle, ShoppingBag, Plus, Upload, Trash2, Star, Loader2, AlertCircle } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -62,6 +62,7 @@ interface OficioProfile {
   verified?: boolean;
   _count?: { followers: number };
   catalog?: { id: number; name: string }[];
+  schedule?: string | null;
   reviews: {
     id: number;
     rating: number;
@@ -494,89 +495,54 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                         <div className="w-full h-px bg-border/50" />
 
                         {/* SERVICIOS / PRODUCTOS */}
-                        <div className="space-y-3">
+                        {oficio.catalog && oficio.catalog.length > 0 && (
+                        <div className="space-y-2">
                             <h3 className="font-semibold text-lg flex items-center gap-2">
                                 <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
                             </h3>
-                            <div className="p-4 bg-muted/30 rounded-2xl border border-border/50">
-                                <ServiceKeywordsEditor 
-                                    oficioId={oficio.id} 
-                                    initialKeywords={oficio.catalog || []} 
-                                    onUpdate={(newItems) => onUpdate({ ...oficio, catalog: newItems })}
-                                    maxItems={maxProducts}
-                                />
-                            </div>
+                            <p className="text-muted-foreground leading-relaxed">
+                                {oficio.catalog.map(item => item.name).join(' · ')}
+                            </p>
                         </div>
+                        )}
 
-                        <div className="w-full h-px bg-border/50" />
+                        {oficio.catalog && oficio.catalog.length > 0 && <div className="w-full h-px bg-border/50" />}
 
-                        {/* CATEGORÍAS */}
+                        {/* HORARIOS DE ATENCIÓN */}
+                        {oficio.schedule && (
                         <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-lg flex items-center gap-2">
-                                    <Briefcase className="h-5 w-5 text-primary" /> Categorías
-                                </h3>
-                                {!isEditingCategories && !isMercadito ? (
-                                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => {
-                                        setEditCategories(oficio.categories);
-                                        setIsEditingCategories(true);
-                                    }}>
-                                        <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
-                                    </Button>
-                                ) : isEditingCategories ? (
-                                    <div className="flex items-center gap-1">
-                                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
-                                            <Check className="h-4 w-4" />
-                                        </Button>
-                                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-red-600" onClick={() => setIsEditingCategories(false)}>
-                                            <X className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                ) : null}
+                            <h3 className="font-semibold text-lg flex items-center gap-2">
+                                <Clock className="h-5 w-5 text-primary" /> Horarios de Atención
+                            </h3>
+                            <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-2">
+                                {(() => {
+                                    try {
+                                        const schedule = JSON.parse(oficio.schedule!);
+                                        const daysMap: Record<string, string> = {
+                                            mon: 'Lunes', tue: 'Martes', wed: 'Miércoles', thu: 'Jueves', fri: 'Viernes', sat: 'Sábado', sun: 'Domingo'
+                                        };
+                                        const daysOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+                                        return daysOrder.map(dayKey => {
+                                            const day = schedule[dayKey];
+                                            if (!day) return null;
+                                            return (
+                                                <div key={dayKey} className="flex justify-between text-sm">
+                                                    <span className="font-medium">{daysMap[dayKey]}</span>
+                                                    <span className="text-muted-foreground">
+                                                        {day.active ? `${day.open} - ${day.close}` : 'Cerrado'}
+                                                    </span>
+                                                </div>
+                                            );
+                                        });
+                                    } catch (e) {
+                                        return <p className="text-sm text-muted-foreground">Horario no disponible</p>;
+                                    }
+                                })()}
                             </div>
-                            {!isEditingCategories ? (
-                                <div className="p-4 bg-muted/30 rounded-2xl border border-border/50">
-                                    <div className="flex flex-wrap gap-2">
-                                        {(oficio.categories && oficio.categories.length > 0) ? oficio.categories.map(cat => (
-                                            <span key={cat.slug} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium border border-primary/20">
-                                                {cat.name}
-                                            </span>
-                                        )) : <span className="text-sm text-muted-foreground italic">Sin categorías</span>}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="space-y-2 p-4 bg-muted/20 rounded-2xl border border-border/50">
-                                    <div className="flex flex-wrap gap-1.5 mb-2">
-                                        {editCategories.map((cat) => (
-                                            <div key={cat.slug} className="px-3 py-1 rounded-full border text-xs bg-background flex items-center gap-1">
-                                                {cat.name}
-                                                <button onClick={() => setEditCategories(prev => prev.filter(c => c.slug !== cat.slug))} className="text-red-500 hover:text-red-700 ml-1">
-                                                    <X className="h-3 w-3" />
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <select 
-                                        className="flex h-8 w-full rounded-md border border-input bg-background px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-                                        onChange={(e) => {
-                                            const slug = e.target.value;
-                                            if (slug && !editCategories.find(c => c.slug === slug)) {
-                                                const cat = availableCategories.find(c => c.slug === slug);
-                                                if (cat) setEditCategories(prev => [...prev, cat]);
-                                            }
-                                            e.target.value = "";
-                                        }}
-                                    >
-                                        <option value="">Agregar categoría...</option>
-                                        {availableCategories.map(cat => (
-                                            <option key={cat.slug} value={cat.slug}>{cat.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            )}
                         </div>
+                        )}
 
-                        <div className="w-full h-px bg-border/50" />
+                        {oficio.schedule && <div className="w-full h-px bg-border/50" />}
 
                         {/* CONTACTO Y REDES SOCIALES */}
                         <div className="space-y-3">
