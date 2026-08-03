@@ -621,7 +621,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                 <DialogTrigger asChild>
                                                     <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full">
                                                         <MapPin className="h-4 w-4 text-primary" />
-                                                        Ver mapa interno
+                                                        Ver en mapa
                                                     </Button>
                                                 </DialogTrigger>
                                                 <DialogContent className="max-w-4xl p-0 overflow-hidden h-[80vh] md:h-[600px]">
@@ -641,11 +641,6 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                                 </DialogContent>
                                             </Dialog>
                                         )}
-                                        {oficio.googleMapsUrl && (
-                                            <Link href={oficio.googleMapsUrl} target="_blank" className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-sm font-medium py-2.5 px-4 rounded-full transition-all duration-300">
-                                                <MapPin className="h-4 w-4 text-red-500" /> Ver en Google Maps
-                                            </Link>
-                                        )}
                                     </div>
                                 )}
                             </div>
@@ -658,24 +653,15 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             <h3 className="font-semibold text-lg flex items-center gap-2">
                                 <Briefcase className="h-5 w-5 text-primary" /> Modo de Servicio
                             </h3>
-                            <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-2xl border border-border/50">
+                            <div>
                                 {oficio.servicioDomicilio ? (
-                                    <>
-                                        <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
-                                            <Check className="h-5 w-5" />
-                                        </div>
-                                        <p className="font-medium text-foreground">Servicio a Domicilio Disponible</p>
-                                    </>
+                                    <p className="text-green-600 font-medium flex items-center gap-1.5">
+                                        <Check className="h-4 w-4" /> Servicio a Domicilio Disponible
+                                    </p>
                                 ) : (
-                                    <>
-                                        <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
-                                            <MapPin className="h-5 w-5" />
-                                        </div>
-                                        <div>
-                                            <p className="font-medium text-foreground">Solo en Local / Ubicación Física</p>
-                                            <p className="text-sm text-muted-foreground">Debes acudir a la ubicación del profesional.</p>
-                                        </div>
-                                    </>
+                                    <p className="text-muted-foreground font-medium flex items-center gap-1.5">
+                                        <MapPin className="h-4 w-4" /> Solo en Local / Ubicación Física
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -696,17 +682,27 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 ) : null}
                             </div>
                             {!isEditingPayments ? (
-                                <div className="flex flex-wrap gap-2">
-                                    {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? oficio.paymentMethods.map(method => (
-                                        <span key={method} className="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm border border-green-200 font-medium flex items-center gap-1">
-                                            <Check className="h-3 w-3" /> {method}
-                                        </span>
-                                    )) : <span className="text-sm text-muted-foreground italic">No especificados</span>}
+                                <div className="space-y-1.5">
+                                    <p className="text-green-600 font-medium flex flex-wrap items-center gap-x-1.5">
+                                        {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? oficio.paymentMethods.map((method, idx, arr) => (
+                                            <span key={method} className="flex items-center gap-1">
+                                                <Check className="h-4 w-4" /> {method}
+                                                {idx < arr.length - 1 && <span className="mx-1 text-muted-foreground/40 select-none font-normal">·</span>}
+                                            </span>
+                                        )) : <span className="text-sm text-muted-foreground italic text-foreground font-normal">No especificados</span>}
+                                    </p>
                                     {(oficio.factura || oficio.aceptaVales) && (
-                                        <div className="flex flex-wrap gap-2 mt-1 w-full">
-                                            {oficio.factura && <span className="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full text-sm border border-blue-200 font-medium">Factura: Sí</span>}
-                                            {oficio.aceptaVales && <span className="bg-purple-50 text-purple-700 px-3 py-1.5 rounded-full text-sm border border-purple-200 font-medium">Vales: Sí</span>}
-                                        </div>
+                                        <p className="text-muted-foreground font-medium text-sm flex flex-wrap items-center gap-x-1.5 mt-1">
+                                            {[
+                                                oficio.factura && "Factura: Sí",
+                                                oficio.aceptaVales && "Vales: Sí"
+                                            ].filter(Boolean).map((text, idx, arr) => (
+                                                <span key={text as string} className="flex items-center">
+                                                    {text}
+                                                    {idx < arr.length - 1 && <span className="mx-2 text-muted-foreground/40 select-none">·</span>}
+                                                </span>
+                                            ))}
+                                        </p>
                                     )}
                                 </div>
                             ) : (
