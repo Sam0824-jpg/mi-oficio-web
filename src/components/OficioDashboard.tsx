@@ -106,8 +106,8 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
     const [editPaymentMethods, setEditPaymentMethods] = useState<string[]>(oficio.paymentMethods || []);
     const [editFactura, setEditFactura] = useState<boolean>(oficio.factura || false);
     const [editAceptaVales, setEditAceptaVales] = useState<boolean>(oficio.aceptaVales || false);
-
-
+    
+    const [activeTab, setActiveTab] = useState<'informacion' | 'anuncios' | 'galeria'>('informacion');
 
     useEffect(() => {
         setEditDescription(oficio.descripcion);
@@ -456,6 +456,27 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             )}
                         </div>
 
+                        {/* TABS NAVIGATION */}
+                        <div className="flex bg-muted/30 p-1 rounded-full mt-6 border border-border/50">
+                            {(['informacion', 'anuncios', 'galeria'] as const).map(tab => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={cn(
+                                        "flex-1 text-sm font-medium py-2.5 rounded-full capitalize transition-all",
+                                        activeTab === tab 
+                                            ? "bg-background text-foreground shadow-sm font-semibold border border-border/50" 
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
+                                    {tab === 'informacion' ? 'Información' : tab === 'anuncios' ? 'Anuncios' : 'Galería'}
+                                </button>
+                            ))}
+                        </div>
+
+                        {activeTab === 'informacion' && (
+                        <div className="flex flex-col gap-6 mt-4">
+
                         {/* BIO / DESCRIPTION */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
@@ -754,13 +775,18 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                             )}
                         </div>
                     </div>
+                    )}
 
-
-
+                    {activeTab === 'anuncios' && (
+                        <div className="py-12 text-center bg-muted/20 rounded-3xl border border-dashed border-border/60 mt-4">
+                            <p className="text-muted-foreground font-medium text-lg mb-2">Sección de Anuncios</p>
+                            <p className="text-sm text-muted-foreground">Aquí podrás gestionar tus anuncios en el futuro.</p>
+                        </div>
+                    )}
 
                     {/* Gallery Section - Only for plans that support it */}
-                    {canHaveGallery && (
-                    <div className="pt-6 border-t space-y-6">
+                    {activeTab === 'galeria' && canHaveGallery && (
+                    <div className="pt-4 space-y-6 mt-4">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-lg flex items-center gap-2">
                                 <ImageIcon className="h-5 w-5 text-primary" /> Galería de Trabajos
@@ -834,7 +860,10 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                     </div>
                     )}
 
-                    <div className="pt-4 border-t">
+                    {activeTab === 'informacion' && (
+                    <div className="flex flex-col gap-6 mt-6">
+
+                    <div className="pt-4 border-t border-border/50">
                         <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
                         <div className="space-y-4">
                             {[
@@ -916,6 +945,9 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                                 </div>
                             )}
                         </div>
+                    </div>
+                    )}
+
                     </div>
                     )}
                 </CardContent>
