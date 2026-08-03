@@ -400,366 +400,347 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
 
 
-                    <div className="grid gap-6 md:grid-cols-2">
-                        <div className="space-y-1">
-
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center gap-4">
-                                    <div className="shrink-0">
-                                        {oficio.logo ? (
-                                            <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-primary/20">
-                                                <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
-                                            </div>
-                                        ) : (
-                                            <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border-2 border-secondary">
-                                                <Briefcase className="h-8 w-8 text-muted-foreground" />
-                                            </div>
-                                        )}
+                    <div className="flex flex-col gap-6">
+                        {/* HEADER: Logo, Title, Followers */}
+                        <div className="flex items-center gap-4">
+                            <div className="shrink-0">
+                                {oficio.logo ? (
+                                    <div className="h-20 w-20 rounded-full overflow-hidden border border-border/50 shadow-sm">
+                                        <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
                                     </div>
-                                    <div className="space-y-1">
-                                        <div className="font-bold text-xl">{oficio.titulo}</div>
-                                        <div>
-                                            <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
-                                            
-                                            {/* Verification Button moved here */}
-                                            {!oficio.verified && (
-                                                <div className="mt-2">
-                                                    <Button 
-                                                        variant="ghost" 
-                                                        size="sm"
-                                                        disabled={saving}
-                                                        className="h-7 px-3 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 hover:text-white border-0 rounded-full italic transition-all shadow-sm disabled:opacity-50"
-                                                        onClick={handleStartVeriff}
-                                                    >
-                                                        {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
-                                                        Verificar Perfil (Veriff)
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </div>
+                                ) : (
+                                    <div className="h-20 w-20 rounded-full bg-secondary flex items-center justify-center border border-secondary shadow-sm">
+                                        <Briefcase className="h-8 w-8 text-muted-foreground" />
                                     </div>
+                                )}
+                            </div>
+                            <div className="space-y-1">
+                                <div className="font-bold text-xl flex items-center gap-2">
+                                    {oficio.titulo}
+                                    {oficio.verified && (
+                                        <VerifiedBadge className="w-4 h-4 text-blue-500" />
+                                    )}
                                 </div>
-                                
-
+                                <div className="text-sm">
+                                    <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                                </div>
+                                {!oficio.verified && (
+                                    <div className="pt-1">
+                                        <Button 
+                                            variant="ghost" 
+                                            size="sm"
+                                            disabled={saving}
+                                            className="h-6 px-2.5 text-[11px] font-medium text-white bg-blue-600 hover:bg-blue-700 hover:text-white border-0 rounded-md transition-all shadow-sm disabled:opacity-50"
+                                            onClick={handleStartVeriff}
+                                        >
+                                            {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                                            Verificar Perfil
+                                        </Button>
+                                    </div>
+                                )}
                             </div>
                         </div>
-                        
+
+                        {/* BIO / DESCRIPTION */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium text-muted-foreground">Categorías</label>
-                                {!isEditingCategories && !isMercadito ? (
-                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => {
-                                        setEditCategories(oficio.categories);
-                                        setIsEditingCategories(true);
-                                    }}>
+                                <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Descripción</label>
+                                {!isEditing ? (
+                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsEditing(true)}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
                                     </Button>
-                                ) : isEditingCategories ? (
+                                ) : (
                                     <div className="flex items-center gap-1">
-                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
-                                            <Check className="h-3 w-3" />
+                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-green-600" onClick={handleSaveDescription} disabled={saving}>
+                                            <Check className="h-4 w-4" />
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600" onClick={() => setIsEditingCategories(false)}>
-                                            <X className="h-3 w-3" />
+                                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-red-600" onClick={() => {
+                                            setIsEditing(false);
+                                            setEditDescription(oficio.descripcion);
+                                        }}>
+                                            <X className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                ) : null}
+                                )}
                             </div>
                             
-                            {!isEditingCategories ? (
-                                <div className="flex flex-wrap gap-2">
-                                {(oficio.categories || []).map((cat) => (
-                                    <span key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-secondary/20">
-                                    {cat.name}
-                                    </span>
-                                ))}
-                                </div>
+                            {isEditing ? (
+                                <textarea 
+                                    className="w-full min-h-[100px] p-3 rounded-xl bg-background border border-input focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-sm"
+                                    value={editDescription}
+                                    onChange={(e) => setEditDescription(e.target.value)}
+                                    disabled={saving}
+                                />
                             ) : (
-                                <div className="space-y-3 p-3 bg-muted/30 rounded-xl">
-                                    <div className="flex flex-wrap gap-2">
-                                        {editCategories.map((cat) => (
-                                            <div key={cat.slug} className="px-3 py-1 rounded-full border text-sm bg-background flex items-center gap-2">
-                                                {cat.name}
-                                                <button onClick={() => setEditCategories(prev => prev.filter(c => c.slug !== cat.slug))} className="text-red-500 hover:text-red-700">
-                                                    <X className="h-3 w-3" />
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <select 
-                                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                            onChange={(e) => {
-                                                const slug = e.target.value;
-                                                if (slug && !editCategories.find(c => c.slug === slug)) {
-                                                    const cat = availableCategories.find(c => c.slug === slug);
-                                                    if (cat) {
-                                                        setEditCategories(prev => [...prev, cat]);
-                                                    }
-                                                }
-                                                e.target.value = "";
-                                            }}
-                                        >
-                                            <option value="">Agregar categoría...</option>
-                                            {availableCategories.map(cat => (
-                                                <option key={cat.slug} value={cat.slug}>{cat.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
+                                <p className="text-sm leading-snug text-foreground whitespace-pre-wrap">
+                                    {oficio.descripcion || <span className="text-muted-foreground italic">Sin descripción</span>}
+                                </p>
                             )}
                         </div>
 
-                        <div className="space-y-2">
-                             <div className="flex items-center gap-2 mb-2">
-                                <h4 className="font-medium flex items-center gap-2 text-lg">
-                                    <ShoppingBag className="h-5 w-5 text-primary" /> ¿Qué servicios o productos ofreces?
-                                </h4>
-                             </div>
-                             <div className="bg-muted/10 p-4 rounded-xl border border-border/50">
-                                <ServiceKeywordsEditor 
-                                    oficioId={oficio.id} 
-                                    initialKeywords={oficio.catalog || []} 
-                                    onUpdate={(newItems) => onUpdate({ ...oficio, catalog: newItems })}
-                                    maxItems={maxProducts}
-                                />
-                             </div>
-                        </div>
+                        <div className="w-full h-px bg-border/50" />
 
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Teléfono de Contacto</label>
-                            <div className="flex items-center gap-2 font-medium">
-                                <Phone className="h-4 w-4 text-muted-foreground" /> {oficio.telefono}
-                            </div>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
+                        {/* DETALLES */}
+                        <div className="space-y-3">
+                            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Detalles</label>
                             
-                            <div className="space-y-3">
-                                {(oficio.localidad || oficio.estado) && (
-                                   <div className="flex items-center gap-2 font-medium">
-                                       <MapPin className="h-4 w-4 text-muted-foreground" />
-                                       <span>{[oficio.localidad, oficio.estado].filter(Boolean).join(', ')}</span>
-                                   </div>
-                                )}
-                                
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md">
-                                    {/* 1. Ver en Mapa (FyNe) */}
-                                    {oficio.latitud && oficio.longitud && (
-                                        <Dialog>
-                                            <DialogTrigger asChild>
-                                                <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full text-xs">
-                                                    <MapPin className="h-4 w-4 text-primary" />
-                                                    Ver en el mapa
+                            {/* Categorías */}
+                            <div className="flex items-start gap-3">
+                                <Briefcase className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                                <div className="flex-1">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-sm font-medium">Categorías</span>
+                                        {!isEditingCategories && !isMercadito ? (
+                                            <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => {
+                                                setEditCategories(oficio.categories);
+                                                setIsEditingCategories(true);
+                                            }}>
+                                                <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                                            </Button>
+                                        ) : isEditingCategories ? (
+                                            <div className="flex items-center gap-1">
+                                                <Button variant="ghost" size="sm" className="h-5 w-5 p-0 text-green-600" onClick={handleSaveCategories} disabled={saving}>
+                                                    <Check className="h-3 w-3" />
                                                 </Button>
-                                            </DialogTrigger>
-                                            <DialogContent className="max-w-4xl p-0 overflow-hidden h-[80vh] md:h-[600px]">
-                                                <BusinessMap 
-                                                    businesses={[{
-                                                        id: oficio.id,
-                                                        ownerId: 0, // Not critical for preview
-                                                        titulo: oficio.titulo,
-                                                        logo: oficio.logo,
-                                                        avgRating: 0, // Default for preview
-                                                        latitud: oficio.latitud,
-                                                        longitud: oficio.longitud,
-                                                        distance: null
-                                                    }]}
-                                                    userLocation={null}
-                                                />
-                                            </DialogContent>
-                                        </Dialog>
-                                    )}
-
-                                    {/* 2. Ver en Google Maps */}
-                                    {oficio.googleMapsUrl && (
-                                        <Link 
-                                            href={oficio.googleMapsUrl} 
-                                            target="_blank" 
-                                            className="flex items-center justify-center gap-2 w-full bg-background border border-input shadow-sm hover:shadow hover:bg-accent text-xs font-medium py-2.5 px-4 rounded-full transition-all duration-300 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                                        >
-                                            <MapPin className="h-4 w-4 text-red-500" /> Ver en Google Maps
-                                        </Link>
-                                    )}
-
-                                    {!oficio.latitud && !oficio.googleMapsUrl && !oficio.direccionText && (
-                                         <span className="text-muted-foreground italic text-sm">No especificada</span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Servicio a Domicilio</label>
-                            <div className="flex items-center gap-2 font-medium">
-                                {oficio.servicioDomicilio ? (
-                                    <span className="flex items-center gap-2 text-green-600 bg-green-50 px-3 py-1 rounded-full text-sm">
-                                        <Check className="h-4 w-4" /> Sí, ofrece servicio a domicilio
-                                    </span>
-                                ) : (
-                                    <span className="flex items-center gap-2 text-muted-foreground bg-muted/30 px-3 py-1 rounded-full text-sm">
-                                        <X className="h-4 w-4" /> No ofrece servicio a domicilio
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-sm font-medium text-muted-foreground">Información Financiera</label>
-                            <div className="flex flex-wrap gap-2">
-                                {oficio.paymentMethods && oficio.paymentMethods.length > 0 ? (
-                                    oficio.paymentMethods.map(method => (
-                                        <span key={method} className="flex items-center gap-1 bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm border border-green-200">
-                                            <CreditCard className="h-3 w-3" /> {method}
-                                        </span>
-                                    ))
-                                ) : (
-                                    <span className="text-muted-foreground text-sm italic">No especificados</span>
-                                )}
-                                
-                                {oficio.factura && (
-                                    <span className="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm border border-blue-200">
-                                        Factura: Sí
-                                    </span>
-                                )}
-                                {oficio.aceptaVales && (
-                                    <span className="flex items-center gap-1 bg-purple-50 text-purple-700 px-3 py-1 rounded-full text-sm border border-purple-200">
-                                        Vales: Sí
-                                    </span>
-                                )}
-
-                                {!isEditingPayments ? (
-                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 ml-2" onClick={() => setIsEditingPayments(true)}>
-                                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
-                                    </Button>
-                                ) : (
-                                    <div className="w-full mt-2 bg-muted/30 p-4 rounded-xl space-y-4">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-medium">Métodos de Pago</label>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                                {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
-                                                    <div key={method} className="flex items-center space-x-2">
-                                                        <input 
-                                                            type="checkbox"
-                                                            id={`payment-${method}`}
-                                                            checked={editPaymentMethods.includes(method)}
-                                                            onChange={() => {
-                                                                setEditPaymentMethods(prev => 
-                                                                    prev.includes(method) 
-                                                                        ? prev.filter(m => m !== method)
-                                                                        : [...prev, method]
-                                                                );
-                                                            }}
-                                                            className="rounded border-gray-300 text-primary focus:ring-primary h-4 w-4"
-                                                        />
-                                                        <label htmlFor={`payment-${method}`} className="text-sm cursor-pointer select-none">
-                                                            {method}
-                                                        </label>
+                                                <Button variant="ghost" size="sm" className="h-5 w-5 p-0 text-red-600" onClick={() => setIsEditingCategories(false)}>
+                                                    <X className="h-3 w-3" />
+                                                </Button>
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                    {!isEditingCategories ? (
+                                        <div className="text-sm text-muted-foreground mt-0.5">
+                                            {(oficio.categories || []).map(c => c.name).join(' • ') || 'Ninguna'}
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-2 mt-2 p-2 bg-muted/20 rounded-lg border border-border/50">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {editCategories.map((cat) => (
+                                                    <div key={cat.slug} className="px-2 py-0.5 rounded-md border text-xs bg-background flex items-center gap-1">
+                                                        {cat.name}
+                                                        <button onClick={() => setEditCategories(prev => prev.filter(c => c.slug !== cat.slug))} className="text-red-500 hover:text-red-700">
+                                                            <X className="h-3 w-3" />
+                                                        </button>
                                                     </div>
                                                 ))}
                                             </div>
+                                            <select 
+                                                className="flex h-8 w-full rounded-md border border-input bg-background px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                                                onChange={(e) => {
+                                                    const slug = e.target.value;
+                                                    if (slug && !editCategories.find(c => c.slug === slug)) {
+                                                        const cat = availableCategories.find(c => c.slug === slug);
+                                                        if (cat) {
+                                                            setEditCategories(prev => [...prev, cat]);
+                                                        }
+                                                    }
+                                                    e.target.value = "";
+                                                }}
+                                            >
+                                                <option value="">Agregar categoría...</option>
+                                                {availableCategories.map(cat => (
+                                                    <option key={cat.slug} value={cat.slug}>{cat.name}</option>
+                                                ))}
+                                            </select>
                                         </div>
-                                        
-                                        <div className="flex flex-col gap-3 pt-2 border-t border-muted-foreground/10">
-                                            <div className="flex items-center justify-between">
-                                                <label htmlFor="edit-factura" className="text-sm cursor-pointer select-none">¿Emites Factura?</label>
-                                                <Switch 
-                                                    id="edit-factura"
-                                                    checked={editFactura}
-                                                    onCheckedChange={setEditFactura}
-                                                />
-                                            </div>
-                                            <div className="flex items-center justify-between">
-                                                <label htmlFor="edit-vales" className="text-sm cursor-pointer select-none">¿Aceptas vales de despensa?</label>
-                                                <Switch 
-                                                    id="edit-vales"
-                                                    checked={editAceptaVales}
-                                                    onCheckedChange={setEditAceptaVales}
-                                                />
-                                            </div>
-                                        </div>
+                                    )}
+                                </div>
+                            </div>
 
-                                        <div className="flex justify-end gap-2 pt-2 border-t border-muted-foreground/10">
-                                            <Button size="sm" variant="outline" onClick={() => setIsEditingPayments(false)}>
-                                                Cancelar
-                                            </Button>
-                                            <Button size="sm" onClick={handleSavePayments} disabled={saving}>
-                                                {saving ? "Guardando..." : "Guardar Cambios"}
-                                            </Button>
-                                        </div>
+                            {/* Location */}
+                            <div className="flex items-start gap-3">
+                                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                                <div className="flex-1">
+                                    <span className="text-sm font-medium block">Ubicación</span>
+                                    <div className="text-sm text-muted-foreground mt-0.5 flex flex-wrap items-center gap-2">
+                                        {oficio.localidad || oficio.estado ? (
+                                            <span>{[oficio.localidad, oficio.estado].filter(Boolean).join(', ')}</span>
+                                        ) : <span className="italic">No especificada</span>}
+                                        
+                                        {(oficio.latitud || oficio.googleMapsUrl) && (
+                                            <div className="flex items-center gap-2 text-xs mt-1">
+                                                {oficio.latitud && (
+                                                    <Dialog>
+                                                        <DialogTrigger asChild>
+                                                            <button className="text-primary hover:underline flex items-center gap-1">
+                                                                Ver mapa interno
+                                                            </button>
+                                                        </DialogTrigger>
+                                                        <DialogContent className="max-w-4xl p-0 overflow-hidden h-[80vh] md:h-[600px]">
+                                                            <BusinessMap 
+                                                                businesses={[{
+                                                                    id: oficio.id,
+                                                                    ownerId: 0,
+                                                                    titulo: oficio.titulo,
+                                                                    logo: oficio.logo,
+                                                                    avgRating: 0,
+                                                                    latitud: oficio.latitud,
+                                                                    longitud: oficio.longitud,
+                                                                    distance: null
+                                                                }]}
+                                                                userLocation={null}
+                                                            />
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                )}
+                                                {oficio.googleMapsUrl && (
+                                                    <Link href={oficio.googleMapsUrl} target="_blank" className="text-red-500 hover:underline flex items-center gap-1">
+                                                        Google Maps
+                                                    </Link>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
+                                </div>
+                            </div>
+
+                            {/* Delivery */}
+                            <div className="flex items-start gap-3">
+                                {oficio.servicioDomicilio ? (
+                                    <Check className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
+                                ) : (
+                                    <X className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                                 )}
+                                <div className="flex-1">
+                                    <span className="text-sm font-medium block">Servicio a Domicilio</span>
+                                    <div className="text-sm text-muted-foreground mt-0.5">
+                                        {oficio.servicioDomicilio ? 'Ofrece servicio a domicilio' : 'No ofrece servicio a domicilio'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Productos/Servicios */}
+                            <div className="flex items-start gap-3 pt-2">
+                                <ShoppingBag className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                                <div className="flex-1">
+                                    <span className="text-sm font-medium block mb-2">Servicios o Productos</span>
+                                    <div className="bg-muted/10 p-2 rounded-lg border border-border/50">
+                                        <ServiceKeywordsEditor 
+                                            oficioId={oficio.id} 
+                                            initialKeywords={oficio.catalog || []} 
+                                            onUpdate={(newItems) => onUpdate({ ...oficio, catalog: newItems })}
+                                            maxItems={maxProducts}
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                            <label className="text-sm font-medium text-muted-foreground">Descripción</label>
-                            {!isEditing ? (
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setIsEditing(true)}>
-                                    <Pencil className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                                </Button>
+                        <div className="w-full h-px bg-border/50" />
+
+                        {/* FINANZAS */}
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Información Financiera</label>
+                                {!isEditingPayments ? (
+                                    <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => setIsEditingPayments(true)}>
+                                        <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
+                                    </Button>
+                                ) : null}
+                            </div>
+                            
+                            {!isEditingPayments ? (
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex items-start gap-3">
+                                        <CreditCard className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                                        <div className="flex-1">
+                                            <span className="text-sm font-medium block">Métodos de pago</span>
+                                            <div className="text-sm text-muted-foreground mt-0.5">
+                                                {oficio.paymentMethods?.join(' • ') || 'No especificados'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {(oficio.factura || oficio.aceptaVales) && (
+                                        <div className="flex items-start gap-3 mt-1">
+                                            <div className="h-4 w-4 shrink-0" />
+                                            <div className="flex-1 text-sm text-muted-foreground flex gap-4">
+                                                {oficio.factura && <span>Factura: Sí</span>}
+                                                {oficio.aceptaVales && <span>Vales: Sí</span>}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                             ) : (
-                                <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-green-600" onClick={handleSaveDescription} disabled={saving}>
-                                        <Check className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-600" onClick={() => {
-                                        setIsEditing(false);
-                                        setEditDescription(oficio.descripcion);
-                                    }}>
-                                        <X className="h-4 w-4" />
-                                    </Button>
+                                <div className="w-full mt-2 bg-muted/20 p-3 rounded-lg border border-border/50 space-y-3">
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-medium">Selecciona métodos de pago</label>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
+                                                <div key={method} className="flex items-center space-x-2">
+                                                    <input 
+                                                        type="checkbox"
+                                                        id={`payment-${method}`}
+                                                        checked={editPaymentMethods.includes(method)}
+                                                        onChange={() => {
+                                                            setEditPaymentMethods(prev => 
+                                                                prev.includes(method) 
+                                                                    ? prev.filter(m => m !== method)
+                                                                    : [...prev, method]
+                                                            );
+                                                        }}
+                                                        className="rounded border-gray-300 text-primary h-3.5 w-3.5"
+                                                    />
+                                                    <label htmlFor={`payment-${method}`} className="text-xs cursor-pointer select-none">
+                                                        {method}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
+                                        <div className="flex items-center justify-between">
+                                            <label htmlFor="edit-factura" className="text-xs cursor-pointer select-none">¿Emites Factura?</label>
+                                            <Switch id="edit-factura" checked={editFactura} onCheckedChange={setEditFactura} />
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <label htmlFor="edit-vales" className="text-xs cursor-pointer select-none">¿Aceptas vales?</label>
+                                            <Switch id="edit-vales" checked={editAceptaVales} onCheckedChange={setEditAceptaVales} />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-end gap-2 pt-2 border-t border-border/50">
+                                        <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setIsEditingPayments(false)}>Cancelar</Button>
+                                        <Button size="sm" className="h-7 text-xs" onClick={handleSavePayments} disabled={saving}>
+                                            {saving ? "Guardando..." : "Guardar"}
+                                        </Button>
+                                    </div>
                                 </div>
                             )}
                         </div>
-                        
-                        {isEditing ? (
-                            <textarea 
-                                className="w-full min-h-[100px] p-4 rounded-2xl bg-background border border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                value={editDescription}
-                                onChange={(e) => setEditDescription(e.target.value)}
-                                disabled={saving}
-                            />
-                        ) : (
-                            <p className="text-sm leading-relaxed bg-muted/30 p-4 rounded-2xl">
-                                {oficio.descripcion}
-                            </p>
-                        )}
-                    </div>
 
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">Redes Sociales</label>
-                        <div className="flex flex-wrap gap-3">
-                            {/* Phone Button */}
-                            {oficio.telefono && (
-                                <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/30 text-primary transition-all duration-300 shadow-sm">
-                                    <Phone className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
-                                    <span>{oficio.telefono}</span>
-                                </Link>
-                            )}
-                            {oficio.facebook && (
-                                <Link href={oficio.facebook} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 transition-all duration-300">
-                                    <Facebook className="h-4 w-4" />
-                                    <span className="font-medium">Facebook</span>
-                                </Link>
-                            )}
+                        <div className="w-full h-px bg-border/50" />
+
+                        {/* CONTACTO */}
+                        <div className="space-y-3">
+                            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">Información de contacto y redes</label>
                             
-                            {oficio.instagram && (
-                                <Link href={oficio.instagram} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-pink-200 text-pink-600 hover:bg-pink-50 hover:text-pink-700 hover:border-pink-300 transition-all duration-300">
-                                    <Instagram className="h-4 w-4" />
-                                    <span className="font-medium">Instagram</span>
-                                </Link>
-                            )}
-                            
-                            {oficio.whatsapp && (
-                                <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="group flex items-center gap-2 px-5 py-2.5 rounded-full border border-green-200 text-green-600 hover:bg-green-50 hover:text-green-700 hover:border-green-300 transition-all duration-300">
-                                    <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                                    <span className="font-medium">WhatsApp</span>
-                                </Link>
-                            )}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {oficio.telefono && (
+                                    <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                                        <Phone className="h-4 w-4 text-primary" />
+                                        <span className="text-sm font-medium">{oficio.telefono}</span>
+                                    </Link>
+                                )}
+                                {oficio.whatsapp && (
+                                    <Link href={oficio.whatsapp.startsWith('http') ? oficio.whatsapp : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                                        <MessageCircle className="h-4 w-4 text-green-600" />
+                                        <span className="text-sm font-medium">WhatsApp</span>
+                                    </Link>
+                                )}
+                                {oficio.facebook && (
+                                    <Link href={oficio.facebook} target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                                        <Facebook className="h-4 w-4 text-blue-600" />
+                                        <span className="text-sm font-medium">Facebook</span>
+                                    </Link>
+                                )}
+                                {oficio.instagram && (
+                                    <Link href={oficio.instagram} target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+                                        <Instagram className="h-4 w-4 text-pink-600" />
+                                        <span className="text-sm font-medium">Instagram</span>
+                                    </Link>
+                                )}
+                            </div>
                         </div>
                     </div>
 

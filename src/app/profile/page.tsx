@@ -301,53 +301,58 @@ export default function ProfilePage() {
                 
                 {/* 1. MENSAJES */}
                 <Button 
-                    variant="outline" 
-                    className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                    variant="secondary" 
+                    size="sm"
+                    className="rounded-lg gap-1.5 font-medium"
                     onClick={() => setProfileSelectionType('MESSAGES')}
                 >
-                    <MessageCircle className="h-4 w-4" /> Mensajes
+                    <MessageCircle className="h-3.5 w-3.5" /> Mensajes
                 </Button>
 
                 {/* 2. SOLICITUDES */}
                 {user?.role === 'OWNER' && oficios.length > 0 ? (
                     <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        variant="secondary" 
+                        size="sm"
+                        className="rounded-lg gap-1.5 font-medium"
                         onClick={() => setProfileSelectionType('SOLICITUDES_ROOT')}
                     >
-                        <Clock className="h-4 w-4" /> Solicitudes
+                        <Clock className="h-3.5 w-3.5" /> Solicitudes
                     </Button>
                 ) : (
                     <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        variant="secondary" 
+                        size="sm"
+                        className="rounded-lg gap-1.5 font-medium"
                         onClick={() => {
                             setIsRequestsClientView(true);
                             setSelectedRequestOficioId(undefined);
                             setIsRequestsOpen(true);
                         }}
                     >
-                        <Clock className="h-4 w-4" /> Solicitudes
+                        <Clock className="h-3.5 w-3.5" /> Solicitudes
                     </Button>
                 )}
                 
                 {/* 3. AGENDA (Owner Only) */}
                 {user?.role === 'OWNER' && oficios.length > 0 ? (
                     <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        variant="secondary" 
+                        size="sm"
+                        className="rounded-lg gap-1.5 font-medium"
                         onClick={() => setProfileSelectionType('AGENDA')}
                     >
-                        <Calendar className="h-4 w-4" /> Agenda
+                        <Calendar className="h-3.5 w-3.5" /> Agenda
                     </Button>
                 ) : (
                     <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        variant="secondary" 
+                        size="sm"
+                        className="rounded-lg gap-1.5 font-medium"
                         asChild
                     >
                         <Link href="/agenda">
-                            <Calendar className="h-4 w-4" /> Agenda
+                            <Calendar className="h-3.5 w-3.5" /> Agenda
                         </Link>
                     </Button>
                 )}
@@ -355,18 +360,19 @@ export default function ProfilePage() {
                 {/* 4. MIS EMPLEOS (JOBS) */}
                 {user?.role === 'OWNER' && oficios.length > 0 && user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
                     <Button 
-                        variant="outline" 
-                        className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all"
+                        variant="secondary" 
+                        size="sm"
+                        className="rounded-lg gap-1.5 font-medium"
                         onClick={() => setProfileSelectionType('JOBS')}
                     >
-                        <Briefcase className="h-4 w-4" /> Mis Empleos Publicados
+                        <Briefcase className="h-3.5 w-3.5" /> Mis Empleos Publicados
                     </Button>
                 )}
 
                 {/* 5. POSTULACIONES */}
-                <Button variant="outline" className="rounded-full gap-2 bg-background shadow-sm hover:shadow-md transition-all" asChild>
+                <Button variant="secondary" size="sm" className="rounded-lg gap-1.5 font-medium" asChild>
                     <Link href="/mis-postulaciones">
-                        <Briefcase className="h-4 w-4" /> Postulaciones
+                        <Briefcase className="h-3.5 w-3.5" /> Postulaciones
                     </Link>
                 </Button>
             </div>
@@ -378,26 +384,26 @@ export default function ProfilePage() {
         {/* TOP SECTION: Personal Info */}
         <div className="w-full space-y-8">
             {/* INFORMACIÓN PERSONAL */}
-      <Card className="rounded-3xl border-muted/60 shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" /> Información Personal
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-muted-foreground">Nombre Completo</label>
-            <div className="font-medium text-lg">{user?.name}</div>
+      <Card className="rounded-2xl border-border/50 shadow-sm overflow-hidden">
+        <div className="bg-muted/30 px-5 py-3 border-b border-border/50">
+          <div className="flex items-center gap-2 font-semibold text-sm">
+            <User className="h-4 w-4" /> Información Personal
           </div>
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-muted-foreground">Correo Electrónico</label>
-            <div className="flex items-center gap-2 font-medium text-lg break-all">
-              <Mail className="h-4 w-4 text-muted-foreground shrink-0" /> {user?.email}
+        </div>
+        <CardContent className="grid gap-4 md:grid-cols-2 p-5 text-sm">
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-0.5">Nombre Completo</label>
+            <div className="font-medium text-sm">{user?.name}</div>
+          </div>
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-0.5">Correo Electrónico</label>
+            <div className="flex items-center gap-1.5 font-medium text-sm break-all">
+              <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> {user?.email}
             </div>
           </div>
-          <div className="flex flex-col gap-2 items-start">
-            <label className="text-sm font-medium text-muted-foreground">Tipo de Cuenta</label>
-            <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-1">Tipo de Cuenta</label>
+            <div className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium w-fit ${
                 isMercaditoUser 
                     ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
                     : (activePlan !== 'PROFESSIONAL_FREE' || user?.role === 'OWNER' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-secondary text-secondary-foreground')
@@ -409,11 +415,11 @@ export default function ProfilePage() {
                     : (user?.role === 'OWNER' ? 'Profesional' : 'Cliente / Usuario'))}
             </div>
           </div>
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-muted-foreground">Miembro desde</label>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-4 py-2 rounded-full">
-                <Calendar className="h-4 w-4" />
-                Miembro desde {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-0.5">Miembro desde</label>
+            <div className="flex items-center gap-1.5 text-sm text-foreground">
+                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
             </div>
         </div>
         </CardContent>
