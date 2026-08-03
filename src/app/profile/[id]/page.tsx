@@ -335,17 +335,13 @@ export default function PublicProfilePage() {
 
              {/* Servicios / Productos */}
              {oficio.catalog && oficio.catalog.length > 0 && oficio.showCatalog && (
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                         <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
                     </h3>
-                    <div className="p-4 bg-muted/30 rounded-2xl flex flex-wrap gap-2">
-                        {oficio.catalog.map(item => (
-                            <span key={item.id} className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium border border-primary/20">
-                                {item.name}
-                            </span>
-                        ))}
-                    </div>
+                    <p className="text-muted-foreground leading-relaxed">
+                        {oficio.catalog.map(item => item.name).join(' · ')}
+                    </p>
                 </div>
              )}
 
