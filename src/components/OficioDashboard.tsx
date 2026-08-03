@@ -104,28 +104,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
 
 
-    const handleVisibilityChange = async (field: string, value: boolean) => {
-        // Optimistic update
-        onUpdate({ ...oficio, [field]: value } as any);
-        
-        try {
-            const res = await fetch(`/api/oficios/${oficio.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ [field]: value })
-            });
 
-            if (!res.ok) {
-                // Revert
-                onUpdate({ ...oficio, [field]: !value } as any);
-                alert("Error al actualizar la visibilidad");
-            }
-        } catch (error) {
-            console.error(error);
-            onUpdate({ ...oficio, [field]: !value } as any);
-            alert("Error de conexión");
-        }
-    };
     const [uploadCategory, setUploadCategory] = useState("");
 
     // Gallery handlers moved to Edit page
@@ -553,51 +532,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                     )}
 
                     {activeTab === 'informacion' && (
-                    <div className="flex flex-col gap-6 mt-6">
-
-                    <div className="pt-4 border-t border-border/50">
-                        <h3 className="font-semibold text-lg mb-4">Configuración de Visibilidad</h3>
-                        <div className="space-y-4">
-                            {[
-                                { id: 'showOwnerName', label: "Mostrar 'Gestionado por'", desc: "Muestra tu nombre personal en el perfil público." },
-                                { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
-                                { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
-                                { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
-                                { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
-                                { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
-                                { id: 'showCatalog', label: 'Mostrar Servicios/Productos', desc: 'Permitir que los clientes vean tu lista de servicios en tu perfil.' },
-                                { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
-                            ].filter(item => {
-                                // Hide reviewsVisible toggle if plan doesn't support reviews
-                                if (item.id === 'reviewsVisible' && !canReceiveReviews) {
-                                    return false;
-                                }
-                                // Hide showGallery toggle if plan doesn't support gallery
-                                if (item.id === 'showGallery' && !canHaveGallery) {
-                                    return false;
-                                }
-                                // Hide showCatalog toggle if isMercadito (handled in Mercado) - ENABLED as per request
-                                // if (item.id === 'showCatalog' && isMercadito) {
-                                //    return false;
-                                // }
-                                return true;
-                            }).map((item) => (
-                                <div key={item.id} className="flex items-center justify-between">
-                                    <div className="space-y-0.5">
-                                        <label className="text-base font-medium">{item.label}</label>
-                                        <p className="text-sm text-muted-foreground">{item.desc}</p>
-                                    </div>
-                                    <Switch 
-                                        // @ts-ignore
-                                        checked={oficio[item.id]}
-                                        onCheckedChange={(checked) => handleVisibilityChange(item.id, checked)}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* SECCIÓN DE RESEÑAS (PRIVADA) - Only for plans that support reviews */}
+                    <div className="flex flex-col gap-6 mt-6">                    {/* SECCIÓN DE RESEÑAS (PRIVADA) - Only for plans that support reviews */}
                     {canReceiveReviews && (
                     <div className="pt-8 border-t">
                         <h3 className="font-semibold text-xl mb-6">Mis Calificaciones y Reseñas</h3>
