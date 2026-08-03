@@ -950,6 +950,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
                     </div>
                     )}
+                    </div>
                 </CardContent>
             </Card>
 
