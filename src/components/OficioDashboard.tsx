@@ -401,50 +401,64 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
 
                     <div className="flex flex-col gap-6">
-                        {/* HEADER: Logo, Title, Followers */}
-                        <div className="flex items-center gap-4">
-                            <div className="shrink-0">
-                                {oficio.logo ? (
-                                    <div className="h-20 w-20 rounded-full overflow-hidden border border-border/50 shadow-sm">
-                                        <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
-                                    </div>
-                                ) : (
-                                    <div className="h-20 w-20 rounded-full bg-secondary flex items-center justify-center border border-secondary shadow-sm">
-                                        <Briefcase className="h-8 w-8 text-muted-foreground" />
-                                    </div>
-                                )}
-                            </div>
-                            <div className="space-y-1">
-                                <div className="font-bold text-xl flex items-center gap-2">
-                                    {oficio.titulo}
-                                    {oficio.verified && (
-                                        <VerifiedBadge className="w-4 h-4 text-blue-500" />
+                        <div className="flex flex-col gap-4 relative">
+                            {/* Main Info Row */}
+                            <div className="flex items-center gap-4">
+                                <div className="shrink-0">
+                                    {oficio.logo ? (
+                                        <div className="h-24 w-24 rounded-full overflow-hidden border border-border/50 shadow-sm">
+                                            <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                                        </div>
+                                    ) : (
+                                        <div className="h-24 w-24 rounded-full bg-secondary flex items-center justify-center border border-secondary shadow-sm">
+                                            <Briefcase className="h-10 w-10 text-muted-foreground" />
+                                        </div>
                                     )}
                                 </div>
-                                <div className="text-sm">
-                                    <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
-                                </div>
-                                {!oficio.verified && (
-                                    <div className="pt-1">
-                                        <Button 
-                                            variant="ghost" 
-                                            size="sm"
-                                            disabled={saving}
-                                            className="h-6 px-2.5 text-[11px] font-medium text-white bg-blue-600 hover:bg-blue-700 hover:text-white border-0 rounded-md transition-all shadow-sm disabled:opacity-50"
-                                            onClick={handleStartVeriff}
-                                        >
-                                            {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
-                                            Verificar Perfil
-                                        </Button>
+                                <div className="space-y-1 flex-1">
+                                    <div className="font-bold text-2xl flex items-center gap-2 leading-none">
+                                        {oficio.titulo}
+                                        {oficio.verified && (
+                                            <VerifiedBadge className="w-5 h-5 text-blue-500" />
+                                        )}
                                     </div>
-                                )}
+                                    <div className="text-sm text-muted-foreground font-medium pt-1">
+                                        {(oficio.categories && oficio.categories.length > 0) ? oficio.categories[0].name : "Sin categoría"}
+                                    </div>
+                                </div>
                             </div>
+                            
+                            {/* Rating and Followers Row */}
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                                <div className="flex items-center gap-1.5 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-md font-bold text-xs border border-yellow-200">
+                                    <Star className="h-3.5 w-3.5 fill-current" />
+                                    {oficio.reviews && oficio.reviews.length > 0 ? (oficio.reviews.reduce((acc, r) => acc + r.rating, 0) / oficio.reviews.length).toFixed(1) : "5.0"}
+                                </div>
+                                <span className="text-xs">({oficio.reviews ? oficio.reviews.length : 0} reseñas)</span>
+                                <span className="text-border mx-1">|</span>
+                                <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                            </div>
+
+                            {!oficio.verified && (
+                                <div className="mt-2">
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        disabled={saving}
+                                        className="h-8 px-4 text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 rounded-full transition-all shadow-sm disabled:opacity-50"
+                                        onClick={handleStartVeriff}
+                                    >
+                                        {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                                        Verificar Perfil
+                                    </Button>
+                                </div>
+                            )}
                         </div>
 
                         {/* BIO / DESCRIPTION */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="text-sm font-bold text-foreground uppercase tracking-wider">Descripción</label>
+                                <label className="text-xl font-bold text-foreground">Sobre Nosotros</label>
                                 {!isEditing ? (
                                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setIsEditing(true)}>
                                         <Pencil className="h-3 w-3 text-muted-foreground hover:text-primary" />
