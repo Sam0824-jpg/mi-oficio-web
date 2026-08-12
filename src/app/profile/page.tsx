@@ -511,7 +511,7 @@ export default function ProfilePage() {
       {user?.role === 'OWNER' && oficios.length > 0 && (
         <div className="w-full space-y-0 mt-6 relative">
             {/* TABS (Carousel) */}
-            <div className="flex items-end overflow-x-auto no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
+            <div className="flex items-end overflow-x-auto [&::-webkit-scrollbar]:hidden no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
                 {oficios.map(o => {
                     const isActive = selectedOficioId === o.id;
                     return (
@@ -548,7 +548,7 @@ export default function ProfilePage() {
 
             {/* ACTIVE PROFILE CONTENT */}
             {oficio && (
-                <div className="bg-card rounded-b-2xl sm:rounded-2xl sm:rounded-tl-none border-x border-b border-t-0 sm:border-t border-border/50 shadow-sm z-0 relative w-full">
+                <div className="bg-card rounded-2xl border border-border/50 shadow-sm z-0 relative w-full">
                     <div className="p-4 sm:p-6 w-full">
                         {(() => {
                             const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
