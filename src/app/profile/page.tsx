@@ -507,61 +507,70 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* OFICIOS LIST (ACCORDION) */}
+      {/* OFICIOS LIST (TABS) */}
       {user?.role === 'OWNER' && oficios.length > 0 && (
-        <div className="w-full space-y-4">
-            <Accordion type="single" collapsible className="w-full space-y-4" value={selectedOficioId?.toString()} onValueChange={(val) => {
-                if (typeof val === 'string' && val) {
-                    setSelectedOficioId(parseInt(val));
-                } else {
-                    setSelectedOficioId(null);
-                }
-            }}>
-                {oficios.map(oficio => {
-                    // Check if THIS specific profile is a Mercadito profile
-                    const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
-                    
-                    // Determine Max Products for this specific profile
-                    // Rule: Professional Premium gets 999 global, but capped at 20 for Mercadito profiles
-                    let profileMaxProducts = user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0;
-                    const userPlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
-                    
-                    if (userPlan === 'PROFESSIONAL_PREMIUM' && isProfileMercadito) {
-                         profileMaxProducts = 20; // 20 Limit for Mercadito Profile under Pro Premium
-                    }
-
+        <div className="w-full space-y-0 mt-6 relative">
+            {/* TABS (Carousel) */}
+            <div className="flex items-end overflow-x-auto no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
+                {oficios.map(o => {
+                    const isActive = selectedOficioId === o.id;
                     return (
-                    <AccordionItem key={oficio.id} value={oficio.id.toString()} className="border rounded-2xl overflow-hidden bg-card">
-                        <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
-                            <div className="flex items-center gap-3 w-full">
-                                <span className="bg-black text-white px-3 py-1.5 rounded-full flex items-center gap-2 shadow-sm w-fit">
-                                    {oficio.logo ? (
-                                        <img src={oficio.logo} className="w-6 h-6 rounded-full object-cover border border-white/20" alt="" />
-                                    ) : (
-                                        <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                                            <Briefcase className="w-3 h-3 text-white" />
-                                        </span>
-                                    )}
-                                    <span className="font-medium text-sm">{oficio.titulo}</span>
+                        <button
+                            key={o.id}
+                            onClick={() => setSelectedOficioId(o.id)}
+                            className={cn(
+                                "relative px-5 py-3.5 text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
+                                isActive 
+                                    ? "bg-card text-foreground rounded-t-2xl border-x border-t border-border/50 shadow-sm font-semibold z-20" 
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-t-xl z-10"
+                            )}
+                        >
+                            {/* Mask to cover the card border */}
+                            {isActive && (
+                                <div className="absolute -bottom-[2px] left-0 right-0 h-[3px] bg-card z-30" />
+                            )}
+                            
+                            {o.logo ? (
+                                <img src={o.logo} className="w-5 h-5 rounded-full object-cover border border-muted" alt="" />
+                            ) : (
+                                <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
+                                    <Briefcase className="w-3 h-3 text-muted-foreground" />
                                 </span>
+                            )}
+                            {o.titulo}
+                            {o.verified && (
+                                <VerifiedBadge className="w-3.5 h-3.5 text-blue-500 ml-1" />
+                            )}
+                        </button>
+                    );
+                })}
+            </div>
 
-                                {/* Verification Status UI - Only Badge if verified */}
-                                <div onClick={(e) => e.stopPropagation()} className="flex items-center">
-                                    {oficio.verified && (
-                                        <div title="Perfil Verificado">
-                                            <VerifiedBadge className="w-4 h-4 text-blue-500" />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-6 pb-6 pt-2">
-                            <div className="max-h-[70vh] overflow-y-auto overscroll-contain pr-2" style={{ scrollbarWidth: 'thin' }}>
+            {/* ACTIVE PROFILE CONTENT */}
+            {oficio && (
+                <div className="border border-border/50 rounded-2xl bg-card shadow-sm z-0 relative">
+                    <div className="px-6 py-6 max-h-[70vh] overflow-y-auto overscroll-contain" style={{ scrollbarWidth: 'thin' }}>
+                        {(() => {
+                            const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
+                            let profileMaxProducts = user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0;
+                            const userPlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
+                            
+                            if (userPlan === 'PROFESSIONAL_PREMIUM' && isProfileMercadito) {
+                                profileMaxProducts = 20; 
+                            }
+
+                            return (
                                 <OficioDashboard 
                                     oficio={oficio} 
                                     onUpdate={handleOficioUpdate} 
                                     onDelete={(id) => {
-                                        setOficios(prev => prev.filter(o => o.id !== id));
+                                        const remaining = oficios.filter(o => o.id !== id);
+                                        setOficios(remaining);
+                                        if (remaining.length > 0) {
+                                            setSelectedOficioId(remaining[0].id);
+                                        } else {
+                                            setSelectedOficioId(null);
+                                        }
                                     }}
                                     maxProducts={profileMaxProducts}
                                     canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
@@ -571,12 +580,11 @@ export default function ProfilePage() {
                                     otherVerifiedProfiles={oficios.filter(o => o.verified && o.id !== oficio.id).map(o => ({ id: o.id, titulo: o.titulo }))}
                                     isMercadito={isProfileMercadito}
                                 />
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    );
-                })}
-            </Accordion>
+                            );
+                        })()}
+                    </div>
+                </div>
+            )}
         </div>
       )}
 
