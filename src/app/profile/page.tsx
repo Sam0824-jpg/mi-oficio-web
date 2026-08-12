@@ -509,7 +509,7 @@ export default function ProfilePage() {
 
       {/* OFICIOS LIST (TABS) */}
       {user?.role === 'OWNER' && oficios.length > 0 && (
-        <div className="w-full space-y-0 mt-6 relative">
+        <div className="w-full space-y-0 mt-6 relative min-w-0 max-w-full">
             {/* TABS (Carousel) */}
             <div className="flex items-end overflow-x-auto [&::-webkit-scrollbar]:hidden no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
                 {oficios.map(o => {
