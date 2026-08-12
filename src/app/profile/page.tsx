@@ -548,8 +548,8 @@ export default function ProfilePage() {
 
             {/* ACTIVE PROFILE CONTENT */}
             {oficio && (
-                <div className="border border-border/50 rounded-2xl bg-card shadow-sm z-0 relative">
-                    <div className="px-6 py-6 max-h-[70vh] overflow-y-auto overscroll-contain" style={{ scrollbarWidth: 'thin' }}>
+                <div className="bg-card rounded-b-2xl sm:rounded-2xl sm:rounded-tl-none border-x border-b border-t-0 sm:border-t border-border/50 shadow-sm z-0 relative w-full">
+                    <div className="p-4 sm:p-6 w-full">
                         {(() => {
                             const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
                             let profileMaxProducts = user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0;
