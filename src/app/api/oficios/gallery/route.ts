@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { isCloudinaryUrl } from "@/lib/media";
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +12,10 @@ export async function POST(req: Request) {
 
     const { url, oficioId, category } = await req.json();
     if (!url) return NextResponse.json({ error: "URL is required" }, { status: 400 });
+
+    if (!isCloudinaryUrl(url)) {
+      return NextResponse.json({ error: "URL de imagen no válida" }, { status: 400 });
+    }
 
     const prisma = getPrisma();
     

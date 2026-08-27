@@ -42,15 +42,22 @@ export async function POST(req: Request) {
       },
       include: {
         vacante: {
-          include: {
+          select: {
+            id: true,
+            titulo: true,
             oficio: {
-              include: {
-                owner: true // Need owner email
+              select: {
+                id: true,
+                titulo: true,
+                // Solo los campos que necesita la notificación por email.
+                // Un `include` completo devolvía el hash de la contraseña y el
+                // token de reseteo del empleador al postulante.
+                owner: { select: { id: true, name: true, email: true } }
               }
             }
           }
         },
-        applicant: true // Need applicant name
+        applicant: { select: { id: true, name: true } }
       }
     });
 

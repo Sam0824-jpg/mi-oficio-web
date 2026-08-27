@@ -3,10 +3,15 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { sendRepostFailedEmail } from "@/lib/email";
+import { isAuthorizedCron } from "@/lib/cron";
 
 export const dynamic = 'force-dynamic'; // Ensure not cached
 
 export async function GET(req: Request) {
+    if (!isAuthorizedCron(req)) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     try {
         const prisma = getPrisma();
         const now = new Date();

@@ -32,7 +32,24 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json().catch(() => ({}));
-        const { oficioId } = body;
+        const oficioId = body?.oficioId != null ? Number(body.oficioId) : null;
+
+        // Sin esta comprobación se podía abrir una sesión de Veriff apuntando al
+        // oficio de otro usuario y verificar su perfil con documentos propios.
+        if (oficioId !== null) {
+            if (!Number.isInteger(oficioId)) {
+                return NextResponse.json({ error: "oficioId inválido" }, { status: 400 });
+            }
+
+            const owned = await prisma.oficio.findFirst({
+                where: { id: oficioId, ownerId: user.id },
+                select: { id: true }
+            });
+
+            if (!owned) {
+                return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            }
+        }
 
         // Call Veriff API
         const veriffUrl = "https://stationapi.veriff.com/v1/sessions";
@@ -95,14 +112,10 @@ export async function POST(req: Request) {
         const data = await veriffRes.json();
 
         if (!veriffRes.ok) {
-            console.error("Veriff Payload:", JSON.stringify(payload)); 
+            console.error("Veriff Payload:", JSON.stringify(payload));
             console.error("Veriff Error:", data);
             return NextResponse.json(
-                { 
-                    error: "Veriff API Error", 
-                    details: data,
-                    sentPayload: payload // Returned to client for debugging
-                }, 
+                { error: "No se pudo iniciar la verificación. Intenta más tarde." },
                 { status: veriffRes.status }
             );
         }
@@ -111,6 +124,6 @@ export async function POST(req: Request) {
 
     } catch (error: any) {
         console.error("Error creating Veriff session:", error);
-        return NextResponse.json({ error: `Error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Error al iniciar la verificación." }, { status: 500 });
     }
 }

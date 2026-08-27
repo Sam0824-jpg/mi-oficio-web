@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { ownsStripeSubscription } from "@/lib/stripe-ownership";
 
 export async function POST(req: Request) {
     try {
@@ -13,15 +14,28 @@ export async function POST(req: Request) {
         const body = await req.json();
         const { subscriptionId } = body;
 
-        if (!subscriptionId) {
-             // Fallback: Try to find latest incomplete subscription for user
-             // ... for now, require subscriptionId or rely on client passing it
+        if (!subscriptionId || typeof subscriptionId !== "string") {
+            return NextResponse.json({ error: "subscriptionId requerido" }, { status: 400 });
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { email: session.user.email },
+            select: { id: true }
+        });
+
+        if (!user) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
         // 1. Get Subscription
         const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
             expand: ['latest_invoice']
         });
+
+        if (!await ownsStripeSubscription(subscription, user.id)) {
+            console.warn(`[FINALIZE_SETUP] Usuario ${user.id} intentó operar sobre ${subscriptionId}`);
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
 
         // FIX: For free trials, the subscription immediately enters 'trialing' state.
         // We do NOT need to pay any invoice. Attempting to do so might throw an error.
@@ -80,6 +94,11 @@ export async function POST(req: Request) {
 
     } catch (error: any) {
         console.error("Finalize Setup Error:", error);
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        // Los errores de tarjeta sí son informativos para el usuario ("tarjeta
+        // rechazada", "fondos insuficientes"). El resto se queda en el log.
+        const message = error?.type === 'StripeCardError'
+            ? error.message
+            : "No se pudo finalizar el pago. Intenta de nuevo.";
+        return NextResponse.json({ error: message }, { status: 500 });
     }
 }

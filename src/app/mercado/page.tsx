@@ -53,7 +53,6 @@ interface MarketItem {
         owner: {
             id: string;
             name: string;
-            email: string;
             image: string | null;
         };
     };
@@ -1444,7 +1443,8 @@ export default function MercadoPage() {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {groupedDisplayItems.map((item) => {
-                        const isOwner = session?.user?.email === item.oficio.owner.email;
+                        const currentUserId = (session?.user as { id?: string } | undefined)?.id;
+                        const isOwner = !!currentUserId && currentUserId === String(item.oficio.owner.id);
                         
                         // Handler for Report (Placeholder)
                         const handleReport = (e: any) => {

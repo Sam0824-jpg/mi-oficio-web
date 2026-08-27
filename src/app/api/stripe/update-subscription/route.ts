@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { ownsStripeSubscription } from "@/lib/stripe-ownership";
 
 export async function POST(req: Request) {
   let subIdDebug = "unknown";
@@ -11,6 +12,11 @@ export async function POST(req: Request) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const sessionUserId = Number(session.user.id);
+    if (!Number.isInteger(sessionUserId)) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
@@ -34,6 +40,13 @@ export async function POST(req: Request) {
 
     // 1. Fetch current subscription to get parameters
     const currentSub = await stripe.subscriptions.retrieve(subId);
+
+    // Esta ruta cancela y recrea la suscripción, así que sin comprobar la
+    // propiedad cualquiera podía cancelar la suscripción de otro usuario.
+    if (!await ownsStripeSubscription(currentSub, sessionUserId)) {
+      console.warn(`[UPDATE_SUBSCRIPTION] Usuario ${sessionUserId} intentó modificar ${subId}`);
+      return new NextResponse("Forbidden", { status: 403 });
+    }
     
     // Only use recreation strategy if it's incomplete/trialing (new signup flow).
     // If it's an active running subscription, we should stick to update (but this endpoint seems used mainly for checkout).
@@ -118,7 +131,7 @@ export async function POST(req: Request) {
 
     // UPDATE DB with new Sub ID (so webhook finds the right record to update status later)
     await prisma.subscription.update({
-        where: { userId: parseInt(newSub.metadata.userId) },
+        where: { userId: sessionUserId },
         data: {
             stripeCustomerId: newSub.customer as string,
             // We don't change status/plan yet, webhook will do it on payment success
@@ -135,10 +148,9 @@ export async function POST(req: Request) {
     });
 
   } catch (error: any) {
-    console.error("[UPDATE_SUBSCRIPTION]", error);
-    // DEBUG: Return the IDs to see what failed
-    return NextResponse.json({ 
-        error: `Stripe Error: ${error.message} (Sub: '${subIdDebug}', Promo: '${promoIdDebug}')` 
+    console.error(`[UPDATE_SUBSCRIPTION] Sub: '${subIdDebug}', Promo: '${promoIdDebug}'`, error);
+    return NextResponse.json({
+        error: "No se pudo aplicar el descuento. Intenta de nuevo."
     }, { status: 500 });
   }
 }

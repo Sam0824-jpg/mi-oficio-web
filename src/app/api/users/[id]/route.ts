@@ -22,7 +22,7 @@ export async function GET(
       select: {
         id: true,
         name: true,
-        email: true, // Considerar si mostrar email es seguro/deseado
+        // El email no se selecciona: este endpoint es público y no lo devuelve.
         role: true,
         createdAt: true,
         oficios: {
@@ -105,11 +105,6 @@ export async function GET(
         if (!oficio.showCatalog) { // Added logic for showCatalog
             oficio.catalog = null;
         }
-    }
-
-    let userEmail = user.email;
-    if (oficio && !oficio.showContact) {
-         userEmail = "Oculto por el profesional";
     }
 
     // Get user subscription plan to determine if reviews are allowed

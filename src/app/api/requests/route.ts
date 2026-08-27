@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
-const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
-
 export async function POST(request: Request) {
     try {
         const session = await auth();

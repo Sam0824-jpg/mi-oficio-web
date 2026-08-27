@@ -1,11 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 
-import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
-
-const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
-
 import { getCurrentUserId } from "@/lib/auth";
 
 // GET: List all conversations for the current user

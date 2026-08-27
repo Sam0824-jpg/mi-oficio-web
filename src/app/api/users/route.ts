@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
-import { UserRole } from "@prisma/client"; 
+import { UserRole, SubscriptionPlan } from "@prisma/client"; 
 
 // Reverse geocode coordinates → localidad, estado via Nominatim
 async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
@@ -22,29 +22,12 @@ async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: st
 
 const SALT_ROUNDS = 10; 
 
-// GET: Obtener todos los usuarios
-export async function GET() {
-  try {
-    const prisma = getPrisma();
-    
-    const users = await prisma.user.findMany({
-        select: { 
-            id: true, 
-            email: true, 
-            role: true, 
-            name: true,  // ✅ Aseguramos que 'name' esté aquí
-            createdAt: true // ✅ 'createdAt' sí existe en el modelo, y debe ser true si se quiere devolver.
-        } 
-    });
-    return NextResponse.json(users);
-  } catch (error) {
-    console.error("Error GET /users:", error);
-    return NextResponse.json(
-      { error: "Error al obtener usuarios" },
-      { status: 500 }
-    );
-  }
-}
+// Planes que se pueden asignar en el registro. Cualquier plan de pago se
+// concede EXCLUSIVAMENTE desde el webhook de Stripe tras confirmar el cobro.
+const FREE_PLANS = new Set<string>([
+  SubscriptionPlan.PROFESSIONAL_FREE,
+  SubscriptionPlan.MERCADITO_FREE,
+]);
 
 // POST: Crear un nuevo usuario (Registro)
 export async function POST(req: Request) {
@@ -115,32 +98,19 @@ export async function POST(req: Request) {
         }
       });
 
-      // Crear Suscripción Inicial
-      // Si recibimos un planType en el body, lo usamos. Si no, asignamos el FREE correspondiente al rol.
-      let initialPlan = body.planType;
+      // Crear Suscripción Inicial.
+      // El planType del body solo se acepta si es un plan gratuito: de lo contrario
+      // bastaba pedir un plan de pago en el registro para recibirlo como 'active'.
+      const requestedPlan = typeof body.planType === "string" ? body.planType : null;
+      const initialPlan = requestedPlan && FREE_PLANS.has(requestedPlan)
+          ? (requestedPlan as SubscriptionPlan)
+          : SubscriptionPlan.PROFESSIONAL_FREE;
 
-      if (!initialPlan) {
-          if (role === UserRole.OWNER) {
-              initialPlan = "PROFESSIONAL_FREE";
-          } else if (role === "MERCADITO" || (role === UserRole.OWNER && oficioData?.isMercadito)) { // Fallback check
-              initialPlan = "MERCADITO_FREE";
-          } else {
-              initialPlan = "PROFESSIONAL_FREE"; // Default generic
-          }
-      }
-
-      // Validar que el plan sea válido (Basic Enum check via string)
-      // En un entorno estricto importaríamos el Enum SubscriptionPlan, pero aquí pasamos el string.
-      // Prisma lanzará error si el string no coincide con el Enum en la DB.
-      
-      // Validar que el plan sea válido
-      const isPaidPlan = initialPlan.includes('BASIC') || initialPlan.includes('PREMIUM');
-      
       await tx.subscription.create({
           data: {
               userId: newUser.id,
               planType: initialPlan,
-              status: isPaidPlan ? 'incomplete' : 'active'
+              status: 'active'
           }
       });
 
@@ -204,7 +174,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("Error POST /users (registro):", error);
     return NextResponse.json(
-      { error: `Error interno al crear usuario: ${(error as Error).message}` },
+      { error: "No se pudo completar el registro. Intenta de nuevo." },
       { status: 500 }
     );
   }

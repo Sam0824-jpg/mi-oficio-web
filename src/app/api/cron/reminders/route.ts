@@ -2,11 +2,15 @@ import { NextResponse } from 'next/server';
 // Force TS re-check
 import { prisma } from '@/lib/prisma';
 import { sendAppointmentReminderEmail } from '@/lib/email';
-import { addDays, startOfDay, endOfDay } from 'date-fns';
+import { isAuthorizedCron } from '@/lib/cron';
 
 export const dynamic = 'force-dynamic'; // Prevent caching
 
 export async function GET(request: Request) {
+    if (!isAuthorizedCron(request)) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
         const now = new Date();
 

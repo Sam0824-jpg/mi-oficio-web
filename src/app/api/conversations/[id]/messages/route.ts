@@ -3,8 +3,6 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewMessageEmail } from "@/lib/email";
 
-const SECRET_KEY = process.env.JWT_SECRET || "secreto_super_seguro";
-
 // GET: List messages for a conversation
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

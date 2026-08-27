@@ -11,6 +11,19 @@ cloudinary.config({
 
 import { auth } from "@/auth";
 
+// Tipos que la app realmente sube (imágenes de perfil/galería y CV en PDF).
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "application/pdf",
+]);
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+
 export async function POST(req: Request) {
   try {
     const session = await auth();
@@ -23,6 +36,22 @@ export async function POST(req: Request) {
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    // Sin estos límites cualquier usuario autenticado podía subir ejecutables o
+    // archivos de cientos de MB a nuestra cuenta de Cloudinary.
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      return NextResponse.json(
+        { error: "Tipo de archivo no permitido. Usa una imagen o un PDF." },
+        { status: 415 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "El archivo supera el límite de 10 MB." },
+        { status: 413 }
+      );
     }
 
     // Convert file to buffer

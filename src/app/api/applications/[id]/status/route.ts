@@ -43,8 +43,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         where: { id: Number(id) },
         data: { status },
         include: {
-            applicant: true,
-            vacante: true
+            // Sin `select` se devolvía el hash de la contraseña y el token de
+            // reseteo del postulante al empleador.
+            applicant: { select: { id: true, name: true, email: true } },
+            vacante: { select: { id: true, titulo: true } }
         }
     });
 

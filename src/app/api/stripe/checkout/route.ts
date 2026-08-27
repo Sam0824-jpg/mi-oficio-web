@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth"; 
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { resolvePriceId } from "@/lib/plans";
 
 export async function POST(req: Request) {
   try {
@@ -14,10 +15,20 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { priceId, planType } = body;
+    const { planType } = body;
 
-    if (!priceId || !planType) {
-      return new NextResponse("Missing priceId or planType", { status: 400 });
+    if (!planType) {
+      return new NextResponse("Missing planType", { status: 400 });
+    }
+
+    // El precio se resuelve en el servidor a partir del plan. El priceId que
+    // manda el cliente se ignora para que nadie pueda pagar el precio de un
+    // plan y quedarse suscrito a otro.
+    const priceId = resolvePriceId(planType);
+
+    if (!priceId) {
+      console.error(`[STRIPE_CHECKOUT] Plan no válido o sin precio configurado: ${planType}`);
+      return new NextResponse("Plan no disponible", { status: 400 });
     }
 
     const userIdStr = String(sessionUser.id);
@@ -385,6 +396,12 @@ export async function POST(req: Request) {
     
   } catch (error: any) {
     console.error("[STRIPE_CHECKOUT]", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+    // Los errores de la librería de Stripe llevan detalles internos (ids,
+    // configuración): solo se devuelven los mensajes propios de esta ruta.
+    const isStripeError = typeof error?.type === "string" && error.type.startsWith("Stripe");
+    const message = !isStripeError && error?.message
+      ? error.message
+      : "No se pudo iniciar el pago. Intenta de nuevo.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

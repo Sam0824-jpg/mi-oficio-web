@@ -53,11 +53,12 @@ export async function GET(req: Request) {
             latitud: true,
             longitud: true,
             avgRating: true,
-            owner: {
+              owner: {
                 select: {
                     id: true,
                     name: true,
-                    email: true,
+                    // El email no se expone: este feed es público.
+                    // La comprobación de propiedad en el cliente usa el id.
                     image: true,
                     subscriptions: true // Fetch subs
                 }
