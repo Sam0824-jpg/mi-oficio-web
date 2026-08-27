@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { resolvePriceId } from "@/lib/plans";
+import { isTrialEligibleFor } from "@/lib/trial";
 
 export async function POST(req: Request) {
   try {
@@ -34,10 +35,14 @@ export async function POST(req: Request) {
     const userIdStr = String(sessionUser.id);
     const userIdInt = parseInt(userIdStr);
 
-    // 1. Check for existing Stripe Customer ID in Subscription table
-    let stripeCustomerId = await prisma.subscription.findUnique({
+    // 1. Check for existing Stripe Customer ID in Subscription table.
+    // Se lee ANTES de cualquier escritura: más abajo esta misma petición puede
+    // crear la fila de suscripción, y si la elegibilidad de la prueba se
+    // calculara después vería su propio rastro.
+    const subscriptionBeforeCheckout = await prisma.subscription.findUnique({
         where: { userId: userIdInt }
-    }).then(sub => sub?.stripeCustomerId);
+    });
+    let stripeCustomerId = subscriptionBeforeCheckout?.stripeCustomerId;
 
     // VALIDATION: Check if this customer actually exists in Stripe (Test vs Live mode mismatch fix)
     if (stripeCustomerId) {
@@ -106,29 +111,22 @@ export async function POST(req: Request) {
         // Create NEW Subscription (Original Logic)
         
         // CHECK ONE-TIME TRIAL ELIGIBILITY
-        // Usamos el campo trialUsed como fuente de verdad permanente.
-        // Este campo se activa cuando el usuario entra en estado 'trialing' y
-        // NUNCA se resetea aunque la suscripción cambie de planType o status.
-        const existingSub = await (prisma.subscription as any).findFirst({
-            where: { userId: userIdInt }
-        });
-
-        // También verificar si hubo una suscripción previa significativa (fallback por compatibilidad)
-        // NOTA: NO excluimos PROFESSIONAL_FREE/MERCADITO_FREE del fallback, ya que esos son
-        // exactamente los planes que quedan después de una cancelación por falta de pago post-trial.
-        // La fuente de verdad es trialUsed; el fallback de status es por si trialUsed no se guardó.
-        const hasPriorSubscription = existingSub?.trialUsed === true ||
-            (existingSub &&
-             ['active', 'past_due', 'unpaid', 'trialing', 'canceled', 'cancelled'].includes(existingSub.status));
-
-        const isTrialEligible = !hasPriorSubscription && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
+        // Regla compartida con la pantalla de suscripción, para que lo que ve el
+        // usuario y lo que hace Stripe no puedan discrepar. Da igual si la cuenta
+        // se creó por email, Google o Facebook: todas llegan aquí con una
+        // suscripción gratuita 'active', que no cuenta como historial.
+        const isTrialEligible = isTrialEligibleFor(
+            subscriptionBeforeCheckout ? [subscriptionBeforeCheckout] : [],
+            planType
+        );
         // Save the eligibility flag on the request scope to send it back in the response
         (req as any).isTrialEligible = isTrialEligible;
         
         console.log(`[STRIPE_CHECKOUT] Creating new subscription:`, {
             planType,
             priceId,
-            hasPriorSubscription: !!hasPriorSubscription,
+            trialUsed: subscriptionBeforeCheckout?.trialUsed ?? null,
+            priorStatus: subscriptionBeforeCheckout?.status ?? null,
             isTrialEligible,
             customerId: stripeCustomerId
         });

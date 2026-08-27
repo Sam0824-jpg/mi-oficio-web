@@ -10,6 +10,7 @@ cloudinary.config({
 });
 
 import { auth } from "@/auth";
+import { detectFileType } from "@/lib/media";
 
 // Tipos que la app realmente sube (imágenes de perfil/galería y CV en PDF).
 const ALLOWED_MIME_TYPES = new Set([
@@ -57,6 +58,15 @@ export async function POST(req: Request) {
     // Convert file to buffer
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+
+    // El Content-Type lo pone el cliente, así que además se comprueba la cabecera real.
+    const detectedType = detectFileType(buffer);
+    if (!detectedType || !ALLOWED_MIME_TYPES.has(detectedType)) {
+      return NextResponse.json(
+        { error: "El contenido del archivo no corresponde a una imagen o PDF válidos." },
+        { status: 415 }
+      );
+    }
 
     // Upload to Cloudinary using a stream
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -23,7 +23,7 @@ export async function DELETE(
     // Verify ownership
     const post = await prisma.post.findUnique({
       where: { id: postId },
-      include: { author: true },
+      select: { id: true, authorId: true },
     });
 
     if (!post) {

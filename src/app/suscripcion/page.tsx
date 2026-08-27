@@ -6,6 +6,7 @@ import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 import { PLAN_PRIORITY } from "@/lib/permissions";
+import { hasTrialOrBillingHistory } from "@/lib/trial";
 
 interface UserProfile {
     id: number;
@@ -20,6 +21,7 @@ interface UserProfile {
         cancelAtPeriodEnd?: boolean;
         graceDeadline?: string | null;
         graceNotified?: boolean;
+        trialUsed?: boolean;
     }[];
 }
 
@@ -542,16 +544,9 @@ export default function SubscriptionPage() {
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 {(() => {
-                    // trialUsed es la fuente de verdad permanente — nunca se borra aunque cambien status/planType
-                    const alreadyUsedTrial = user?.subscriptions?.some((s: any) => s.trialUsed === true);
-                    
-                    // Fallback: verificar si hay historial de suscripción (cualquier plan, incluyendo FREE post-cancel)
-                    // NOTA: NO excluimos PROFESSIONAL_FREE/MERCADITO_FREE porque esos planes son el resultado
-                    // de una degradación automática al cancelar por falta de pago post-trial.
-                    const hasPriorValidSubscription = user?.subscriptions?.some(s => 
-                        ['active', 'trialing', 'past_due', 'unpaid', 'canceled', 'cancelled'].includes(s.status)
-                    );
-                    const isTrialEligible = !alreadyUsedTrial && !hasPriorValidSubscription;
+                    // Misma regla que aplica el servidor en /api/stripe/checkout,
+                    // para que el badge de prueba no prometa algo que Stripe no dará.
+                    const isTrialEligible = !hasTrialOrBillingHistory(user?.subscriptions);
                     
                     return (
                         <SubscriptionPlans 

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
-import { UserRole, SubscriptionPlan } from "@prisma/client"; 
+import { UserRole } from "@prisma/client";
+import { resolveInitialPlan } from "@/lib/plans";
 
 // Reverse geocode coordinates → localidad, estado via Nominatim
 async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
@@ -21,13 +22,6 @@ async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: st
 }
 
 const SALT_ROUNDS = 10; 
-
-// Planes que se pueden asignar en el registro. Cualquier plan de pago se
-// concede EXCLUSIVAMENTE desde el webhook de Stripe tras confirmar el cobro.
-const FREE_PLANS = new Set<string>([
-  SubscriptionPlan.PROFESSIONAL_FREE,
-  SubscriptionPlan.MERCADITO_FREE,
-]);
 
 // POST: Crear un nuevo usuario (Registro)
 export async function POST(req: Request) {
@@ -79,6 +73,25 @@ export async function POST(req: Request) {
     // 4. Hashing de la contraseña
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
+    // 4b. Geocodificación ANTES de abrir la transacción: es una llamada HTTP a un
+    // servicio externo y mantenerla dentro bloqueaba una conexión de la base de
+    // datos durante segundos, con riesgo de agotar el pool o de timeout.
+    const lat = oficioData?.lat ? parseFloat(oficioData.lat) : null;
+    const lng = oficioData?.lng ? parseFloat(oficioData.lng) : null;
+
+    let geoLocalidad: string | null = null;
+    let geoEstado: string | null = null;
+    let geoPais: string | null = null;
+
+    if (role === UserRole.OWNER && lat && lng) {
+      const geo = await reverseGeocode(lat, lng);
+      if (geo) {
+        geoLocalidad = geo.localidad;
+        geoEstado = geo.estado;
+        geoPais = geo.pais;
+      }
+    }
+
     // 5. Creación del nuevo usuario (y oficio si aplica) en una transacción
     const result = await prisma.$transaction(async (tx) => {
       // Crear Usuario
@@ -98,42 +111,19 @@ export async function POST(req: Request) {
         }
       });
 
-      // Crear Suscripción Inicial.
-      // El planType del body solo se acepta si es un plan gratuito: de lo contrario
-      // bastaba pedir un plan de pago en el registro para recibirlo como 'active'.
-      const requestedPlan = typeof body.planType === "string" ? body.planType : null;
-      const initialPlan = requestedPlan && FREE_PLANS.has(requestedPlan)
-          ? (requestedPlan as SubscriptionPlan)
-          : SubscriptionPlan.PROFESSIONAL_FREE;
-
+      // Suscripción inicial idéntica a la de los registros por Google/Facebook:
+      // siempre un plan gratuito 'active'. Un plan de pago pedido en el body se
+      // ignora; se concede solo desde el webhook de Stripe tras confirmar el cobro.
       await tx.subscription.create({
           data: {
               userId: newUser.id,
-              planType: initialPlan,
+              planType: resolveInitialPlan(body.planType),
               status: 'active'
           }
       });
 
       // Si es OWNER, crear Oficio
       if (role === UserRole.OWNER && oficioData) {
-        // Location only comes from GPS / map — reverse geocode to get localidad/estado
-        const lat = oficioData.lat ? parseFloat(oficioData.lat) : null;
-        const lng = oficioData.lng ? parseFloat(oficioData.lng) : null;
-
-        let geoLocalidad: string | null = null;
-        let geoEstado: string | null = null;
-        let geoPais: string | null = null;
-        if (lat && lng) {
-          try {
-            const geo = await reverseGeocode(lat, lng);
-            if (geo) {
-              geoLocalidad = geo.localidad;
-              geoEstado = geo.estado;
-              geoPais = geo.pais;
-            }
-          } catch { /* coords still saved */ }
-        }
-
         await tx.oficio.create({
           data: {
             titulo: oficioData.titulo,

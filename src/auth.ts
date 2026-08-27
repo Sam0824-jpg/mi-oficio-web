@@ -7,6 +7,7 @@ import Google from "next-auth/providers/google"
 import Facebook from "next-auth/providers/facebook"
 import bcrypt from "bcryptjs"
 import { checkRateLimit, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
+import { resolveInitialPlan } from "@/lib/plans"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -105,22 +106,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         });
                    }
                    
-                   // Check active subscription
-                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                   const activeSub = await prisma.subscription.findFirst({
-                       where: { userId: existingUser.id, status: 'active', planType: plan as any }
+                   const anySub = await prisma.subscription.findFirst({
+                       where: { userId: existingUser.id }
                    });
                    
-                   if (!activeSub) {
-                        const isFreePlan = plan === "PROFESSIONAL_FREE" || plan === "MERCADITO_FREE";
-                        const status = isFreePlan ? 'active' : 'incomplete';
-
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                   if (!anySub) {
                         await prisma.subscription.create({
                             data: {
                                 userId: existingUser.id,
-                                planType: plan as any,
-                                status: status
+                                planType: resolveInitialPlan(plan),
+                                status: 'active'
                             }
                         });
                    }
@@ -188,27 +183,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 data: { role: role as any }
             });
 
-            // 2. Create Subscription (if OWNER/MERCADITO)
+            // 2. Crear suscripción inicial, igual que en el registro por email:
+            // siempre un plan gratuito 'active'. Antes, un plan de pago en la
+            // cookie creaba una fila 'incomplete', y esa diferencia era la razón
+            // de que solo los registros por Google/Facebook obtuvieran la prueba.
             const planCookie = cookieStore.get("registration_plan")?.value;
-            let initialPlan = planCookie;
 
-            if (!initialPlan) {
-                // Fallback defaults
-                if (role === "OWNER") initialPlan = "PROFESSIONAL_FREE";
-            }
-
-            if (initialPlan) {
-                 const isFreePlan = initialPlan === "PROFESSIONAL_FREE" || initialPlan === "MERCADITO_FREE";
-                 const status = isFreePlan ? 'active' : 'incomplete';
-
-                 await prisma.subscription.create({
-                    data: {
-                        userId: parseInt(user.id!),
-                        planType: initialPlan as any, // Cast to enum
-                        status: status
-                    }
-                });
-            }
+            await prisma.subscription.create({
+                data: {
+                    userId: parseInt(user.id!),
+                    planType: resolveInitialPlan(planCookie),
+                    status: 'active'
+                }
+            });
         }
     }
   }

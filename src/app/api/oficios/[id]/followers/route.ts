@@ -23,7 +23,7 @@ export async function GET(
     // Verify ownership: User must own the Oficio to see followers list
     const oficio = await prisma.oficio.findUnique({
         where: { id: oficioId },
-        include: { owner: true }
+        select: { id: true, ownerId: true }
     });
 
     if (!oficio) {

@@ -1,12 +1,25 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
+import { hashToken } from "@/lib/tokens";
+import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
+
+const MAX_ATTEMPTS_PER_IP = 10;
+const WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
   try {
+    const limit = checkRequestLimit(`reset-password:${getClientIp(req)}`, MAX_ATTEMPTS_PER_IP, WINDOW_MS);
+    if (!limit.success) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Intenta de nuevo más tarde." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 60) } }
+      );
+    }
+
     const { token, password } = await req.json();
 
-    if (!token || !password) {
+    if (!token || typeof token !== "string" || !password) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
@@ -16,10 +29,10 @@ export async function POST(req: Request) {
 
     const prisma = getPrisma();
 
-    // Find user with valid token
+    // Find user with valid token (en BD está guardado el hash, no el token)
     const user = await prisma.user.findFirst({
       where: {
-        resetToken: token,
+        resetToken: hashToken(token),
         resetTokenExpiry: {
           gt: new Date()
         }

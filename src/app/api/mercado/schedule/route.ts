@@ -22,9 +22,10 @@ export async function POST(req: Request) {
     // Verify ownership
     const item = await prisma.catalogItem.findUnique({
       where: { id: itemId },
-      include: {
+      select: {
+        id: true,
         oficio: {
-          include: { owner: true }
+          select: { owner: { select: { id: true, email: true } } }
         }
       }
     });

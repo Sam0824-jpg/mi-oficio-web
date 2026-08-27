@@ -20,11 +20,10 @@ export async function DELETE(
         // Find item and check if it belongs to an Oficio owned by the user
         const item = await prisma.catalogItem.findUnique({
             where: { id },
-            include: {
+            select: {
+                id: true,
                 oficio: {
-                    include: {
-                        owner: true
-                    }
+                    select: { owner: { select: { email: true } } }
                 }
             }
         });
@@ -69,11 +68,12 @@ export async function PUT(
         // 1. Verify ownership
         const item = await prisma.catalogItem.findUnique({
             where: { id },
-            include: {
+            select: {
+                id: true,
+                imageUrl: true,
+                images: true,
                 oficio: {
-                    include: {
-                        owner: true
-                    }
+                    select: { owner: { select: { email: true } } }
                 }
             }
         });

@@ -58,3 +58,45 @@ export function recordFailedAttempt(identifier: string) {
 export function resetAttempts(identifier: string) {
     loginAttempts.delete(identifier);
 }
+
+/**
+ * Limitador por ventana fija para endpoints que deben restringirse por número de
+ * peticiones, no por intentos fallidos (recuperación de contraseña, por ejemplo).
+ */
+interface WindowTracker {
+    count: number;
+    resetAt: number;
+}
+
+const requestWindows = new Map<string, WindowTracker>();
+
+export function checkRequestLimit(
+    key: string,
+    maxRequests: number,
+    windowMs: number
+): { success: boolean; retryAfterSeconds?: number } {
+    const now = Date.now();
+    const record = requestWindows.get(key);
+
+    if (!record || record.resetAt <= now) {
+        requestWindows.set(key, { count: 1, resetAt: now + windowMs });
+        return { success: true };
+    }
+
+    if (record.count >= maxRequests) {
+        return { success: false, retryAfterSeconds: Math.ceil((record.resetAt - now) / 1000) };
+    }
+
+    record.count += 1;
+    return { success: true };
+}
+
+/**
+ * IP del cliente según las cabeceras del proxy de Vercel. Solo debe usarse para
+ * rate limiting: es un dato que el cliente puede falsear si no hay proxy.
+ */
+export function getClientIp(req: Request): string {
+    const forwarded = req.headers.get("x-forwarded-for");
+    if (forwarded) return forwarded.split(",")[0].trim();
+    return req.headers.get("x-real-ip") || "unknown-ip";
+}

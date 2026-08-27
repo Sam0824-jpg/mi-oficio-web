@@ -1,13 +1,27 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { randomBytes } from "crypto";
 import { Resend } from 'resend';
 import { getHtmlTemplate } from "@/lib/email";
+import { generateToken, hashToken } from "@/lib/tokens";
+import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_mock_key');
 
+const MAX_REQUESTS_PER_IP = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+
 export async function POST(req: Request) {
   try {
+    // El límite por usuario de más abajo no protege de nada si se prueban emails
+    // distintos: sin esto se podía usar el endpoint para mandar correos en masa.
+    const limit = checkRequestLimit(`forgot-password:${getClientIp(req)}`, MAX_REQUESTS_PER_IP, WINDOW_MS);
+    if (!limit.success) {
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes. Intenta de nuevo más tarde." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 60) } }
+      );
+    }
+
     const { email } = await req.json();
 
     if (!email) {
@@ -36,14 +50,14 @@ export async function POST(req: Request) {
     }
 
     // Generate token
-    const token = randomBytes(32).toString("hex");
+    const token = generateToken();
     const expiry = new Date(Date.now() + 3600000); // 1 hour
 
-    // Save to DB
+    // En BD solo se guarda el hash; el valor en claro viaja únicamente al correo.
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        resetToken: token,
+        resetToken: hashToken(token),
         resetTokenExpiry: expiry
       }
     });
