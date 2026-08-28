@@ -1,9 +1,11 @@
 import { z } from "zod";
 
+const optionalText = z.string().nullish();
+
 export const createPostBody = z.object({
   content: z.string().trim().min(1).max(4000),
-  imageUrl: z.string().optional(),
-  images: z.array(z.string()).optional(),
+  imageUrl: optionalText,
+  images: z.array(z.string()).nullish(),
   oficioId: z.coerce.number().int().positive().optional(),
 });
 
@@ -16,14 +18,14 @@ export const createReviewBody = z.object({
   ratingService: z.coerce.number().int().min(1).max(5),
   ratingPrice: z.coerce.number().int().min(1).max(5),
   ratingQuality: z.coerce.number().int().min(1).max(5),
-  comentario: z.string().max(2000).optional(),
+  comentario: z.string().max(2000).nullish(),
 });
 
 export const createApplicationBody = z.object({
   vacanteId: z.coerce.number().int().positive(),
   type: z.enum(["DIGITAL", "UPLOAD"]),
-  digitalData: z.unknown().optional(),
-  fileUrl: z.string().optional(),
+  digitalData: z.unknown().nullish(),
+  fileUrl: optionalText,
 });
 
 export const applicationStatusBody = z.object({
@@ -34,10 +36,10 @@ export const createVacanteBody = z.object({
   titulo: z.string().trim().min(1).max(200),
   descripcion: z.string().trim().min(1).max(8000),
   tipoHorario: z.string().trim().min(1).max(80),
-  rangoHoras: z.string().max(120).optional(),
+  rangoHoras: z.string().max(120).nullish(),
   diasLaborales: z.union([z.array(z.string()), z.string()]),
-  sueldo: z.string().max(120).optional(),
-  applicationConfig: z.unknown().optional(),
+  sueldo: z.string().max(120).nullish(),
+  applicationConfig: z.unknown().nullish(),
 });
 
 export const upgradePlanBody = z.object({
