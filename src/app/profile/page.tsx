@@ -3,21 +3,17 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signOut } from 'next-auth/react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Trash2, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck, Store } from "lucide-react";
+import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck, Store } from "lucide-react";
 import Link from "next/link";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { cn, optimizeImage } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
-import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import ImageUpload from "@/components/ImageUpload";
-import { EmployerApplications } from "@/components/EmployerApplications";
 import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { OficioDashboard } from "@/components/OficioDashboard";
-import { EmployerJobPosts } from "@/components/EmployerJobPosts"; // Added import
 import { MessageCircle } from "lucide-react";
 import {
   DropdownMenu,
@@ -41,10 +37,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-  DialogClose,
 } from "@/components/ui/dialog";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { DeleteAccountSection } from "@/components/profile/DeleteAccountSection";
+import { ProfileActionDialogs, type ProfileSelectionType } from "@/components/profile/ProfileActionDialogs";
 
 interface UserProfile {
   id: number;
@@ -128,8 +124,7 @@ export default function ProfilePage() {
   const [selectedApplicationOficioId, setSelectedApplicationOficioId] = useState<number | null>(null);
 
   // Unified Profile Selection Dialog State
-  type SelectionType = 'MESSAGES' | 'REQUESTS' | 'AGENDA' | 'JOBS' | 'SOLICITUDES_ROOT' | 'APPLICATIONS' | 'SUBSCRIPTION';
-  const [profileSelectionType, setProfileSelectionType] = useState<SelectionType | null>(null);
+  const [profileSelectionType, setProfileSelectionType] = useState<ProfileSelectionType | null>(null);
 
   const [searchParams, setSearchParams] = useState<any>(null);
 
@@ -660,285 +655,28 @@ export default function ProfilePage() {
       </div>
       {/* GRID END */}
 
-      {/* DELETE ACCOUNT BUTTON (Restored to Bottom) */}
-      <div className="mt-12 pt-8 border-t border-border/40 flex justify-center pb-8">
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button 
-                    variant="outline" 
-                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all duration-300"
-                >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Eliminar mi cuenta
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle className="text-red-600 flex items-center gap-2">
-                        <Trash2 className="h-5 w-5" /> Eliminar Cuenta
-                    </DialogTitle>
-                    <DialogDescription>
-                        ¿Estás seguro de que quieres eliminar tu cuenta permanentemente? 
-                        <br/><br/>
-                        <span className="font-semibold text-foreground">Esta acción no se puede deshacer.</span> Se eliminarán todos tus datos, incluyendo:
-                        <br/> - Tu perfil y datos personales
-                        <br/> - Tus servicios y publicaciones
-                        <br/> - Tus mensajes y conversaciones
-                        <br/> - Tus reseñas y calificaciones
-                    </DialogDescription>
-                </DialogHeader>
-                <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:space-x-2">
-                    <DialogClose asChild>
-                        <Button variant="outline" className="rounded-full border-gray-200 hover:bg-gray-100 hover:text-gray-900">Cancelar</Button>
-                    </DialogClose>
-                    <Button 
-                        variant="destructive" 
-                        className="rounded-full font-bold bg-red-500 hover:bg-red-600 text-white shadow-sm transition-all"
-                        onClick={async () => {
-                            try {
-                                const res = await fetch('/api/users/me', { method: 'DELETE' });
-                                if (res.ok) {
-                                    localStorage.removeItem('token');
-                                    localStorage.removeItem('role');
-                                    localStorage.removeItem('userId');
-                                    await signOut({ callbackUrl: '/' });
-                                } else {
-                                    toast.error("Error al eliminar la cuenta.");
-                                }
-                            } catch (e) {
-                                console.error(e);
-                                toast.error("Error de conexión.");
-                            }
-                        }}
-                    >
-                        Sí, eliminar mi cuenta
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-      </div>
+      <DeleteAccountSection />
 
-      {/* DIALOGS FOR CAROUSEL ACTIONS */}
-      
-      {/* 1. EMPLOYER JOB POSTS DIALOG */}
-      <Dialog open={isJobsOpen} onOpenChange={setIsJobsOpen}>
-          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
-              <DialogHeader>
-                  <DialogTitle>Mis Empleos Publicados</DialogTitle>
-              </DialogHeader>
-              <div className="flex-1 overflow-y-auto pr-2">
-                  {/* If no id selected (shouldn't happen for owners), render nothing or fallback */}
-                  {selectedJobOficioId && <EmployerJobPosts oficioId={selectedJobOficioId} />}
-              </div>
-          </DialogContent>
-      </Dialog>
-
-      {/* 2. REQUESTS DIALOG */}
-      <Dialog open={isRequestsOpen} onOpenChange={setIsRequestsOpen}>
-          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
-              <div className="flex-1 overflow-y-auto pr-2">
-                   <ServiceRequestsList 
-                      role={isRequestsClientView ? 'USER' : (user?.role as 'OWNER' | 'USER') || 'USER'} 
-                      oficioId={selectedRequestOficioId} 
-                    />
-              </div>
-          </DialogContent>
-      </Dialog>
-
-      {/* 3. APPLICATIONS DIALOG (New) */}
-      <Dialog open={isApplicationsOpen} onOpenChange={setIsApplicationsOpen}>
-          <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
-              <DialogHeader>
-                  <DialogTitle>Solicitudes de Empleo Recibidas</DialogTitle>
-              </DialogHeader>
-              <div className="flex-1 overflow-y-auto pr-2">
-                  {selectedApplicationOficioId && <EmployerApplications oficioId={selectedApplicationOficioId} />}
-              </div>
-          </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!profileSelectionType && profileSelectionType !== 'SUBSCRIPTION'} onOpenChange={(open) => !open && setProfileSelectionType(null)}>
-        <DialogContent className="max-w-sm">
-            <DialogHeader>
-                <DialogTitle>
-                    {profileSelectionType === 'SOLICITUDES_ROOT' ? "Elige las solicitudes" : "Elige un perfil"}
-                </DialogTitle>
-                <DialogDescription>
-                    {profileSelectionType === 'SOLICITUDES_ROOT' ? "Selecciona que solicitudes quieres ver" : "Selecciona con qué perfil deseas continuar"}
-                </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-2 mt-2">
-                
-                {/* SOLICITUDES ROOT SELECTION */}
-                {profileSelectionType === 'SOLICITUDES_ROOT' && (
-                    <>
-                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
-                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('REQUESTS')}>
-                                 <Clock className="h-5 w-5 text-muted-foreground" />
-                                 <span className="flex-1 text-left">De Servicios</span>
-                                 <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Clientes</span>
-                            </Button>
-                        )}
-                        {/* Always show "Mis Solicitudes" (Sent) option if restricted or generally for owners who also act as clients */}
-                        {user && !getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
-                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
-                                setIsRequestsClientView(true);
-                                setSelectedRequestOficioId(undefined); // undefined = Client view
-                                setIsRequestsOpen(true);
-                                setProfileSelectionType(null);
-                            }}>
-                                 <User className="h-5 w-5 text-muted-foreground" />
-                                 <span className="flex-1 text-left">Mis Solicitudes Enviadas</span>
-                            </Button>
-                        )}
-                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
-                            <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => setProfileSelectionType('APPLICATIONS')}>
-                                <Briefcase className="h-5 w-5 text-muted-foreground" />
-                                <span className="flex-1 text-left">De Empleo</span>
-                                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Postulantes</span>
-                            </Button>
-                        )}
-                    </>
-                )}
-
-                {/* APPLICATIONS OPTIONS */}
-                {profileSelectionType === 'APPLICATIONS' && (
-                    oficios.map(oficio => (
-                        <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
-                            setSelectedApplicationOficioId(oficio.id);
-                            setIsApplicationsOpen(true);
-                            setProfileSelectionType(null);
-                        }}>
-                               <Briefcase className="h-5 w-5 text-muted-foreground" />
-                               <span className="flex-1 text-left">{oficio.titulo}</span>
-                       </Button>
-                   ))
-                )}
-
-                {/* MESSAGES OPTIONS */}
-                {profileSelectionType === 'MESSAGES' && (
-                    <>
-                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                            <Link href="/messages">
-                                <User className="h-5 w-5 text-muted-foreground" /> 
-                                <span className="flex-1 text-left">Perfil Personal</span>
-                            </Link>
-                        </Button>
-                        {oficios.map(oficio => (
-                             <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                                <Link href={`/messages?oficioId=${oficio.id}`}>
-                                    {oficio.logo ? (
-                                        <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
-                                    ) : (
-                                        <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                            <Briefcase className="h-3.5 w-3.5 text-primary" />
-                                        </span>
-                                    )}
-                                    <span className="flex-1 text-left">{oficio.titulo}</span>
-                                </Link>
-                            </Button>
-                        ))}
-                    </>
-                )}
-
-                {/* REQUESTS OPTIONS */}
-                {profileSelectionType === 'REQUESTS' && (
-                    <>
-                        <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
-                            setIsRequestsClientView(true);
-                            setSelectedRequestOficioId(undefined);
-                            setIsRequestsOpen(true);
-                            setProfileSelectionType(null);
-                        }}>
-                             <User className="h-5 w-5 text-muted-foreground" />
-                             <span className="flex-1 text-left">Mis Solicitudes Enviadas</span>
-                             <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">Cliente</span>
-                        </Button>
-                        <div className="h-px bg-border my-1" />
-                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && oficios.map(oficio => (
-                             <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
-                                setIsRequestsClientView(false);
-                                setSelectedRequestOficioId(oficio.id);
-                                setIsRequestsOpen(true);
-                                setProfileSelectionType(null);
-                            }}>
-                                {oficio.logo ? (
-                                    <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
-                                ) : (
-                                    <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                        <Briefcase className="h-3.5 w-3.5 text-primary" />
-                                    </span>
-                                )}
-                                <span className="flex-1 text-left">{oficio.titulo}</span>
-                            </Button>
-                        ))}
-                    </>
-                )}
-
-                {/* AGENDA OPTIONS */}
-                {profileSelectionType === 'AGENDA' && (
-                    <>
-                        {/* Show "Complete Agenda" option only if user has canUseAgenda permission */}
-                        {/* PERSONAL AGENDA BUTTON (Always Visible) */}
-                         <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                            <Link href="/agenda">
-                                <User className="h-5 w-5 text-muted-foreground" />
-                                <span className="flex-1 text-left">Agenda Personal (Como Cliente)</span>
-                            </Link>
-                        </Button>
-
-                        {/* BUSINESS AGENDA OPTIONS (Restricted) */}
-                        {user && getSubscriptionFeatures(getUserActivePlan(user)).canUseAgenda && (
-                            <>
-                                <div className="h-px bg-border my-1" />
-                                <Button variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                                    <Link href="/agenda">
-                                        <Calendar className="h-5 w-5 text-muted-foreground" />
-                                        <span className="flex-1 text-left">Ver Agenda Completa (Todos)</span>
-                                    </Link>
-                                </Button>
-                                {oficios.map(oficio => (
-                                    <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
-                                       <Link href={`/agenda?oficioId=${oficio.id}`}>
-                                            {oficio.logo ? (
-                                                <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
-                                            ) : (
-                                                <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                                    <Briefcase className="h-3.5 w-3.5 text-primary" />
-                                                </span>
-                                            )}
-                                           <span className="flex-1 text-left">{oficio.titulo}</span>
-                                       </Link>
-                                   </Button>
-                               ))}
-                           </>
-                        )}
-                   </>
-                )}
-
-                {/* JOBS OPTIONS */}
-                {profileSelectionType === 'JOBS' && (
-                    oficios.map(oficio => (
-                        <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" onClick={() => {
-                            setSelectedJobOficioId(oficio.id);
-                            setIsJobsOpen(true);
-                            setProfileSelectionType(null);
-                        }}>
-                               {oficio.logo ? (
-                                    <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
-                                ) : (
-                                    <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                        <Briefcase className="h-3.5 w-3.5 text-primary" />
-                                    </span>
-                                )}
-                               <span className="flex-1 text-left">{oficio.titulo}</span>
-                       </Button>
-                   ))
-                )}
-
-            </div>
-        </DialogContent>
-      </Dialog>
+      <ProfileActionDialogs
+        user={user}
+        oficios={oficios}
+        isJobsOpen={isJobsOpen}
+        setIsJobsOpen={setIsJobsOpen}
+        selectedJobOficioId={selectedJobOficioId}
+        setSelectedJobOficioId={setSelectedJobOficioId}
+        isRequestsOpen={isRequestsOpen}
+        setIsRequestsOpen={setIsRequestsOpen}
+        selectedRequestOficioId={selectedRequestOficioId}
+        setSelectedRequestOficioId={setSelectedRequestOficioId}
+        isRequestsClientView={isRequestsClientView}
+        setIsRequestsClientView={setIsRequestsClientView}
+        isApplicationsOpen={isApplicationsOpen}
+        setIsApplicationsOpen={setIsApplicationsOpen}
+        selectedApplicationOficioId={selectedApplicationOficioId}
+        setSelectedApplicationOficioId={setSelectedApplicationOficioId}
+        profileSelectionType={profileSelectionType}
+        setProfileSelectionType={setProfileSelectionType}
+      />
 
     </div>
   );
