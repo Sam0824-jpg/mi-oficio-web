@@ -4,45 +4,32 @@ import bcrypt from "bcryptjs";
 import { UserRole } from "@prisma/client";
 import { resolveInitialPlan } from "@/lib/plans";
 import { reverseGeocode } from "@/lib/geocode";
+import { parseBody } from "@/lib/parse-body";
+import { registerBody } from "@/lib/schemas";
+import { isCloudinaryUrl } from "@/lib/media";
 
 const SALT_ROUNDS = 10; 
 
 // POST: Crear un nuevo usuario (Registro)
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const prisma = getPrisma();
-    
-    // Incluimos 'name' y 'oficioData' en la desestructuración
-    const { email, password, role, name, oficioData } = body; 
+    const parsed = parseBody(registerBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { email, password, role, name, oficioData, planType } = parsed.data;
 
-    // 1. Validación de campos obligatorios
-    if (!email || !password || !role || !name) { 
-      return NextResponse.json(
-        { error: "Faltan campos obligatorios: name, email, password o role." },
-        { status: 400 }
-      );
-    }
-    
-    // 2. Validación de rol
-    if (role !== UserRole.OWNER && role !== UserRole.USER) {
-        return NextResponse.json(
-            { error: "El rol proporcionado no es válido. Debe ser USER u OWNER." },
-            { status: 400 }
-        );
-    }
-
-    // Validación de datos de oficio si es OWNER
     if (role === UserRole.OWNER) {
-      if (!oficioData || (!oficioData.categorySlug && (!oficioData.categorySlugs || oficioData.categorySlugs.length === 0)) || !oficioData.titulo || !oficioData.telefono) {
+      if (!oficioData || (!oficioData.categorySlug && (!oficioData.categorySlugs || oficioData.categorySlugs.length === 0))) {
         return NextResponse.json(
           { error: "Faltan datos del oficio (categoría, título o teléfono)." },
           { status: 400 }
         );
       }
+      if (oficioData.logo && !isCloudinaryUrl(oficioData.logo)) {
+        return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+      }
     }
 
-    // 3. Verificar si el usuario ya existe
+    const prisma = getPrisma();
     const existingUser = await prisma.user.findUnique({
         where: { email },
     });
@@ -60,8 +47,8 @@ export async function POST(req: Request) {
     // 4b. Geocodificación ANTES de abrir la transacción: es una llamada HTTP a un
     // servicio externo y mantenerla dentro bloqueaba una conexión de la base de
     // datos durante segundos, con riesgo de agotar el pool o de timeout.
-    const lat = oficioData?.lat ? parseFloat(oficioData.lat) : null;
-    const lng = oficioData?.lng ? parseFloat(oficioData.lng) : null;
+    const lat = oficioData?.lat ?? null;
+    const lng = oficioData?.lng ?? null;
 
     let geoLocalidad: string | null = null;
     let geoEstado: string | null = null;
@@ -101,7 +88,7 @@ export async function POST(req: Request) {
       await tx.subscription.create({
           data: {
               userId: newUser.id,
-              planType: resolveInitialPlan(body.planType),
+              planType: resolveInitialPlan(planType),
               status: 'active'
           }
       });
@@ -118,7 +105,7 @@ export async function POST(req: Request) {
             facebook: oficioData.facebook,
             instagram: oficioData.instagram,
             whatsapp: oficioData.whatsapp,
-            logo: oficioData.logo,
+            logo: oficioData.logo || null,
             latitud: lat,
             longitud: lng,
             localidad: geoLocalidad,
@@ -129,7 +116,7 @@ export async function POST(req: Request) {
             },
             categories: {
               connect: oficioData.categorySlugs 
-                ? oficioData.categorySlugs.map((slug: string) => ({ slug }))
+                ? oficioData.categorySlugs.map((slug) => ({ slug }))
                 : oficioData.categorySlug 
                     ? [{ slug: oficioData.categorySlug }] 
                     : []

@@ -133,3 +133,134 @@ export const updateNotificationsBody = z.object({
   notificationIds: z.array(positiveId).nullish(),
   read: z.boolean().optional(),
 });
+
+const optionalCoord = z.preprocess(
+  (val) => (val == null || val === "" ? undefined : val),
+  z.coerce.number().finite().optional()
+);
+
+const catalogKeyword = z.object({
+  name: z.string().trim().min(1).max(200),
+  price: z.union([z.string(), z.number()]).optional(),
+  description: optionalText,
+  id: z.unknown().optional(),
+  isTemp: z.boolean().optional(),
+});
+
+const categorySlugsField = z.array(z.string().trim().min(1).max(80)).max(20).nullish();
+
+export const createOficioBody = z.object({
+  titulo: z.string().max(200).nullish(),
+  descripcion: z.string().max(8000).nullish(),
+  telefono: z.string().max(40).nullish(),
+  direccionText: z.string().max(500).nullish(),
+  googleMapsUrl: z.string().max(500).nullish(),
+  facebook: z.string().max(200).nullish(),
+  instagram: z.string().max(200).nullish(),
+  whatsapp: z.string().max(40).nullish(),
+  logo: optionalText,
+  schedule: z.unknown().nullish(),
+  servicioDomicilio: z.boolean().nullish(),
+  paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
+  factura: z.boolean().nullish(),
+  aceptaVales: z.boolean().nullish(),
+  categorySlugs: categorySlugsField,
+  lat: optionalCoord,
+  lng: optionalCoord,
+  catalog: z.array(catalogKeyword).max(50).nullish(),
+  catalogItems: z.array(catalogKeyword).max(50).nullish(),
+  galleryImages: z.array(z.string().max(2048)).max(30).nullish(),
+  reviewsVisible: z.boolean().nullish(),
+  showContact: z.boolean().nullish(),
+  showLocation: z.boolean().nullish(),
+  showSchedule: z.boolean().nullish(),
+  showSocial: z.boolean().nullish(),
+  showGallery: z.boolean().nullish(),
+  showCatalog: z.boolean().nullish(),
+  showOwnerName: z.boolean().nullish(),
+});
+
+export const updateOficioBody = z.object({
+  titulo: z.string().max(200).nullish(),
+  descripcion: z.string().max(8000).nullish(),
+  telefono: z.string().max(40).nullish(),
+  direccionText: z.string().max(500).nullish(),
+  googleMapsUrl: z.string().max(500).nullish(),
+  facebook: z.string().max(200).nullish(),
+  instagram: z.string().max(200).nullish(),
+  whatsapp: z.string().max(40).nullish(),
+  logo: optionalText,
+  schedule: z.unknown().nullish(),
+  servicioDomicilio: z.boolean().nullish(),
+  paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
+  factura: z.boolean().nullish(),
+  aceptaVales: z.boolean().nullish(),
+  categorySlugs: categorySlugsField,
+  lat: optionalCoord,
+  lng: optionalCoord,
+  catalog: z.array(catalogKeyword).max(50).nullish(),
+  reviewsVisible: z.boolean().nullish(),
+  showContact: z.boolean().nullish(),
+  showLocation: z.boolean().nullish(),
+  showSchedule: z.boolean().nullish(),
+  showSocial: z.boolean().nullish(),
+  showGallery: z.boolean().nullish(),
+  showCatalog: z.boolean().nullish(),
+  showOwnerName: z.boolean().nullish(),
+});
+
+export const registerBody = z.object({
+  email: z.string().trim().email().max(200),
+  password: z.string().min(8).max(200),
+  role: z.enum(["USER", "OWNER"]),
+  name: z.string().trim().min(1).max(120),
+  planType: z.string().max(80).nullish(),
+  oficioData: z.object({
+    titulo: z.string().trim().min(1).max(200),
+    telefono: z.string().trim().min(1).max(40),
+    descripcion: z.string().max(8000).nullish(),
+    direccionText: z.string().max(500).nullish(),
+    googleMapsUrl: z.string().max(500).nullish(),
+    facebook: z.string().max(200).nullish(),
+    instagram: z.string().max(200).nullish(),
+    whatsapp: z.string().max(40).nullish(),
+    logo: optionalText,
+    categorySlug: z.string().trim().min(1).max(80).nullish(),
+    categorySlugs: categorySlugsField,
+    schedule: z.unknown().nullish(),
+    servicioDomicilio: z.boolean().nullish(),
+    paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
+    lat: optionalCoord,
+    lng: optionalCoord,
+  }).nullish(),
+});
+
+export const createCategoryBody = z.object({
+  name: z.string().trim().min(1).max(80),
+  group: z.string().trim().min(1).max(80),
+});
+
+export const forgotPasswordBody = z.object({
+  email: z.string().trim().email().max(200),
+});
+
+export const resetPasswordBody = z.object({
+  token: z.string().trim().min(1).max(200),
+  password: z.string().min(8).max(200),
+});
+
+export const oauthIntentBody = z.object({
+  mode: z.enum(["register", "login"]),
+});
+
+export const updateMeOficioBody = z.object({
+  descripcion: z.string().max(8000).nullish(),
+  reviewsVisible: z.boolean().optional(),
+  categorySlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+  showContact: z.boolean().optional(),
+  showLocation: z.boolean().optional(),
+  showSchedule: z.boolean().optional(),
+  showSocial: z.boolean().optional(),
+  showGallery: z.boolean().optional(),
+  paymentMethods: z.array(z.string().max(40)).max(20).optional(),
+});

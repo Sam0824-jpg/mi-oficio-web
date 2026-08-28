@@ -1,136 +1,128 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
 import { reverseGeocode } from "@/lib/geocode";
+import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
+import { parseBody } from "@/lib/parse-body";
+import { createOficioBody } from "@/lib/schemas";
+import { isCloudinaryUrl } from "@/lib/media";
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+
+    const parsed = parseBody(createOficioBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.data;
+
+    if (body.logo && !isCloudinaryUrl(body.logo)) {
+      return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
     }
 
-    const body = await req.json();
-    const { 
-        titulo, 
-        descripcion, 
-        telefono, 
-        direccionText, 
-        googleMapsUrl, // NEW FIELD
-        facebook, 
-        instagram, 
-        logo, 
-        schedule, 
-        servicioDomicilio, 
-        paymentMethods,
-        factura,
-        aceptaVales,
-        categorySlugs,
-        lat,
-        lng,
-        catalogItems,
-        catalog, // Add this to match frontend
-        galleryImages // New field for gallery
-    } = body;
-
-    // Relaxed validation: Allow empty submissions as per user request
-    // if (!titulo || !telefono || (!categorySlugs || categorySlugs.length === 0)) {
-    //     return NextResponse.json({ error: "Faltan datos obligatorios" }, { status: 400 });
-    // }
-
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ 
-        where: { email: session.user.email },
-        include: { 
-            oficios: true,
-            subscriptions: true // Include subscriptions
-        }
+    const user = await prisma.user.findUnique({
+      where: { id: authz.userId },
+      select: {
+        id: true,
+        role: true,
+        oficios: { select: { id: true } },
+        subscriptions: {
+          select: { planType: true, status: true, currentPeriodEnd: true },
+        },
+      },
     });
 
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
-    
-    // --- SUBSCRIPTION CHECK ---
-    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
+
     const plan = getUserActivePlan(user);
     const features = getSubscriptionFeatures(plan);
-
-    // Casting to any to handle union type property access error during build
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const maxOficios = (features as any).maxOficios ?? 1;
+    const maxOficios = features.maxOficios ?? 1;
 
     if (maxOficios <= user.oficios.length) {
-         return NextResponse.json({ 
-            error: `Has alcanzado el límite de ${maxOficios} perfiles de oficio de tu plan.` 
-        }, { status: 403 });
+      return NextResponse.json({
+        error: `Has alcanzado el límite de ${maxOficios} perfiles de oficio de tu plan.`
+      }, { status: 403 });
     }
 
-    // ---------------------------
-
-    // Auto-upgrade user to OWNER if they are adding their first oficio
     if (user.role === "USER") {
-        await prisma.user.update({
-            where: { id: user.id },
-            data: { role: "OWNER" }
-        });
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { role: "OWNER" }
+      });
     }
 
-    // Location only comes from GPS / map — reverse geocode to get localidad/estado
-    const finalLat = lat ? parseFloat(lat) : null;
-    const finalLng = lng ? parseFloat(lng) : null;
+    const finalLat = body.lat ?? null;
+    const finalLng = body.lng ?? null;
 
     let geoLocalidad: string | null = null;
     let geoEstado: string | null = null;
     let geoPais: string | null = null;
     if (finalLat && finalLng) {
-        try {
-            const geo = await reverseGeocode(finalLat, finalLng);
-            if (geo) {
-                geoLocalidad = geo.localidad;
-                geoEstado = geo.estado;
-                geoPais = geo.pais;
-            }
-        } catch { /* coords still saved */ }
+      try {
+        const geo = await reverseGeocode(finalLat, finalLng);
+        if (geo) {
+          geoLocalidad = geo.localidad;
+          geoEstado = geo.estado;
+          geoPais = geo.pais;
+        }
+      } catch { /* coords still saved */ }
     }
 
+    const titulo = body.titulo?.trim() || "Sin Título";
+    const slugs = (body.categorySlugs ?? []).slice(0, features.maxCategories);
+    const rawCatalog = body.catalog ?? body.catalogItems ?? [];
+    const catalog = rawCatalog.slice(0, features.maxProducts);
+    const galleryLimit = features.canHaveGallery ? features.galleryLimit : 0;
+    const galleryImages = (body.galleryImages ?? [])
+      .filter(isCloudinaryUrl)
+      .slice(0, galleryLimit);
+
     const newOficio = await prisma.oficio.create({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        data: {
-            titulo,
-            descripcion: descripcion || `Servicios de ${titulo}`,
-            telefono,
-            direccionText,
-            googleMapsUrl,
-            facebook,
-            instagram,
-            logo,
-            latitud: finalLat,
-            longitud: finalLng,
-            localidad: geoLocalidad,
-            estado: geoEstado,
-            pais: geoPais,
-            owner: { connect: { id: user.id } },
-            categories: {
-                connect: categorySlugs.map((slug: string) => ({ slug }))
-            },
-            schedule: schedule ? JSON.stringify(schedule) : null,
-            servicioDomicilio: servicioDomicilio || false,
-            paymentMethods: paymentMethods || [],
-            factura: factura || false,
-            aceptaVales: aceptaVales || false,
-            // Create catalog items if present
-            catalog: (catalog || catalogItems) && Array.isArray((catalog || catalogItems)) && (catalog || catalogItems).length > 0 ? {
-                create: (catalog || catalogItems).map((item: any) => ({
-                    name: item.name,
-                    price: item.price ? parseFloat(item.price) : 0,
-                    description: item.description || "",
-                    isProduct: false
-                }))
-            } : undefined,
-            // Create gallery images if present
-            fotos: galleryImages && Array.isArray(galleryImages) && galleryImages.length > 0 ? {
-                create: galleryImages.map((url: string) => ({ url }))
-            } : undefined
-        } as any
+      data: {
+        titulo,
+        descripcion: body.descripcion || `Servicios de ${titulo}`,
+        telefono: body.telefono,
+        direccionText: body.direccionText,
+        googleMapsUrl: body.googleMapsUrl,
+        facebook: body.facebook,
+        instagram: body.instagram,
+        whatsapp: body.whatsapp,
+        logo: body.logo || null,
+        latitud: finalLat,
+        longitud: finalLng,
+        localidad: geoLocalidad,
+        estado: geoEstado,
+        pais: geoPais,
+        owner: { connect: { id: user.id } },
+        categories: {
+          connect: slugs.map((slug) => ({ slug }))
+        },
+        schedule: body.schedule ? JSON.stringify(body.schedule) : null,
+        servicioDomicilio: body.servicioDomicilio || false,
+        paymentMethods: body.paymentMethods || [],
+        factura: body.factura || false,
+        aceptaVales: body.aceptaVales || false,
+        reviewsVisible: body.reviewsVisible ?? true,
+        showContact: body.showContact ?? true,
+        showLocation: body.showLocation ?? true,
+        showSchedule: body.showSchedule ?? true,
+        showSocial: body.showSocial ?? true,
+        showGallery: body.showGallery ?? true,
+        showCatalog: body.showCatalog ?? true,
+        showOwnerName: body.showOwnerName ?? true,
+        catalog: catalog.length > 0 ? {
+          create: catalog.map((item) => ({
+            name: item.name,
+            price: item.price ? parseFloat(String(item.price)) : 0,
+            description: item.description || "",
+            isProduct: false
+          }))
+        } : undefined,
+        fotos: galleryImages.length > 0 ? {
+          create: galleryImages.map((url) => ({ url }))
+        } : undefined
+      }
     });
 
     return NextResponse.json(newOficio, { status: 201 });

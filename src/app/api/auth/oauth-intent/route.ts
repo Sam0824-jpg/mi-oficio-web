@@ -4,24 +4,24 @@ import {
     OAUTH_INTENT_COOKIE,
     OAUTH_INTENT_MAX_AGE,
     signOAuthIntent,
-    type OAuthMode,
 } from "@/lib/oauth-intent";
+import { parseBody } from "@/lib/parse-body";
+import { oauthIntentBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
-    let mode: unknown;
+    let raw: unknown;
     try {
-        const body = await req.json();
-        mode = body?.mode;
+        raw = await req.json();
     } catch {
         return NextResponse.json({ error: "Body inválido" }, { status: 400 });
     }
 
-    if (mode !== "register" && mode !== "login") {
-        return NextResponse.json({ error: "mode debe ser register o login" }, { status: 400 });
-    }
+    const parsed = parseBody(oauthIntentBody, raw);
+    if (!parsed.ok) return parsed.response;
+    const { mode } = parsed.data;
 
     try {
-        const token = signOAuthIntent(mode as OAuthMode);
+        const token = signOAuthIntent(mode);
         const store = await cookies();
         store.set({
             name: OAUTH_INTENT_COOKIE,

@@ -4,6 +4,9 @@ import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { presentSubscriptionAfterGrace } from "@/lib/grace-period";
 import { startOfMexicoWeek } from "@/lib/week";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { updateMeOficioBody } from "@/lib/schemas";
 
 export const dynamic = 'force-dynamic';
 
@@ -131,25 +134,19 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
-    const body = await req.json();
-    const { descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery } = body;
+    const parsed = parseBody(updateMeOficioBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery, paymentMethods } = parsed.data;
 
-    if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined && showContact === undefined && showLocation === undefined && showSchedule === undefined && showSocial === undefined && showGallery === undefined) {
+    if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined && showContact === undefined && showLocation === undefined && showSchedule === undefined && showSocial === undefined && showGallery === undefined && paymentMethods === undefined) {
       return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
     }
 
     const prisma = getPrisma();
-    
-    // Get user ID from DB to be safe
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
-    
-    const userId = user.id;
+    const userId = authz.userId;
 
 
     // 2. Buscar el oficio del usuario
@@ -171,11 +168,11 @@ export async function PUT(req: Request) {
     if (showSchedule !== undefined) dataToUpdate.showSchedule = showSchedule;
     if (showSocial !== undefined) dataToUpdate.showSocial = showSocial;
     if (showGallery !== undefined) dataToUpdate.showGallery = showGallery;
-    if (body.paymentMethods !== undefined) dataToUpdate.paymentMethods = body.paymentMethods;
+    if (paymentMethods !== undefined) dataToUpdate.paymentMethods = paymentMethods;
 
     if (categorySlugs !== undefined) {
         dataToUpdate.categories = {
-            set: categorySlugs.map((slug: string) => ({ slug }))
+            set: categorySlugs.map((slug) => ({ slug }))
         };
     }
 
@@ -350,9 +347,8 @@ export async function DELETE(req: Request) {
 
   } catch (error) {
     console.error("Error DELETE /api/users/me:", error);
-    // Return detailed error for debugging, but in production maybe generic
     return NextResponse.json(
-      { error: `Error al eliminar cuenta: ${(error as Error).message}` },
+      { error: "Error al eliminar cuenta." },
       { status: 500 }
     );
   }

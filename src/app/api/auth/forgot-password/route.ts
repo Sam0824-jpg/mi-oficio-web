@@ -4,6 +4,8 @@ import { Resend } from 'resend';
 import { getHtmlTemplate } from "@/lib/email";
 import { generateToken, hashToken } from "@/lib/tokens";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
+import { parseBody } from "@/lib/parse-body";
+import { forgotPasswordBody } from "@/lib/schemas";
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_mock_key');
 
@@ -22,11 +24,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const { email } = await req.json();
-
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
-    }
+    const parsed = parseBody(forgotPasswordBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { email } = parsed.data;
 
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({ where: { email } });

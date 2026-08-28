@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { createCategoryBody } from "@/lib/schemas";
 
 export async function GET() {
   try {
@@ -32,12 +35,12 @@ export async function GET() {
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        const { name, group } = body;
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
-        if (!name || !group) {
-            return NextResponse.json({ error: "Nombre y grupo son requeridos" }, { status: 400 });
-        }
+        const parsed = parseBody(createCategoryBody, await request.json());
+        if (!parsed.ok) return parsed.response;
+        const { name, group } = parsed.data;
 
         const prisma = getPrisma();
         

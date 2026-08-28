@@ -3,6 +3,8 @@ import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
 import { hashToken } from "@/lib/tokens";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
+import { parseBody } from "@/lib/parse-body";
+import { resetPasswordBody } from "@/lib/schemas";
 
 const MAX_ATTEMPTS_PER_IP = 10;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -17,15 +19,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const { token, password } = await req.json();
-
-    if (!token || typeof token !== "string" || !password) {
-      return NextResponse.json({ error: "Missing fields" }, { status: 400 });
-    }
-
-    if (password.length < 8) {
-      return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
-    }
+    const parsed = parseBody(resetPasswordBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { token, password } = parsed.data;
 
     const prisma = getPrisma();
 
