@@ -54,12 +54,32 @@ Aquí tienes una lista completa de los comandos disponibles:
 
 ### 🛠️ Base de Datos (Prisma)
 
-| Comando                    | Descripción                                                                                 |
-| :------------------------- | :------------------------------------------------------------------------------------------ |
-| `npx prisma studio`        | Abre una interfaz visual en el navegador para ver y editar los datos de la BD.              |
-| `npx prisma migrate dev`   | Crea una nueva migración basada en cambios en `schema.prisma` y la aplica.                  |
-| `npx prisma migrate reset` | **¡Cuidado!** Borra toda la base de datos, aplica migraciones desde cero y ejecuta el seed. |
-| `npm run seed`             | Ejecuta el script de llenado de datos (seed) sin borrar la base de datos.                   |
+> ⚠️ El `DATABASE_URL` del `.env` local apunta a la base de datos de **producción** (Supabase).
+> Cualquier comando destructivo (`migrate reset`, `db push --force-reset`) borraría datos reales.
+> Usa una base de datos aparte antes de ejecutar comandos de desarrollo.
+
+| Comando                     | Descripción                                                                              |
+| :-------------------------- | :--------------------------------------------------------------------------------------- |
+| `npx prisma studio`         | Abre una interfaz visual en el navegador para ver y editar los datos de la BD.           |
+| `npx prisma migrate status` | Compara el historial de `prisma/migrations` con la base de datos. Solo lectura.          |
+| `npx prisma migrate deploy` | Aplica las migraciones pendientes. Es el comando para producción y CI.                   |
+| `npx prisma migrate dev`    | Crea y aplica una migración nueva. **Solo contra una base de datos de desarrollo.**      |
+| `npm run seed`              | Ejecuta el script de llenado de datos (seed) sin borrar la base de datos.                |
+
+#### Cómo cambiar el esquema
+
+El historial de migraciones se reconstruyó desde cero en `prisma/migrations/0_init`, que contiene
+el esquema completo tal como existe hoy en producción. A partir de ahora **todo cambio de esquema
+debe ir en una migración**:
+
+1. Edita `prisma/schema.prisma`.
+2. Genera la migración contra una base de datos de desarrollo con `npx prisma migrate dev --name descripcion_del_cambio`.
+3. Revisa el SQL generado en `prisma/migrations/`.
+4. Aplícalo a producción con `npx prisma migrate deploy`.
+
+No uses `prisma db push`: aplica cambios sin dejar registro, y es lo que provocó que la base de
+datos y el historial de migraciones se desincronizaran (8 tablas existían en producción sin
+ninguna migración que las creara).
 
 ### 📦 Producción
 
