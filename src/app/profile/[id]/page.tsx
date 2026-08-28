@@ -10,6 +10,7 @@ import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, ArrowLef
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { optimizeImage } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -698,14 +699,14 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
 
     const handleSubmit = async () => {
         if (ratings.service === 0 || ratings.price === 0 || ratings.quality === 0) {
-            alert("Por favor califica todos los aspectos.");
+            toast.error("Por favor califica todos los aspectos.");
             return;
         }
 
         setLoading(true);
         try {
             if (!session) {
-                alert("Debes iniciar sesión para calificar.");
+                toast.error("Debes iniciar sesión para calificar.");
                 return;
             }
 
@@ -726,11 +727,11 @@ function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number, onRevie
             if (res.ok) {
                 onReviewSubmitted();
             } else {
-                alert("Error al enviar la reseña.");
+                toast.error("Error al enviar la reseña.");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión.");
+            toast.error("Error de conexión.");
         } finally {
             setLoading(false);
         }

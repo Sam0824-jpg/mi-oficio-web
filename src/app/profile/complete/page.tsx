@@ -14,6 +14,7 @@ import { LocationSection } from "@/components/profile/LocationSection";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
+import { toast } from "@/lib/toast";
 
 interface Category {
   id: number;
@@ -174,7 +175,7 @@ export default function CompleteProfilePage() {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
                 if (current.length >= maxCategories) {
-                    alert(`Máximo ${maxCategories} categorías permitidas.`);
+                    toast.error(`Máximo ${maxCategories} categorías permitidas.`);
                     return prev;
                 }
                 return { ...prev, categorySlugs: [...current, slug] };
@@ -195,7 +196,7 @@ export default function CompleteProfilePage() {
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
-            alert("Por favor ingresa el nombre y selecciona un grupo.");
+            toast.error("Por favor ingresa el nombre y selecciona un grupo.");
             return;
         }
         setIsCreatingCategory(true);
@@ -213,7 +214,7 @@ export default function CompleteProfilePage() {
                     const current = prev.categorySlugs;
                     if (!current.includes(newCat.slug)) {
                          if (current.length >= maxCategories) {
-                             alert(`Categoría creada pero no seleccionada (Límite: ${maxCategories})`);
+                             toast.error(`Categoría creada pero no seleccionada (Límite: ${maxCategories})`);
                              return prev; 
                          }
                          return { ...prev, categorySlugs: [...current, newCat.slug] };
@@ -223,14 +224,14 @@ export default function CompleteProfilePage() {
                 setNewCategoryName("");
                 setNewCategoryGroup("");
                 setShowCustomCategoryModal(false);
-                alert("¡Categoría creada exitosamente!");
+                toast("¡Categoría creada exitosamente!");
             } else {
                 const data = await res.json();
-                alert(data.error || "Error al crear categoría");
+                toast.error(data.error || "Error al crear categoría");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            toast.error("Error de conexión");
         } finally {
             setIsCreatingCategory(false);
         }
@@ -266,11 +267,11 @@ export default function CompleteProfilePage() {
             } else {
                 const data = await res.json();
                 console.error("Submission error:", data);
-                alert(data.error || "Error al crear perfil. Revisa los datos.");
+                toast.error(data.error || "Error al crear perfil. Revisa los datos.");
             }
         } catch (error) {
             console.error("Network error:", error);
-            alert("Error de conexión al guardar el perfil.");
+            toast.error("Error de conexión al guardar el perfil.");
         } finally {
             setIsSaving(false);
         }

@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import Link from "next/link";
 import { cn, optimizeImage } from "@/lib/utils";
 import ImageUpload from "@/components/ImageUpload";
+import { toast } from "@/lib/toast";
 import { Switch } from "@/components/ui/switch";
 import dynamic from 'next/dynamic';
 import { VerifiedBadge } from "@/components/ui/verified-badge";
@@ -123,11 +124,11 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                  if (onDelete) onDelete(oficio.id);
             } else {
                 const data = await res.json();
-                alert(data.error || "Error al eliminar el oficio");
+                toast.error(data.error || "Error al eliminar el oficio");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            toast.error("Error de conexión");
         } finally {
             setSaving(false);
         }
@@ -143,7 +144,7 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
 
     const handleStartVeriff = async () => {
         if (!canVerifyProfile) {
-            alert("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio.");
+            toast.error("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio.");
             return;
         }
 
@@ -161,12 +162,12 @@ export function OficioDashboard({ oficio, onUpdate, onDelete, maxProducts = 999,
                 // Simple redirect to Veriff's hosted verification page
                 window.location.href = data.url;
             } else {
-                alert(data.error || "Error al iniciar verificación.");
+                toast.error(data.error || "Error al iniciar verificación.");
                 setSaving(false);
             }
         } catch (error: any) {
             console.error(error);
-            alert(`Error al conectar: ${error.message || error}`);
+            toast.error("Error de conexión");
             setSaving(false);
         }
     };

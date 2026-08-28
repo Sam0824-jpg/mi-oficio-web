@@ -4,6 +4,8 @@ import { auth } from "@/auth";
 import { sendNewJobEmail } from "@/lib/email";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
+import { parseBody } from "@/lib/parse-body";
+import { createVacanteBody } from "@/lib/schemas";
 
 
 
@@ -126,7 +128,8 @@ export async function POST(req: Request) {
     }
     // ---------------------------
 
-    const body = await req.json();
+    const parsed = parseBody(createVacanteBody, await req.json());
+    if (!parsed.ok) return parsed.response;
     const { 
         titulo, 
         descripcion, 
@@ -135,11 +138,7 @@ export async function POST(req: Request) {
         diasLaborales, 
         sueldo,
         applicationConfig
-    } = body;
-
-    if (!titulo || !descripcion || !tipoHorario || !diasLaborales) {
-      return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 });
-    }
+    } = parsed.data;
 
     // prisma is already defined above
     

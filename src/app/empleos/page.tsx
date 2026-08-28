@@ -9,6 +9,7 @@ import { ApplicationModal } from "@/components/ApplicationModal";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { shareContent } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { EmployerApplications } from "@/components/EmployerApplications";
 import {
   Dialog,
@@ -126,11 +127,11 @@ export default function EmpleosPage() {
       if (res.ok) {
         setEmpleos(prev => prev.filter(v => v.id !== id));
       } else {
-        alert("Error al eliminar el empleo.");
+        toast.error("Error al eliminar el empleo.");
       }
     } catch (error) {
       console.error("Error deleting vacante:", error);
-      alert("Error de conexión.");
+      toast.error("Error de conexión.");
     } finally {
       setDeletingId(null);
     }

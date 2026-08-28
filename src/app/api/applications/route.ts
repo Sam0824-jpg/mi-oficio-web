@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewApplicationEmail } from "@/lib/email";
+import { parseBody } from "@/lib/parse-body";
+import { createApplicationBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
@@ -10,19 +12,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { vacanteId, type, digitalData, fileUrl } = body;
-
-    if (!vacanteId || !type) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-    }
+    const parsed = parseBody(createApplicationBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { vacanteId, type, digitalData, fileUrl } = parsed.data;
 
     const prisma = getPrisma();
 
     // Check if already applied
     const existing = await prisma.jobApplication.findFirst({
       where: {
-        vacanteId: Number(vacanteId),
+        vacanteId,
         applicantId: userId
       }
     });
@@ -33,7 +32,7 @@ export async function POST(req: Request) {
 
     const application = await prisma.jobApplication.create({
       data: {
-        vacanteId: Number(vacanteId),
+        vacanteId,
         applicantId: userId,
         type,
         digitalData: digitalData ? JSON.stringify(digitalData) : null,

@@ -17,6 +17,7 @@ import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywords
 import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
+import { toast } from "@/lib/toast";
 
 interface Category {
   id: number;
@@ -175,16 +176,16 @@ export default function EditProfilePage() {
                 } else {
                     const err = await oficioRes.json();
                     if (oficioRes.status === 404) {
-                        alert("Perfil no encontrado o no tienes permiso");
+                        toast.error("Perfil no encontrado o no tienes permiso");
                         router.push("/profile");
                     } else {
                          console.error(err);
-                         alert("Error al cargar perfil");
+                         toast.error("Error al cargar perfil");
                     }
                 }
             } catch (error) {
                 console.error(error);
-                alert("Error al cargar los datos");
+                toast.error("Error al cargar los datos");
                 router.push("/profile");
             } finally {
                 setIsLoading(false);
@@ -221,7 +222,7 @@ export default function EditProfilePage() {
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
-            alert("Por favor ingresa el nombre y selecciona un grupo.");
+            toast.error("Por favor ingresa el nombre y selecciona un grupo.");
             return;
         }
 
@@ -245,7 +246,7 @@ export default function EditProfilePage() {
                     if (!current.includes(newCat.slug)) {
                          // Check limit
                          if (current.length >= maxCategories) {
-                             alert(`Categoría creada, pero no seleccionada porque el límite es ${maxCategories} para tu plan.`);
+                             toast.error(`Categoría creada, pero no seleccionada porque el límite es ${maxCategories} para tu plan.`);
                              return prev;
                          }
                          return { ...prev, categorySlugs: [...current, newCat.slug] };
@@ -257,14 +258,14 @@ export default function EditProfilePage() {
                 setNewCategoryName("");
                 setNewCategoryGroup("");
                 setShowCustomCategoryModal(false);
-                alert("¡Categoría creada exitosamente!");
+                toast("¡Categoría creada exitosamente!");
             } else {
                 const data = await res.json();
-                alert(data.error || "Error al crear categoría");
+                toast.error(data.error || "Error al crear categoría");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            toast.error("Error de conexión");
         } finally {
             setIsCreatingCategory(false);
         }
@@ -299,11 +300,11 @@ export default function EditProfilePage() {
             }
             
             if (results.some(r => r.status === 'rejected')) {
-                alert("Algunas imágenes no se pudieron guardar en la galería.");
+                toast.error("Algunas imágenes no se pudieron guardar en la galería.");
             }
         } catch (error) {
             console.error(error);
-            alert("Error al procesar las imágenes");
+            toast.error("Error al procesar las imágenes");
         } finally {
             setIsUploading(false);
         }
@@ -317,11 +318,11 @@ export default function EditProfilePage() {
             if (res.ok) {
                 setOficioData(prev => ({ ...prev, fotos: prev.fotos.filter(p => p.id !== photoId) }));
             } else {
-                alert("Error al eliminar la foto");
+                toast.error("Error al eliminar la foto");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            toast.error("Error de conexión");
         }
     };
 
@@ -341,11 +342,11 @@ export default function EditProfilePage() {
                 router.refresh();
             } else {
                 const data = await res.json();
-                alert(data.error || "Error al actualizar el perfil");
+                toast.error(data.error || "Error al actualizar el perfil");
             }
         } catch (error) {
             console.error(error);
-            alert("Error de conexión");
+            toast.error("Error de conexión");
         } finally {
             setIsSaving(false);
         }
@@ -362,7 +363,7 @@ export default function EditProfilePage() {
                 return { ...prev, categorySlugs: current.filter(s => s !== slug) };
             } else {
                 if (current.length >= maxCategories) {
-                    alert(`Máximo ${maxCategories} categorías`);
+                    toast.error(`Máximo ${maxCategories} categorías`);
                     return prev;
                 }
                 return { ...prev, categorySlugs: [...current, slug] };
@@ -717,7 +718,7 @@ export default function EditProfilePage() {
                                                 }}
                                                 maxFiles={featurePlan.galleryLimit || 10}
                                                 onLimitReached={() => {
-                                                    alert("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir más.");
+                                                    toast.error("Has alcanzado el límite de imágenes de tu plan. Mejora tu plan para subir más.");
                                                 }}
                                             />
                                             {isUploading && <p className="text-xs text-primary mt-2 flex items-center"><Loader2 className="h-3 w-3 animate-spin mr-1"/> Subiendo...</p>}

@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2, Clock, Calendar, DollarSign } from "lucide-react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { APPLICATION_FIELDS, DAYS_OF_WEEK } from "@/lib/application-fields";
+import { toast } from "@/lib/toast";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function PublicarEmpleoPage() {
                     const features = getSubscriptionFeatures(activePlan);
                     
                     if (!features.canPostJobs) {
-                        alert("Tu plan no permite publicar empleos. Actualiza tu suscripción para acceder a esta función.");
+                        toast.error("Tu plan no permite publicar empleos. Actualiza tu suscripción para acceder a esta función.");
                         router.push("/profile");
                         return;
                     }

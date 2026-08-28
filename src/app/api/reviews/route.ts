@@ -1,48 +1,42 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth";
+import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
+import { parseBody } from "@/lib/parse-body";
+import { createReviewBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
-    const { getCurrentUserId } = await import("@/lib/auth");
-    const userId = await getCurrentUserId();
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const { userId } = authz;
 
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const parsed = parseBody(createReviewBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { oficioId, ratingService, ratingPrice, ratingQuality, comentario } = parsed.data;
 
-    const body = await req.json();
-    const { 
-        oficioId, 
-        ratingService, 
-        ratingPrice, 
-        ratingQuality, 
-        comentario 
-    } = body;
-
-    const parsedOficioId = parseInt(String(oficioId));
-    if (!oficioId || isNaN(parsedOficioId) || parsedOficioId <= 0) {
-      return NextResponse.json({ error: "oficioId inválido" }, { status: 400 });
-    }
-    if (!ratingService || !ratingPrice || !ratingQuality) {
-      return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 });
-    }
-
-    // Calcular promedio general de esta reseña
     const overallRating = Math.round((ratingService + ratingPrice + ratingQuality) / 3);
 
     const prisma = getPrisma();
     
-    // Check if the oficio owner has permission to receive reviews
     const targetOficio = await prisma.oficio.findUnique({
         where: { id: oficioId },
-        include: { owner: { include: { subscriptions: true } } }
+        select: {
+          id: true,
+          owner: {
+            select: {
+              subscriptions: {
+                select: { planType: true, status: true, currentPeriodEnd: true },
+              },
+            },
+          },
+        },
     });
 
     if (!targetOficio) {
         return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
-    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
     const plan = getUserActivePlan(targetOficio.owner);
     const features = getSubscriptionFeatures(plan);
 
@@ -52,10 +46,9 @@ export async function POST(req: Request) {
         }, { status: 403 });
     }
 
-    // Crear la reseña
     const review = await prisma.review.create({
       data: {
-        oficioId: parsedOficioId,
+        oficioId,
         authorId: userId,
         rating: overallRating,
         ratingService,
@@ -67,7 +60,7 @@ export async function POST(req: Request) {
 
     // Recalcular los promedios del oficio
     const allReviews = await prisma.review.findMany({
-        where: { oficioId: parsedOficioId }
+        where: { oficioId }
     });
     const count = allReviews.length;
 
@@ -77,7 +70,7 @@ export async function POST(req: Request) {
 
     // Actualizar el oficio con TODOS los promedios
     await prisma.oficio.update({
-        where: { id: parsedOficioId },
+        where: { id: oficioId },
         data: { 
             avgRating: newAvgRating,
             avgRatingPrice: newAvgPrice,

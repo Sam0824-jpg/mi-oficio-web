@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/lib/toast";
 
 interface PostActionsProps {
   postId: number;
@@ -60,11 +61,11 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
       if (res.ok) {
         onPostDeleted?.(postId);
       } else {
-        alert("Error al eliminar la publicación");
+        toast.error("Error al eliminar la publicación");
       }
     } catch (error) {
       console.error(error);
-      alert("Error de conexión");
+      toast.error("Error de conexión");
     } finally {
       setIsDeleting(false);
       setShowDeleteDialog(false);
@@ -85,11 +86,11 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
         onPostUpdated?.(postId, editContent);
         setShowEditDialog(false);
       } else {
-        alert("Error al actualizar la publicación");
+        toast.error("Error al actualizar la publicación");
       }
     } catch (error) {
       console.error(error);
-      alert("Error de conexión");
+      toast.error("Error de conexión");
     } finally {
       setIsUpdating(false);
     }

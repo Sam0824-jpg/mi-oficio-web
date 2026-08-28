@@ -1,0 +1,45 @@
+import { z } from "zod";
+
+export const createPostBody = z.object({
+  content: z.string().trim().min(1).max(4000),
+  imageUrl: z.string().optional(),
+  images: z.array(z.string()).optional(),
+  oficioId: z.coerce.number().int().positive().optional(),
+});
+
+export const patchPostBody = z.object({
+  content: z.string().trim().min(1).max(4000),
+});
+
+export const createReviewBody = z.object({
+  oficioId: z.coerce.number().int().positive(),
+  ratingService: z.coerce.number().int().min(1).max(5),
+  ratingPrice: z.coerce.number().int().min(1).max(5),
+  ratingQuality: z.coerce.number().int().min(1).max(5),
+  comentario: z.string().max(2000).optional(),
+});
+
+export const createApplicationBody = z.object({
+  vacanteId: z.coerce.number().int().positive(),
+  type: z.enum(["DIGITAL", "UPLOAD"]),
+  digitalData: z.unknown().optional(),
+  fileUrl: z.string().optional(),
+});
+
+export const applicationStatusBody = z.object({
+  status: z.enum(["ACCEPTED", "REJECTED"]),
+});
+
+export const createVacanteBody = z.object({
+  titulo: z.string().trim().min(1).max(200),
+  descripcion: z.string().trim().min(1).max(8000),
+  tipoHorario: z.string().trim().min(1).max(80),
+  rangoHoras: z.string().max(120).optional(),
+  diasLaborales: z.union([z.array(z.string()), z.string()]),
+  sueldo: z.string().max(120).optional(),
+  applicationConfig: z.unknown().optional(),
+});
+
+export const upgradePlanBody = z.object({
+  planType: z.enum(["PROFESSIONAL_FREE", "MERCADITO_FREE"]),
+});

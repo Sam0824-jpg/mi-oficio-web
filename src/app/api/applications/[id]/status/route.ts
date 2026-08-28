@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendApplicationStatusEmail } from "@/lib/email";
+import { parseBody } from "@/lib/parse-body";
+import { applicationStatusBody } from "@/lib/schemas";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -11,11 +13,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
 
     const { id } = await params;
-    const { status } = await req.json();
-
-    if (!["ACCEPTED", "REJECTED"].includes(status)) {
-        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
-    }
+    const parsed = parseBody(applicationStatusBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { status } = parsed.data;
 
     const prisma = getPrisma();
 

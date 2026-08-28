@@ -5,6 +5,8 @@ import { getCurrentUserId, requireOficioOwner, requireUserId } from "@/lib/auth"
 import { sendNewPostEmail } from "@/lib/email";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
+import { parseBody } from "@/lib/parse-body";
+import { createPostBody } from "@/lib/schemas";
 
 // GET: Fetch posts (location + followed in SQL; score only the page)
 export async function GET(req: Request) {
@@ -170,14 +172,9 @@ export async function POST(req: Request) {
     if (!authz.ok) return authz.response;
     const { userId } = authz;
 
-    const body = await req.json();
-    const content = typeof body.content === "string" ? body.content.trim() : "";
-    if (!content) {
-      return NextResponse.json({ error: "Content is required" }, { status: 400 });
-    }
-    if (content.length > 4000) {
-      return NextResponse.json({ error: "El texto es demasiado largo." }, { status: 400 });
-    }
+    const parsed = parseBody(createPostBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { content, imageUrl, images, oficioId } = parsed.data;
 
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
@@ -213,20 +210,16 @@ export async function POST(req: Request) {
       }
     }
 
-    const oficioId = body.oficioId != null ? parseInt(String(body.oficioId), 10) : undefined;
     if (oficioId) {
-      if (!Number.isFinite(oficioId)) {
-        return NextResponse.json({ error: "Invalid profile selected" }, { status: 403 });
-      }
       const owner = await requireOficioOwner(oficioId, userId);
       if (!owner.ok) return owner.response;
     }
 
     const maxImages = features.imagesPerPost ?? 1;
-    const rawImages = Array.isArray(body.images)
-      ? body.images.filter((url: unknown): url is string => typeof url === "string" && url.length > 0)
-      : typeof body.imageUrl === "string" && body.imageUrl
-        ? [body.imageUrl]
+    const rawImages = Array.isArray(images)
+      ? images.filter((url) => url.length > 0)
+      : typeof imageUrl === "string" && imageUrl
+        ? [imageUrl]
         : [];
     const finalImages = rawImages.slice(0, Math.max(1, maxImages));
 

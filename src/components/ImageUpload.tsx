@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Image as ImageIcon, X, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { cn, optimizeImage } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 interface ImageUploadProps {
   value: string | string[];
@@ -98,7 +99,7 @@ export default function ImageUpload({
     const remainingSlots = maxFiles - urls.length;
 
     if (files.length > remainingSlots) {
-        alert("Has excedido el límite de imágenes de tu plan. Por favor, actualiza tu plan para subir más fotos.");
+        toast.error("Has excedido el límite de imágenes de tu plan. Por favor, actualiza tu plan para subir más fotos.");
         if (fileInputRef.current) fileInputRef.current.value = "";
         return;
     }
@@ -145,7 +146,7 @@ export default function ImageUpload({
         const successfulUrls = results.filter((url): url is string => url !== null);
         
         if (successfulUrls.length < files.length) {
-            alert("Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
+            toast.error("Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
         }
 
         if (maxFiles === 1) {
@@ -156,7 +157,7 @@ export default function ImageUpload({
 
     } catch (error) {
         console.error("Batch upload error:", error);
-        alert("Error al subir las imágenes.");
+        toast.error("Error al subir las imágenes.");
     } finally {
         setIsUploading(false);
         if (onUploadEnd) onUploadEnd();

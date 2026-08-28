@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/lib/toast";
 
 interface Vacante {
   id: number;
@@ -64,11 +65,11 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
       if (res.ok) {
         setVacantes(prev => prev.filter(v => v.id !== id));
       } else {
-        alert("Error al eliminar el empleo.");
+        toast.error("Error al eliminar el empleo.");
       }
     } catch (error) {
       console.error("Error deleting vacante:", error);
-      alert("Error de conexión.");
+      toast.error("Error de conexión.");
     } finally {
       setDeletingId(null);
     }

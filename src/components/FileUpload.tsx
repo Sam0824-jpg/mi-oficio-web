@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { FileText, X, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 interface FileUploadProps {
   value: string;
@@ -50,7 +51,7 @@ export default function FileUpload({
       onChange(data.url);
     } catch (error) {
       console.error("Error uploading file:", error);
-      alert("Error al subir el archivo. Inténtalo de nuevo.");
+      toast.error("Error al subir el archivo. Inténtalo de nuevo.");
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {

@@ -10,6 +10,7 @@ import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pe
 import Link from "next/link";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { cn, optimizeImage } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { ServiceRequestsList } from "@/components/ServiceRequestsList";
 import ImageUpload from "@/components/ImageUpload";
@@ -702,11 +703,11 @@ export default function ProfilePage() {
                                     localStorage.removeItem('userId');
                                     await signOut({ callbackUrl: '/' });
                                 } else {
-                                    alert("Error al eliminar la cuenta.");
+                                    toast.error("Error al eliminar la cuenta.");
                                 }
                             } catch (e) {
                                 console.error(e);
-                                alert("Error de conexión.");
+                                toast.error("Error de conexión.");
                             }
                         }}
                     >

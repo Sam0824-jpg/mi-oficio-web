@@ -10,6 +10,7 @@ import { ArrowLeft, Image as ImageIcon, Loader2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { AccountSelector } from "@/components/AccountSelector";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { toast } from "@/lib/toast";
 
 export default function PublicarPage() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function PublicarPage() {
                     const features = getSubscriptionFeatures(activePlan);
                     
                     if (!features.canCreatePosts) {
-                        alert("Tu plan no permite crear publicaciones. Actualiza tu suscripción para acceder a esta función.");
+                        toast.error("Tu plan no permite crear publicaciones. Actualiza tu suscripción para acceder a esta función.");
                         router.push("/profile");
                         return;
                     }

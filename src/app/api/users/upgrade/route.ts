@@ -1,27 +1,23 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { upgradePlanBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
-        const { planType } = await req.json();
-
-        if (!planType) {
-            return NextResponse.json({ error: "Tipo de plan requerido" }, { status: 400 });
-        }
-
-        // Only allow free plans here. Paid plans go through Stripe.
-        if (planType !== "PROFESSIONAL_FREE" && planType !== "MERCADITO_FREE") {
-            return NextResponse.json({ error: "Este endpoint es solo para planes gratuitos." }, { status: 400 });
-        }
+        const parsed = parseBody(upgradePlanBody, await req.json());
+        if (!parsed.ok) return parsed.response;
+        const { planType } = parsed.data;
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        const user = await prisma.user.findUnique({
+            where: { id: authz.userId },
+            select: { id: true, role: true },
+        });
         
         if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge"; // Ensure this import works
 import { X, Plus, Tag, Check, Sparkles, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 export interface CatalogItem {
     id: number;
@@ -114,7 +115,7 @@ export function ServiceKeywordsEditor({
             });
             if (!res.ok) {
                 onUpdate(previous);
-                alert("Error al eliminar");
+                toast.error("Error al eliminar");
             }
         } catch (error) {
             console.error(error);

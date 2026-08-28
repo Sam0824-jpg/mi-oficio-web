@@ -16,6 +16,7 @@ import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { PostCarousel } from "@/components/PostCarousel";
 import { useFeedLocation } from "@/hooks/useFeedLocation";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 interface Post {
   id: number;
@@ -98,7 +99,7 @@ export default function Home() {
   const handleReportPost = (e: any, postId: number) => {
       e?.preventDefault();
       e?.stopPropagation();
-      alert("Gracias por tu reporte. Revisaremos esta publicación.");
+      toast("Gracias por tu reporte. Revisaremos esta publicación.");
   };
 
 
@@ -244,7 +245,7 @@ export default function Home() {
                       onClick={(e) => {
                            if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
                                e.preventDefault();
-                               alert(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
+                               toast.error(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
                            } else {
                                window.location.href = "/publicar";
                            }

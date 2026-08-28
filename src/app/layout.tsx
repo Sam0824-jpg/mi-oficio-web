@@ -29,6 +29,7 @@ import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
 import { GracePeriodChecker } from "@/components/GracePeriodChecker";
 import { ScrollRestorer } from "@/components/ScrollRestorer";
+import { Toaster } from "@/components/Toaster";
 
 export const metadata: Metadata = {
   title: "FyNe - Find your need",
@@ -153,6 +154,7 @@ export default async function RootLayout({
               </footer>
               </div>
               <BottomNav />
+              <Toaster />
             </FollowProvider>
           </AuthProvider>
         </ThemeProvider>

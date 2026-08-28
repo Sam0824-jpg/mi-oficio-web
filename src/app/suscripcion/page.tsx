@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 import { PLAN_PRIORITY } from "@/lib/permissions";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
+import { toast } from "@/lib/toast";
 
 interface UserProfile {
     id: number;
@@ -199,7 +200,7 @@ export default function SubscriptionPage() {
 
         } catch (err) {
             console.error(err);
-            alert("Hubo un error al seleccionar el plan.");
+            toast.error("Hubo un error al seleccionar el plan.");
             setLoading(false);
         }
     };
@@ -218,7 +219,7 @@ export default function SubscriptionPage() {
 
         } catch (err) {
             console.error(err);
-            alert("No se pudo cancelar la suscripción. Intenta nuevamente.");
+            toast.error("No se pudo cancelar la suscripción. Intenta nuevamente.");
             setIsCancelling(false);
             setShowCancelDialog(false);
         }
