@@ -124,7 +124,8 @@ export async function GET(req: Request) {
                     select: { name: true, email: true, id: true }
                 }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            take: 100,
         });
         return NextResponse.json(applications);
 
@@ -144,7 +145,8 @@ export async function GET(req: Request) {
                     }
                 }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            take: 100,
         });
         return NextResponse.json(applications);
     }

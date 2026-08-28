@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewMessageEmail } from "@/lib/email";
+import { clampLimit } from "@/lib/cursor";
 
 // GET: List messages for a conversation
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,14 +14,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     const { id } = await params;
     const conversationId = parseInt(id);
+    const { searchParams } = new URL(req.url);
+    const afterId = parseInt(searchParams.get("afterId") || "", 10);
+    const beforeId = parseInt(searchParams.get("beforeId") || "", 10);
+    const limit = clampLimit(searchParams.get("limit"), 50, 100);
     const prisma = getPrisma();
 
     // Verify membership
     const conversation = await prisma.conversation.findUnique({
       where: { id: conversationId },
-      include: {
-        participant1: { select: { id: true, name: true } },
-        participant2: { select: { id: true, name: true } }
+      select: {
+        id: true,
+        participant1Id: true,
+        participant2Id: true,
+        oficioId: true,
+        lastMessageAt: true,
       }
     });
 
@@ -32,19 +40,46 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const messages = await prisma.message.findMany({
+    const senderSelect = { sender: { select: { id: true, name: true } } } as const;
+
+    if (Number.isFinite(afterId) && afterId >= 0) {
+      const messages = await prisma.message.findMany({
+        where: { conversationId, id: { gt: afterId } },
+        orderBy: { id: "asc" },
+        take: limit,
+        include: senderSelect,
+      });
+      return NextResponse.json({ messages, hasMore: false });
+    }
+
+    if (Number.isFinite(beforeId) && beforeId > 0) {
+      const older = await prisma.message.findMany({
+        where: { conversationId, id: { lt: beforeId } },
+        orderBy: { id: "desc" },
+        take: limit + 1,
+        include: senderSelect,
+      });
+      const hasMore = older.length > limit;
+      const page = hasMore ? older.slice(0, limit) : older;
+      return NextResponse.json({
+        messages: page.reverse(),
+        hasMore,
+      });
+    }
+
+    const latest = await prisma.message.findMany({
       where: { conversationId },
-      orderBy: { createdAt: 'asc' },
-      include: {
-        sender: {
-          select: { id: true, name: true }
-        }
-      }
+      orderBy: { id: "desc" },
+      take: limit + 1,
+      include: senderSelect,
     });
+    const hasMore = latest.length > limit;
+    const page = hasMore ? latest.slice(0, limit) : latest;
 
     return NextResponse.json({
         conversation,
-        messages
+        messages: page.reverse(),
+        hasMore,
     });
 
   } catch (error) {

@@ -25,30 +25,62 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  const fetchMessages = async () => {
-    try {
-      const res = await fetch(`/api/conversations/${conversationId}/messages`);
-      if (res.ok) {
-        const data = await res.json();
-        setMessages(data.messages || []);
-      }
-    } catch (error) {
-      console.error("Error fetching messages", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const messagesRef = useRef<Message[]>([]);
 
   useEffect(() => {
-    fetchMessages();
-    // Poll for new messages every 5 seconds
-    const interval = setInterval(fetchMessages, 5000);
-    return () => clearInterval(interval);
+    messagesRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const mergeIncoming = (incoming: Message[]) => {
+      if (incoming.length === 0) return;
+      setMessages((prev) => {
+        const seen = new Set(prev.map((m) => m.id));
+        const extra = incoming.filter((m) => !seen.has(m.id));
+        return extra.length ? [...prev, ...extra] : prev;
+      });
+    };
+
+    const loadInitial = async () => {
+      try {
+        const res = await fetch(`/api/conversations/${conversationId}/messages?limit=50`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) setMessages(data.messages || []);
+      } catch (error) {
+        console.error("Error fetching messages", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    const pollNew = async () => {
+      const lastId = messagesRef.current.at(-1)?.id ?? 0;
+      try {
+        const res = await fetch(
+          `/api/conversations/${conversationId}/messages?afterId=${lastId}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) mergeIncoming(data.messages || []);
+      } catch (error) {
+        console.error("Error polling messages", error);
+      }
+    };
+
+    setLoading(true);
+    setMessages([]);
+    void loadInitial();
+    const interval = setInterval(pollNew, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [conversationId]);
 
   useEffect(() => {
-    // Scroll to bottom on new messages
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
@@ -70,7 +102,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
       if (res.ok) {
         const message = await res.json();
-        setMessages([...messages, message]);
+        setMessages((prev) => [...prev, message]);
         setNewMessage("");
       }
     } catch (error) {

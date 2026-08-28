@@ -30,6 +30,7 @@ export async function GET(req: Request) {
 
     const conversations = await prisma.conversation.findMany({
       where,
+      take: 80,
       include: {
         oficio: {
             select: { titulo: true, logo: true, ownerId: true }
@@ -38,7 +39,6 @@ export async function GET(req: Request) {
           select: { 
             id: true, 
             name: true, 
-            email: true, 
             image: true, 
             role: true
           }
@@ -47,7 +47,6 @@ export async function GET(req: Request) {
           select: { 
             id: true, 
             name: true, 
-            email: true, 
             image: true, 
             role: true
           }

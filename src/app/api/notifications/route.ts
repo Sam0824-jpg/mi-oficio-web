@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
+import { clampLimit } from "@/lib/cursor";
 
 // GET /api/notifications - Fetch user's notifications
 export async function GET(req: Request) {
@@ -22,36 +23,38 @@ export async function GET(req: Request) {
         // Get query parameters for pagination
         const { searchParams } = new URL(req.url);
         const unreadOnly = searchParams.get('unreadOnly') === 'true';
-        const limit = parseInt(searchParams.get('limit') || '50');
-        const offset = parseInt(searchParams.get('offset') || '0');
+        const limit = clampLimit(searchParams.get('limit'), 50, 100);
+        const cursorId = parseInt(searchParams.get('cursor') || '', 10);
 
         const where = {
             userId: user.id,
-            ...(unreadOnly ? { read: false } : {})
+            ...(unreadOnly ? { read: false } : {}),
+            ...(Number.isFinite(cursorId) && cursorId > 0 ? { id: { lt: cursorId } } : {}),
         };
 
-        // Fetch notifications with pagination
-        const [notifications, totalCount, unreadCount] = await Promise.all([
+        const [notifications, unreadCount] = await Promise.all([
             prisma.notification.findMany({
                 where,
-                orderBy: { createdAt: 'desc' },
-                take: limit,
-                skip: offset
+                orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+                take: limit + 1,
             }),
-            prisma.notification.count({ where: { userId: user.id } }),
             prisma.notification.count({ where: { userId: user.id, read: false } })
         ]);
 
+        const hasMore = notifications.length > limit;
+        const page = hasMore ? notifications.slice(0, limit) : notifications;
+        const nextCursor = hasMore ? page[page.length - 1]?.id ?? null : null;
+
         return NextResponse.json({
-            notifications,
-            totalCount,
+            notifications: page,
             unreadCount,
-            hasMore: offset + limit < totalCount
+            hasMore,
+            nextCursor,
         });
 
     } catch (error: any) {
         console.error("Error fetching notifications:", error);
-        return NextResponse.json({ error: `Error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -102,7 +105,7 @@ export async function PUT(req: Request) {
 
     } catch (error: any) {
         console.error("Error updating notifications:", error);
-        return NextResponse.json({ error: `Error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -143,6 +146,6 @@ export async function DELETE(req: Request) {
 
     } catch (error: any) {
         console.error("Error deleting notifications:", error);
-        return NextResponse.json({ error: `Error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -60,7 +60,8 @@ export async function GET(req: Request) {
       },
       orderBy: {
         creadoEn: 'desc'
-      }
+      },
+      take: oficioId ? 200 : 80,
     });
 
     return NextResponse.json(vacantes);
