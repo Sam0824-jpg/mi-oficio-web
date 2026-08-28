@@ -3,16 +3,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon, Navigation, Check, Loader2, Edit, Send } from "lucide-react";
-import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
+import { ChevronDown, ChevronUp, Search, MapPin, Star, Briefcase, Map as MapIcon, List as ListIcon, Edit, Send } from "lucide-react";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
 import dynamic from 'next/dynamic';
 import { VerifiedBadge } from "@/components/ui/verified-badge";
-import { LocalidadMapPicker } from "@/components/LocalidadMapPicker";
 import { NotifyModal } from "@/components/NotifyModal";
+import { LocationFilterPanel } from "@/components/LocationFilterPanel";
 
 const BusinessMap = dynamic(() => import('@/components/BusinessMap').then(mod => mod.BusinessMap), {
   ssr: false,
@@ -89,9 +89,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const userLoc = useUserLocation();
   const [selectedLocalidades, setSelectedLocalidades] = useState<string[]>([]);
   const [showLocalidadPanel, setShowLocalidadPanel] = useState(false);
-  const [manualLocalidad, setManualLocalidad] = useState('');
-  const [manualEstado, setManualEstado] = useState('');
-  const [showManualInput, setShowManualInput] = useState(false);
 
   const toggleLocalidad = (loc: string) => {
     setSelectedLocalidades(prev =>
@@ -360,107 +357,15 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           ))}
       </div>
 
-      {/* Location Link — below filters, above tabs */}
-      <div className="flex justify-end mt-2 mb-2">
-        <button
-          onClick={() => setShowLocalidadPanel(v => !v)}
-          className="flex items-center gap-1 text-[11px] text-primary font-medium hover:underline transition-all"
-        >
-          <MapPin className="h-3 w-3" />
-          <span>
-            {userLoc.scope === 'pais'
-              ? (userLoc.pais || 'Todo el País')
-              : userLoc.scope === 'estado'
-                ? (userLoc.estado || 'Seleccionar Estado')
-                : userLoc.localidad
-                  ? [userLoc.localidad, userLoc.estado].filter(Boolean).join(', ')
-                  : 'Seleccionar ubicación'
-            }
-          </span>
-          {selectedLocalidades.length > 0 && (
-            <span className="text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-full">
-              +{selectedLocalidades.length}
-            </span>
-          )}
-          {showLocalidadPanel ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-        </button>
-      </div>
-
-      {/* Location Panel */}
-      {showLocalidadPanel && (
-        <div className="mb-4 p-4 bg-card border border-border/50 rounded-2xl shadow-lg space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-          {/* Scope Pills */}
-          <div>
-            <p className="text-xs text-muted-foreground mb-2 font-medium">Mostrar resultados de:</p>
-            <div className="flex gap-2">
-              {(['localidad', 'estado', 'pais'] as LocationScope[]).map(s => (
-                <button
-                  key={s}
-                  onClick={() => userLoc.setScope(s)}
-                  className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
-                    userLoc.scope === s
-                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                      : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
-                  }`}
-                >
-                  {s === 'localidad' ? 'Mi Localidad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* GPS */}
-          <div className="flex gap-2 flex-wrap mb-3 mt-3">
-            <button
-              onClick={() => { userLoc.detectFromGPS(); setShowManualInput(false); }}
-              disabled={userLoc.loading}
-              className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60"
-            >
-              {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
-              Usar mi ubicación actual
-            </button>
-          </div>
-
-          {/* Localidades vecinas */}
-          {userLoc.scope === 'localidad' && userLoc.localidad && (
-            <div>
-              <p className="text-xs text-muted-foreground mb-2 font-medium">Incluir localidades vecinas:</p>
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {selectedLocalidades.map(loc => (
-                  <button
-                    key={loc}
-                    onClick={() => toggleLocalidad(loc)}
-                    className="flex items-center gap-1 text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 font-medium"
-                  >
-                    <Check className="h-2.5 w-2.5" /> {loc} ✕
-                  </button>
-                ))}
-              </div>
-              
-              {/* Map Picker for neighbors */}
-              <div className="mt-2">
-                <LocalidadMapPicker 
-                  onPick={(loc) => {
-                    if (!selectedLocalidades.includes(loc)) {
-                      toggleLocalidad(loc);
-                    }
-                  }}
-                  center={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
-                />
-              </div>
-            </div>
-          )}
-
-          {userLoc.error && <p className="text-xs text-red-500">{userLoc.error}</p>}
-
-          <button
-            onClick={() => setShowLocalidadPanel(false)}
-            className="w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
-          >
-            Aplicar
-          </button>
-        </div>
-      )}
+      <LocationFilterPanel
+        location={userLoc}
+        selectedLocalidades={selectedLocalidades}
+        onToggleLocalidad={toggleLocalidad}
+        open={showLocalidadPanel}
+        onOpenChange={setShowLocalidadPanel}
+        onApply={() => setShowLocalidadPanel(false)}
+        mapCenter={userLocation ? [userLocation.lat, userLocation.lng] : undefined}
+      />
 
       <div className="space-y-4">
         <div className="space-y-3">

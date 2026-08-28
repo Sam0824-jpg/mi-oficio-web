@@ -3,9 +3,9 @@
 import { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Send, Image as ImageIcon, X, MapPin, Check, Loader2, Navigation } from "lucide-react";
-import { useUserLocation, LocationScope } from "@/hooks/useUserLocation";
-import { LocalidadMapPicker } from "@/components/LocalidadMapPicker";
+import { Send, Image as ImageIcon, X, Check, Loader2 } from "lucide-react";
+import { useUserLocation } from "@/hooks/useUserLocation";
+import { LocationFilterFields } from "@/components/LocationFilterPanel";
 
 interface Category {
   slug: string;
@@ -117,15 +117,6 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
     c.nombre.toLowerCase().includes(catSearch.toLowerCase())
   );
 
-  const locationLabel =
-    userLoc.scope === "pais"
-      ? userLoc.pais || "Todo el País"
-      : userLoc.scope === "estado"
-      ? userLoc.estado || "Mi Estado"
-      : userLoc.localidad
-      ? [userLoc.localidad, userLoc.estado].filter(Boolean).join(", ")
-      : "Seleccionar ubicación";
-
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-3xl p-6">
@@ -236,64 +227,14 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
                 <label className="text-xs font-semibold text-muted-foreground mb-1.5 block">
                   Alcance de búsqueda
                 </label>
-                <div className="flex gap-2 mb-3">
-                  {(["localidad", "estado", "pais"] as LocationScope[]).map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => userLoc.setScope(s)}
-                      className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
-                        userLoc.scope === s
-                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                          : "bg-background border-border/50 text-muted-foreground hover:border-primary/50"
-                      }`}
-                    >
-                      {s === "localidad" ? "Mi Localidad" : s === "estado" ? "Mi Estado" : "Todo el País"}
-                    </button>
-                  ))}
-                </div>
-
-                {/* GPS button */}
-                <button
-                  onClick={() => userLoc.detectFromGPS()}
-                  disabled={userLoc.loading}
-                  className="flex items-center gap-1.5 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-full hover:bg-primary/5 transition-all disabled:opacity-60 mb-2"
-                >
-                  {userLoc.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
-                  Usar mi ubicación actual
-                </button>
-
-                {/* Current location label */}
-                <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <MapPin className="h-3 w-3 text-primary" />
-                  <span>{locationLabel}</span>
-                </div>
-
-                {/* Extra localidades */}
-                {userLoc.scope === "localidad" && userLoc.localidad && (
-                  <div className="mt-2">
-                    <p className="text-[10px] text-muted-foreground mb-1.5">Incluir localidades vecinas:</p>
-                    {selectedLocalidades.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-2">
-                        {selectedLocalidades.map((loc) => (
-                          <button
-                            key={loc}
-                            onClick={() => toggleLocalidad(loc)}
-                            className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
-                          >
-                            <Check className="h-2.5 w-2.5" /> {loc} ✕
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    <LocalidadMapPicker
-                      onPick={(loc) => {
-                        if (!selectedLocalidades.includes(loc)) {
-                          toggleLocalidad(loc);
-                        }
-                      }}
-                    />
-                  </div>
-                )}
+                <LocationFilterFields
+                  location={userLoc}
+                  selectedLocalidades={selectedLocalidades}
+                  onToggleLocalidad={toggleLocalidad}
+                  heading={null}
+                  showCurrentLabel
+                  showError={false}
+                />
               </div>
 
               {error && <p className="text-xs text-red-500 bg-red-50 rounded-xl px-3 py-2">{error}</p>}
