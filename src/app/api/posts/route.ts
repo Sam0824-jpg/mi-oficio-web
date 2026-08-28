@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentUserId, requireOficioOwner, requireUserId } from "@/lib/auth";
 import { sendNewPostEmail } from "@/lib/email";
+import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { startOfMexicoWeek } from "@/lib/week";
 
 // GET: Fetch posts (location + followed in SQL; score only the page)
 export async function GET(req: Request) {
@@ -164,36 +166,69 @@ export async function GET(req: Request) {
 // POST: Create a new post
 export async function POST(req: Request) {
   try {
-    const userId = await getCurrentUserId();
-
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const { userId } = authz;
 
     const body = await req.json();
-    const { content, imageUrl, images, oficioId } = body;
-
+    const content = typeof body.content === "string" ? body.content.trim() : "";
     if (!content) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
     }
+    if (content.length > 4000) {
+      return NextResponse.json({ error: "El texto es demasiado largo." }, { status: 400 });
+    }
 
     const prisma = getPrisma();
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        subscriptions: {
+          select: { planType: true, status: true, currentPeriodEnd: true },
+        },
+      },
+    });
+    const features = getSubscriptionFeatures(getUserActivePlan(user)) as {
+      canCreatePosts?: boolean;
+      maxPostsPerWeek?: number;
+      imagesPerPost?: number;
+    };
+    if (!features.canCreatePosts) {
+      return NextResponse.json(
+        { error: "Tu plan actual no permite publicar. Actualiza tu suscripción." },
+        { status: 403 }
+      );
+    }
 
-    // Verify ownership of oficio if provided
+    const maxPostsPerWeek = features.maxPostsPerWeek ?? 0;
+    if (maxPostsPerWeek < 999) {
+      const postsThisWeek = await prisma.post.count({
+        where: { authorId: userId, createdAt: { gte: startOfMexicoWeek() } },
+      });
+      if (postsThisWeek >= maxPostsPerWeek) {
+        return NextResponse.json(
+          { error: `Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan.` },
+          { status: 403 }
+        );
+      }
+    }
+
+    const oficioId = body.oficioId != null ? parseInt(String(body.oficioId), 10) : undefined;
     if (oficioId) {
-        const oficio = await prisma.oficio.findUnique({ where: { id: oficioId } });
-        if (!oficio || oficio.ownerId !== userId) {
-            return NextResponse.json({ error: "Invalid profile selected" }, { status: 403 });
-        }
+      if (!Number.isFinite(oficioId)) {
+        return NextResponse.json({ error: "Invalid profile selected" }, { status: 403 });
+      }
+      const owner = await requireOficioOwner(oficioId, userId);
+      if (!owner.ok) return owner.response;
     }
 
-    // Normalize images
-    let finalImages: string[] = [];
-    if (images && Array.isArray(images)) {
-        finalImages = images;
-    } else if (imageUrl) {
-        finalImages = [imageUrl];
-    }
+    const maxImages = features.imagesPerPost ?? 1;
+    const rawImages = Array.isArray(body.images)
+      ? body.images.filter((url: unknown): url is string => typeof url === "string" && url.length > 0)
+      : typeof body.imageUrl === "string" && body.imageUrl
+        ? [body.imageUrl]
+        : [];
+    const finalImages = rawImages.slice(0, Math.max(1, maxImages));
 
     const post = await prisma.post.create({
       data: {

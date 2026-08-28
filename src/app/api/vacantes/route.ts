@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { sendNewJobEmail } from "@/lib/email";
+import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
+import { startOfMexicoWeek } from "@/lib/week";
 
 
 
@@ -92,7 +94,6 @@ export async function POST(req: Request) {
     const userId = user.id;
 
     // --- SUBSCRIPTION CHECK ---
-    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions"); // Dynamic import to avoid circular dep if any (though unlikely here)
     const plan = getUserActivePlan(user);
     const features = getSubscriptionFeatures(plan);
 
@@ -108,21 +109,7 @@ export async function POST(req: Request) {
 
     // Check Weekly Limit
     if (safeFeatures.maxJobsPerWeek < 999) { // 999 = unlimited
-        // Calendar Week Reset (Monday, Mexico City Time UTC-6)
-        const now = new Date();
-        const MEXICO_OFFSET = 6 * 60 * 60 * 1000; // 6 hours
-        const nowMexico = new Date(now.getTime() - MEXICO_OFFSET);
-        
-        const day = nowMexico.getUTCDay(); // 0 (Sun) - 6 (Sat)
-        const diff = day === 0 ? 6 : day - 1; 
-
-        // Start of Week in Mexico Time (Epoch)
-        const startOfWeekMexico = new Date(nowMexico);
-        startOfWeekMexico.setUTCDate(nowMexico.getUTCDate() - diff);
-        startOfWeekMexico.setUTCHours(0, 0, 0, 0);
-
-        // Convert back to UTC for DB Query
-        const startOfWeek = new Date(startOfWeekMexico.getTime() + MEXICO_OFFSET);
+        const startOfWeek = startOfMexicoWeek();
         
         const recentJobsCount = await prisma.vacante.count({
             where: {

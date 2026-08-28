@@ -3,23 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"; 
 import { UserRole } from "@prisma/client";
 import { resolveInitialPlan } from "@/lib/plans";
-
-// Reverse geocode coordinates → localidad, estado via Nominatim
-async function reverseGeocode(lat: number, lng: number): Promise<{ localidad: string; estado: string; pais: string } | null> {
-  try {
-    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=es`;
-    const res = await fetch(url, { headers: { 'User-Agent': 'mi-oficio-web/1.0' } });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const addr = data.address || {};
-    const localidad = addr.city || addr.town || addr.municipality || addr.village || addr.county || null;
-    const estado = addr.state || null;
-    if (!localidad && !estado) return null;
-    return { localidad: localidad || '', estado: estado || '', pais: addr.country || 'México' };
-  } catch {
-    return null;
-  }
-}
+import { reverseGeocode } from "@/lib/geocode";
 
 const SALT_ROUNDS = 10; 
 

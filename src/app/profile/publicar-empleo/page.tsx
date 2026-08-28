@@ -8,63 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2, Clock, Calendar, DollarSign } from "lucide-react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
-
-const DAYS_OF_WEEK = [
-    "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
-];
-
-
-// Field Definitions for Configuration
-// Field Definitions for Configuration
-const APPLICATION_FIELDS = {
-    personal: [
-        { key: "apellidoPaterno", label: "Apellido Paterno" },
-        { key: "apellidoMaterno", label: "Apellido Materno" },
-        { key: "nombre", label: "Nombre(s)" },
-        { key: "fechaNacimiento", label: "Fecha de Nacimiento" },
-        { key: "lugarNacimiento", label: "Lugar de Nacimiento" },
-        { key: "edad", label: "Edad" },
-        { key: "sexo", label: "Sexo" },
-        { key: "nacionalidad", label: "Nacionalidad" },
-        { key: "estadoCivil", label: "Estado Civil" },
-        { key: "estatura", label: "Estatura" },
-        { key: "peso", label: "Peso" },
-        { key: "viveCon", label: "Personas con quien vive" },
-        { key: "domicilio", label: "Domicilio (Calle y No.)" },
-        { key: "colonia", label: "Colonia" },
-        { key: "municipio", label: "Municipio / Alcaldía" },
-        { key: "cp", label: "Código Postal" },
-        { key: "telefono", label: "Teléfono" },
-        { key: "email", label: "Email" },
-    ],
-    documentacion: [
-        { key: "curp", label: "CURP" },
-        { key: "rfc", label: "RFC" },
-        { key: "nss", label: "NSS (IMSS)" },
-        { key: "afore", label: "AFORE" },
-        { key: "licencia", label: "Licencia de Manejo" },
-    ],
-    salud: [
-        { key: "estadoSalud", label: "Estado de Salud Actual" },
-        { key: "enfermedadCronica", label: "Enfermedades Crónicas" },
-        { key: "deporte", label: "Deporte" },
-        { key: "pasatiempo", label: "Pasatiempos" },
-        { key: "metaVida", label: "Meta en la Vida" },
-    ],
-    escolaridad: [
-        { key: "ultimoGrado", label: "Información Escolar Completa" } 
-    ],
-    empleo: [
-        { key: "experiencia", label: "Experiencia Laboral" }
-    ],
-    general: [
-        { key: "ingresos", label: "Ingresos Deseados" },
-        { key: "conyugeTrabaja", label: "¿Cónyuge Trabaja?" },
-        { key: "casaPropia", label: "Casa Propia / Renta" },
-        { key: "auto", label: "Automóvil Propio" },
-        { key: "deudas", label: "Deudas actuales" },
-    ]
-};
+import { APPLICATION_FIELDS, DAYS_OF_WEEK } from "@/lib/application-fields";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();

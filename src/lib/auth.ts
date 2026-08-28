@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
 
@@ -12,4 +13,30 @@ export async function getCurrentUserId() {
   });
 
   return user?.id || null;
+}
+
+export async function requireUserId() {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return {
+      ok: false as const,
+      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    };
+  }
+  return { ok: true as const, userId };
+}
+
+export async function requireOficioOwner(oficioId: number, userId: number) {
+  const prisma = getPrisma();
+  const oficio = await prisma.oficio.findUnique({
+    where: { id: oficioId },
+    select: { ownerId: true },
+  });
+  if (!oficio || oficio.ownerId !== userId) {
+    return {
+      ok: false as const,
+      response: NextResponse.json({ error: "Invalid profile selected" }, { status: 403 }),
+    };
+  }
+  return { ok: true as const };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { reverseGeocode } from "@/lib/geocode";
 
 export type LocationScope = "localidad" | "estado" | "pais";
 
@@ -14,42 +15,6 @@ export interface UserLocationState {
 }
 
 const STORAGE_KEY = "user_location_v2";
-
-async function reverseGeocode(
-  lat: number,
-  lon: number
-): Promise<{ localidad: string; estado: string; pais: string } | null> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=es`,
-      {
-        headers: { "User-Agent": "MiOficioWeb/1.0" },
-      }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    const addr = data.address || {};
-
-    // Extract locality (municipality, city, town, village, suburb)
-    const localidad =
-      addr.municipality ||
-      addr.city ||
-      addr.town ||
-      addr.village ||
-      addr.suburb ||
-      addr.county ||
-      null;
-
-    const estado =
-      addr.state || addr.region || null;
-
-    const pais = addr.country || "México";
-
-    return localidad ? { localidad, estado: estado || "", pais } : null;
-  } catch {
-    return null;
-  }
-}
 
 export function useUserLocation() {
   const [state, setState] = useState<UserLocationState>({
@@ -85,7 +50,7 @@ export function useUserLocation() {
             position.coords.latitude,
             position.coords.longitude
           );
-          if (result) {
+          if (result?.localidad) {
             const next = {
               localidad: result.localidad,
               estado: result.estado,
@@ -147,7 +112,7 @@ export function useUserLocation() {
 
         const result = await reverseGeocode(coords.lat, coords.lon);
 
-        if (result) {
+        if (result?.localidad) {
           persist({
             localidad: result.localidad,
             estado: result.estado,

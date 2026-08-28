@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-lea
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Loader2 } from "lucide-react";
+import { reverseGeocode } from "@/lib/geocode";
 
 // Fix Leaflet icons in Next.js
 if (typeof window !== "undefined") {
@@ -34,33 +35,6 @@ interface LocalidadMapPickerProps {
   center?: [number, number];
 }
 
-async function reverseGeocode(
-  lat: number,
-  lon: number
-): Promise<{ localidad: string; estado: string } | null> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=es`,
-      { headers: { "User-Agent": "MiOficioWeb/1.0" } }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    const addr = data.address || {};
-    const localidad =
-      addr.municipality ||
-      addr.city ||
-      addr.town ||
-      addr.village ||
-      addr.suburb ||
-      addr.county ||
-      null;
-    const estado = addr.state || addr.region || null;
-    return localidad ? { localidad, estado: estado || "" } : null;
-  } catch {
-    return null;
-  }
-}
-
 function ClickHandler({
   onPick,
   setLoading,
@@ -72,7 +46,7 @@ function ClickHandler({
     async click(e) {
       setLoading(true);
       const result = await reverseGeocode(e.latlng.lat, e.latlng.lng);
-      if (result) {
+      if (result?.localidad) {
         onPick({
           lat: e.latlng.lat,
           lng: e.latlng.lng,
