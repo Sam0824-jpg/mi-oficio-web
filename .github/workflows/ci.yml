@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Typecheck y E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: prisma
+          POSTGRES_PASSWORD: prisma
+          POSTGRES_DB: fyne_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prisma -d fyne_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://prisma:prisma@localhost:5432/fyne_test
+      DIRECT_URL: postgresql://prisma:prisma@localhost:5432/fyne_test
+      AUTH_SECRET: ci-auth-secret-at-least-32-characters
+      JWT_SECRET: ci-jwt-secret-at-least-32-characters
+      AUTH_URL: http://localhost:3000
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      STRIPE_SECRET_KEY: sk_test_mock
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_mock
+      NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC: price_test_basic
+      NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM: price_test_premium
+      NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS: price_test_plus
+      CRON_SECRET: ci-cron-secret
+      CI: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium de Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Aplicar migraciones en la BD de test
+        run: npx prisma migrate deploy
+
+      - name: Sembrar usuarios y vacante de E2E
+        run: npm run seed:e2e
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Playwright
+        run: npx playwright test
+
+      - name: Subir traza si falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-trace
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
