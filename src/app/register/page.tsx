@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { signIn, useSession } from "next-auth/react";
+import { startOAuth } from "@/lib/start-oauth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,10 +35,15 @@ export default function RegisterPage() {
     password: ""
   });
 
-  // Effect to handle navigation based on session status
+    // Effect to handle navigation based on session status
   useEffect(() => {
-    // Set auth_mode cookie to allow registration via Social Auth
-    document.cookie = "auth_mode=register; path=/; max-age=3600";
+    if (status !== "authenticated") {
+        void fetch("/api/auth/oauth-intent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "register" }),
+        });
+    }
 
     if (status === "authenticated") {
         // If logged in, move to Role Selection (Step 2) automatically if strictly on step 1
@@ -267,7 +273,13 @@ export default function RegisterPage() {
                  <Button 
                     variant="outline" 
                     className="w-full"
-                    onClick={() => signIn("google", { callbackUrl: "/register" })}
+                    onClick={async () => {
+                        try {
+                            await startOAuth("google", "register", "/register");
+                        } catch (err) {
+                            setError(err instanceof Error ? err.message : "Error al registrarse");
+                        }
+                    }}
                 >
                     <svg className="h-5 w-5 mr-2" aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />

@@ -8,6 +8,13 @@ import Facebook from "next-auth/providers/facebook"
 import bcrypt from "bcryptjs"
 import { checkRateLimit, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
 import { resolveInitialPlan } from "@/lib/plans"
+import { OAUTH_INTENT_COOKIE, verifyOAuthIntent } from "@/lib/oauth-intent"
+
+async function readOAuthIntent() {
+  const { cookies } = await import("next/headers");
+  const store = await cookies();
+  return verifyOAuthIntent(store.get(OAUTH_INTENT_COOKIE)?.value);
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -85,60 +92,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (existingUser) {
           console.log("SignIn: User exists, allowing login");
-
-          // CHECK FOR UPGRADE/PLAN SELECTION FOR EXISTING USERS
-          const { cookies } = await import("next/headers");
-          const cookieStore = await cookies();
-          const authMode = cookieStore.get("auth_mode")?.value;
-
-          if (authMode === "register") {
-              const role = cookieStore.get("registration_role")?.value;
-              const plan = cookieStore.get("registration_plan")?.value;
-              
-              if (role === "OWNER" && plan) {
-                   console.log("SignIn: Upgrading existing user to OWNER with plan", plan);
-                   
-                   // Update Role if needed
-                   if (existingUser.role !== "OWNER") {
-                        await prisma.user.update({
-                            where: { id: existingUser.id },
-                            data: { role: "OWNER" }
-                        });
-                   }
-                   
-                   const anySub = await prisma.subscription.findFirst({
-                       where: { userId: existingUser.id }
-                   });
-                   
-                   if (!anySub) {
-                        await prisma.subscription.create({
-                            data: {
-                                userId: existingUser.id,
-                                planType: resolveInitialPlan(plan),
-                                status: 'active'
-                            }
-                        });
-                   }
-              }
-          }
-          
-          return true; // User exists, allow login
+          return true;
         }
 
-        // User does not exist, check if we are in registration mode
-        const { cookies } = await import("next/headers");
-        const cookieStore = await cookies();
-        const authMode = cookieStore.get("auth_mode")?.value;
-        
-        console.log("SignIn: User does not exist. AuthMode cookie:", authMode);
-
-        if (authMode === "register") {
-          return true; // Allow registration
-        } else {
-          // Block login for unregistered users
-          console.log("SignIn: Blocking unregistered user");
-          return "/login?error=UnregisteredAccount";
+        const intent = await readOAuthIntent();
+        if (intent?.mode === "register") {
+          return true;
         }
+
+        console.log("SignIn: Blocking unregistered user");
+        return "/login?error=UnregisteredAccount";
       }
       
       return true;
@@ -168,35 +131,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   events: {
     async createUser({ user }) {
-        // Assign role based on cookie
-        const { cookies } = await import("next/headers");
-        const cookieStore = await cookies();
-        const role = cookieStore.get("registration_role")?.value;
+        // Rol y plan ya no vienen de cookies: el usuario elige después, con
+        // sesión. Aquí solo se crea la misma suscripción gratuita que el
+        // registro por email. Un cookie forjado ya no puede conceder OWNER.
+        const userId = parseInt(user.id!);
+        if (!userId) return;
 
-        if (role === "OWNER" || role === "USER") {
-            const prisma = getPrisma();
-            
-            // 1. Update Role
-            await prisma.user.update({
-                where: { id: parseInt(user.id!) }, 
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                data: { role: role as any }
-            });
-
-            // 2. Crear suscripción inicial, igual que en el registro por email:
-            // siempre un plan gratuito 'active'. Antes, un plan de pago en la
-            // cookie creaba una fila 'incomplete', y esa diferencia era la razón
-            // de que solo los registros por Google/Facebook obtuvieran la prueba.
-            const planCookie = cookieStore.get("registration_plan")?.value;
-
-            await prisma.subscription.create({
-                data: {
-                    userId: parseInt(user.id!),
-                    planType: resolveInitialPlan(planCookie),
-                    status: 'active'
-                }
-            });
-        }
+        const prisma = getPrisma();
+        await prisma.subscription.upsert({
+            where: { userId },
+            update: {},
+            create: {
+                userId,
+                planType: resolveInitialPlan(undefined),
+                status: "active",
+            },
+        });
     }
   }
 })

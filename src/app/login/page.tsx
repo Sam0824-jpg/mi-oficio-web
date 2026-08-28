@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { signIn } from "next-auth/react";
+import { startOAuth } from "@/lib/start-oauth";
 import Link from 'next/link';
 import Image from "next/image";
 import { useSearchParams } from 'next/navigation';
@@ -18,9 +19,12 @@ function LoginContent() {
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        // Set auth_mode to login when visiting the login page
-        document.cookie = "auth_mode=login; path=/; max-age=3600";
-        
+        void fetch("/api/auth/oauth-intent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "login" }),
+        });
+
         // Check for error param
         const errorParam = searchParams.get('error');
         if (errorParam === 'UnregisteredAccount') {
@@ -127,7 +131,13 @@ function LoginContent() {
                         <Button 
                             variant="outline" 
                             className="w-full bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 font-medium flex items-center justify-center gap-2"
-                            onClick={() => signIn("google", { callbackUrl: "/profile" })}
+                            onClick={async () => {
+                                try {
+                                    await startOAuth("google", "login", "/profile");
+                                } catch (err) {
+                                    setError(err instanceof Error ? err.message : "Error al iniciar sesión.");
+                                }
+                            }}
                         >
                             <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24">
                                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
