@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewPostEmail } from "@/lib/email";
 
-// GET: Fetch all posts or filter by oficioId
+// GET: Fetch posts (location + followed in SQL; score only the page)
 export async function GET(req: Request) {
   try {
     const prisma = getPrisma();
@@ -12,7 +13,6 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const oficioId = searchParams.get('oficioId');
 
-    // Parámetros de ubicación del feed
     const scope = searchParams.get('scope') || 'pais';
     const localidadesParam = searchParams.get('localidades') || '';
     const estado = searchParams.get('estado') || '';
@@ -20,21 +20,12 @@ export async function GET(req: Request) {
       ? localidadesParam.split(',').map(l => l.trim()).filter(Boolean)
       : [];
 
-    // IDs de oficios seguidos por el usuario (para priorizar en el feed)
     const followedIdsParam = searchParams.get('followedOficioIds') || '';
     const followedOficioIds = followedIdsParam
       ? followedIdsParam.split(',').map(Number).filter(Boolean)
       : [];
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = {};
-    if (oficioId) {
-        where.oficioId = parseInt(oficioId);
-    }
-
-    const posts = await prisma.post.findMany({
-      where,
-      include: {
+    const postInclude = {
         oficio: {
             select: {
                 id: true,
@@ -47,11 +38,11 @@ export async function GET(req: Request) {
         author: {
           select: {
             name: true,
-            subscriptions: true,
+            subscriptions: {
+              select: { planType: true, status: true, currentPeriodEnd: true },
+            },
             oficios: {
-              select: {
-                titulo: true
-              },
+              select: { titulo: true },
               take: 1
             }
           }
@@ -60,20 +51,69 @@ export async function GET(req: Request) {
             where: { userId: userId ?? -1 },
             select: { userId: true }
         }
-      },
-    });
+    } as const;
 
-    // --- ORDENAMIENTO PRIORIZADO ---
+    if (oficioId) {
+      const posts = await prisma.post.findMany({
+        where: { oficioId: parseInt(oficioId, 10) },
+        include: postInclude,
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      });
+      return NextResponse.json(posts);
+    }
+
+    const locationClauses: Prisma.PostWhereInput[] = [];
+    if (scope === 'localidad' && feedLocalidades.length > 0) {
+      locationClauses.push({
+        oficio: {
+          OR: feedLocalidades.map((loc) => ({
+            localidad: { contains: loc, mode: 'insensitive' as const },
+          })),
+        },
+      });
+    } else if (scope === 'estado' && estado) {
+      locationClauses.push({
+        oficio: { estado: { contains: estado, mode: 'insensitive' } },
+      });
+    }
+
+    const locationWhere: Prisma.PostWhereInput =
+      locationClauses.length > 0 ? { OR: locationClauses } : {};
+
+    type FeedPost = Prisma.PostGetPayload<{ include: typeof postInclude }>;
+
+    const [locationPosts, followedPosts] = await Promise.all([
+      prisma.post.findMany({
+        where: locationWhere,
+        include: postInclude,
+        orderBy: { createdAt: 'desc' },
+        take: 60,
+      }),
+      followedOficioIds.length > 0
+        ? prisma.post.findMany({
+            where: { oficioId: { in: followedOficioIds } },
+            include: postInclude,
+            orderBy: { createdAt: 'desc' },
+            take: 40,
+          })
+        : Promise.resolve([] as FeedPost[]),
+    ]);
+
+    const byId = new Map<number, (typeof locationPosts)[number]>();
+    for (const post of [...followedPosts, ...locationPosts]) {
+      byId.set(post.id, post);
+    }
+    const posts = [...byId.values()];
+
     const now = new Date();
 
     const normalize = (s?: string | null) =>
       (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
     const scoredPosts = posts.map(post => {
-      // 1. Plan Boost (horas virtuales agregadas)
-      // @ts-ignore
       const subs = post.author.subscriptions || [];
-      const activeSub = subs.find((s: any) =>
+      const activeSub = subs.find((s) =>
         (s.status === 'active' || s.status === 'trialing') &&
         (!s.currentPeriodEnd || new Date(s.currentPeriodEnd) > now)
       );
@@ -83,14 +123,13 @@ export async function GET(req: Request) {
       else if (plan === 'PROFESSIONAL_BASIC') boostMs = 4 * 60 * 60 * 1000;
       const boostedDate = new Date(post.createdAt).getTime() + boostMs;
 
-      // 2. Prioridad: seguidos > localidad > resto
       const postOficioId = post.oficioId;
       const isFollowed = postOficioId ? followedOficioIds.includes(postOficioId) : false;
 
-      let locationMatch = 0; // 0 = no match, 1 = estado, 2 = localidad
+      let locationMatch = 0;
       if (scope !== 'pais' && post.oficio) {
-        const postLocalidad = normalize((post.oficio as any).localidad);
-        const postEstado = normalize((post.oficio as any).estado);
+        const postLocalidad = normalize(post.oficio.localidad);
+        const postEstado = normalize(post.oficio.estado);
         if (scope === 'localidad' && feedLocalidades.length > 0) {
           const normLocs = feedLocalidades.map(normalize);
           if (normLocs.some(loc => postLocalidad.includes(loc) || loc.includes(postLocalidad))) {
@@ -103,39 +142,17 @@ export async function GET(req: Request) {
         }
       }
 
-      // Priority score: followed=3, localidad=2, estado=1, resto=0
       const priority = isFollowed ? 3 : locationMatch === 2 ? 2 : locationMatch === 1 ? 1 : 0;
 
       return { ...post, boostedDate, priority };
     });
 
-    // Filtrar por ubicación si scope no es 'pais'
-    let filteredPosts = scoredPosts;
-    if (scope === 'localidad' && feedLocalidades.length > 0) {
-      const normLocs = feedLocalidades.map(normalize);
-      // Mantener seguidos siempre + los que están en la localidad
-      filteredPosts = scoredPosts.filter(p =>
-        p.priority === 3 || // siempre mostrar seguidos
-        normLocs.some(loc => {
-          const pl = normalize((p.oficio as any)?.localidad);
-          return pl && (pl.includes(loc) || loc.includes(pl));
-        })
-      );
-    } else if (scope === 'estado' && estado) {
-      const normEstado = normalize(estado);
-      filteredPosts = scoredPosts.filter(p =>
-        p.priority === 3 ||
-        normalize((p.oficio as any)?.estado).includes(normEstado)
-      );
-    }
-
-    // Ordenar: primero por priority (desc), luego por boostedDate (desc)
-    filteredPosts.sort((a, b) => {
+    scoredPosts.sort((a, b) => {
       if (b.priority !== a.priority) return b.priority - a.priority;
       return b.boostedDate - a.boostedDate;
     });
 
-    return NextResponse.json(filteredPosts);
+    return NextResponse.json(scoredPosts);
 
   } catch (error) {
     console.error("Error fetching posts:", error);

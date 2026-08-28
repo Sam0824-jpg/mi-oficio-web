@@ -21,8 +21,22 @@ export async function POST(req: Request) {
     return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 });
   }
 
-  const session = event.data.object as Stripe.Checkout.Session;
+  try {
+    await prisma.processedStripeEvent.create({
+      data: { id: event.id, type: event.type },
+    });
+  } catch (claimError: unknown) {
+    const code = typeof claimError === "object" && claimError && "code" in claimError
+      ? (claimError as { code: string }).code
+      : "";
+    if (code === "P2002") {
+      return new NextResponse(null, { status: 200 });
+    }
+    console.error("[WEBHOOK] Failed to claim event:", claimError);
+    return new NextResponse("Webhook handler failed", { status: 500 });
+  }
 
+  try {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     // Check if subscription exists (it should for embedded/old flow)
@@ -308,6 +322,11 @@ export async function POST(req: Request) {
   }
 
   return new NextResponse(null, { status: 200 });
+  } catch (processingError) {
+    console.error("[WEBHOOK] Processing failed, releasing event claim:", processingError);
+    await prisma.processedStripeEvent.delete({ where: { id: event.id } }).catch(() => undefined);
+    return new NextResponse("Webhook handler failed", { status: 500 });
+  }
 }
 
 // Helper to centralize provisioning logic

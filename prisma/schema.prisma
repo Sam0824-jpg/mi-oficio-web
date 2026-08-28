@@ -100,6 +100,12 @@ model Account {
   @@unique([provider, providerAccountId])
 }
 
+model ProcessedStripeEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
 model Oficio {
   id            Int           @id @default(autoincrement())
   titulo        String        // Nombre del negocio/oficio (ej: "Carpintería Veloz")
@@ -361,6 +367,7 @@ model Post {
 
   @@index([authorId])
   @@index([oficioId])
+  @@index([createdAt])
 }
 
 model SavedPost {
