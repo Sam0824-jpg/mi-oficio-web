@@ -1,53 +1,39 @@
-
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireUserId, requireOficioOwner } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
+import { parseBody } from "@/lib/parse-body";
+import { veriffReuseBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
-        const body = await req.json();
-        const { targetOficioId } = body;
+        const parsed = parseBody(veriffReuseBody, await req.json());
+        if (!parsed.ok) return parsed.response;
+        const { targetOficioId } = parsed.data;
 
-        if (!targetOficioId) {
-             return NextResponse.json({ error: "Missing Target Oficio ID" }, { status: 400 });
+        const owner = await requireOficioOwner(targetOficioId, authz.userId);
+        if (!owner.ok) {
+            return NextResponse.json({ error: "Oficio not found or not owned by user" }, { status: 404 });
         }
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            include: { oficios: true } // Fetch all oficios
+        const hasVerifiedProfile = await prisma.oficio.findFirst({
+            where: { ownerId: authz.userId, verified: true },
+            select: { id: true },
         });
 
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
-
-        // 1. Verify User Owns the Target Oficio
-        const targetOficio = user.oficios.find(o => o.id === targetOficioId);
-        if (!targetOficio) {
-             return NextResponse.json({ error: "Oficio not found or not owned by user" }, { status: 404 });
-        }
-
-        // 2. Verify User Has ANY Verified Profile (Source of Truth)
-        const hasVerifiedProfile = user.oficios.some(o => (o as any).verified === true);
-        
         if (!hasVerifiedProfile) {
-             return NextResponse.json({ error: "No verified profiles found to reuse." }, { status: 400 });
+            return NextResponse.json({ error: "No verified profiles found to reuse." }, { status: 400 });
         }
 
-        // 3. Apply Verification to Target
         await prisma.oficio.update({
             where: { id: targetOficioId },
-            data: { verified: true } as any
+            data: { verified: true }
         });
 
         return NextResponse.json({ success: true });
-
     } catch (error) {
         console.error("Error reusing verification:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

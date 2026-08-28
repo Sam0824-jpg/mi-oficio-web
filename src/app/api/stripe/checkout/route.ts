@@ -5,6 +5,8 @@ import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { resolvePriceId } from "@/lib/plans";
 import { isTrialEligibleFor } from "@/lib/trial";
+import { parseBody } from "@/lib/parse-body";
+import { stripeCheckoutBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
@@ -15,12 +17,9 @@ export async function POST(req: Request) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const body = await req.json();
-    const { planType } = body;
-
-    if (!planType) {
-      return new NextResponse("Missing planType", { status: 400 });
-    }
+    const parsed = parseBody(stripeCheckoutBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { planType } = parsed.data;
 
     // El precio se resuelve en el servidor a partir del plan. El priceId que
     // manda el cliente se ignora para que nadie pueda pagar el precio de un

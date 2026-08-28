@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return new NextResponse("Unauthorized", { status: 401 });
-    }
-
-    const userId = parseInt(session.user.id as string);
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
     
     // Find active subscription
     const user = await prisma.user.findUnique({
@@ -80,7 +77,7 @@ export async function POST(req: Request) {
 
   } catch (error: any) {
     console.error("[STRIPE_CANCEL]", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "No se pudo cancelar la suscripción." }, { status: 500 });
   }
 }
 

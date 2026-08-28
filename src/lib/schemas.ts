@@ -264,3 +264,34 @@ export const updateMeOficioBody = z.object({
   showGallery: z.boolean().optional(),
   paymentMethods: z.array(z.string().max(40)).max(20).optional(),
 });
+
+export const stripeCheckoutBody = z.object({
+  planType: z.enum(["PROFESSIONAL_BASIC", "PROFESSIONAL_PREMIUM", "MERCADITO_PLUS"]),
+  priceId: z.string().max(200).nullish(),
+});
+
+export const stripeCouponBody = z.object({
+  code: z.string().trim().min(1).max(50),
+});
+
+export const stripeUpdateSubBody = z.object({
+  subscriptionId: z.string().trim().min(1).max(200),
+  promotionCodeId: z.string().trim().min(1).max(200).nullish(),
+  couponId: z.string().trim().min(1).max(200).nullish(),
+}).refine((data) => Boolean(data.promotionCodeId || data.couponId));
+
+export const stripeFinalizeBody = z.object({
+  subscriptionId: z.string().trim().min(1).max(200),
+});
+
+export const stripeForceSyncBody = z.object({
+  subscriptionId: z.string().trim().min(1).max(200).nullish(),
+});
+
+export const veriffSessionBody = z.object({
+  oficioId: optionalPositiveId,
+});
+
+export const veriffReuseBody = z.object({
+  targetOficioId: z.coerce.number().int().positive(),
+});

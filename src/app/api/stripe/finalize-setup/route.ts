@@ -1,39 +1,25 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
-import { prisma } from "@/lib/prisma";
 import { ownsStripeSubscription } from "@/lib/stripe-ownership";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { stripeFinalizeBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
-        const body = await req.json();
-        const { subscriptionId } = body;
+        const parsed = parseBody(stripeFinalizeBody, await req.json());
+        if (!parsed.ok) return parsed.response;
+        const { subscriptionId } = parsed.data;
 
-        if (!subscriptionId || typeof subscriptionId !== "string") {
-            return NextResponse.json({ error: "subscriptionId requerido" }, { status: 400 });
-        }
-
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            select: { id: true }
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        // 1. Get Subscription
         const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
             expand: ['latest_invoice']
         });
 
-        if (!await ownsStripeSubscription(subscription, user.id)) {
-            console.warn(`[FINALIZE_SETUP] Usuario ${user.id} intentó operar sobre ${subscriptionId}`);
+        if (!await ownsStripeSubscription(subscription, authz.userId)) {
+            console.warn(`[FINALIZE_SETUP] Usuario ${authz.userId} intentó operar sobre ${subscriptionId}`);
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 

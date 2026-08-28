@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
+import { parseBody } from "@/lib/parse-body";
+import { stripeCouponBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
@@ -10,15 +12,9 @@ export async function POST(req: Request) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const { code } = await req.json();
-
-    console.log(`[VERIFY_COUPON] Request for code: '${code}'`);
-
-    if (!code) {
-      return new NextResponse("Code is required", { status: 400 });
-    }
-
-    const trimmedCode = code.trim();
+    const parsed = parseBody(stripeCouponBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const trimmedCode = parsed.data.code;
 
     // List active promotion codes filtered by the code string
     const promotionCodes = await stripe.promotionCodes.list({

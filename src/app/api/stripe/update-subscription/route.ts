@@ -4,6 +4,8 @@ import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { ownsStripeSubscription } from "@/lib/stripe-ownership";
+import { parseBody } from "@/lib/parse-body";
+import { stripeUpdateSubBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   let subIdDebug = "unknown";
@@ -20,15 +22,11 @@ export async function POST(req: Request) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const { subscriptionId, promotionCodeId, couponId } = await req.json();
+    const parsed = parseBody(stripeUpdateSubBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { subscriptionId, promotionCodeId, couponId } = parsed.data;
     subIdDebug = subscriptionId;
-    promoIdDebug = promotionCodeId || couponId;
-
-    console.log(`[UPDATE_SUBSCRIPTION] Updating sub: ${subscriptionId} with promo: ${promotionCodeId}, coupon: ${couponId}`);
-
-    if (!subscriptionId || (!promotionCodeId && !couponId)) {
-      return new NextResponse("Missing required fields", { status: 400 });
-    }
+    promoIdDebug = promotionCodeId || couponId || "unknown";
 
     const subId = subscriptionId.trim();
     const promoId = promotionCodeId ? promotionCodeId.trim() : null;

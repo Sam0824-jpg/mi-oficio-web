@@ -1,52 +1,47 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireUserId, requireOficioOwner } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
+import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
+import { parseBody } from "@/lib/parse-body";
+import { veriffSessionBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
         const prisma = getPrisma();
         const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            include: { subscriptions: true }
+            where: { id: authz.userId },
+            select: {
+                id: true,
+                name: true,
+                subscriptions: {
+                    select: { planType: true, status: true, currentPeriodEnd: true },
+                },
+            },
         });
 
         if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
-        // Check Plan using shared logic
-        const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
         const activePlanType = getUserActivePlan(user);
         const { canVerifyProfile } = getSubscriptionFeatures(activePlanType);
 
-        // Only Premium users allowed
         if (!canVerifyProfile) {
             return NextResponse.json({ 
                 error: "La verificación de identidad solo está disponible para usuarios Premium." 
             }, { status: 403 });
         }
 
-        const body = await req.json().catch(() => ({}));
-        const oficioId = body?.oficioId != null ? Number(body.oficioId) : null;
+        const parsed = parseBody(veriffSessionBody, await req.json().catch(() => ({})));
+        if (!parsed.ok) return parsed.response;
+        const oficioId = parsed.data.oficioId ?? null;
 
-        // Sin esta comprobación se podía abrir una sesión de Veriff apuntando al
-        // oficio de otro usuario y verificar su perfil con documentos propios.
-        if (oficioId !== null) {
-            if (!Number.isInteger(oficioId)) {
-                return NextResponse.json({ error: "oficioId inválido" }, { status: 400 });
-            }
-
-            const owned = await prisma.oficio.findFirst({
-                where: { id: oficioId, ownerId: user.id },
-                select: { id: true }
-            });
-
-            if (!owned) {
+        if (oficioId != null) {
+            const owner = await requireOficioOwner(oficioId, authz.userId);
+            if (!owner.ok) {
                 return NextResponse.json({ error: "Forbidden" }, { status: 403 });
             }
         }

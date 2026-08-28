@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { stripeForceSyncBody } from "@/lib/schemas";
 
 export const dynamic = 'force-dynamic';
 
@@ -12,12 +14,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return new NextResponse("Unauthorized", { status: 401 });
-    }
-
-    const userId = parseInt(session.user.id as string);
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
     const user = await prisma.user.findUnique({
         where: { id: userId },
         include: { subscriptions: true }
@@ -25,8 +24,9 @@ export async function POST(req: Request) {
 
     if (!user) return new NextResponse("User not found", { status: 404 });
 
-    const body = await req.json().catch(() => ({}));
-    const { subscriptionId } = body;
+    const parsed = parseBody(stripeForceSyncBody, await req.json().catch(() => ({})));
+    if (!parsed.ok) return parsed.response;
+    const { subscriptionId } = parsed.data;
 
     console.log(`[FORCE_SYNC] Starting emergency sync for user ${userId}. Specific SubID: ${subscriptionId || 'None'}`);
 
@@ -192,9 +192,9 @@ export async function POST(req: Request) {
 
   } catch (error: any) {
     console.error("[FORCE_SYNC] ERROR:", error);
-    return NextResponse.json({ 
+    return NextResponse.json({
         success: false,
-        error: error.message 
+        error: "No se pudo sincronizar la suscripción."
     }, { status: 500 });
   }
 }
