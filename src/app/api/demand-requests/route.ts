@@ -1,36 +1,33 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
+import { parseBody } from "@/lib/parse-body";
+import { createDemandBody } from "@/lib/schemas";
+import { isCloudinaryUrl } from "@/lib/media";
 
 // POST /api/demand-requests — Crear solicitud de demanda
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+
+    const parsed = parseBody(createDemandBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { description, imageUrl, scope, localidades, estado, pais, categoryIds } = parsed.data;
+
+    if (imageUrl && !isCloudinaryUrl(imageUrl)) {
+      return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
     }
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    const demandScope = scope || "localidad";
 
-    const body = await req.json();
-    const { description, imageUrl, scope, localidades, estado, pais, categoryIds } = body;
-
-    if (!description?.trim()) {
-      return NextResponse.json({ error: "La descripción es requerida" }, { status: 400 });
-    }
-    if (!Array.isArray(categoryIds) || categoryIds.length === 0) {
-      return NextResponse.json({ error: "Selecciona al menos una categoría" }, { status: 400 });
-    }
-
-    // Create the demand request
     const demandRequest = await prisma.demandRequest.create({
       data: {
-        clientId: user.id,
-        description: description.trim(),
+        clientId: authz.userId,
+        description,
         imageUrl: imageUrl || null,
-        scope: scope || "localidad",
+        scope: demandScope,
         localidades: JSON.stringify(localidades || []),
         estado: estado || null,
         pais: pais || "México",
@@ -55,7 +52,7 @@ export async function POST(req: Request) {
 
     let targetOficios = allCategoryOficios;
     
-    if (scope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
+    if (demandScope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
       const locNorms = localidades.map(l => normalizeText(l));
       targetOficios = allCategoryOficios.filter(o => {
         const oLoc = normalizeText(o.localidad || "");
@@ -90,7 +87,7 @@ export async function POST(req: Request) {
           data: {
             userId: oficio.ownerId,
             title: "Nueva solicitud de cliente",
-            message: `Un cliente busca: "${description.trim().slice(0, 100)}${description.length > 100 ? "..." : ""}"`,
+            message: `Un cliente busca: "${description.slice(0, 100)}${description.length > 100 ? "..." : ""}"`,
             type: "DEMAND_REQUEST",
             link: `/notifications?demandRequestId=${demandRequest.id}&oficioId=${oficio.id}`,
           },
@@ -99,30 +96,24 @@ export async function POST(req: Request) {
     );
 
     return NextResponse.json({ demandRequest, notified: targetOficios.length });
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("Error creating demand request:", msg);
-    return NextResponse.json({ error: msg }, { status: 500 });
+  } catch (error) {
+    console.error("Error creating demand request:", error);
+    return NextResponse.json({ error: "Error interno." }, { status: 500 });
   }
 }
 
 // GET /api/demand-requests — Mis solicitudes activas (cliente)
 export async function GET(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
-
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "OPEN";
 
     const requests = await prisma.demandRequest.findMany({
-      where: { clientId: user.id, status },
+      where: { clientId: authz.userId, status },
       orderBy: { createdAt: "desc" },
       include: {
         responses: {
@@ -144,8 +135,8 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json(requests);
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+  } catch (error) {
+    console.error("Error listing demand requests:", error);
+    return NextResponse.json({ error: "Error interno." }, { status: 500 });
   }
 }

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { toggleFollowBody, updateFollowPrefsBody } from "@/lib/schemas";
 
 export async function GET(req: Request) {
   try {
@@ -27,56 +30,37 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
-    const body = await req.json();
-    const { oficioId } = body;
-
-    const parsedOficioId = parseInt(String(oficioId));
-    if (!oficioId || isNaN(parsedOficioId) || parsedOficioId <= 0) {
-      return NextResponse.json({ error: "Oficio ID inválido" }, { status: 400 });
-    }
+    const parsed = parseBody(toggleFollowBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { oficioId } = parsed.data;
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    // Check if already following
     const existingFollow = await prisma.follow.findUnique({
       where: {
         userId_oficioId: {
-          userId: user.id,
-          oficioId: parsedOficioId
+          userId: authz.userId,
+          oficioId
         }
       }
     });
 
-    let isFollowing = false;
-
     if (existingFollow) {
-      // Unfollow
       await prisma.follow.delete({
         where: { id: existingFollow.id }
       });
-      isFollowing = false;
-    } else {
-      // Follow
-      await prisma.follow.create({
-        data: {
-          userId: user.id,
-          oficioId: parsedOficioId
-        }
-      });
-      isFollowing = true;
+      return NextResponse.json({ isFollowing: false });
     }
 
-    return NextResponse.json({ isFollowing });
+    await prisma.follow.create({
+      data: {
+        userId: authz.userId,
+        oficioId
+      }
+    });
+    return NextResponse.json({ isFollowing: true });
   } catch (error) {
     console.error("Error toggling follow:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -85,64 +69,43 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
-    const { oficioId, notifyJobs, notifyPosts } = await req.json();
-
-    const parsedId = parseInt(String(oficioId));
-    if (!oficioId || isNaN(parsedId) || parsedId <= 0) {
-      return NextResponse.json({ error: "Oficio ID inválido" }, { status: 400 });
-    }
+    const parsed = parseBody(updateFollowPrefsBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { oficioId, notifyJobs, notifyPosts } = parsed.data;
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    // Update preferences
-    // If not following, this might fail or we should decide if we create a follow?
-    // Design decision: You must be following to have prefs.
-    // If we try to update prefs for a non-existing follow, we could either error or auto-follow.
-    // Let's assume auto-follow logic or just update if exists.
-    // Implementation Plan said: "If user checks a box -> Auto-follow implied".
-    
     const existingFollow = await prisma.follow.findUnique({
       where: {
         userId_oficioId: {
-          userId: user.id,
-          oficioId: parsedId
+          userId: authz.userId,
+          oficioId
         }
       }
     });
 
     if (!existingFollow) {
-      // Create new follow with these prefs
       const newFollow = await prisma.follow.create({
         data: {
-          userId: user.id,
-          oficioId: parsedId,
+          userId: authz.userId,
+          oficioId,
           notifyJobs: notifyJobs ?? false,
           notifyPosts: notifyPosts ?? false
         }
       });
       return NextResponse.json(newFollow);
-    } else {
-        // Update existing
-        const updatedFollow = await prisma.follow.update({
-            where: { id: existingFollow.id },
-            data: {
-                notifyJobs: notifyJobs ?? existingFollow.notifyJobs,
-                notifyPosts: notifyPosts ?? existingFollow.notifyPosts
-            }
-        });
-        return NextResponse.json(updatedFollow);
     }
 
+    const updatedFollow = await prisma.follow.update({
+      where: { id: existingFollow.id },
+      data: {
+        notifyJobs: notifyJobs ?? existingFollow.notifyJobs,
+        notifyPosts: notifyPosts ?? existingFollow.notifyPosts
+      }
+    });
+    return NextResponse.json(updatedFollow);
   } catch (error) {
     console.error("Error updating follow prefs:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

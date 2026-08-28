@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { saveVacanteBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
     try {
         const authz = await requireUserId();
         if (!authz.ok) return authz.response;
 
-        const { vacanteId } = await req.json();
-        const parsedId = Number(vacanteId);
-        if (!Number.isFinite(parsedId) || parsedId <= 0) {
-             return NextResponse.json({ error: "Missing vacanteId" }, { status: 400 });
-        }
+        const parsed = parseBody(saveVacanteBody, await req.json());
+        if (!parsed.ok) return parsed.response;
+        const parsedId = parsed.data.vacanteId;
 
         const prisma = getPrisma();
         const existing = await prisma.savedVacante.findUnique({

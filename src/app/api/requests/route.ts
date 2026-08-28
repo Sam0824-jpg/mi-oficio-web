@@ -1,46 +1,37 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { createRequestBody } from "@/lib/schemas";
 
 export async function POST(request: Request) {
     try {
-        const session = await auth();
-        
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
+        const userId = authz.userId;
 
-        // Get user ID from DB to be safe (or use session.user.id if available and trusted)
+        const parsed = parseBody(createRequestBody, await request.json());
+        if (!parsed.ok) return parsed.response;
+        const { oficioId, description } = parsed.data;
+
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-        
-        if (!user) {
-             return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
-        }
-        
-        const userId = user.id;
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { name: true },
+        });
 
-        const body = await request.json();
-        const { oficioId, description } = body;
-
-        if (!oficioId || !description) {
-            return NextResponse.json({ error: "Faltan datos" }, { status: 400 });
-        }
-
-        // prisma is already defined above
-        
         const newRequest = await prisma.serviceRequest.create({
             data: {
                 clientId: userId,
-                oficioId: parseInt(oficioId),
+                oficioId,
                 description,
                 status: "PENDING"
             }
         });
 
-        // Fetch professional's email to send notification
         const oficio = await prisma.oficio.findUnique({
-            where: { id: parseInt(oficioId) },
+            where: { id: oficioId },
             include: { owner: { select: { email: true } } }
         });
 
@@ -48,7 +39,7 @@ export async function POST(request: Request) {
             const { sendServiceRequestEmail } = await import("@/lib/email");
             await sendServiceRequestEmail(
                 oficio.owner.email,
-                user.name || "Un cliente",
+                user?.name || "Un cliente",
                 oficio.titulo,
                 description
             );

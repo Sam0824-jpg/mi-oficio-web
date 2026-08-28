@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
 import { clampLimit } from "@/lib/cursor";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { updateNotificationsBody } from "@/lib/schemas";
 
 // GET /api/notifications - Fetch user's notifications
 export async function GET(req: Request) {
@@ -61,49 +64,39 @@ export async function GET(req: Request) {
 // PUT /api/notifications - Mark notification(s) as read/unread
 export async function PUT(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
+
+        const parsed = parseBody(updateNotificationsBody, await req.json());
+        if (!parsed.ok) return parsed.response;
+        const { notificationIds, read, markAllAsRead } = parsed.data;
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email }
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
-
-        const body = await req.json();
-        const { notificationIds, read, markAllAsRead } = body;
 
         if (markAllAsRead) {
-            // Mark all user's notifications as read
             await prisma.notification.updateMany({
-                where: { userId: user.id },
+                where: { userId: authz.userId },
                 data: { read: true }
             });
 
             return NextResponse.json({ success: true, message: "All notifications marked as read" });
         }
 
-        if (!notificationIds || !Array.isArray(notificationIds)) {
-            return NextResponse.json({ error: "notificationIds array is required" }, { status: 400 });
+        if (!notificationIds || notificationIds.length === 0) {
+            return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
         }
 
-        // Update specific notifications
         await prisma.notification.updateMany({
             where: {
                 id: { in: notificationIds },
-                userId: user.id // Security: ensure user owns these notifications
+                userId: authz.userId
             },
             data: { read: read !== undefined ? read : true }
         });
 
         return NextResponse.json({ success: true });
 
-    } catch (error: any) {
+    } catch (error) {
         console.error("Error updating notifications:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
@@ -112,39 +105,36 @@ export async function PUT(req: Request) {
 // DELETE /api/notifications - Delete notification(s)
 export async function DELETE(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        const prisma = getPrisma();
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email }
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
         const { searchParams } = new URL(req.url);
         const notificationIdsParam = searchParams.get('ids');
-        
+
         if (!notificationIdsParam) {
-            return NextResponse.json({ error: "ids parameter is required" }, { status: 400 });
+            return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
         }
 
-        const notificationIds = notificationIdsParam.split(',').map(id => parseInt(id));
+        const notificationIds = notificationIdsParam
+            .split(',')
+            .map(id => parseInt(id, 10))
+            .filter(id => Number.isFinite(id) && id > 0);
 
+        if (notificationIds.length === 0) {
+            return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+        }
+
+        const prisma = getPrisma();
         await prisma.notification.deleteMany({
             where: {
                 id: { in: notificationIds },
-                userId: user.id // Security: ensure user owns these notifications
+                userId: authz.userId
             }
         });
 
         return NextResponse.json({ success: true });
 
-    } catch (error: any) {
+    } catch (error) {
         console.error("Error deleting notifications:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }

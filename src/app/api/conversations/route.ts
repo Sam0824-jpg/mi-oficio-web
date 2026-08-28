@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentUserId, requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { createConversationBody } from "@/lib/schemas";
 
 // GET: List all conversations for the current user
 export async function GET(req: Request) {
@@ -105,19 +107,13 @@ export async function GET(req: Request) {
 // POST: Create (or get existing) conversation with a user
 export async function POST(req: Request) {
   try {
-    const userId = await getCurrentUserId();
-    console.log("DEBUG POST /conversations - userId:", userId);
-    
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
 
-    const body = await req.json();
-    const { targetUserId, oficioId } = body;
-
-    if (!targetUserId) {
-      return NextResponse.json({ error: "Target user ID required" }, { status: 400 });
-    }
+    const parsed = parseBody(createConversationBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { targetUserId, oficioId } = parsed.data;
 
     if (userId === targetUserId) {
         return NextResponse.json({ error: "Cannot chat with yourself" }, { status: 400 });
@@ -125,11 +121,10 @@ export async function POST(req: Request) {
 
     const prisma = getPrisma();
 
-    // Ensure consistent ordering for unique constraint (p1 < p2)
     const p1 = userId < targetUserId ? userId : targetUserId;
     const p2 = userId < targetUserId ? targetUserId : userId;
-    
-    const targetOficioId = oficioId ? parseInt(oficioId) : null;
+
+    const targetOficioId = oficioId ?? null;
 
     // Check if exists using findFirst (to handle composite with null gracefully)
     let conversation = await prisma.conversation.findFirst({

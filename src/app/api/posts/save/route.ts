@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { savePostBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
     const authz = await requireUserId();
     if (!authz.ok) return authz.response;
 
-    const { postId } = await req.json();
-    const parsedPostId = parseInt(String(postId), 10);
-    if (!Number.isFinite(parsedPostId) || parsedPostId <= 0) {
-      return NextResponse.json({ error: "Post ID inválido" }, { status: 400 });
-    }
+    const parsed = parseBody(savePostBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const parsedPostId = parsed.data.postId;
 
     const prisma = getPrisma();
     const existingSave = await prisma.savedPost.findUnique({

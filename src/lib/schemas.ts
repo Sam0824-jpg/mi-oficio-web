@@ -77,3 +77,59 @@ export const updateVacanteBody = z.object({
   applicationConfig: z.unknown().nullish(),
   isActive: z.boolean().optional(),
 });
+
+const positiveId = z.coerce.number().int().positive();
+const optionalPositiveId = z.preprocess(
+  (val) => (val == null || val === "" ? undefined : val),
+  positiveId.optional()
+);
+
+export const savePostBody = z.object({
+  postId: positiveId,
+});
+
+export const saveVacanteBody = z.object({
+  vacanteId: positiveId,
+});
+
+export const toggleFollowBody = z.object({
+  oficioId: positiveId,
+});
+
+export const updateFollowPrefsBody = z.object({
+  oficioId: positiveId,
+  notifyJobs: z.boolean().optional(),
+  notifyPosts: z.boolean().optional(),
+});
+
+export const createConversationBody = z.object({
+  targetUserId: positiveId,
+  oficioId: optionalPositiveId,
+});
+
+export const createRequestBody = z.object({
+  oficioId: positiveId,
+  description: z.string().trim().min(1).max(4000),
+});
+
+export const createDemandBody = z.object({
+  description: z.string().trim().min(1).max(4000),
+  imageUrl: optionalText,
+  scope: z.enum(["localidad", "estado", "pais"]).nullish(),
+  localidades: z.array(z.string().max(120)).max(50).nullish(),
+  estado: optionalText,
+  pais: optionalText,
+  categoryIds: z.array(z.string().trim().min(1).max(80)).min(1).max(20),
+});
+
+export const galleryPhotoBody = z.object({
+  url: z.string().min(1).max(2048),
+  oficioId: optionalPositiveId,
+  category: z.enum(["WORK", "MENU", "CERTIFICATION"]).or(z.literal("")).nullish(),
+});
+
+export const updateNotificationsBody = z.object({
+  markAllAsRead: z.boolean().optional(),
+  notificationIds: z.array(positiveId).nullish(),
+  read: z.boolean().optional(),
+});
