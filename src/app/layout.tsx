@@ -4,14 +4,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: "cover",
 };
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, Briefcase, Store, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import "leaflet/dist/leaflet.css"; 
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,7 +24,6 @@ import { UserMenu } from "@/components/UserMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/theme-provider";
-import { MobileNav } from "@/components/MobileNav";
 import { AuthProvider } from "@/components/AuthProvider";
 import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
@@ -120,6 +115,7 @@ export default async function RootLayout({
               {/* CONTENIDO PRINCIPAL */}
               <GracePeriodChecker />
               <ScrollRestorer />
+              <div className="flex-1 flex flex-col pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))]">
               <main className="flex-1 w-full">
                 {children}
               </main>
@@ -155,6 +151,7 @@ export default async function RootLayout({
                   </div>
                 </div>
               </footer>
+              </div>
               <BottomNav />
             </FollowProvider>
           </AuthProvider>
