@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendAppointmentReminderEmail } from '@/lib/email';
 import { isAuthorizedCron } from '@/lib/cron';
+import { enforceExpiredGracePeriods } from '@/lib/grace-period';
 
 export const dynamic = 'force-dynamic'; // Prevent caching
 
@@ -186,6 +187,11 @@ export async function GET(request: Request) {
             }
         });
 
+        // =================================================================
+        // PART 4: GRACE PERIOD DOWNGRADE (antes vivía en GET /api/users/me)
+        // =================================================================
+        const grace = await enforceExpiredGracePeriods(now);
+
         for (const sub of endingTrials) {
             if (!sub.user?.email || !sub.currentPeriodEnd) continue;
 
@@ -219,6 +225,7 @@ export async function GET(request: Request) {
         return NextResponse.json({
             success: true,
             remindersSent: sentCount,
+            grace,
             errors
         });
 
