@@ -52,6 +52,8 @@ Aquí tienes una lista completa de los comandos disponibles:
 | `npm run dev`  | Inicia el servidor de desarrollo en `http://localhost:3000`. |
 | `npm run lint`       | Ejecuta el linter para encontrar errores de código y estilo. |
 | `npm run typecheck`  | Comprueba tipos con TypeScript sin emitir archivos.          |
+| `npm run test:e2e`   | Corre Playwright (necesita la app en `localhost:3000`).      |
+| `npm run seed:e2e`   | Crea el empleador, el postulante y la vacante de las pruebas. |
 
 ### 🛠️ Base de Datos (Prisma)
 
@@ -81,6 +83,26 @@ debe ir en una migración**:
 No uses `prisma db push`: aplica cambios sin dejar registro, y es lo que provocó que la base de
 datos y el historial de migraciones se desincronizaran (8 tablas existían en producción sin
 ninguna migración que las creara).
+
+### Pruebas E2E (Playwright)
+
+CI levanta un Postgres de servicio, aplica las migraciones, siembra dos usuarios de prueba
+(`owner@e2e.local` y `applicant@e2e.local`) y corre Playwright contra `localhost:3000`.
+Ese flujo **no usa** la base de producción.
+
+En local, `npm run seed:e2e` se niega a correr si `DATABASE_URL` apunta a Supabase.
+Para repetir el suite completo necesitas una base Postgres aparte, por ejemplo:
+
+```bash
+export DATABASE_URL=postgresql://prisma:prisma@localhost:5432/fyne_test
+export DIRECT_URL=$DATABASE_URL
+npx prisma migrate deploy
+npm run seed:e2e
+npm run build && npm start   # en otra terminal: npm run test:e2e
+```
+
+`npm run test:e2e` sin esa base solo sirve para las pruebas públicas (`home.spec.ts`);
+el login de Playwright espera los usuarios del seed.
 
 ### 📦 Producción
 
