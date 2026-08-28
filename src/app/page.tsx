@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Search, MapPin, Briefcase, User, Clock, Plus, X, ChevronDown, ChevronUp, Navigation, Loader2, Check } from "lucide-react";
+import { Search, MapPin, Briefcase, User, Clock, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -15,8 +15,8 @@ import { ExpandableText } from "@/components/ExpandableText";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { PostCarousel } from "@/components/PostCarousel";
 import { useFeedLocation } from "@/hooks/useFeedLocation";
-import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { FeedLocationPanel } from "@/components/FeedLocationPanel";
 
 interface Post {
   id: number;
@@ -61,7 +61,6 @@ export default function Home() {
   const feedLoc = useFeedLocation();
   const [showFeedLocPanel, setShowFeedLocPanel] = useState(false);
   const [selectedFeedLocalidades, setSelectedFeedLocalidades] = useState<string[]>([]);
-  const feedLocRef = useRef<HTMLDivElement>(null);
 
   const toggleFeedLocalidad = (loc: string) => {
     setSelectedFeedLocalidades(prev =>
@@ -257,110 +256,13 @@ export default function Home() {
               )}
           </div>
 
-          {/* Selector de ubicación del feed — independiente del de búsqueda */}
-          <div className="flex justify-end mb-4 relative" ref={feedLocRef}>
-            <button
-              onClick={() => setShowFeedLocPanel(v => !v)}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary font-medium transition-all"
-            >
-              <MapPin className="h-3 w-3" />
-              <span>
-                {feedLoc.scope === 'pais'
-                  ? (feedLoc.pais || 'Todo el País')
-                  : feedLoc.scope === 'estado'
-                    ? (feedLoc.estado || 'Todo el Estado')
-                    : feedLoc.localidad
-                      ? [feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')
-                      : 'Selecc. ubicación'
-                }
-              </span>
-              {selectedFeedLocalidades.length > 0 && (
-                <span className="text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-full">
-                  +{selectedFeedLocalidades.length}
-                </span>
-              )}
-              {showFeedLocPanel ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
-
-            {/* Panel de ubicación del feed */}
-            {showFeedLocPanel && (
-              <div className="absolute top-6 right-0 z-50 w-72 p-4 bg-card border border-border/50 rounded-2xl shadow-xl space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                <p className="text-xs font-semibold text-foreground">Ver publicaciones de:</p>
-
-                {/* Scope Pills */}
-                <div className="flex gap-1.5">
-                  {(['localidad', 'estado', 'pais'] as const).map(s => (
-                    <button
-                      key={s}
-                      onClick={() => feedLoc.setScope(s)}
-                      className={cn(
-                        "flex-1 py-1.5 rounded-full text-[10px] font-semibold border transition-all",
-                        feedLoc.scope === s
-                          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                          : 'bg-background border-border/50 text-muted-foreground hover:border-primary/50'
-                      )}
-                    >
-                      {s === 'localidad' ? 'Mi Ciudad' : s === 'estado' ? 'Mi Estado' : 'Todo el País'}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Botón para detectar ubicación */}
-                <div className="pt-1">
-                  <Button
-                    variant="outline"
-                    className="w-full text-xs h-9 flex items-center gap-2 rounded-xl"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      feedLoc.detectFromGPS();
-                    }}
-                    disabled={feedLoc.loading}
-                  >
-                    {feedLoc.loading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Navigation className="h-4 w-4" />
-                    )}
-                    Usar mi ubicación actual
-                  </Button>
-                  
-                  {feedLoc.localidad && !feedLoc.loading && (
-                    <div className="mt-2 text-[11px] text-muted-foreground text-center bg-secondary/30 rounded-lg py-1.5 px-2">
-                      <span className="font-medium text-foreground">Actual:</span>{' '}
-                      {[feedLoc.localidad, feedLoc.estado].filter(Boolean).join(', ')}
-                    </div>
-                  )}
-                  {feedLoc.error && (
-                    <div className="mt-2 text-[11px] text-destructive text-center">
-                      {feedLoc.error}
-                    </div>
-                  )}
-                </div>
-
-                {/* Vecinas seleccionadas */}
-                {feedLoc.scope === 'localidad' && selectedFeedLocalidades.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {selectedFeedLocalidades.map(loc => (
-                      <button
-                        key={loc}
-                        onClick={() => toggleFeedLocalidad(loc)}
-                        className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
-                      >
-                        <Check className="h-2.5 w-2.5" /> {loc} ✕
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  onClick={() => setShowFeedLocPanel(false)}
-                  className="w-full py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all"
-                >
-                  Aplicar
-                </button>
-              </div>
-            )}
-          </div>
+          <FeedLocationPanel
+            location={feedLoc}
+            selectedLocalidades={selectedFeedLocalidades}
+            onToggleLocalidad={toggleFeedLocalidad}
+            open={showFeedLocPanel}
+            onOpenChange={setShowFeedLocPanel}
+          />
 
           {!loading && recommendedPosts.length > 0 && (
                 <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
