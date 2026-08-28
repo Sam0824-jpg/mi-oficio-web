@@ -1,30 +1,26 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
+import { parseBody } from "@/lib/parse-body";
+import { updateRequestBody } from "@/lib/schemas";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await auth();
-        
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
-        const body = await request.json();
-        const { status, proposedDates, scheduledDate } = body;
-
-        // Expanded status list
-        if (!status || !['ACCEPTED', 'REJECTED', 'PROPOSED', 'SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status)) {
-            return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
-        }
+        const parsed = parseBody(updateRequestBody, await request.json());
+        if (!parsed.ok) return parsed.response;
+        const { status, proposedDates, scheduledDate, notificationPreferences } = parsed.data;
 
         const prisma = getPrisma();
         const { id } = await params;
-        const requestId = parseInt(id);
+        const requestId = parseInt(id, 10);
+        if (!Number.isFinite(requestId)) {
+            return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+        }
 
-        // Get requesting user
-        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-        if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
+        const userId = authz.userId;
 
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
@@ -43,8 +39,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         }
 
         // PERMISSION CHECK
-        const isOwner = serviceRequest.oficio.ownerId === user.id;
-        const isClient = serviceRequest.clientId === user.id;
+        const isOwner = serviceRequest.oficio.ownerId === userId;
+        const isClient = serviceRequest.clientId === userId;
 
         if (!isOwner && !isClient) {
             return NextResponse.json({ error: "No tienes permiso para modificar esta solicitud" }, { status: 403 });
@@ -83,7 +79,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const updateData: any = { status };
         if (proposedDates) updateData.proposedDates = proposedDates;
         if (scheduledDate) updateData.scheduledDate = new Date(scheduledDate);
-        if (body.notificationPreferences) updateData.notificationPreferences = body.notificationPreferences;
+        if (notificationPreferences) updateData.notificationPreferences = notificationPreferences;
 
         const updatedRequest = await prisma.serviceRequest.update({
             where: { id: requestId },
@@ -129,11 +125,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                 );
             }
         } else if (status === 'SCHEDULED' && isClient && !wasAlreadyScheduled) {
-            // Notify Owner (Email + System Notification)
-            
-            const agendaLink = `/agenda?date=${scheduledDate}`;
+            const confirmedAt = scheduledDate != null ? new Date(scheduledDate) : new Date();
+            const agendaLink = `/agenda?date=${scheduledDate ?? ""}`;
 
-            // 1. Send Email
             if (serviceRequest.oficio.owner.email) {
                  const { sendServiceScheduledEmail } = await import("@/lib/email");
                  await sendServiceScheduledEmail(
@@ -141,18 +135,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                     serviceRequest.oficio.owner.name || "Profesional",
                     serviceRequest.client.name || "Un cliente",
                     serviceRequest.oficio.titulo,
-                    new Date(scheduledDate),
+                    confirmedAt,
                     process.env.NEXT_PUBLIC_APP_URL + agendaLink
                  );
             }
 
-            // 2. System Notification
              // eslint-disable-next-line @typescript-eslint/no-explicit-any
              await (prisma as any).notification.create({
                 data: {
                     userId: serviceRequest.oficio.ownerId,
                     title: "Servicio Agendado",
-                    message: `El cliente ha confirmado la fecha del servicio para el ${new Date(scheduledDate).toLocaleDateString()}.`,
+                    message: `El cliente ha confirmado la fecha del servicio para el ${confirmedAt.toLocaleDateString()}.`,
                     type: "SCHEDULE_CONFIRMED",
                     link: agendaLink
                 }
@@ -169,17 +162,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
         const prisma = getPrisma();
         const { id } = await params;
-        const requestId = parseInt(id);
+        const requestId = parseInt(id, 10);
+        if (!Number.isFinite(requestId)) {
+            return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+        }
 
-        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-        if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
+        const userId = authz.userId;
 
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
@@ -191,8 +184,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
         }
 
         // PERMISSION CHECK: Only Owner or Client can delete
-        const isOwner = serviceRequest.oficio.ownerId === user.id;
-        const isClient = serviceRequest.clientId === user.id;
+        const isOwner = serviceRequest.oficio.ownerId === userId;
+        const isClient = serviceRequest.clientId === userId;
 
         if (!isOwner && !isClient) {
             return NextResponse.json({ error: "No tienes permiso para eliminar esta solicitud" }, { status: 403 });

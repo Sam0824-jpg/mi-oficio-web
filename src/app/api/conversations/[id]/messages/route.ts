@@ -3,6 +3,8 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { sendNewMessageEmail } from "@/lib/email";
 import { clampLimit } from "@/lib/cursor";
+import { parseBody } from "@/lib/parse-body";
+import { createMessageBody } from "@/lib/schemas";
 
 // GET: List messages for a conversation
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -97,13 +99,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const { id } = await params;
-    const conversationId = parseInt(id);
-    const body = await req.json();
-    const { content } = body;
-
-    if (!content) {
-      return NextResponse.json({ error: "Content required" }, { status: 400 });
+    const conversationId = parseInt(id, 10);
+    if (!Number.isFinite(conversationId)) {
+      return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
     }
+    const parsed = parseBody(createMessageBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { content } = parsed.data;
 
     const prisma = getPrisma();
 

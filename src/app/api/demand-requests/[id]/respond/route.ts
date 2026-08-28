@@ -1,40 +1,37 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireUserId, requireOficioOwner } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { sendDemandResponseEmail } from "@/lib/email";
+import { parseBody } from "@/lib/parse-body";
+import { demandRespondBody } from "@/lib/schemas";
 
 // POST /api/demand-requests/[id]/respond — El negocio acepta o rechaza
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-
-    const prisma = getPrisma();
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-      include: { oficios: { select: { id: true } } },
-    });
-    if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
     const { id } = await params;
-    const requestId = parseInt(id);
-    const body = await req.json();
-    const { oficioId, status, responseNote } = body;
+    const requestId = parseInt(id, 10);
+    if (!Number.isFinite(requestId)) {
+      return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
+    }
 
-    // Validate the oficio belongs to this user
-    const ownsOficio = user.oficios.some((o) => o.id === oficioId);
-    if (!ownsOficio) {
+    const parsed = parseBody(demandRespondBody, await req.json());
+    if (!parsed.ok) return parsed.response;
+    const { oficioId, status, responseNote } = parsed.data;
+
+    const owner = await requireOficioOwner(oficioId, authz.userId);
+    if (!owner.ok) {
       return NextResponse.json({ error: "No tienes permiso para responder con ese negocio" }, { status: 403 });
     }
 
-    if (!["ACCEPTED", "REJECTED"].includes(status)) {
-      return NextResponse.json({ error: "Estado inválido. Usa ACCEPTED o REJECTED" }, { status: 400 });
-    }
+    const prisma = getPrisma();
+    const trimmedNote = responseNote?.trim() || null;
 
-    // Update response
     const response = await prisma.demandResponse.update({
       where: { requestId_oficioId: { requestId, oficioId } },
-      data: { status, responseNote: responseNote?.trim() || null },
+      data: { status, responseNote: trimmedNote },
       include: {
         request: {
           include: {
@@ -49,7 +46,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     const client = response.request.client;
     const businessName = response.oficio.titulo;
-    const trimmedNote = responseNote?.trim() || null;
 
     // 1. In-app notification
     if (status === "ACCEPTED") {
@@ -85,15 +81,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         client.name || "Cliente",
         businessName,
         response.request.description,
-        status as "ACCEPTED" | "REJECTED",
+        status,
         trimmedNote
       ).catch(err => console.error("Error sending demand response email:", err));
     }
 
     return NextResponse.json({ success: true, response });
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("Error responding to demand:", msg);
-    return NextResponse.json({ error: msg }, { status: 500 });
+  } catch (error) {
+    console.error("Error responding to demand:", error);
+    return NextResponse.json({ error: "Error interno." }, { status: 500 });
   }
 }

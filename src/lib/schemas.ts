@@ -45,3 +45,35 @@ export const createVacanteBody = z.object({
 export const upgradePlanBody = z.object({
   planType: z.enum(["PROFESSIONAL_FREE", "MERCADITO_FREE"]),
 });
+
+export const demandRespondBody = z.object({
+  oficioId: z.coerce.number().int().positive(),
+  status: z.enum(["ACCEPTED", "REJECTED"]),
+  responseNote: optionalText,
+});
+
+export const updateRequestBody = z.object({
+  status: z.enum(["ACCEPTED", "REJECTED", "PROPOSED", "SCHEDULED", "COMPLETED", "CANCELLED"]),
+  proposedDates: z.unknown().nullish(),
+  scheduledDate: z.union([z.string(), z.number()]).nullish(),
+  notificationPreferences: z.unknown().nullish(),
+});
+
+export const createMessageBody = z.object({
+  content: z.string().trim().min(1).max(4000),
+});
+
+export const catalogItemNameBody = z.object({
+  name: z.string().trim().min(1).max(200),
+});
+
+export const updateVacanteBody = z.object({
+  titulo: z.string().trim().min(1).max(200).optional(),
+  descripcion: z.string().trim().min(1).max(8000).optional(),
+  tipoHorario: z.string().trim().min(1).max(80).optional(),
+  rangoHoras: z.string().max(120).nullish(),
+  diasLaborales: z.union([z.array(z.string()), z.string()]).optional(),
+  sueldo: z.string().max(120).nullish(),
+  applicationConfig: z.unknown().nullish(),
+  isActive: z.boolean().optional(),
+});
