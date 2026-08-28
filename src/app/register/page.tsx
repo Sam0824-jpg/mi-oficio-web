@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { User, Briefcase, ArrowLeft, Loader2, Check } from "lucide-react";
 
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
+import { hasTrialOrBillingHistory } from "@/lib/trial";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -24,6 +25,7 @@ export default function RegisterPage() {
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isTrialEligible, setIsTrialEligible] = useState(true);
 
   // Auth Form State
   const [formData, setFormData] = useState({
@@ -44,6 +46,26 @@ export default function RegisterPage() {
         }
     }
   }, [status, step]);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+
+    // Misma regla que el checkout: un usuario con historial de pagos no
+    // debe ver el badge de 7 días gratis aunque entre por /register.
+    let cancelled = false;
+    fetch("/api/users/me", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+            if (cancelled || !data?.user) return;
+            setIsTrialEligible(!hasTrialOrBillingHistory(data.user.subscriptions));
+        })
+        .catch(() => {
+            // Si falla, el servidor de checkout sigue siendo la autoridad.
+        });
+    return () => {
+        cancelled = true;
+    };
+  }, [status]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -318,7 +340,7 @@ export default function RegisterPage() {
                     <SubscriptionPlans 
                         type="PROFESSIONAL"
                         onSelect={handlePlanSelect} 
-                        isTrialEligible={true}
+                        isTrialEligible={isTrialEligible}
                     />
                 )}
             </div>

@@ -50,7 +50,8 @@ Aquí tienes una lista completa de los comandos disponibles:
 | Comando        | Descripción                                                  |
 | :------------- | :----------------------------------------------------------- |
 | `npm run dev`  | Inicia el servidor de desarrollo en `http://localhost:3000`. |
-| `npm run lint` | Ejecuta el linter para encontrar errores de código y estilo. |
+| `npm run lint`       | Ejecuta el linter para encontrar errores de código y estilo. |
+| `npm run typecheck`  | Comprueba tipos con TypeScript sin emitir archivos.          |
 
 ### 🛠️ Base de Datos (Prisma)
 
@@ -98,8 +99,11 @@ ninguna migración que las creara).
 
 ## Tecnologías
 
-- **Framework:** Next.js 15
-- **Estilos:** Tailwind CSS v4
-- **Base de Datos:** SQLite (vía Prisma ORM)
-- **Iconos:** Lucide React
-- **Autenticación:** JWT (JSON Web Tokens)
+- **Framework:** Next.js 16 (App Router)
+- **Estilos:** Tailwind CSS v4 y shadcn/ui
+- **Base de datos:** PostgreSQL (Prisma 6, hospedada en Supabase)
+- **Autenticación:** NextAuth v5 (Google, Facebook y credenciales)
+- **Pagos:** Stripe
+- **Imágenes:** Cloudinary
+- **Verificación de identidad:** Veriff
+- **Correo:** Resend

@@ -77,6 +77,8 @@ model User {
   notifications        Notification[]
   scheduledReposts     ScheduledRepost[]
   demandRequests       DemandRequest[]
+
+  @@index([resetToken])
 }
 
 model Account {
@@ -152,7 +154,7 @@ model Oficio {
   showOwnerName Boolean       @default(true)
   
   // Relaciones
-  owner         User          @relation(fields: [ownerId], references: [id])
+  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   ownerId       Int           // Removed @unique to allow multiple trades per user
   
   categories    Category[]    // Relación Muchos a Muchos: un oficio tiene muchas categorías
@@ -175,10 +177,10 @@ model Follow {
   id        Int      @id @default(autoincrement())
   
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   oficioId  Int
-  oficio    Oficio   @relation(fields: [oficioId], references: [id])
+  oficio    Oficio   @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   
   createdAt DateTime @default(now())
 
@@ -186,6 +188,7 @@ model Follow {
   notifyPosts Boolean  @default(false)
 
   @@unique([userId, oficioId])
+  @@index([oficioId])
 }
 
 // ----------------------------------------------------
@@ -206,7 +209,7 @@ model Category {
 model CatalogItem {
   id          Int       @id @default(autoincrement())
   oficioId    Int
-  oficio      Oficio    @relation(fields: [oficioId], references: [id])
+  oficio      Oficio    @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   
   name        String
   description String?
@@ -227,6 +230,7 @@ model CatalogItem {
   createdAt   DateTime @default(now())
 
   @@index([oficioId])
+  @@index([oficioId, status])
 }
 
 enum FotoCategory {
@@ -239,7 +243,7 @@ model Foto {
   id        Int          @id @default(autoincrement())
   url       String
   category  FotoCategory @default(WORK)
-  oficio    Oficio       @relation(fields: [oficioId], references: [id])
+  oficio    Oficio       @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   oficioId  Int
   
   createdAt DateTime     @default(now())
@@ -257,11 +261,11 @@ model Review {
   
 // Autor de la reseña
   // ✅ CORREGIDO: Usa el mismo nombre de relación aquí y establece las claves.
-  author      User      @relation("ReviewAuthor", fields: [authorId], references: [id]) 
+  author      User      @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade) 
   authorId    Int
   
   // Oficio calificado
-  oficio      Oficio    @relation(fields: [oficioId], references: [id])
+  oficio      Oficio    @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   oficioId    Int
   
   createdAt   DateTime  @default(now())
@@ -277,7 +281,7 @@ model Review {
 model Subscription {
   id                 Int       @id @default(autoincrement())
   userId             Int       @unique
-  user               User      @relation(fields: [userId], references: [id])
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   stripeCustomerId   String?   // ID de Stripe del usuario para pagos recurrentes
   planType           SubscriptionPlan @default(PROFESSIONAL_FREE)    // Ej. 'AD_BASIC', 'JOB_PREMIUM'
@@ -316,23 +320,24 @@ model Vacante {
   isActive      Boolean  @default(true)
   creadoEn      DateTime @default(now())
   
-  oficio        Oficio   @relation(fields: [oficioId], references: [id])
+  oficio        Oficio   @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   oficioId      Int
   
   applications  JobApplication[]
   savedBy       SavedVacante[]
 
   @@index([oficioId])
+  @@index([oficioId, isActive])
 }
  
 model SavedVacante {
   id        Int      @id @default(autoincrement())
   
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   vacanteId Int
-  vacante   Vacante  @relation(fields: [vacanteId], references: [id])
+  vacante   Vacante  @relation(fields: [vacanteId], references: [id], onDelete: Cascade)
   
   createdAt DateTime @default(now())
 
@@ -346,7 +351,7 @@ model Post {
   images      String[] @default([]) // Multiple images support
   createdAt   DateTime @default(now())
   
-  author      User     @relation(fields: [authorId], references: [id])
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId    Int
 
   oficio      Oficio?   @relation(fields: [oficioId], references: [id])
@@ -362,10 +367,10 @@ model SavedPost {
   id        Int      @id @default(autoincrement())
   
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   postId    Int
-  post      Post     @relation(fields: [postId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   
   createdAt DateTime @default(now())
 
@@ -376,7 +381,7 @@ model SavedCatalogItem {
   id        Int      @id @default(autoincrement())
   
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   catalogItemId Int
   item          CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Cascade)
@@ -402,9 +407,9 @@ model JobAlert {
 model ServiceRequest {
   id          Int      @id @default(autoincrement())
   clientId    Int
-  client      User     @relation("ClientRequests", fields: [clientId], references: [id])
+  client      User     @relation("ClientRequests", fields: [clientId], references: [id], onDelete: Cascade)
   oficioId    Int
-  oficio      Oficio   @relation(fields: [oficioId], references: [id])
+  oficio      Oficio   @relation(fields: [oficioId], references: [id], onDelete: Cascade)
   
   description String
   status      String   @default("PENDING") // PENDING, PROPOSED, SCHEDULED, COMPLETED, REJECTED, CANCELLED
@@ -450,10 +455,10 @@ model Notification {
 model Conversation {
   id             Int       @id @default(autoincrement())
   
-  participant1   User      @relation("User1", fields: [participant1Id], references: [id])
+  participant1   User      @relation("User1", fields: [participant1Id], references: [id], onDelete: Cascade)
   participant1Id Int
   
-  participant2   User      @relation("User2", fields: [participant2Id], references: [id])
+  participant2   User      @relation("User2", fields: [participant2Id], references: [id], onDelete: Cascade)
   participant2Id Int
   
   oficio         Oficio?   @relation(fields: [oficioId], references: [id])
@@ -466,21 +471,26 @@ model Conversation {
   updatedAt      DateTime  @updatedAt
 
   @@unique([participant1Id, participant2Id, oficioId])
+  @@index([participant2Id])
+  @@index([lastMessageAt])
 }
 
 model Message {
   id             Int          @id @default(autoincrement())
   
-  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   conversationId Int
   
-  sender         User         @relation("MessageSender", fields: [senderId], references: [id])
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
   senderId       Int
   
   content        String
   read           Boolean      @default(false)
   
   createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
 }
 
 // ----------------------------------------------------
@@ -501,10 +511,10 @@ enum ApplicationStatus {
 model JobApplication {
   id            Int               @id @default(autoincrement())
   
-  vacante       Vacante           @relation(fields: [vacanteId], references: [id])
+  vacante       Vacante           @relation(fields: [vacanteId], references: [id], onDelete: Cascade)
   vacanteId     Int
   
-  applicant     User              @relation(fields: [applicantId], references: [id])
+  applicant     User              @relation(fields: [applicantId], references: [id], onDelete: Cascade)
   applicantId   Int
   
   type          ApplicationType
@@ -527,7 +537,7 @@ model ScheduledRepost {
   id        Int      @id @default(autoincrement())
   
   userId    Int
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   sourceItemId Int
   sourceItem   CatalogItem @relation(fields: [sourceItemId], references: [id], onDelete: Cascade)
@@ -540,6 +550,8 @@ model ScheduledRepost {
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([isActive, nextRunAt])
 }
 
 enum FrequencyUnit {
@@ -556,7 +568,7 @@ model DemandRequest {
 
   // Quién solicita
   clientId    Int
-  client      User     @relation(fields: [clientId], references: [id])
+  client      User     @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
   // Descripción de lo que necesita
   description String   @db.Text
@@ -579,6 +591,7 @@ model DemandRequest {
   responses   DemandResponse[]
 
   @@index([status, createdAt])
+  @@index([clientId])
 }
 
 model DemandResponse {
@@ -589,7 +602,7 @@ model DemandResponse {
 
   // Negocio que responde
   oficioId    Int
-  oficio      Oficio   @relation(fields: [oficioId], references: [id])
+  oficio      Oficio   @relation(fields: [oficioId], references: [id], onDelete: Cascade)
 
   // Respuesta
   status      String   @default("PENDING") // PENDING | ACCEPTED | REJECTED
