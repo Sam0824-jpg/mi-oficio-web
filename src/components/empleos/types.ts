@@ -1,3 +1,14 @@
+export type JobVacancyFormData = {
+  titulo: string;
+  descripcion: string;
+  tipoHorario: string;
+  rangoHoras: string;
+  diasLaborales: string[];
+  sueldo: string;
+};
+
+export type JobAppConfig = Record<string, Record<string, boolean>>;
+
 export interface Vacante {
   id: number;
   titulo: string;
