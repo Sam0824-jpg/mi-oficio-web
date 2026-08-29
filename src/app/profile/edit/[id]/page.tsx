@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 import { Schedule } from "@/components/SchedulePicker";
 import { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
@@ -21,6 +21,7 @@ import { FeaturedKeywordsField } from "@/components/profile/FeaturedKeywordsFiel
 import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { ProfileGalleryEditor } from "@/components/profile/ProfileGalleryEditor";
+import { EditProfileHeader, EditProfileLoading, EditProfileNav } from "@/components/profile/EditProfileChrome";
 import { useEditProfile } from "@/hooks/useEditProfile";
 import { toast } from "@/lib/toast";
 
@@ -137,23 +138,14 @@ export default function EditProfilePage() {
         });
     };
 
-    if (status === "loading" || isLoading) return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
+    if (status === "loading" || isLoading) return <EditProfileLoading />;
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-            <Button variant="ghost" className="mb-4" onClick={() => router.push('/profile')}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Volver
-            </Button>
-            
+            <EditProfileNav onBack={() => router.push('/profile')} />
+
             <Card className="rounded-3xl shadow-lg border-muted/60">
-                <CardHeader>
-                    <CardTitle className="text-2xl flex items-center gap-2">
-                        <Briefcase className="h-6 w-6 text-primary" /> Editar Perfil Profesional
-                    </CardTitle>
-                    <CardDescription>
-                        Actualiza los datos de tu negocio.
-                    </CardDescription>
-                </CardHeader>
+                <EditProfileHeader />
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <BusinessLogoField
