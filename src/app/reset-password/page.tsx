@@ -2,8 +2,9 @@
 
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordForm } from "@/components/login/ResetPasswordForm";
+import { ResetPasswordHeader } from "@/components/login/ResetPasswordHeader";
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
@@ -90,12 +91,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50/50 p-4">
       <Card className="w-full max-w-md shadow-xl border-gray-100">
-        <CardHeader className="text-center pb-2">
-          <CardTitle className="text-2xl font-bold">Crear Nueva Contraseña</CardTitle>
-          <CardDescription>
-            Tu identidad ha sido verificada. Ingresa tu nueva credencial.
-          </CardDescription>
-        </CardHeader>
+        <ResetPasswordHeader />
         <CardContent className="pt-6">
           <Suspense fallback={<div className="flex justify-center p-4"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
             <ResetPasswordContent />
