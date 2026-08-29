@@ -1,97 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { JobVacancyFields } from "@/components/empleos/JobVacancyFields";
 import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationFieldsConfig";
-import type { JobAppConfig, JobVacancyFormData } from "@/components/empleos/types";
+import { useEditarEmpleo } from "@/hooks/useEditarEmpleo";
 
 export default function EditarEmpleoPage() {
   const router = useRouter();
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  
-  const { data: session, status } = useSession();
-  const [isLoading, setIsLoading] = useState(true);
+
+  const {
+    isLoading,
+    error,
+    setError,
+    formData,
+    setFormData,
+    appConfig,
+    setAppConfig,
+  } = useEditarEmpleo(id);
+
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  
-  // Application Configuration State
-  const [appConfig, setAppConfig] = useState<JobAppConfig>({
-      personal: { nombre: true, telefono: true }, // Defaults
-      documentacion: {},
-      escolaridad: {},
-      empleo: {}
-  });
-
-  const [formData, setFormData] = useState<JobVacancyFormData>({
-    titulo: "",
-    descripcion: "",
-    tipoHorario: "Tiempo Completo",
-    rangoHoras: "",
-    diasLaborales: [] as string[],
-    sueldo: ""
-  });
-
-  useEffect(() => {
-    if (status === "loading") return;
-
-    if (status === "unauthenticated") {
-        router.push("/login");
-        return;
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (session?.user && (session.user as any).role !== "OWNER") {
-        router.push("/");
-        return;
-    }
-
-    if (id) {
-        const fetchJob = async () => {
-            try {
-                const res = await fetch(`/api/vacantes/${id}`);
-                if (!res.ok) throw new Error("No se pudo cargar la información del empleo");
-                const  data = await res.json();
-                
-                // Parse fields
-                let days = [];
-                try {
-                    days = typeof data.diasLaborales === 'string' ? JSON.parse(data.diasLaborales) : data.diasLaborales;
-                } catch (e) { console.error(e) }
-
-                let config = {};
-                try {
-                    config = typeof data.applicationConfig === 'string' ? JSON.parse(data.applicationConfig) : data.applicationConfig;
-                } catch (e) { console.error(e) }
-
-                setFormData({
-                    titulo: data.titulo || "",
-                    descripcion: data.descripcion || "",
-                    tipoHorario: data.tipoHorario || "Tiempo Completo",
-                    rangoHoras: data.rangoHoras || "",
-                    diasLaborales: Array.isArray(days) ? days : [],
-                    sueldo: data.sueldo || ""
-                });
-
-                if (config && Object.keys(config).length > 0) {
-                     setAppConfig(config as Record<string, Record<string, boolean>>);
-                }
-
-            } catch (err) {
-                console.error(err);
-                setError("Error al cargar datos");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchJob();
-    }
-  }, [status, session, router, id]);
 
   const toggleFieldConfig = (section: string, field: string) => {
       setAppConfig(prev => ({
@@ -125,8 +58,7 @@ export default function EditarEmpleoPage() {
         throw new Error(data.error || "Error al actualizar empleo");
       }
 
-      // Success
-      router.push("/empleos"); // Redirect to job board or profile? User came from Mis Empleos in empleos/page.
+      router.push("/empleos");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
