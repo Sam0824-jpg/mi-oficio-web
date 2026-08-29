@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 import { LocationSection } from "@/components/profile/LocationSection";
 import { CompleteProfileGallery } from "@/components/profile/CompleteProfileGallery";
 import { CategoryPicker } from "@/components/profile/CategoryPicker";
@@ -20,6 +20,7 @@ import type { ProfileCategory as Category } from "@/components/profile/category-
 import { Schedule } from "@/components/SchedulePicker";
 import { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
+import { CompleteProfileHeader, CompleteProfileLoading, CompleteProfileNav } from "@/components/profile/CompleteProfileChrome";
 import { useCompleteProfile } from "@/hooks/useCompleteProfile";
 import { toast } from "@/lib/toast";
 
@@ -188,24 +189,14 @@ export default function CompleteProfilePage() {
         }
     };
 
-    if (status === "loading" || isLoading) return <div className="flex justify-center items-center h-screen"><Loader2 className="animate-spin" /></div>;
+    if (status === "loading" || isLoading) return <CompleteProfileLoading />;
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">
-             <Button variant="ghost" className="mb-4" onClick={() => router.push('/profile')}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Volver
-            </Button>
+            <CompleteProfileNav onBack={() => router.push('/profile')} />
 
             <Card className="rounded-3xl shadow-lg border-muted/60">
-                <CardHeader>
-                    <CardTitle className="text-2xl flex items-center gap-2">
-                        <Briefcase className="h-6 w-6 text-primary" /> 
-                        {isMercadito ? "Completar Perfil Mercadito" : "Completar Perfil Profesional"}
-                    </CardTitle>
-                    <CardDescription>
-                        Configura la información visible para tus clientes.
-                    </CardDescription>
-                </CardHeader>
+                <CompleteProfileHeader isMercadito={!!isMercadito} />
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         
