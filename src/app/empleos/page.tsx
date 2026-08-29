@@ -2,15 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Briefcase, DollarSign, Clock, Search, Calendar, Plus, Bookmark, Users, ArrowLeft, ChevronRight, MoreVertical, Pencil, Trash2, Loader2, Share2 } from "lucide-react";
-import { ApplicationModal } from "@/components/ApplicationModal";
+import { Briefcase, Search, Calendar, Plus, Users, ArrowLeft, MoreVertical, Pencil, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { shareContent } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { EmployerApplications } from "@/components/EmployerApplications";
+import { EmpleoCard } from "@/components/empleos/EmpleoCard";
+import type { Vacante } from "@/components/empleos/types";
 import {
   Dialog,
   DialogContent,
@@ -27,30 +26,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-
-interface Vacante {
-  id: number;
-  titulo: string;
-  descripcion: string;
-  tipoHorario: string;
-  rangoHoras: string | null;
-  diasLaborales: string; // JSON string
-  sueldo: string | null;
-  creadoEn: string;
-  applicationConfig?: string | null; // JSON string
-  oficio: {
-    titulo: string;
-    localidad: string | null;
-    estado: string | null;
-    ownerId: number;
-    logo: string | null;
-  };
-  _count?: {
-      applications: number;
-  };
-  applications?: { status: string }[];
-  savedBy?: { id: number }[];
-}
 
 export default function EmpleosPage() {
   const { data: session } = useSession();
@@ -169,17 +144,6 @@ export default function EmpleosPage() {
     empleo.titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
     empleo.oficio.titulo.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
-    if (diffInSeconds < 60) return "Hace un momento";
-    if (diffInSeconds < 3600) return `Hace ${Math.floor(diffInSeconds / 60)} minutos`;
-    if (diffInSeconds < 86400) return `Hace ${Math.floor(diffInSeconds / 3600)} horas`;
-    return `Hace ${Math.floor(diffInSeconds / 86400)} días`;
-  };
 
   // Calculate stats for current user
   // Note: This only counts ACTIVE jobs visible on the board.
@@ -340,137 +304,14 @@ export default function EmpleosPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEmpleos.map((empleo) => (
-            <Card key={empleo.id} id={`vacante-${empleo.id}`} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
-                <CardHeader>
-                <div className="flex justify-between items-start gap-2">
-                    <div className="flex-1">
-                        <CardTitle className="text-xl font-semibold leading-tight mb-2">{empleo.titulo}</CardTitle>
-                        <Button variant="secondary" size="sm" className="h-7 text-xs px-2 pr-3 rounded-full mb-1" asChild>
-                             <Link href={`/profile/${empleo.oficio.ownerId}`}>
-                                {empleo.oficio.logo ? (
-                                    <img 
-                                        src={empleo.oficio.logo} 
-                                        alt={empleo.oficio.titulo}
-                                        className="h-5 w-5 rounded-full mr-2 object-cover border border-white/20"
-                                    />
-                                ) : (
-                                    <Briefcase className="h-3 w-3 mr-1" />
-                                )}
-                                {empleo.oficio.titulo}
-                             </Link>
-                        </Button>
-                    </div>
-                    <div>
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground whitespace-nowrap border border-border/50">
-                            {empleo.tipoHorario === "Rango de Horas" ? "Por Horas" : empleo.tipoHorario}
-                        </span>
-                    </div>
-                </div>
-                </CardHeader>
-                <CardContent className="flex-1 space-y-3">
-                {(empleo.oficio.localidad || empleo.oficio.estado) && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <MapPin className="h-4 w-4 shrink-0" />
-                        {[empleo.oficio.localidad, empleo.oficio.estado].filter(Boolean).join(', ')}
-                    </div>
-                )}
-                <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                    <DollarSign className="h-4 w-4 shrink-0" /> {empleo.sueldo || "Pendiente"}
-                </div>
-                
-                <div className="text-sm text-muted-foreground line-clamp-2 mt-2">
-                    {empleo.descripcion}
-                </div>
-
-                <div className="flex flex-wrap gap-1 mt-2">
-                    {JSON.parse(empleo.diasLaborales).map((dia: string) => (
-                        <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
-                            {dia.slice(0, 3)}
-                        </span>
-                    ))}
-                </div>
-
-                {empleo.rangoHoras && (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                        <Clock className="h-3 w-3 shrink-0" /> {empleo.rangoHoras}
-                    </div>
-                )}
-                <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border/50 mt-2">
-                    <Clock className="h-3 w-3 shrink-0" /> Publicado {formatTimeAgo(empleo.creadoEn)}
-                </div>
-                </CardContent>
-                <CardFooter className="flex gap-3">
-                  {empleo.applications && empleo.applications.length > 0 ? (
-                      <Button disabled className="flex-1 rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
-                          Esperando Respuesta
-                      </Button>
-                  ) : (
-                    <div className="flex-1">
-                        <ApplicationModal 
-                            vacanteId={empleo.id} 
-                            vacanteTitulo={empleo.titulo} 
-                            vacanteConfig={empleo.applicationConfig ? JSON.parse(empleo.applicationConfig) : null}
-                        />
-                    </div>
-                  )}
-                    <Button
-                        variant="outline"
-                        size="icon" 
-                        className="h-10 w-10 rounded-full shrink-0"
-                        onClick={(e) => handleToggleSave(e, empleo.id)}
-                    >
-                        {empleo.savedBy && empleo.savedBy.length > 0 ? (
-                            <Bookmark className="h-5 w-5 fill-primary text-primary" />
-                        ) : (
-                            <Bookmark className="h-5 w-5 text-muted-foreground" />
-                        )}
-                    </Button>
-
-
-                    
-                    {/* Menu for Everyone (Share) + Owner Options */}
-                    <div onClick={(e) => e.stopPropagation()}>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full shrink-0 -mr-2 text-muted-foreground hover:text-foreground">
-                                    <MoreVertical className="h-5 w-5" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => shareContent({ title: empleo.titulo, text: `Mira esta vacante en FyNe: ${empleo.titulo}`, url: `${window.location.origin}/empleos/${empleo.id}` })}>
-                                    <Share2 className="mr-2 h-4 w-4" /> Compartir
-                                </DropdownMenuItem>
-                                
-                                {myUserId === empleo.oficio.ownerId && (
-                                    <>
-                                        <DropdownMenuItem onClick={(e) => {
-                                            e.stopPropagation();
-                                            window.location.href = `/profile/editar-empleo/${empleo.id}`;
-                                        }}>
-                                            <Pencil className="mr-2 h-4 w-4" /> Editar
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem 
-                                            className="text-red-600 focus:text-red-600"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              setJobToDelete(empleo.id);
-                                            }}
-                                            disabled={deletingId === empleo.id}
-                                        >
-                                            {deletingId === empleo.id ? (
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                            )}
-                                            Eliminar
-                                        </DropdownMenuItem>
-                                    </>
-                                )}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
-                </CardFooter>
-            </Card>
+              <EmpleoCard
+                key={empleo.id}
+                empleo={empleo}
+                myUserId={myUserId}
+                deletingId={deletingId}
+                onToggleSave={handleToggleSave}
+                onRequestDelete={setJobToDelete}
+              />
             ))}
         </div>
       )}

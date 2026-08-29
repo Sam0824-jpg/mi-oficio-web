@@ -1,0 +1,23 @@
+export interface Vacante {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  tipoHorario: string;
+  rangoHoras: string | null;
+  diasLaborales: string;
+  sueldo: string | null;
+  creadoEn: string;
+  applicationConfig?: string | null;
+  oficio: {
+    titulo: string;
+    localidad: string | null;
+    estado: string | null;
+    ownerId: number;
+    logo: string | null;
+  };
+  _count?: {
+    applications: number;
+  };
+  applications?: { status: string }[];
+  savedBy?: { id: number }[];
+}
