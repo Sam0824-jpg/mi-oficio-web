@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
@@ -9,139 +9,16 @@ import { CancelSubscriptionDialog } from "@/components/suscripcion/CancelSubscri
 import { CurrentPlanCard } from "@/components/suscripcion/CurrentPlanCard";
 import { PLAN_PRIORITY } from "@/lib/permissions";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
+import { useSuscripcion } from "@/hooks/useSuscripcion";
 import { toast } from "@/lib/toast";
-
-interface UserProfile {
-    id: number;
-    email: string;
-    role: string;
-    subscriptions?: {
-        id: number;
-        planType: string;
-        status: 'active' | 'inactive' | 'cancelled' | 'canceled' | 'trialing' | 'incomplete' | 'past_due' | 'unpaid';
-        currentPeriodEnd?: string;
-        createdAt?: string;
-        cancelAtPeriodEnd?: boolean;
-        graceDeadline?: string | null;
-        graceNotified?: boolean;
-        trialUsed?: boolean;
-    }[];
-}
 
 export default function SubscriptionPage() {
     const router = useRouter();
-    const [loading, setLoading] = useState(true);
-    const [user, setUser] = useState<UserProfile | null>(null);
-    const [error, setError] = useState("");
+    const { loading, setLoading, user, error } = useSuscripcion();
 
-    // Cancellation State
     const [isCancelling, setIsCancelling] = useState(false);
     const [showCancelDialog, setShowCancelDialog] = useState(false);
     const [cancelSuccess, setCancelSuccess] = useState(false);
-
-
-    useEffect(() => {
-        let isMounted = true;
-
-        // Carga el perfil desde la BD y actualiza el estado.
-        const fetchProfile = async (): Promise<any> => {
-            const res = await fetch('/api/users/me', { cache: 'no-store' });
-            if (!res.ok) {
-                if (res.status === 401 || res.status === 404) {
-                    router.push('/login');
-                    return null;
-                }
-                throw new Error("No se pudo cargar la información de suscripción.");
-            }
-            const data = await res.json();
-            return data;
-        };
-
-        const init = async () => {
-            try {
-                // 1. Fetch inmediato para mostrar la UI rápido
-                const data = await fetchProfile();
-                if (!data || !isMounted) return;
-
-                // Detectar parámetro de éxito de pago en la URL
-                const params = new URLSearchParams(window.location.search);
-                const isOptimisticSuccess = params.get('success') === 'true';
-                const optimisticPlanType = params.get('planType');
-
-                let userData = data.user;
-
-                // OPTIMISTIC OVERRIDE: Si hay ?success=true, forzar status 'active' en la UI
-                // mientras el webhook termina de procesar.
-                if (isOptimisticSuccess && optimisticPlanType && userData?.subscriptions) {
-                    const subs = userData.subscriptions as any[];
-                    const top = subs[0];
-                    userData = {
-                        ...userData,
-                        subscriptions: [{
-                            ...(top || {}),
-                            id: top?.id || 0,
-                            planType: optimisticPlanType,
-                            status: 'active',
-                            currentPeriodEnd: top?.currentPeriodEnd || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                            createdAt: top?.createdAt || new Date().toISOString(),
-                            cancelAtPeriodEnd: false,
-                        }]
-                    };
-                }
-
-                if (isMounted) {
-                    setUser(userData);
-                    setLoading(false);
-                }
-
-                // 2. FIX #9: Solo hacer sync con Stripe si es necesario:
-                //    a) Viene de un pago exitoso (?success=true), O
-                //    b) La suscripción está en estado 'incomplete' (pago pendiente)
-                const needsSync = isOptimisticSuccess ||
-                    data.user?.subscriptions?.some((s: any) => s.status === 'incomplete');
-
-                if (needsSync) {
-                    console.log('[SUSCRIPCION] Syncing with Stripe (needed)...');
-                    try {
-                        await fetch('/api/stripe/sync', { method: 'POST' });
-
-                        const refreshed = await fetchProfile();
-                        if (!refreshed || !isMounted) return;
-
-                        // Si sigue incomplete, intentar force-sync
-                        const stillIncomplete = refreshed.user?.subscriptions?.some(
-                            (s: any) => s.status === 'incomplete'
-                        );
-                        if (stillIncomplete) {
-                            console.log('[SUSCRIPCION] Still incomplete, running force-sync...');
-                            await fetch('/api/stripe/force-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
-                            const final = await fetchProfile();
-                            if (final && isMounted) setUser(final.user);
-                        } else {
-                            if (isMounted) setUser(refreshed.user);
-                        }
-                    } catch (syncErr) {
-                        console.warn('[SUSCRIPCION] Sync warning:', syncErr);
-                    }
-                }
-
-            } catch (err: any) {
-                console.error(err);
-                if (isMounted) {
-                    setError(err.message || "Error de conexión.");
-                    setLoading(false);
-                }
-            }
-        };
-
-        init();
-
-        return () => {
-            isMounted = false;
-        };
-
-    }, [router]);
-
 
 
 
