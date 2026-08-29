@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
@@ -20,20 +19,22 @@ import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { Schedule } from "@/components/SchedulePicker";
 import { CatalogItem } from "@/components/ServiceKeywordsEditor";
-import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
+import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
+import { useCompleteProfile } from "@/hooks/useCompleteProfile";
 import { toast } from "@/lib/toast";
 
 export default function CompleteProfilePage() {
     const router = useRouter();
-    const { data: session, status } = useSession();
-    
-    const [isLoading, setIsLoading] = useState(true);
+    const {
+        status,
+        isLoading,
+        userPlan,
+        categories,
+        setCategories,
+        availableGroups,
+    } = useCompleteProfile();
+
     const [isSaving, setIsSaving] = useState(false);
-    
-    // Data States
-    const [userPlan, setUserPlan] = useState<string | null>(null);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [availableGroups, setAvailableGroups] = useState<string[]>([]);
 
     // Custom Category State
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
@@ -80,65 +81,6 @@ export default function CompleteProfilePage() {
         showCatalog: true,
         reviewsVisible: true
     });
-
-    useEffect(() => {
-        if (status === "unauthenticated") {
-            router.push("/login");
-            return;
-        }
-
-        const fetchData = async () => {
-            try {
-                // Fetch User Plan & Status
-                const userRes = await fetch("/api/users/me");
-                const userData = await userRes.json();
-                
-                if (userData.user) {
-                    // FIX B+H: Usar getUserActivePlan() centralizado que ya verifica
-                    // currentPeriodEnd. Solo permitir si hay plan activo válido.
-                    const resolvedPlan = getUserActivePlan(userData.user);
-                    const isFreePlan = resolvedPlan === 'PROFESSIONAL_FREE' || resolvedPlan === 'MERCADITO_FREE';
-
-                    // Optimistic Check: Si viene de pago exitoso (?success=true), permitir siempre
-                    const params = new URLSearchParams(window.location.search);
-                    const isOptimisticSuccess = params.get('success') === 'true';
-
-                    // Bloquear si: No hay plan activo pagado Y no es redirect post-pago
-                    if (isFreePlan && !isOptimisticSuccess) {
-                        console.log('[COMPLETE] Sin suscripción válida. Redirigiendo...');
-                        router.push('/suscripcion');
-                        return;
-                    }
-
-                    setUserPlan(resolvedPlan);
-                }
-
-                // Fetch categories
-                const catRes = await fetch("/api/categories");
-                const catData = await catRes.json();
-                if (Array.isArray(catData)) {
-                     const availableCategories = catData.filter((c: any) => c.slug !== 'mi-mercadito');
-                     setCategories(availableCategories);
-                     const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
-                     
-                     // Sort groups alphabetically
-                     groups.sort((a, b) => a.localeCompare(b));
-                     
-                     setAvailableGroups(groups);
-                }
-
-            } catch (error) {
-                console.error("Error loading initial data", error);
-                router.push('/profile'); // Fallback
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        if (status === "authenticated") {
-            fetchData();
-        }
-    }, [status, router]);
 
     // Derived State
     const searchParams = useSearchParams();
