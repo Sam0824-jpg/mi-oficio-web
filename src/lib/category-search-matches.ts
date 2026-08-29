@@ -1,5 +1,5 @@
 import { normalizeText } from "@/lib/utils";
-import type { OficioResult, SearchTab } from "@/components/CategorySearchResults";
+import type { Category, CategoryGroup, OficioResult, SearchTab } from "@/components/CategorySearchResults";
 import type { LocationScope } from "@/hooks/useUserLocation";
 
 export function getCategorySearchMatches({
@@ -94,4 +94,36 @@ export function getCategorySearchMatches({
   }
 
   return { matchingBusinesses, matchingProducts, businessesForMap, showMapButton };
+}
+
+export function buildLocationAwareCounts(oficios: OficioResult[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  oficios.forEach((o) => {
+    if (o.category?.slug) {
+      counts[o.category.slug] = (counts[o.category.slug] || 0) + 1;
+    }
+  });
+  return counts;
+}
+
+export function filterCategoryGroups(
+  groupOrder: string[],
+  groupedCategories: Record<string, Category[]>,
+  searchTerm: string
+): CategoryGroup[] {
+  return groupOrder
+    .map((groupName) => {
+      const cats = groupedCategories[groupName] || [];
+      const filteredCats = cats.filter((cat) => {
+        if (!searchTerm || searchTerm.trim().length === 0) return true;
+        return normalizeText(cat.nombre).includes(normalizeText(searchTerm));
+      });
+
+      return {
+        groupName,
+        cats: filteredCats,
+        hasMatch: filteredCats.length > 0,
+      };
+    })
+    .filter((group) => group.hasMatch && group.cats.length > 0);
 }
