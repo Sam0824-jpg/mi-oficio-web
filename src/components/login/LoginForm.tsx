@@ -43,7 +43,10 @@ export function LoginForm({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label htmlFor="password" className="text-sm font-medium leading-none">Contraseña</label>
-              <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+              <Link
+                href={email.trim() ? `/forgot-password?email=${encodeURIComponent(email.trim())}` : "/forgot-password"}
+                className="text-sm font-medium text-primary hover:underline"
+              >
                 ¿Olvidaste tu contraseña?
               </Link>
             </div>

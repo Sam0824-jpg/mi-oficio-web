@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import Link from "next/link";
 import { KeyRound, ArrowLeft } from "lucide-react";
 import { ForgotPasswordForm } from "@/components/login/ForgotPasswordForm";
 
-export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
+function ForgotPasswordContent() {
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState(() => searchParams.get("email")?.trim() ?? "");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -97,5 +99,13 @@ export default function ForgotPasswordPage() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Cargando...</div>}>
+      <ForgotPasswordContent />
+    </Suspense>
   );
 }
