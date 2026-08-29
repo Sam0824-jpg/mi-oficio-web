@@ -31,7 +31,7 @@ import { FollowersList } from "@/components/FollowersList";
 import { ServiceKeywordsEditor } from "@/components/ServiceKeywordsEditor";
 import { EmployerJobPosts } from "@/components/EmployerJobPosts";
 
-interface OficioProfile {
+export interface OficioProfile {
   id: number;
   titulo: string;
   descripcion: string;

@@ -4,25 +4,16 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Briefcase, Plus, CreditCard, Store } from "lucide-react";
-import Link from "next/link";
-import { VerifiedBadge } from "@/components/ui/verified-badge";
-import { cn } from "@/lib/utils";
+import { Briefcase } from "lucide-react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
-import { OficioDashboard } from "@/components/OficioDashboard";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { type OficioProfile } from "@/components/OficioDashboard";
 import { DeleteAccountSection } from "@/components/profile/DeleteAccountSection";
 import { ProfileActionDialogs, type ProfileSelectionType } from "@/components/profile/ProfileActionDialogs";
 import { ProfileQuickActions } from "@/components/profile/ProfileQuickActions";
 import { ProfilePersonalCard } from "@/components/profile/ProfilePersonalCard";
+import { ProfileAddButton } from "@/components/profile/ProfileAddButton";
+import { ProfileOficioTabs } from "@/components/profile/ProfileOficioTabs";
+import { ProfileStatusCards } from "@/components/profile/ProfileStatusCards";
 
 interface UserProfile {
   id: number;
@@ -41,52 +32,11 @@ interface UserProfile {
   }[];
 }
 
-interface OficioProfile {
-  id: number;
-  titulo: string;
-  descripcion: string;
-  logo: string | null;
-  telefono: string;
-  direccionText: string | null;
-  googleMapsUrl: string | null;
-  facebook: string | null;
-  instagram: string | null;
-  whatsapp: string | null;
-  categories: { name: string; slug: string }[];
-  fotos: { id: number; url: string }[];
-  servicioDomicilio: boolean;
-  latitud: number | null;
-  longitud: number | null;
-  paymentMethods: string[];
-  reviewsVisible: boolean;
-  showContact: boolean;
-  showLocation: boolean;
-  showSchedule: boolean;
-  showSocial: boolean;
-  showGallery: boolean;
-  showCatalog: boolean;
-  catalog?: { id: number; name: string }[];
-  reviews: {
-    id: number;
-    rating: number;
-    ratingService: number;
-    ratingPrice: number;
-    ratingQuality: number;
-    comentario: string | null;
-    createdAt: string;
-    author: { name: string };
-  }[];
-  verified?: boolean;
-  priority?: number;
-}
-
 export default function ProfilePage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [oficios, setOficios] = useState<OficioProfile[]>([]);
   const [selectedOficioId, setSelectedOficioId] = useState<number | null>(null);
-  
-  const oficio = oficios.find(o => o.id === selectedOficioId) || null;
   
   // State defined first
   const [loading, setLoading] = useState(true);
@@ -107,8 +57,6 @@ export default function ProfilePage() {
 
   // Unified Profile Selection Dialog State
   const [profileSelectionType, setProfileSelectionType] = useState<ProfileSelectionType | null>(null);
-
-  const [showProfileTypeDialog, setShowProfileTypeDialog] = useState(false);
 
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
   const [optimisticPlan, setOptimisticPlan] = useState<string | null>(null);
@@ -297,233 +245,39 @@ export default function ProfilePage() {
 
         </div>
 
-        {/* BOTTOM SECTION: Business Info */}
         <div className="w-full space-y-8">
-             {/* Profile Switcher & Add Button */}
-      {/* 'Agregar Perfil' Button - Restored Location */}
-      {/* 'Agregar Perfil' Button - Restored Location */}
-      {/* 'Agregar Perfil' Button - Restored Location */}
-      {/* 'Agregar Perfil' Button - Restored Location */}
-      {/* STRICT GATE: Only show if subscription is strictly ACTIVE or Optimistically Active */}
-      {(user?.role === 'OWNER' || !!optimisticPlan) && !isMercaditoUser && (isStatusActive || !!optimisticPlan) && (
-        <div className="flex justify-start items-center gap-4">
-            {oficios.length < (getSubscriptionFeatures(effectivePlan).maxProfiles) ? (
-                <>
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all"
-                        onClick={(e) => {
-                            router.push("/profile/complete");
-                        }}
-                    >
-                        <Plus className="h-4 w-4" /> Agregar Perfil
-                    </Button>
+          <ProfileAddButton
+            visible={(user?.role === "OWNER" || !!optimisticPlan) && !isMercaditoUser && (isStatusActive || !!optimisticPlan)}
+            oficiosCount={oficios.length}
+            maxProfiles={user ? getSubscriptionFeatures(effectivePlan).maxProfiles : 1}
+          />
 
-                     <Dialog open={showProfileTypeDialog} onOpenChange={setShowProfileTypeDialog}>
-                        <DialogContent className="sm:max-w-md rounded-2xl">
-                            <DialogHeader className="mb-2">
-                                <DialogTitle className="text-xl text-center">Selecciona el tipo de perfil</DialogTitle>
-                                <DialogDescription className="text-center">
-                                    Como usuario Premium, puedes agregar un perfil de Mercadito incluido en tu plan.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <div className="grid gap-4 py-4 px-4">
-                                <Button 
-                                    size="lg" 
-                                    variant="outline"
-                                    className="w-full justify-start items-center gap-6 h-auto py-6 px-8 rounded-2xl hover:scale-[1.02] transition-transform shadow-sm border-border hover:border-primary/30"
-                                    onClick={() => router.push("/profile/complete")}
-                                >
-                                    <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-full shrink-0">
-                                        <Briefcase className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                                    </div>
-                                    <div className="flex flex-col items-start leading-snug">
-                                        <span className="font-bold text-lg text-foreground">Perfil Profesional</span>
-                                        <span className="text-xs font-normal text-muted-foreground text-left max-w-[200px] text-wrap">Para ofrecer tus servicios profesionales</span>
-                                    </div>
-                                </Button>
-                                <Button 
-                                    size="lg" 
-                                    variant="outline"
-                                    className="w-full justify-start items-center gap-6 h-auto py-6 px-8 rounded-2xl border-orange-200 hover:bg-orange-50 hover:text-orange-900 hover:border-orange-300 dark:border-orange-900/30 dark:hover:bg-orange-900/10 dark:hover:text-orange-100 hover:scale-[1.02] transition-all shadow-sm"
-                                    onClick={() => router.push("/profile/complete?type=MERCADITO")}
-                                >
-                                    <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full shrink-0">
-                                        <Store className="h-6 w-6 text-orange-600 dark:text-orange-400" />
-                                    </div>
-                                    <div className="flex flex-col items-start text-left leading-snug">
-                                        <span className="font-bold text-lg">Mi Mercadito</span>
-                                        <span className="text-xs font-normal opacity-80 max-w-[200px] text-wrap">Para vender productos y antojos</span>
-                                    </div>
-                                </Button>
-                            </div>
-                            <DialogFooter>
-                                <Button variant="ghost" onClick={() => setShowProfileTypeDialog(false)} className="rounded-full w-full sm:w-auto hover:bg-secondary/80">Cancelar</Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                </>
-            ) : (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-dashed border-muted-foreground/30">
-                     <span className="text-xs font-medium">Límite de perfiles alcanzado ({oficios.length}/{user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProfiles : 1})</span>
-                     {/* Optional: Link to upgrade */}
-                </div>
-            )}
-        </div>
-      )}
+          {user?.role === "OWNER" && oficios.length > 0 && (
+            <ProfileOficioTabs
+              oficios={oficios}
+              selectedOficioId={selectedOficioId}
+              onSelect={setSelectedOficioId}
+              onUpdate={handleOficioUpdate}
+              onDelete={(id) => {
+                const remaining = oficios.filter((o) => o.id !== id);
+                setOficios(remaining);
+                setSelectedOficioId(remaining.length > 0 ? remaining[0].id : null);
+              }}
+              user={user}
+            />
+          )}
 
-      {/* OFICIOS LIST (TABS) */}
-      {user?.role === 'OWNER' && oficios.length > 0 && (
-        <div className="w-full space-y-0 mt-6 relative min-w-0 max-w-full">
-            {/* TABS (Carousel) */}
-            <div className="flex items-end overflow-x-auto [&::-webkit-scrollbar]:hidden no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
-                {oficios.map(o => {
-                    const isActive = selectedOficioId === o.id;
-                    return (
-                        <button
-                            key={o.id}
-                            onClick={() => setSelectedOficioId(o.id)}
-                            className={cn(
-                                "relative px-5 py-3.5 text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
-                                isActive 
-                                    ? "bg-card text-foreground rounded-t-2xl border-x border-t border-border/50 shadow-sm font-semibold z-20" 
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-t-xl z-10"
-                            )}
-                        >
-                            {/* Mask to cover the card border */}
-                            {isActive && (
-                                <div className="absolute -bottom-[2px] left-0 right-0 h-[3px] bg-card z-30" />
-                            )}
-                            
-                            {o.logo ? (
-                                <img src={o.logo} className="w-5 h-5 rounded-full object-cover border border-muted" alt="" />
-                            ) : (
-                                <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
-                                    <Briefcase className="w-3 h-3 text-muted-foreground" />
-                                </span>
-                            )}
-                            {o.titulo}
-                            {o.verified && (
-                                <VerifiedBadge className="w-3.5 h-3.5 text-blue-500 ml-1" />
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* ACTIVE PROFILE CONTENT */}
-            {oficio && (
-                <div className="bg-card rounded-2xl border border-border/50 shadow-sm z-0 relative w-full">
-                    <div className="p-4 sm:p-6 w-full">
-                        {(() => {
-                            const isProfileMercadito = oficio.categories.some(c => c.slug.includes('mi-mercadito') || c.slug.includes('ventas') || c.slug.includes('mercadito'));
-                            let profileMaxProducts = user ? getSubscriptionFeatures(getUserActivePlan(user)).maxProducts : 0;
-                            const userPlan = user ? getUserActivePlan(user) : 'PROFESSIONAL_FREE';
-                            
-                            if (userPlan === 'PROFESSIONAL_PREMIUM' && isProfileMercadito) {
-                                profileMaxProducts = 20; 
-                            }
-
-                            return (
-                                <OficioDashboard 
-                                    oficio={oficio} 
-                                    onUpdate={handleOficioUpdate} 
-                                    onDelete={(id) => {
-                                        const remaining = oficios.filter(o => o.id !== id);
-                                        setOficios(remaining);
-                                        if (remaining.length > 0) {
-                                            setSelectedOficioId(remaining[0].id);
-                                        } else {
-                                            setSelectedOficioId(null);
-                                        }
-                                    }}
-                                    maxProducts={profileMaxProducts}
-                                    canReceiveReviews={user ? getSubscriptionFeatures(getUserActivePlan(user)).canReceiveReviews : false}
-                                    canHaveGallery={user ? getSubscriptionFeatures(getUserActivePlan(user)).canHaveGallery : false}
-                                    canVerifyProfile={user ? getSubscriptionFeatures(getUserActivePlan(user)).canVerifyProfile : false}
-                                    galleryLimit={user ? getSubscriptionFeatures(getUserActivePlan(user)).galleryLimit : 0}
-                                    otherVerifiedProfiles={oficios.filter(o => o.verified && o.id !== oficio.id).map(o => ({ id: o.id, titulo: o.titulo }))}
-                                    isMercadito={isProfileMercadito}
-                                />
-                            );
-                        })()}
-                    </div>
-                </div>
-            )}
-        </div>
-      )}
-
-      {/* INCOMPLETE SUBSCRIPTION (PAYMENT PENDING) CARD */}
-      {selectedSub && selectedSub.status === 'incomplete' && !isStatusActive && (
-          <Card className="rounded-3xl border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-900/30 mb-8">
-            <CardContent className="p-6 flex flex-col items-center text-center gap-4">
-              <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-full text-red-600 dark:text-red-500">
-                <CreditCard className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg text-red-700 dark:text-red-400">
-                    Pago de Suscripción Pendiente
-                </h3>
-                <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                      Tu suscripción al plan <strong>{selectedSub.planType.split('_')[0]} {selectedSub.planType.split('_')[1]}</strong> está incompleta.
-                      <br/>Realiza el pago para activar tu cuenta y beneficios.
-                </p>
-              </div>
-              <Button className="rounded-full bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-500/20 px-8" asChild>
-                  <Link href={`/checkout?priceId=${
-                      selectedSub.planType === 'PROFESSIONAL_BASIC' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC :
-                      selectedSub.planType === 'PROFESSIONAL_PREMIUM' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM :
-                      selectedSub.planType === 'MERCADITO_PLUS' ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS : ''
-                  }&planType=${selectedSub.planType}`}>
-                      Completar Pago
-                  </Link>
-              </Button>
-            </CardContent>
-          </Card>
-      )}
-
-      {/* INCOMPLETE PROFILE CARD */}
-      {/* Show if:
-          1. Role is OWNER (Explicit Professional) OR Optimistic Plan is present
-          2. OR is Mercadito User (Any Mercadito plan)
-          3. OR has a PAID Professional plan (Basic/Premium) even if role update lagged
-          AND has no profiles yet
-      */}
-      {((user?.role === 'OWNER' || !!optimisticPlan || isMercaditoUser || activePlan.includes('BASIC') || activePlan.includes('PREMIUM')) && oficios.length === 0 && (isStatusActive || !!optimisticPlan)) && (
-        <Card className="rounded-3xl border-yellow-200 bg-yellow-50 dark:bg-yellow-900/10 dark:border-yellow-900/30">
-          <CardContent className="p-6 flex flex-col items-center text-center gap-4">
-            <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-full text-yellow-700 dark:text-yellow-500">
-              {isMercaditoUser ? <Store className="h-6 w-6" /> : <Briefcase className="h-6 w-6" />}
-            </div>
-            <div>
-              <h3 className="font-bold text-lg">
-                  {isMercaditoUser ? "¡Tu Mercadito está Activo!" : "¡Membresía Activa! - Completa tu Perfil"}
-              </h3>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                    {isMercaditoUser 
-                    ? "Tu pago fue exitoso. Ahora configura tu tienda para empezar a vender."
-                    : "Tu pago se procesó correctamente. Ahora registra los datos de tu servicio para aparecer en búsquedas."
-                }
-              </p>
-            </div>
-            <Button className="rounded-full" asChild>
-                <Link href="/profile/complete">
-                    {isMercaditoUser ? "Completar Perfil de Mercadito" : "Completar Perfil de Negocio"}
-                </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-
-      {/* SECCIÓN DE USUARIO (CLIENTE) */}
-
-
-
+          <ProfileStatusCards
+            selectedSub={selectedSub}
+            isStatusActive={!!isStatusActive}
+            isMercaditoUser={isMercaditoUser}
+            role={user?.role}
+            optimisticPlan={optimisticPlan}
+            activePlan={activePlan}
+            oficiosCount={oficios.length}
+          />
         </div>
       </div>
-      {/* GRID END */}
 
       <DeleteAccountSection />
 
