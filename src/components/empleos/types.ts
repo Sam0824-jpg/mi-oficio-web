@@ -9,6 +9,24 @@ export type JobVacancyFormData = {
 
 export type JobAppConfig = Record<string, Record<string, boolean>>;
 
+export type JobApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED";
+
+export interface JobApplication {
+  id: number;
+  status: JobApplicationStatus;
+  createdAt: string;
+  vacante: {
+    titulo: string;
+    oficio: {
+      titulo: string;
+      logo: string | null;
+      localidad: string | null;
+      estado: string | null;
+      ownerId: number;
+    };
+  };
+}
+
 export interface Vacante {
   id: number;
   titulo: string;
