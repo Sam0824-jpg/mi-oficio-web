@@ -2,22 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Search, MapPin, Briefcase, Plus, X } from "lucide-react";
+import { MapPin, Briefcase, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { useFeedLocation } from "@/hooks/useFeedLocation";
+import { buildSearchLocationQuery } from "@/lib/search-url";
 import { toast } from "@/lib/toast";
 import { FeedLocationPanel } from "@/components/FeedLocationPanel";
 import { FeedPostCard } from "@/components/feed/FeedPostCard";
+import { HomeSearchBar } from "@/components/feed/HomeSearchBar";
 import { RecommendedPostCard } from "@/components/feed/RecommendedPostCard";
 import type { FeedPost } from "@/components/feed/types";
 
 export default function Home() {
-  const router = useRouter();
   const { data: session } = useSession();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,17 +43,12 @@ export default function Home() {
     );
   };
 
-  const buildFeedParams = () => {
-    const p = new URLSearchParams();
-    p.set("scope", feedLoc.scope);
-    if (feedLoc.estado) p.set("estado", feedLoc.estado);
-    if (feedLoc.localidad) {
-      const all = [feedLoc.localidad, ...selectedFeedLocalidades].filter(Boolean);
-      p.set("localidades", all.join(","));
-      p.set("localidad", feedLoc.localidad);
-    }
-    return p.toString();
-  };
+  const locationQs = buildSearchLocationQuery({
+    scope: feedLoc.scope,
+    estado: feedLoc.estado,
+    localidad: feedLoc.localidad,
+    selectedLocalidades: selectedFeedLocalidades,
+  });
 
   const handlePostDeleted = (deletedPostId: number) => {
     setPosts((prev) => prev.filter((p) => p.id !== deletedPostId));
@@ -109,7 +104,6 @@ export default function Home() {
   }, [session]);
 
   useEffect(() => {
-    const locationQs = buildFeedParams();
     const followedQs = followedOficioIds.length > 0
       ? `followedOficioIds=${followedOficioIds.join(",")}`
       : "";
@@ -134,7 +128,6 @@ export default function Home() {
 
   useEffect(() => {
     if (session) {
-      const locationQs = buildFeedParams();
       const url = `/api/posts/recommended${locationQs ? `?${locationQs}` : ""}`;
       fetch(url)
         .then((res) => res.json())
@@ -170,49 +163,17 @@ export default function Home() {
 
       <section className="py-8 flex-1">
         <div className="container px-4 md:px-6 mx-auto max-w-3xl">
-          <div className="mb-2 flex items-center justify-between gap-3 md:gap-4 animate-in fade-in duration-500">
-            <div className="flex-1 min-w-0">
-              <div
-                style={{ viewTransitionName: "search-bar" }}
-                className="relative overflow-hidden flex items-center w-full h-12 md:h-14 bg-secondary/30 hover:bg-secondary/50 border border-border/80 shadow-sm rounded-full transition-all duration-300 focus-within:border-primary/50 group cursor-text"
-              >
-                <Search className="absolute left-4 md:left-5 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors shrink-0" />
-                <div className="absolute inset-0 flex items-center pl-11 md:pl-14 pr-4 pointer-events-none">
-                  <span className="text-[16px] md:text-base text-muted-foreground/90 font-medium truncate">
-                    ¿Qué estás buscando?
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Buscar"
-                  className="absolute inset-0 w-full h-full bg-transparent border-none outline-none cursor-text"
-                  onClick={() => router.push("/categorias")}
-                  onTouchEnd={(e) => {
-                    e.preventDefault();
-                    router.push("/categorias");
-                  }}
-                />
-              </div>
-            </div>
-
-            {isOwner && canCreatePosts && (
-              <Button
-                variant="outline"
-                className="rounded-xl border border-border/80 bg-transparent shadow-sm h-12 md:h-14 w-9 p-0 shrink-0 hover:bg-secondary/50 transition-all"
-                onClick={(e) => {
-                  if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
-                    e.preventDefault();
-                    toast.error(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
-                  } else {
-                    window.location.href = "/publicar";
-                  }
-                }}
-              >
-                <Plus className="h-5 w-5" />
-                <span className="sr-only">Publicar</span>
-              </Button>
-            )}
-          </div>
+          <HomeSearchBar
+            showPublish={isOwner && canCreatePosts}
+            onPublish={(e) => {
+              if (maxPostsPerWeek < 999 && postsCreatedCount >= maxPostsPerWeek) {
+                e.preventDefault();
+                toast.error(`Has alcanzado el límite de ${maxPostsPerWeek} publicaciones por semana de tu plan. Mejora tu plan para publicar más.`);
+              } else {
+                window.location.href = "/publicar";
+              }
+            }}
+          />
 
           <FeedLocationPanel
             location={feedLoc}
