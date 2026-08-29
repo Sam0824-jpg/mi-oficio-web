@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import { Schedule } from "@/components/SchedulePicker";
 import { CatalogItem } from "@/components/ServiceKeywordsEditor";
-import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
+import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 import { CategoryPicker } from "@/components/profile/CategoryPicker";
@@ -22,168 +21,33 @@ import { FeaturedKeywordsField } from "@/components/profile/FeaturedKeywordsFiel
 import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { ProfileGalleryEditor } from "@/components/profile/ProfileGalleryEditor";
+import { useEditProfile } from "@/hooks/useEditProfile";
 import { toast } from "@/lib/toast";
 
 export default function EditProfilePage() {
     const router = useRouter();
     const params = useParams();
     const id = Array.isArray(params.id) ? params.id[0] : params.id;
-    
-    const { data: session, status } = useSession();
-    const [isLoading, setIsLoading] = useState(true);
-    const [isSaving, setIsSaving] = useState(false);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [availableGroups, setAvailableGroups] = useState<string[]>([]);
-    // Add userPlan state
-    const [userPlan, setUserPlan] = useState<string | null>(null);
 
-    // Custom Category State
+    const {
+        status,
+        isLoading,
+        userPlan,
+        categories,
+        setCategories,
+        availableGroups,
+        oficioData,
+        setOficioData,
+    } = useEditProfile(id);
+
+    const [isSaving, setIsSaving] = useState(false);
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
     const [newCategoryName, setNewCategoryName] = useState("");
     const [newCategoryGroup, setNewCategoryGroup] = useState("");
     const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
-    const [oficioData, setOficioData] = useState({
-        categorySlugs: [] as string[],
-        titulo: "",
-        direccionText: "",
-        googleMapsUrl: "", // NEW FIELD
-        facebook: "",
-        instagram: "",
-        whatsapp: "",
-        telefono: "",
-        descripcion: "",
-        logo: "",
-        lat: "",
-        lng: "",
-        localidad: "",
-        estado: "",
-        schedule: {
-            mon: { open: "09:00", close: "18:00", active: true },
-            tue: { open: "09:00", close: "18:00", active: true },
-            wed: { open: "09:00", close: "18:00", active: true },
-            thu: { open: "09:00", close: "18:00", active: true },
-            fri: { open: "09:00", close: "18:00", active: true },
-            sat: { open: "10:00", close: "14:00", active: true },
-            sun: { open: "00:00", close: "00:00", active: false }
-        },
-        servicioDomicilio: false,
-        paymentMethods: [] as string[],
-        factura: false,
-        aceptaVales: false,
-        catalog: [] as CatalogItem[],
-        showOwnerName: true,
-        showContact: true,
-        showLocation: true,
-        showSchedule: true,
-        showSocial: true,
-        showGallery: true,
-        showCatalog: true,
-        reviewsVisible: true,
-        fotos: [] as { id: number; url: string; category?: string }[]
-    });
-
-    useEffect(() => {
-        if (status === "unauthenticated") {
-            router.push("/login");
-            return;
-        }
-
-        if (!id) return;
-
-        const fetchData = async () => {
-            try {
-                // Fetch categories
-                const catRes = await fetch("/api/categories");
-                const catData = await catRes.json();
-                if (Array.isArray(catData)) {
-                    // Filter out 'mi-mercadito'
-                    // Filter out 'mi-mercadito'
-                    const availableCategories = catData.filter((c: any) => c.slug !== 'mi-mercadito');
-                    setCategories(availableCategories);
-                    
-                    const groups = Array.from(new Set(availableCategories.map((c: any) => c.group).filter(Boolean))) as string[];
-                    
-                    // Sort groups alphabetically
-                    groups.sort((a, b) => a.localeCompare(b));
-
-                    setAvailableGroups(groups);
-                }
-
-                // Fetch user info for plan
-                const userRes = await fetch("/api/users/me");
-                const userData = await userRes.json();
-                
-                if (userData.user) {
-                    setUserPlan(getUserActivePlan(userData.user));
-                }
-
-                // Fetch oficio data
-                const oficioRes = await fetch(`/api/oficios/${id}`);
-                if (oficioRes.ok) {
-                    const data = await oficioRes.json();
-                    setOficioData({
-                        categorySlugs: data.categories?.map((c: any) => c.slug) || [],
-                        titulo: data.titulo || "",
-                        direccionText: data.direccionText || "",
-                        googleMapsUrl: data.googleMapsUrl || "",
-                        facebook: data.facebook || "",
-                        instagram: data.instagram || "",
-                        whatsapp: data.whatsapp || "",
-                        telefono: data.telefono || "",
-                        descripcion: data.descripcion || "",
-                        logo: data.logo || "",
-                        lat: data.latitud?.toString() || "",
-                        lng: data.longitud?.toString() || "",
-                        localidad: data.localidad || "",
-                        estado: data.estado || "",
-                        schedule: data.horario ? JSON.parse(data.horario) : {
-                            mon: { open: "09:00", close: "18:00", active: true },
-                            tue: { open: "09:00", close: "18:00", active: true },
-                            wed: { open: "09:00", close: "18:00", active: true },
-                            thu: { open: "09:00", close: "18:00", active: true },
-                            fri: { open: "09:00", close: "18:00", active: true },
-                            sat: { open: "10:00", close: "14:00", active: true },
-                            sun: { open: "00:00", close: "00:00", active: false }
-                        },
-                        servicioDomicilio: data.servicioDomicilio || false,
-                        paymentMethods: data.paymentMethods || [],
-                        factura: data.factura || false,
-                        aceptaVales: data.aceptaVales || false,
-                        catalog: data.catalog || [],
-                        showOwnerName: data.showOwnerName ?? true,
-                        showContact: data.showContact ?? true,
-                        showLocation: data.showLocation ?? true,
-                        showSchedule: data.showSchedule ?? true,
-                        showSocial: data.showSocial ?? true,
-                        showGallery: data.showGallery ?? true,
-                        showCatalog: data.showCatalog ?? true,
-                        reviewsVisible: data.reviewsVisible ?? true,
-                        fotos: data.fotos || []
-                    });
-                } else {
-                    const err = await oficioRes.json();
-                    if (oficioRes.status === 404) {
-                        toast.error("Perfil no encontrado o no tienes permiso");
-                        router.push("/profile");
-                    } else {
-                         console.error(err);
-                         toast.error("Error al cargar perfil");
-                    }
-                }
-            } catch (error) {
-                console.error(error);
-                toast.error("Error al cargar los datos");
-                router.push("/profile");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        if (status === "authenticated") {
-            fetchData();
-        }
-    }, [status, router, id]);
+    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as keyof typeof SUBSCRIPTION_FEATURES] : SUBSCRIPTION_FEATURES['PROFESSIONAL_FREE'];
+    const maxCategories = featurePlan.maxCategories || 3;
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
@@ -202,14 +66,11 @@ export default function EditProfilePage() {
             if (res.ok) {
                 const newCat: Category = await res.json();
                 
-                // Add to local state
                 setCategories(prev => [...prev, newCat]);
                 
-                // Select it
                 setOficioData(prev => {
                     const current = prev.categorySlugs;
                     if (!current.includes(newCat.slug)) {
-                         // Check limit
                          if (current.length >= maxCategories) {
                              toast.error(`Categoría creada, pero no seleccionada porque el límite es ${maxCategories} para tu plan.`);
                              return prev;
@@ -219,7 +80,6 @@ export default function EditProfilePage() {
                     return prev;
                 });
 
-                // Reset and close
                 setNewCategoryName("");
                 setNewCategoryGroup("");
                 setShowCustomCategoryModal(false);
@@ -262,10 +122,6 @@ export default function EditProfilePage() {
         }
     };
 
-    // Get feature plan with defaults
-    const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as keyof typeof SUBSCRIPTION_FEATURES] : SUBSCRIPTION_FEATURES['PROFESSIONAL_FREE'];
-    const maxCategories = featurePlan.maxCategories || 3;
-
     const toggleCategory = (slug: string) => {
         setOficioData(prev => {
             const current = prev.categorySlugs;
@@ -305,7 +161,6 @@ export default function EditProfilePage() {
                             onChange={(logo) => setOficioData((prev) => ({ ...prev, logo }))}
                         />
 
-                        {/* Categorías - Hidden for Mi Mercadito */}
                         {(!userPlan?.includes("MERCADITO")) && (
                         <CategoryPicker
                             categories={categories}
@@ -358,7 +213,6 @@ export default function EditProfilePage() {
                             creating={isCreatingCategory}
                         />
 
-                        {/* Ubicación (New Component) */}
                         <div className="space-y-3 border-t pt-4">
                             <LocationSection 
                                 lat={oficioData.lat} 
