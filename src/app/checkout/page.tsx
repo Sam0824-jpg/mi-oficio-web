@@ -9,12 +9,13 @@ import {
   useStripe,
   useElements
 } from '@stripe/react-stripe-js';
-import { Loader2, ShieldCheck, Lock } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
 import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
 import { CheckoutCouponField, type CouponMessage } from "@/components/checkout/CheckoutCouponField";
+import { CheckoutPaymentPanel } from "@/components/checkout/CheckoutPaymentPanel";
 import { PLAN_INFO } from "@/components/checkout/plan-info";
 import Link from "next/link";
 
@@ -367,64 +368,25 @@ export default function CheckoutPage() {
                 <div className="flex-1 flex flex-col items-center justify-start p-6 md:p-8 lg:p-10">
                     <div className="w-full max-w-lg">
                         
-                        {errorMessage ? (
-                            <div className="bg-background rounded-3xl border border-border shadow-xl p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
-                                <div className="h-16 w-16 bg-red-50 dark:bg-red-950/30 text-red-500 rounded-2xl flex items-center justify-center mb-6">
-                                    <ShieldCheck className="h-8 w-8" />
-                                </div>
-                                <h3 className="text-xl font-bold mb-3">Error de Inicialización</h3>
-                                <p className="text-muted-foreground mb-8 max-w-sm text-sm leading-relaxed">{errorMessage}</p>
-                                <Button size="lg" onClick={() => window.location.reload()} className="rounded-xl">
-                                    Reintentar
-                                </Button>
-                            </div>
-                        ) : clientSecret ? (
-                            <div className="flex flex-col gap-6">
-                                {/* Section Header */}
-                                <div>
-                                    <h2 className="text-xl font-bold text-foreground">Método de pago</h2>
-                                    <p className="text-sm text-muted-foreground mt-1">Ingresa los datos de tu tarjeta de débito o crédito</p>
-                                </div>
+                        <CheckoutPaymentPanel
+                            errorMessage={errorMessage}
+                            ready={!!clientSecret}
+                            onRetry={() => window.location.reload()}
+                        >
+                            <CheckoutCouponField
+                                couponCode={couponCode}
+                                couponMessage={couponMessage}
+                                isVerifying={isVerifyingCoupon}
+                                onCodeChange={setCouponCode}
+                                onApply={handleApplyCoupon}
+                            />
 
-                                <CheckoutCouponField
-                                    couponCode={couponCode}
-                                    couponMessage={couponMessage}
-                                    isVerifying={isVerifyingCoupon}
-                                    onCodeChange={setCouponCode}
-                                    onApply={handleApplyCoupon}
-                                />
-
-                                {/* Stripe Payment Element */}
-                                <div className="bg-background rounded-2xl border border-border/60 shadow-sm p-5 md:p-6">
-                                    <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
-                                        <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} isTrialEligible={isTrialEligible} />
-                                    </Elements>
-                                </div>
-
-                                {/* Footer Security Badge */}
-                                <div className="flex items-center justify-center gap-4 pt-2">
-                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
-                                        <Lock className="h-3 w-3" />
-                                        <span>SSL 256-bits</span>
-                                    </div>
-                                    <div className="h-3 w-px bg-border/50" />
-                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
-                                        <ShieldCheck className="h-3 w-3" />
-                                        <span>Stripe Secure</span>
-                                    </div>
-                                </div>
+                            <div className="bg-background rounded-2xl border border-border/60 shadow-sm p-5 md:p-6">
+                                <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: appearance as any }}>
+                                    <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} isTrialEligible={isTrialEligible} />
+                                </Elements>
                             </div>
-                        ) : (
-                            <div className="flex flex-col items-center justify-center min-h-[400px] text-muted-foreground">
-                                <div className="relative">
-                                    <div className="h-16 w-16 rounded-2xl bg-muted/50 flex items-center justify-center">
-                                        <Loader2 className="h-8 w-8 animate-spin text-foreground/30" />
-                                    </div>
-                                </div>
-                                <p className="text-sm font-medium mt-4">Preparando pasarela de pago...</p>
-                                <p className="text-xs text-muted-foreground/60 mt-1">Esto puede tardar unos segundos</p>
-                            </div>
-                        )}
+                        </CheckoutPaymentPanel>
                     </div>
                 </div>
             </div>
