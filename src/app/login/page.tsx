@@ -2,10 +2,10 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { LoginForm } from "@/components/login/LoginForm";
+import { LoginHeader } from "@/components/login/LoginHeader";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -69,15 +69,7 @@ function LoginContent() {
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12">
       <Card className="w-full max-w-md mx-4">
-        <CardHeader className="space-y-1">
-          <div className="flex justify-center mb-4">
-            <Image src="/3.png" alt="FyNe Logo" width={80} height={80} className="object-contain dark:invert" />
-          </div>
-          <CardTitle className="text-2xl font-bold text-center">Iniciar Sesión</CardTitle>
-          <CardDescription className="text-center">
-            Ingresa tus credenciales para acceder
-          </CardDescription>
-        </CardHeader>
+        <LoginHeader />
         <LoginForm
           email={email}
           password={password}
