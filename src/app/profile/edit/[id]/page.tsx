@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, MapPin, ArrowLeft, Facebook, Instagram, Home, MessageCircle, Plus, AlertTriangle } from "lucide-react";
+import { Briefcase, Loader2, ArrowLeft, Facebook, Instagram, Home, MessageCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import Link from "next/link";
@@ -17,15 +17,11 @@ import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywords
 import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
+import { CategoryPicker } from "@/components/profile/CategoryPicker";
+import { CustomCategoryModal } from "@/components/profile/CustomCategoryModal";
+import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-
-interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  group?: string;
-}
 
 export default function EditProfilePage() {
     const router = useRouter();
@@ -37,7 +33,6 @@ export default function EditProfilePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [categories, setCategories] = useState<Category[]>([]);
     const [availableGroups, setAvailableGroups] = useState<string[]>([]);
-    const [searchQuery, setSearchQuery] = useState("");
     // Add userPlan state
     const [userPlan, setUserPlan] = useState<string | null>(null);
 
@@ -92,11 +87,6 @@ export default function EditProfilePage() {
         reviewsVisible: true,
         fotos: [] as { id: number; url: string; category?: string }[]
     });
-
-    // Helper for normalizing text (remove accents, lowercase)
-    const normalizeText = (text: string) => {
-        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    };
 
     useEffect(() => {
         if (status === "unauthenticated") {
@@ -199,29 +189,6 @@ export default function EditProfilePage() {
             fetchData();
         }
     }, [status, router, id]);
-
-    const groupCounts = useMemo(() => {
-        const counts: Record<string, number> = {};
-        categories.forEach((c: any) => {
-            if (c.group) {
-                counts[c.group] = (counts[c.group] || 0) + 1;
-            }
-        });
-        return counts;
-    }, [categories]);
-
-    const filteredCategories = categories.filter(cat => 
-        normalizeText(cat.name).includes(normalizeText(searchQuery))
-    );
-
-    const filteredGroups = Array.from(new Set(filteredCategories.map(c => c.group).filter(Boolean))) as string[];
-    // Sort groups by popularity
-    filteredGroups.sort((a, b) => {
-        const countA = groupCounts[a] || 0;
-        const countB = groupCounts[b] || 0;
-        // console.log(`Group: ${a} (${countA}) vs ${b} (${countB})`);
-        return countB - countA;
-    });
 
     const handleCreateCategory = async () => {
         if (!newCategoryName.trim() || !newCategoryGroup) {
@@ -421,51 +388,13 @@ export default function EditProfilePage() {
 
                         {/* Categorías - Hidden for Mi Mercadito */}
                         {(!userPlan?.includes("MERCADITO")) && (
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">
-                                Categorías ({maxCategories >= 999 ? "Ilimitadas" : `Máx ${maxCategories}`})
-                            </label>
-                            
-                            {/* Search Input */}
-                            <Input 
-                                placeholder="Buscar categoría..." 
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="mb-2"
-                            />
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-2 border rounded-lg">
-                                {filteredGroups.map(group => (
-                                    <div key={group}>
-                                        <h5 className="font-bold text-xs text-muted-foreground mb-1 uppercase">{group}</h5>
-                                        <div className="space-y-1">
-                                            {filteredCategories.filter(c => c.group === group).map(cat => (
-                                                <div key={cat.id} className="flex items-center space-x-2">
-                                                    <input 
-                                                        type="checkbox" 
-                                                        checked={oficioData.categorySlugs.includes(cat.slug)}
-                                                        onChange={() => toggleCategory(cat.slug)}
-                                                        className="rounded border-gray-300 text-primary focus:ring-primary"
-                                                    />
-                                                    <span className="text-sm">{cat.name}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Custom Category Button */}
-                            <Button
-                                type="button"
-                                onClick={() => setShowCustomCategoryModal(true)}
-                                variant="link"
-                                size="sm"
-                                className="flex items-center gap-1 text-primary hover:underline mt-2"
-                            >
-                                <Plus className="h-4 w-4" /> ¿No encuentras tu servicio? Agrégalo
-                            </Button>
-                        </div>
+                        <CategoryPicker
+                            categories={categories}
+                            selectedSlugs={oficioData.categorySlugs}
+                            onToggle={toggleCategory}
+                            onRequestCustom={() => setShowCustomCategoryModal(true)}
+                            maxCategories={maxCategories}
+                        />
                         )}
 
                         {/* Datos Básicos */}
@@ -611,55 +540,17 @@ export default function EditProfilePage() {
                             </div>
                         </div>
 
-                        {/* Modal Custom Category */}
-                        {showCustomCategoryModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                                <div className="bg-background rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
-                                    <h3 className="font-bold text-lg">Agregar Nuevo Servicio</h3>
-                                    
-                                    <div className="bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 p-3 rounded-lg flex gap-3 text-sm border border-yellow-500/20">
-                                        <AlertTriangle className="h-5 w-5 shrink-0" />
-                                        <p>
-                                            <strong>Importante:</strong> Investiga bien antes de agregar una categoría. Si no es correcta o ya existe una similar, será eliminada o sustituida por la que corresponda.
-                                        </p>
-                                    </div>
-
-                                    <p className="text-sm text-muted-foreground">
-                                        ¿No encuentras tu oficio? Agrégalo y ayúdanos a crecer.
-                                    </p>
-                                    
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Nombre del Servicio</label>
-                                        <Input 
-                                            placeholder="Ej. Paseador de Perros" 
-                                            value={newCategoryName}
-                                            onChange={(e) => setNewCategoryName(e.target.value)}
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium">Categoría Principal (Grupo)</label>
-                                        <select 
-                                            className="w-full p-2 border rounded-md bg-background"
-                                            value={newCategoryGroup}
-                                            onChange={(e) => setNewCategoryGroup(e.target.value)}
-                                        >
-                                            <option value="">Selecciona un grupo...</option>
-                                            {availableGroups.map(g => (
-                                                <option key={g} value={g}>{g}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex justify-end gap-2 pt-2">
-                                        <Button variant="outline" onClick={() => setShowCustomCategoryModal(false)}>Cancelar</Button>
-                                        <Button onClick={handleCreateCategory} disabled={isCreatingCategory}>
-                                            {isCreatingCategory ? <Loader2 className="animate-spin" /> : "Agregar"}
-                                        </Button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                        <CustomCategoryModal
+                            open={showCustomCategoryModal}
+                            onClose={() => setShowCustomCategoryModal(false)}
+                            name={newCategoryName}
+                            onNameChange={setNewCategoryName}
+                            group={newCategoryGroup}
+                            onGroupChange={setNewCategoryGroup}
+                            availableGroups={availableGroups}
+                            onCreate={handleCreateCategory}
+                            creating={isCreatingCategory}
+                        />
 
                         {/* Ubicación (New Component) */}
                         <div className="space-y-3 border-t pt-4">
