@@ -17,6 +17,7 @@ import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary
 import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
 import { CheckoutCouponField, type CouponMessage } from "@/components/checkout/CheckoutCouponField";
 import { CheckoutPaymentPanel } from "@/components/checkout/CheckoutPaymentPanel";
+import { CheckoutMissingPlan } from "@/components/checkout/CheckoutMissingPlan";
 import { PLAN_INFO } from "@/components/checkout/plan-info";
 import Link from "next/link";
 
@@ -250,12 +251,7 @@ export default function CheckoutPage() {
     };
 
     if (!priceId || !planType) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen p-4">
-                <p className="text-destructive font-medium mb-4">Error: Faltan detalles del plan.</p>
-                <Button onClick={() => router.back()}>Volver</Button>
-            </div>
-        );
+        return <CheckoutMissingPlan onBack={() => router.back()} />;
     }
 
     const appearance = {
