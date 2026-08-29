@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 import { JobVacancyFields } from "@/components/empleos/JobVacancyFields";
 import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationFieldsConfig";
+import { EditarEmpleoHeader, EditarEmpleoLoading, EditarEmpleoNav } from "@/components/empleos/EditarEmpleoChrome";
 import { useEditarEmpleo } from "@/hooks/useEditarEmpleo";
 
 export default function EditarEmpleoPage() {
@@ -68,24 +69,15 @@ export default function EditarEmpleoPage() {
   };
 
   if (isLoading) {
-      return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
+      return <EditarEmpleoLoading />;
   }
 
   return (
     <div className="container max-w-2xl mx-auto py-10 px-4">
-      <Button 
-        variant="ghost" 
-        className="mb-6 pl-0 hover:pl-2 transition-all" 
-        onClick={() => router.back()}
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Volver
-      </Button>
+      <EditarEmpleoNav onBack={() => router.back()} />
 
       <Card className="border-border/60 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Editar Oferta de Empleo</CardTitle>
-        </CardHeader>
+        <EditarEmpleoHeader />
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-8">
             {error && (
