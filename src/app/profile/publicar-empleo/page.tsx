@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 import { JobVacancyFields } from "@/components/empleos/JobVacancyFields";
 import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationFieldsConfig";
+import { PublicarEmpleoHeader, PublicarEmpleoNav } from "@/components/empleos/PublicarEmpleoChrome";
 import type { JobVacancyFormData } from "@/components/empleos/types";
 import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
 
@@ -72,19 +73,10 @@ export default function PublicarEmpleoPage() {
 
   return (
     <div className="container max-w-2xl mx-auto py-10 px-4">
-      <Button 
-        variant="ghost" 
-        className="mb-6 pl-0 hover:pl-2 transition-all" 
-        onClick={() => router.back()}
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Volver
-      </Button>
+      <PublicarEmpleoNav onBack={() => router.back()} />
 
       <Card className="border-border/60 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Publicar Oferta de Empleo</CardTitle>
-        </CardHeader>
+        <PublicarEmpleoHeader />
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-8">
             {error && (
