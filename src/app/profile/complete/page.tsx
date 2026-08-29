@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
@@ -15,9 +14,13 @@ import { CustomCategoryModal } from "@/components/profile/CustomCategoryModal";
 import { SocialLinksFields } from "@/components/profile/SocialLinksFields";
 import { DeliveryAndPaymentsFields } from "@/components/profile/DeliveryAndPaymentsFields";
 import { VisibilitySettings } from "@/components/profile/VisibilitySettings";
+import { BusinessLogoField } from "@/components/profile/BusinessLogoField";
+import { BusinessBasicFields } from "@/components/profile/BusinessBasicFields";
+import { FeaturedKeywordsField } from "@/components/profile/FeaturedKeywordsField";
+import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
-import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
-import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
+import { Schedule } from "@/components/SchedulePicker";
+import { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 import { toast } from "@/lib/toast";
 
@@ -265,18 +268,10 @@ export default function CompleteProfilePage() {
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
                         
-                         {/* Logo Upload */}
-                         <div className="flex flex-col items-center space-y-4 mb-6">
-                            <Label className="text-base font-medium">Logo del Negocio</Label>
-                            <div className="flex justify-center">
-                                <ImageUpload 
-                                    value={oficioData.logo}
-                                    onChange={(url) => setOficioData(prev => ({ ...prev, logo: url as string }))}
-                                    onRemove={() => setOficioData(prev => ({ ...prev, logo: "" }))}
-                                    className="w-32 h-32"
-                                />
-                            </div>
-                        </div>
+                        <BusinessLogoField
+                            logo={oficioData.logo}
+                            onChange={(logo) => setOficioData((prev) => ({ ...prev, logo }))}
+                        />
 
                         {/* Categorías - Hidden for Mi Mercadito */}
                         {!isMercadito && (
@@ -289,51 +284,20 @@ export default function CompleteProfilePage() {
                         />
                         )}
 
-                        {/* Datos Básicos */}
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium">Nombre del Negocio / Título</Label>
-                                <Input 
-                                    placeholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
-                                    value={oficioData.titulo}
-                                    onChange={e => setOficioData({...oficioData, titulo: e.target.value})}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium">Teléfono de Contacto</Label>
-                                <Input 
-                                    placeholder="Ej. 55 1234 5678"
-                                    value={oficioData.telefono}
-                                    onChange={e => setOficioData({...oficioData, telefono: e.target.value})}
-                                />
-                            </div>
-                        </div>
+                        <BusinessBasicFields
+                            titulo={oficioData.titulo}
+                            telefono={oficioData.telefono}
+                            descripcion={oficioData.descripcion}
+                            titlePlaceholder={isMercadito ? "Ej. Antojitos Mary" : "Ej. Plomería Express"}
+                            onChange={(patch) => setOficioData((prev) => ({ ...prev, ...patch }))}
+                        />
 
-                        <div className="space-y-2">
-                            <Label className="text-sm font-medium">Descripción</Label>
-                            <Input 
-                                placeholder="Describe tus servicios..."
-                                value={oficioData.descripcion}
-                                onChange={e => setOficioData({...oficioData, descripcion: e.target.value})}
-                            />
-                        </div>
-
-                        {/* Servicios / Productos (Solo Planes de Pago: Profesional y Mercadito) */}
                         {((userPlan === 'PROFESSIONAL_FREE' || userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_FREE' || userPlan === 'MERCADITO_PLUS')) && (
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium">
-                                    Servicios / Productos Destacados (Máx {featurePlan?.maxProducts || 1})
-                                </Label>
-                                <p className="text-xs text-muted-foreground mb-2">
-                                    Agrega palabras clave de tus servicios principales.
-                                </p>
-                                <ServiceKeywordsEditor 
-                                    initialKeywords={oficioData.catalog as CatalogItem[]}
-                                    onUpdate={(items) => setOficioData(prev => ({ ...prev, catalog: items }))}
-                                    mode="controlled"
-                                    maxItems={featurePlan?.maxProducts || 1}
-                                />
-                            </div>
+                            <FeaturedKeywordsField
+                                catalog={oficioData.catalog as CatalogItem[]}
+                                maxItems={featurePlan?.maxProducts || 1}
+                                onChange={(items) => setOficioData((prev) => ({ ...prev, catalog: items }))}
+                            />
                         )}
 
                         {/* Galería de Trabajos */}
@@ -408,14 +372,10 @@ export default function CompleteProfilePage() {
                             onChange={(key, checked) => setOficioData((prev) => ({ ...prev, [key]: checked }))}
                         />
 
-                         {/* Horario */}
-                         <div className="pt-2">
-                             <Label className="text-sm font-medium mb-2 block">Horario de Atención</Label>
-                             <SchedulePicker 
-                                value={oficioData.schedule as unknown as Schedule}
-                                onChange={(newSchedule) => setOficioData(prev => ({ ...prev, schedule: newSchedule }))}
-                            />
-                        </div>
+                        <ScheduleField
+                            schedule={oficioData.schedule as unknown as Schedule}
+                            onChange={(schedule) => setOficioData((prev) => ({ ...prev, schedule }))}
+                        />
 
                         <Button type="submit" className="w-full" disabled={isSaving}>
                             {isSaving ? <Loader2 className="animate-spin mr-2" /> : null}
