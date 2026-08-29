@@ -4,32 +4,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Pencil, Check, X, Plus, Image as ImageIcon, CreditCard, Clock, BadgeCheck, Store } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Briefcase, Plus, CreditCard, Store } from "lucide-react";
 import Link from "next/link";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
-import { cn, optimizeImage } from "@/lib/utils";
-import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
-import ImageUpload from "@/components/ImageUpload";
-import { UserApplicationsList } from "@/components/UserApplicationsList";
 import { OficioDashboard } from "@/components/OficioDashboard";
-import { MessageCircle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Switch } from "@/components/ui/switch";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import {
   Dialog,
   DialogContent,
@@ -38,9 +19,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { DeleteAccountSection } from "@/components/profile/DeleteAccountSection";
 import { ProfileActionDialogs, type ProfileSelectionType } from "@/components/profile/ProfileActionDialogs";
+import { ProfileQuickActions } from "@/components/profile/ProfileQuickActions";
+import { ProfilePersonalCard } from "@/components/profile/ProfilePersonalCard";
 
 interface UserProfile {
   id: number;
@@ -126,9 +108,6 @@ export default function ProfilePage() {
   // Unified Profile Selection Dialog State
   const [profileSelectionType, setProfileSelectionType] = useState<ProfileSelectionType | null>(null);
 
-  const [searchParams, setSearchParams] = useState<any>(null);
-
-  // Add Profile Selection Logic
   const [showProfileTypeDialog, setShowProfileTypeDialog] = useState(false);
 
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
@@ -188,9 +167,6 @@ export default function ProfilePage() {
     (selectedSub.status === 'active' || selectedSub.status === 'trialing') &&
     (!selectedSub.currentPeriodEnd || new Date(selectedSub.currentPeriodEnd) > now)
   ) || !!optimisticPlan;
-  
-  // No incomplete check needed anymore
-  const isStatusIncomplete = false;
   
   // Check for ANY Mercadito subscription (even incomplete) to show correct label
   const hasMercaditoSub = user?.subscriptions?.some(s => s.planType.includes('MERCADITO'));
@@ -290,136 +266,30 @@ export default function ProfilePage() {
            </div>
         </div>
 
-        {/* BUTTONS CAROUSEL */}
-        <div className="w-full overflow-hidden">
-            <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-2 flex items-center">
-                <div className="flex items-center gap-3 w-max">
-                
-                {/* 1. MENSAJES */}
-                <Button 
-                    variant="secondary" 
-                    size="sm"
-                    className="rounded-lg gap-1.5 font-medium"
-                    onClick={() => setProfileSelectionType('MESSAGES')}
-                >
-                    <MessageCircle className="h-3.5 w-3.5" /> Mensajes
-                </Button>
-
-                {/* 2. SOLICITUDES */}
-                {user?.role === 'OWNER' && oficios.length > 0 ? (
-                    <Button 
-                        variant="secondary" 
-                        size="sm"
-                        className="rounded-lg gap-1.5 font-medium"
-                        onClick={() => setProfileSelectionType('SOLICITUDES_ROOT')}
-                    >
-                        <Clock className="h-3.5 w-3.5" /> Solicitudes
-                    </Button>
-                ) : (
-                    <Button 
-                        variant="secondary" 
-                        size="sm"
-                        className="rounded-lg gap-1.5 font-medium"
-                        onClick={() => {
-                            setIsRequestsClientView(true);
-                            setSelectedRequestOficioId(undefined);
-                            setIsRequestsOpen(true);
-                        }}
-                    >
-                        <Clock className="h-3.5 w-3.5" /> Solicitudes
-                    </Button>
-                )}
-                
-                {/* 3. AGENDA (Owner Only) */}
-                {user?.role === 'OWNER' && oficios.length > 0 ? (
-                    <Button 
-                        variant="secondary" 
-                        size="sm"
-                        className="rounded-lg gap-1.5 font-medium"
-                        onClick={() => setProfileSelectionType('AGENDA')}
-                    >
-                        <Calendar className="h-3.5 w-3.5" /> Agenda
-                    </Button>
-                ) : (
-                    <Button 
-                        variant="secondary" 
-                        size="sm"
-                        className="rounded-lg gap-1.5 font-medium"
-                        asChild
-                    >
-                        <Link href="/agenda">
-                            <Calendar className="h-3.5 w-3.5" /> Agenda
-                        </Link>
-                    </Button>
-                )}
-
-                {/* 4. MIS EMPLEOS (JOBS) */}
-                {user?.role === 'OWNER' && oficios.length > 0 && user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs && (
-                    <Button 
-                        variant="secondary" 
-                        size="sm"
-                        className="rounded-lg gap-1.5 font-medium"
-                        onClick={() => setProfileSelectionType('JOBS')}
-                    >
-                        <Briefcase className="h-3.5 w-3.5" /> Mis Empleos Publicados
-                    </Button>
-                )}
-
-                {/* 5. POSTULACIONES */}
-                <Button variant="secondary" size="sm" className="rounded-lg gap-1.5 font-medium" asChild>
-                    <Link href="/mis-postulaciones">
-                        <Briefcase className="h-3.5 w-3.5" /> Postulaciones
-                    </Link>
-                </Button>
-            </div>
-        </div>
-      </div>
+        <ProfileQuickActions
+          role={user?.role}
+          oficiosCount={oficios.length}
+          canPostJobs={!!user && getSubscriptionFeatures(getUserActivePlan(user)).canPostJobs}
+          onSelect={setProfileSelectionType}
+          onOpenClientRequests={() => {
+            setIsRequestsClientView(true);
+            setSelectedRequestOficioId(undefined);
+            setIsRequestsOpen(true);
+          }}
+        />
       </div>
 
       <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto items-stretch">
         {/* TOP SECTION: Personal Info */}
         <div className="w-full space-y-8">
-            {/* INFORMACIÓN PERSONAL */}
-      <Card className="rounded-2xl border-border/50 shadow-sm overflow-hidden">
-        <div className="bg-muted/30 px-5 py-3 border-b border-border/50">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <User className="h-4 w-4" /> Información Personal
-          </div>
-        </div>
-        <CardContent className="grid gap-4 md:grid-cols-2 p-5 text-sm">
-          <div className="flex flex-col">
-            <label className="text-xs text-muted-foreground mb-0.5">Nombre Completo</label>
-            <div className="font-medium text-sm">{user?.name}</div>
-          </div>
-          <div className="flex flex-col">
-            <label className="text-xs text-muted-foreground mb-0.5">Correo Electrónico</label>
-            <div className="flex items-center gap-1.5 font-medium text-sm break-all">
-              <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> {user?.email}
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <label className="text-xs text-muted-foreground mb-1">Tipo de Cuenta</label>
-            <div className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium w-fit ${
-                isMercaditoUser 
-                    ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-                    : (activePlan !== 'PROFESSIONAL_FREE' || user?.role === 'OWNER' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-secondary text-secondary-foreground')
-            }`}>
-               {isMercaditoUser 
-                ? (activePlan === 'MERCADITO_FREE' ? 'Mi Mercadito (Gratis)' : 'Mi Mercadito')
-                : (activePlan !== 'PROFESSIONAL_FREE' 
-                    ? 'Profesional / Negocio' 
-                    : (user?.role === 'OWNER' ? 'Profesional' : 'Cliente / Usuario'))}
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <label className="text-xs text-muted-foreground mb-0.5">Miembro desde</label>
-            <div className="flex items-center gap-1.5 text-sm text-foreground">
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
-            </div>
-        </div>
-        </CardContent>
-      </Card>
+      <ProfilePersonalCard
+        name={user?.name}
+        email={user?.email}
+        role={user?.role}
+        createdAt={user?.createdAt}
+        activePlan={activePlan}
+        isMercaditoUser={isMercaditoUser}
+      />
 
 
 

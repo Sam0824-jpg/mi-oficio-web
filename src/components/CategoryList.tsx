@@ -33,7 +33,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   
   // Business Search State
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
-  const [isSearchingOficios, setIsSearchingOficios] = useState(false);
 
   // Tab State for search results
   const [activeTab, setActiveTab] = useState<SearchTab>('products');
@@ -100,7 +99,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       // So filtering makes sense primarily when searching.
       // We want to fetch based on location even if the search term is empty,
       // so the categories tab and map reflect the currently available businesses.
-      setIsSearchingOficios(true);
       try {
         let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
           
@@ -130,8 +128,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
           }
         } catch (error) {
           console.error("Error searching oficios:", error);
-        } finally {
-          setIsSearchingOficios(false);
         }
     }, 500);
 
