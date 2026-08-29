@@ -6,9 +6,8 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
-import ImageUpload from "@/components/ImageUpload";
-import { Label } from "@/components/ui/label";
 import { LocationSection } from "@/components/profile/LocationSection";
+import { CompleteProfileGallery } from "@/components/profile/CompleteProfileGallery";
 import { CategoryPicker } from "@/components/profile/CategoryPicker";
 import { CustomCategoryModal } from "@/components/profile/CustomCategoryModal";
 import { SocialLinksFields } from "@/components/profile/SocialLinksFields";
@@ -300,21 +299,16 @@ export default function CompleteProfilePage() {
                             />
                         )}
 
-                        {/* Galería de Trabajos */}
                         {featurePlan?.canHaveGallery && (
-                            <div className="space-y-2 border-t pt-4">
-                                <Label className="text-sm font-medium">Galería de Trabajos (Opcional)</Label>
-                                <p className="text-xs text-muted-foreground mb-2">
-                                    Sube algunas fotos de tus trabajos anteriores o productos para que los clientes vean lo que haces. (Máx {featurePlan?.galleryLimit || 3})
-                                </p>
-                                <ImageUpload 
-                                    value={oficioData.galleryImages}
-                                    onChange={(urls) => setOficioData(prev => ({ ...prev, galleryImages: Array.isArray(urls) ? urls : [urls] }))}
-                                    onRemove={(urlToRemove) => setOficioData(prev => ({ ...prev, galleryImages: prev.galleryImages.filter(u => u !== urlToRemove) }))}
-                                    maxFiles={featurePlan?.galleryLimit || 3}
-                                    className="w-24 h-24 sm:w-32 sm:h-32"
-                                />
-                            </div>
+                            <CompleteProfileGallery
+                                images={oficioData.galleryImages}
+                                maxFiles={featurePlan?.galleryLimit || 3}
+                                onChange={(urls) => setOficioData((prev) => ({ ...prev, galleryImages: urls }))}
+                                onRemove={(urlToRemove) => setOficioData((prev) => ({
+                                    ...prev,
+                                    galleryImages: prev.galleryImages.filter((u) => u !== urlToRemove),
+                                }))}
+                            />
                         )}
 
                         <SocialLinksFields
