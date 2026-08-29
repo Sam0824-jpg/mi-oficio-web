@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useCheckout } from "@/hooks/useCheckout";
 import { loadStripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -175,15 +176,17 @@ export default function CheckoutPage() {
     const priceId = searchParams.get('priceId');
     const planType = searchParams.get('planType');
     
-    const [clientSecret, setClientSecret] = useState('');
-    const [flowType, setFlowType] = useState<'payment' | 'setup'>('payment');
-    const [errorMessage, setErrorMessage] = useState('');
-    
-    // Trial State
-    const [isTrialEligible, setIsTrialEligible] = useState(false);
-    
-    // Coupon State
-    const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
+    const {
+        clientSecret,
+        setClientSecret,
+        flowType,
+        setFlowType,
+        errorMessage,
+        isTrialEligible,
+        subscriptionId,
+        setSubscriptionId,
+    } = useCheckout(priceId, planType);
+
     const [couponCode, setCouponCode] = useState('');
     const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
     const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
@@ -245,40 +248,6 @@ export default function CheckoutPage() {
             setIsVerifyingCoupon(false);
         }
     };
-    
-    useEffect(() => {
-        if (!priceId || !planType) {
-            setErrorMessage("Datos del plan inválidos.");
-            return;
-        }
-
-        fetch("/api/stripe/checkout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ priceId, planType }),
-        })
-        .then(async (res) => {
-            const data = await res.json();
-            if (!res.ok) {
-                throw new Error(data.error || "Error del servidor");
-            }
-            return data;
-        })
-        .then((data) => {
-            if (data.clientSecret) {
-                setClientSecret(data.clientSecret);
-                if (data.flowType) setFlowType(data.flowType);
-                if (data.subscriptionId) setSubscriptionId(data.subscriptionId);
-                setIsTrialEligible(data.isTrialEligible);
-            } else {
-                setErrorMessage("No se pudo iniciar la sesión de pago.");
-            }
-        })
-        .catch((err) => {
-            console.error(err);
-            setErrorMessage(err.message || "Error de conexión con el servidor.");
-        });
-    }, [priceId, planType]);
 
     if (!priceId || !planType) {
         return (
