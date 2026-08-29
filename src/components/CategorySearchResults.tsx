@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp, MapPin, Star, Map as MapIcon, List as ListIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { cn, normalizeText } from "@/lib/utils";
-import { RequestServiceButton } from "@/components/RequestServiceButton";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
+import { OficioSearchCard } from "@/components/OficioSearchCard";
 import type { LocationScope } from "@/hooks/useUserLocation";
 import dynamic from "next/dynamic";
 
@@ -280,54 +280,11 @@ export function CategorySearchResults({
             {activeTab === "businesses" && matchingBusinesses.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {matchingBusinesses.map((oficio) => (
-                  <div
+                  <OficioSearchCard
                     key={oficio.id}
-                    onClick={() => router.push(`/profile/${oficio.ownerId}`)}
-                    className="group cursor-pointer"
-                  >
-                    <Card className="border-border/40 bg-card rounded-2xl overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full">
-                      <div className="p-4 flex-1">
-                        <div className="flex justify-between items-start mb-3">
-                          <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
-                            <h3 className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors truncate">{oficio.titulo}</h3>
-                            {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0" />}
-                          </div>
-                          <span className={`text-[10px] font-medium shrink-0 ${
-                            oficio.isOpen ? "text-green-600" : "text-red-500"
-                          }`}>
-                            {oficio.isOpen ? "● Abierto" : "● Cerrado"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 text-xs mt-auto flex-wrap">
-                          {oficio.canReceiveReviews !== false && (
-                            <span className="flex items-center gap-1 text-muted-foreground">
-                              <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                              {oficio.avgRating.toFixed(1)} <span className="text-[10px]">({oficio.reviewsCount || 0})</span>
-                            </span>
-                          )}
-                          {(oficio.localidad || oficio.estado) && (
-                            <a
-                              href={`/oficios/${oficio.category?.slug || "todos"}?scope=localidad&localidad=${encodeURIComponent(oficio.localidad || "")}&estado=${encodeURIComponent(oficio.estado || "")}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex items-center gap-1 text-muted-foreground hover:text-primary hover:underline transition-colors"
-                            >
-                              <MapPin className="h-3 w-3" />
-                              {[oficio.localidad, oficio.estado].filter(Boolean).join(", ")}
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                      <div className="px-4 pb-4 pt-0" onClick={(e) => e.stopPropagation()}>
-                        <RequestServiceButton
-                          oficioId={oficio.id}
-                          oficioName={oficio.titulo}
-                          canReceiveRequest={oficio.canReceiveRequest}
-                          ownerId={oficio.ownerId}
-                          className="w-full rounded-full bg-background hover:bg-muted text-foreground font-medium text-sm h-9 shadow-sm border border-border/60 hover:border-border transition-colors"
-                        />
-                      </div>
-                    </Card>
-                  </div>
+                    oficio={oficio}
+                    categorySlug={oficio.category?.slug || "todos"}
+                  />
                 ))}
               </div>
             )}
