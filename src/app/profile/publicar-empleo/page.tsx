@@ -1,85 +1,29 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
-import { toast } from "@/lib/toast";
 import { JobVacancyFields } from "@/components/empleos/JobVacancyFields";
 import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationFieldsConfig";
-import type { JobAppConfig, JobVacancyFormData } from "@/components/empleos/types";
+import type { JobVacancyFormData } from "@/components/empleos/types";
+import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault } = usePublicarEmpleo();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
-  // Application Configuration State
-  const [appConfig, setAppConfig] = useState<JobAppConfig>({
-      personal: { nombre: true, telefono: true }, // Defaults
-      documentacion: {},
-      escolaridad: {},
-      empleo: {}
-  });
-  const [saveAsDefault, setSaveAsDefault] = useState(false);
 
   const [formData, setFormData] = useState<JobVacancyFormData>({
     titulo: "",
     descripcion: "",
     tipoHorario: "Tiempo Completo",
     rangoHoras: "",
-    diasLaborales: [] as string[],
+    diasLaborales: [],
     sueldo: ""
   });
-
-  useEffect(() => {
-    if (status === "loading") return;
-
-    if (status === "unauthenticated") {
-        router.push("/login");
-        return;
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (session?.user && (session.user as any).role !== "OWNER") {
-        router.push("/");
-        return;
-    }
-
-    // Check if user has permission to post jobs
-    if (session?.user) {
-        fetch('/api/users/me')
-            .then(res => res.json())
-            .then(data => {
-                if (data.user?.subscriptions) {
-                    const activePlan = getUserActivePlan(data.user);
-                    const features = getSubscriptionFeatures(activePlan);
-                    
-                    if (!features.canPostJobs) {
-                        toast.error("Tu plan no permite publicar empleos. Actualiza tu suscripción para acceder a esta función.");
-                        router.push("/profile");
-                        return;
-                    }
-                }
-            })
-            .catch(err => console.error(err));
-    }
-
-    // Load default config
-    const savedConfig = localStorage.getItem("job_application_config");
-    if (savedConfig) {
-        try {
-            setAppConfig(JSON.parse(savedConfig));
-            setSaveAsDefault(true); // Assume if they saved it, they want to keep using it (or just pre-fill)
-        } catch (e) {
-            console.error("Error parsing saved config", e);
-        }
-    }
-  }, [status, session, router]);
 
   const toggleFieldConfig = (section: string, field: string) => {
       setAppConfig(prev => ({
@@ -96,7 +40,6 @@ export default function PublicarEmpleoPage() {
     setIsLoading(true);
     setError(null);
 
-    // Save preferences if checked
     if (saveAsDefault) {
         localStorage.setItem("job_application_config", JSON.stringify(appConfig));
     }
@@ -118,7 +61,6 @@ export default function PublicarEmpleoPage() {
         throw new Error(data.error || "Error al publicar empleo");
       }
 
-      // Success
       router.push("/empleos");
       router.refresh();
     } catch (err) {
