@@ -1,11 +1,10 @@
 "use client";
 
-import { Bell } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { DemandResponsesModal } from "@/components/DemandResponsesModal";
 import { useNotifications } from "@/hooks/useNotifications";
 import { NotificationList } from "@/components/notifications/NotificationList";
 import { NotificationDetailDialog } from "@/components/notifications/NotificationDetailDialog";
+import { NotificationLoginEmpty } from "@/components/notifications/NotificationLoginEmpty";
 import { NotificationToolbar } from "@/components/notifications/NotificationToolbar";
 
 export default function NotificationsPage() {
@@ -30,14 +29,7 @@ export default function NotificationsPage() {
   } = useNotifications();
 
   if (!session) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="p-8 text-center">
-          <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <p className="text-muted-foreground">Inicia sesión para ver tus notificaciones</p>
-        </Card>
-      </div>
-    );
+    return <NotificationLoginEmpty />;
   }
 
   return (
