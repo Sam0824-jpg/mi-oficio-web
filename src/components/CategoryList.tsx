@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Search, Send } from "lucide-react";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useBrowserCoords } from "@/hooks/useBrowserCoords";
+import { useRecentCategories } from "@/hooks/useRecentCategories";
 import { normalizeText } from "@/lib/utils";
 import { NotifyModal } from "@/components/NotifyModal";
 import { LocationFilterPanel } from "@/components/LocationFilterPanel";
 import { SearchResultFilters } from "@/components/search/SearchResultFilters";
+import { CategorySearchBar } from "@/components/search/CategorySearchBar";
+import { CategoryRecents } from "@/components/search/CategoryRecents";
 import {
   CategorySearchResults,
   type Category,
@@ -30,7 +31,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     [groupOrder[0]]: true
   });
-  const [recentCategories, setRecentCategories] = useState<Category[]>([]);
+  const { recentCategories, saveRecent } = useRecentCategories();
 
   
   // Business Search State
@@ -121,25 +122,6 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm, sort, isOpenFilter, isNear, userLocation, userLoc.scope, userLoc.localidad, userLoc.estado, selectedLocalidades]);
 
-  // Load recents from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem("recent_categories");
-    if (saved) {
-      try {
-        setRecentCategories(JSON.parse(saved));
-      } catch (e) {
-        console.error("Error parsing recent categories", e);
-      }
-    }
-  }, []);
-
-  const saveRecent = (cat: Category) => {
-    // Store up to 5 recent items
-    const newRecents = [cat, ...recentCategories.filter(c => c.slug !== cat.slug)].slice(0, 5);
-    setRecentCategories(newRecents);
-    localStorage.setItem("recent_categories", JSON.stringify(newRecents));
-  };
-
   // Reset activeTab when search results change: prefer businesses > products > categories
   useEffect(() => {
     if (searchTerm.trim().length > 0 && matchingOficios.length > 0) {
@@ -193,62 +175,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
-      
-      {/* Search Bar */}
-      {/* Search Bar Unified with Home */}
-      <div className="mb-8 max-w-3xl mx-auto w-full animate-in fade-in slide-in-from-top-4 duration-500">
-        <div 
-          style={{ viewTransitionName: 'search-bar' }}
-          className="relative flex items-center w-full h-14 md:h-16 bg-background hover:bg-background/95 backdrop-blur-lg border border-border/80 shadow-lg rounded-full transition-all duration-300 focus-within:shadow-xl focus-within:border-primary/50 group"
-        >
-          <Search className="absolute left-5 md:left-6 h-5 w-5 md:h-6 md:w-6 text-muted-foreground group-focus-within:text-primary transition-colors" />
-          <input
-            type="text"
-            placeholder="¿Qué estás buscando? (Ej. plomero, limpieza, mecánico...)"
-            className="w-full h-full pl-12 md:pl-16 pr-4 sm:pr-24 bg-transparent text-[16px] md:text-base text-foreground font-medium rounded-full focus:outline-none placeholder:text-muted-foreground/70"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            autoFocus
-          />
-          <div className="absolute right-2 hidden sm:flex items-center justify-center bg-primary text-primary-foreground rounded-full px-5 py-1.5 text-sm font-bold shadow-sm pointer-events-none">
-             Buscar
-          </div>
-        </div>
+      <CategorySearchBar
+        searchTerm={searchTerm}
+        onSearchTermChange={setSearchTerm}
+        onNotify={() => setShowNotifyModal(true)}
+      />
 
-        {/* Notificar Button — edge-to-edge, inverted colors */}
-        <div className="mt-3 w-full">
-          <button
-            onClick={() => setShowNotifyModal(true)}
-            className="w-full flex items-center justify-center gap-2 text-sm font-semibold bg-foreground text-background hover:bg-foreground/90 px-4 py-3 rounded-full transition-all shadow-md"
-          >
-            <Send className="h-4 w-4" /> Notificar
-          </button>
-        </div>
-      </div>
-
-      {/* Recents Section (Only show when not searching) */}
-      {!searchTerm && recentCategories.length > 0 && (
-        <div className="mb-12">
-            <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg flex items-center gap-2">
-                        <span className="text-blue-500">↺</span> Recientes
-                    </h3>
-                </div>
-                <div className="flex overflow-x-auto scrollbar-hide gap-2 pb-2 w-full">
-                    {recentCategories.map(cat => (
-                        <Link 
-                            key={cat.slug} 
-                            href={`/oficios/${cat.slug}`}
-                            onClick={() => saveRecent(cat)} // Update order on click
-                            className="px-4 py-2 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-sm border border-border/50 whitespace-nowrap shrink-0"
-                        >
-                            {cat.nombre}
-                        </Link>
-                    ))}
-                </div>
-            </div>
-        </div>
+      {!searchTerm && (
+        <CategoryRecents categories={recentCategories} onSelect={saveRecent} />
       )}
 
       <SearchResultFilters
