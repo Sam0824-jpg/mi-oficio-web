@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
+import { CancelSubscriptionDialog } from "@/components/suscripcion/CancelSubscriptionDialog";
+import { CurrentPlanCard } from "@/components/suscripcion/CurrentPlanCard";
 import { PLAN_PRIORITY } from "@/lib/permissions";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { toast } from "@/lib/toast";
@@ -297,38 +299,7 @@ export default function SubscriptionPage() {
         return 'PROFESSIONAL_FREE';
     };
 
-    const formatPlanName = (plan: string) => {
-        const map: Record<string, string> = {
-            'PROFESSIONAL_FREE': 'Profesional Gratuito',
-            'PROFESSIONAL_BASIC': 'Profesional Básico',
-            'PROFESSIONAL_PREMIUM': 'Profesional Premium',
-            'MERCADITO_FREE': 'Mercadito Gratuito',
-            'MERCADITO_BASIC': 'Mercadito Gratuito',   // Deprecated
-            'MERCADITO_PLUS': 'Mercadito Plus',
-            'MERCADITO_PREMIUM': 'Mercadito Plus',      // Deprecated
-        };
-        return map[plan] || plan.replace(/_/g, " ");
-    };
-
-    const formatStatus = (status: string) => {
-        const map: Record<string, string> = {
-            'active': 'Activo',
-            'trialing': 'En Prueba Gratuita',
-            'trial_ended': 'Prueba Gratuita Terminada',
-            'past_due': 'Pago Fallido',
-            'canceled': 'Cancelado',
-            'cancelled': 'Cancelado',
-            'unpaid': 'Pago Pendiente',
-            'incomplete': 'Pago Pendiente',
-            'incomplete_expired': 'Expirado',
-            'paused': 'Pausado',
-        };
-        return map[status] || status;
-    };
-
     const activeSub = getActiveSubscription();
-    const isPremium = activeSub?.planType.includes('PREMIUM');
-    const basicPlanType = 'PROFESSIONAL_BASIC';
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
@@ -346,202 +317,21 @@ export default function SubscriptionPage() {
             </div>
 
 
-            {/* ACTIVE PLAN DETAILS CARD */}
             {user && activeSub && (
-                <div className="bg-card rounded-3xl border shadow-sm p-6 mb-8">
-                    <h2 className="text-xl font-semibold mb-4">Tu Plan Actual</h2>
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                            <div className="text-lg font-bold text-primary uppercase tracking-wide">
-                                {formatPlanName(activeSub.planType)}
-                            </div>
-                            
-                            {/* STATUS DISPLAY - Shows formatted status with appropriate color */}
-                            <div className="text-sm text-muted-foreground mt-1">
-                                Estado: <span className={`font-medium ${
-                                    activeSub.status === 'active'
-                                        ? 'text-green-600'
-                                        : activeSub.status === 'trialing'
-                                            ? 'text-blue-600'
-                                            : (activeSub as any).status === 'trial_ended'
-                                                ? 'text-amber-600'
-                                                : activeSub.status === 'past_due' || activeSub.status === 'cancelled' || activeSub.status === 'canceled' || activeSub.status === 'unpaid' || activeSub.status === 'incomplete'
-                                                    ? 'text-orange-600'
-                                                    : 'text-yellow-600'
-                                }`}>
-                                    {formatStatus((activeSub as any).status)}
-                                </span>
-                            </div>
-
-                            {/* PRUEBA GRATUITA ACTIVA */}
-                            {activeSub.status === 'trialing' && activeSub.currentPeriodEnd && (
-                                <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-                                    <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 font-medium text-sm mb-1">
-                                        <span className="relative flex h-2 w-2">
-                                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                                          <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                                        </span>
-                                        Prueba Gratuita Activa (7 días)
-                                    </div>
-                                    <div className="text-sm text-muted-foreground">
-                                        <p>Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de prueba gratuita.</p>
-                                        <p className="mt-1 text-xs opacity-90">El primer cobro iniciará el: <span className="font-semibold">{new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</span></p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* PRUEBA GRATUITA TERMINADA */}
-                            {(activeSub as any).status === 'trial_ended' && (
-                                <div className="mt-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
-                                    <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-medium text-sm mb-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 shrink-0">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <line x1="12" y1="8" x2="12" y2="12" />
-                                            <line x1="12" y1="16" x2="12.01" y2="16" />
-                                        </svg>
-                                        Tu prueba gratuita de 7 días ha terminado
-                                    </div>
-                                    <div className="text-sm text-muted-foreground">
-                                        <p>Para seguir usando los beneficios del plan, suscríbete ahora. Tus datos están seguros y listos.</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* PAGO FALLIDO - Banner prominente */}
-                            {(activeSub.status === 'past_due' || activeSub.status === 'incomplete') && (
-                                <div className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg p-3">
-                                    <p className="font-semibold text-orange-800 dark:text-orange-300 text-sm">⚠️ Tu pago no pudo procesarse</p>
-                                    <p className="mt-1 text-sm text-orange-700 dark:text-orange-400">
-                                        Actualiza tu método de pago para recuperar tu plan.
-                                        {activeSub.graceDeadline && (
-                                            <> Tienes hasta el <span className="font-bold">{new Date(activeSub.graceDeadline).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}</span>.</>  
-                                        )}
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* SUSCRIPCIÓN CANCELADA */}
-                            {(activeSub.status === 'canceled' || activeSub.status === 'cancelled') && (
-                                <div className="mt-3 bg-gray-50 dark:bg-gray-900/20 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
-                                    <p className="font-semibold text-gray-700 dark:text-gray-300 text-sm">✖ Suscripción cancelada</p>
-                                    <p className="mt-1 text-sm text-muted-foreground">
-                                        Tu cuenta está en el plan gratuito. La prueba gratis ya fue utilizada y no puede usarse de nuevo.
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* FECHA DE VENCIMIENTO (solo para planes activos normales) */}
-                            {activeSub.status === 'active' && !activeSub.cancelAtPeriodEnd && activeSub.currentPeriodEnd && (
-                                <div className="text-sm text-muted-foreground mt-0.5">
-                                    Se renueva el: {new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}
-                                </div>
-                            )}
-
-                             {/* CANCEL AT PERIOD END WARNING */}
-                             {activeSub.cancelAtPeriodEnd && activeSub.currentPeriodEnd && (
-                                <div className="mt-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-3">
-                                    <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 font-medium text-sm mb-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <line x1="12" y1="8" x2="12" y2="12" />
-                                            <line x1="12" y1="16" x2="12.01" y2="16" />
-                                        </svg>
-                                        Plan programado para cancelación
-                                    </div>
-                                    <div className="text-sm text-muted-foreground">
-                                        <p>
-                                            Tu suscripción está cancelada pero activa hasta el final del periodo. 
-                                            Te quedan <span className="font-bold text-foreground">{Math.ceil((new Date(activeSub.currentPeriodEnd).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} días</span> de servicio {isPremium ? 'Premium' : 'Básico'}.
-                                        </p>
-                                        <p className="mt-1 text-xs opacity-90">
-                                            Al finalizar ({new Date(activeSub.currentPeriodEnd).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}), tu cuenta pasará automáticamente al <strong>Plan Gratuito</strong>.
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                        
-                        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                            {/* Downgrade/Cancel buttons */}
-                            {(activeSub.status === 'active' || activeSub.status === 'trialing') && 
-                             !activeSub.cancelAtPeriodEnd && 
-                             !activeSub.planType.includes('FREE') && (
-                                <>
-                                    {isPremium && (
-                                        <Button 
-                                            variant="outline"
-                                            onClick={() => handlePlanSelect(basicPlanType)}
-                                        >
-                                            Cambiar a Básico
-                                        </Button>
-                                    )}
-
-                                    <Button 
-                                        variant="outline"
-                                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300" 
-                                        onClick={() => setShowCancelDialog(true)}
-                                    >
-                                        Cancelar Suscripción
-                                    </Button>
-                                </>
-                            )}
-
-                            {/* TRIAL ENDED - CTA to subscribe */}
-                            {(activeSub as any).status === 'trial_ended' && (
-                                <Button
-                                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                                    onClick={() => handlePlanSelect(activeSub.planType)}
-                                >
-                                    Suscribirme ahora
-                                </Button>
-                            )}
-                            
-                            {/* PAGO FALLIDO / PENDIENTE ACTIONS */}
-                            {(activeSub.status === 'incomplete' || activeSub.status === 'past_due') && (
-                                 <Button 
-                                    className="bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-500/20"
-                                    onClick={() => handlePlanSelect(activeSub.planType)}
-                                >
-                                    Actualizar método de pago
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                </div>
+                <CurrentPlanCard
+                    activeSub={activeSub}
+                    onSelectPlan={handlePlanSelect}
+                    onRequestCancel={() => setShowCancelDialog(true)}
+                />
             )}
-            
-            {/* CANCEL DIALOG */}
-             {showCancelDialog && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-background rounded-xl max-w-md w-full p-6 shadow-xl">
-                        {!cancelSuccess ? (
-                            <>
-                                <h3 className="text-lg font-bold text-red-600 mb-2">¿Estás seguro?</h3>
-                                <p className="text-muted-foreground mb-4">
-                                    Si cancelas ahora, mantendrás tus beneficios hasta el final del periodo actual. Después de eso, tu cuenta pasará al plan gratuito y perderás características exclusivas.
-                                </p>
-                                <div className="flex justify-end gap-3">
-                                    <Button variant="ghost" onClick={() => setShowCancelDialog(false)} disabled={isCancelling}>
-                                        Volver
-                                    </Button>
-                                    <Button variant="destructive" onClick={handleCancelSubscription} disabled={isCancelling}>
-                                        {isCancelling ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                                        Sí, Cancelar
-                                    </Button>
-                                </div>
-                            </>
-                        ) : (
-                            <div className="text-center py-4">
-                                <div className="mx-auto w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
-                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                </div>
-                                <h3 className="text-lg font-medium">Suscripción Cancelada</h3>
-                                <p className="text-muted-foreground mt-2">Tu baja ha sido programada. La página se recargará...</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
+
+            <CancelSubscriptionDialog
+                open={showCancelDialog}
+                cancelSuccess={cancelSuccess}
+                isCancelling={isCancelling}
+                onClose={() => setShowCancelDialog(false)}
+                onConfirm={handleCancelSubscription}
+            />
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
                 {(() => {
