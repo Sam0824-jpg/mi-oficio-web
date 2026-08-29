@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useBrowserCoords } from "@/hooks/useBrowserCoords";
 import { useRecentCategories } from "@/hooks/useRecentCategories";
+import { buildOficioSearchUrl, buildSearchLocationQuery } from "@/lib/search-url";
 import { normalizeText } from "@/lib/utils";
 import { NotifyModal } from "@/components/NotifyModal";
 import { LocationFilterPanel } from "@/components/LocationFilterPanel";
@@ -58,59 +59,28 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     );
   };
 
-  const buildLocationParams = () => {
-    const p = new URLSearchParams();
-    p.set('scope', userLoc.scope);
-    if (userLoc.estado) p.set('estado', userLoc.estado);
-    if (userLoc.localidad) {
-      const all = [userLoc.localidad, ...selectedLocalidades].filter(Boolean);
-      p.set('localidades', all.join(','));
-      p.set('localidad', userLoc.localidad);
-    }
-    return p.toString();
-  };
-
   const userLocation = useBrowserCoords();
 
-  // Search Effect
   useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
-      // Allow search if term is present OR if filters are active (e.g. Near Me)
-      // But primary use case in this component is text search. 
-      // User requested "filters for when I search". So typically requires a term?
-      // Actually, standard behavior: if I click "Near Me" I might expect everything near me.
-      // But without a category or query, "everything near me" is huge.
-      // Let's keep the requirement: "searchTerm.length >= 1" OR maybe just apply filters if present?
-      // For now, let's Stick to requiring a term to show distinct results, unless user explicitly wants to browse all.
-      // However, "CategoryList" shows Categories by default. The "Search" reveals professionals.
-      // So filtering makes sense primarily when searching.
-      // We want to fetch based on location even if the search term is empty,
-      // so the categories tab and map reflect the currently available businesses.
       try {
-        let url = `/api/search?query=${encodeURIComponent(searchTerm)}`;
-          
-          // Add location params
-          const locationQs = buildLocationParams();
-          if (locationQs) url += `&${locationQs}`;
-
-          // "Más Cerca" overrides sort to distance
-          if (isNear) {
-              url += `&sort=distance`;
-          } else if (sort !== 'none') {
-              url += `&sort=${sort}`;
-          }
-
-          if (isOpenFilter) url += `&open=true`;
-
-          // ALWAYS send user location if available so we get distance data
-          if (userLocation) {
-              url += `&userLat=${userLocation.lat}&userLon=${userLocation.lng}`;
-          }
+        const url = buildOficioSearchUrl({
+          query: searchTerm,
+          locationQuery: buildSearchLocationQuery({
+            scope: userLoc.scope,
+            estado: userLoc.estado,
+            localidad: userLoc.localidad,
+            selectedLocalidades,
+          }),
+          isNear,
+          sort,
+          isOpen: isOpenFilter,
+          userLocation,
+        });
 
           const res = await fetch(url);
           if (res.ok) {
             const data = await res.json();
-            // API now returns { results, pagination } — support both formats for safety
             setMatchingOficios(Array.isArray(data) ? data : (data.results || []));
           }
         } catch (error) {
