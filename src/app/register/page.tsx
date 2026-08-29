@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { signIn } from "next-auth/react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { RegisterAuthStep } from "@/components/register/RegisterAuthStep";
 import { RegisterRoleStep } from "@/components/register/RegisterRoleStep";
+import { RegisterHeader } from "@/components/register/RegisterHeader";
 import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterPage() {
@@ -132,39 +131,15 @@ export default function RegisterPage() {
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
       <Card className={`w-full shadow-xl border-muted/40 transition-all duration-300 ${step === 3 ? 'max-w-5xl' : 'max-w-md'}`}>
-        <CardHeader className="space-y-1">
-          <div className="flex justify-center mb-4">
-              <Image src="/3.png" alt="FyNe Logo" width={60} height={60} className="object-contain dark:invert" />
-          </div>
-          
-          {/* Back Button Logic */}
-          {step > 1 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="absolute left-4 top-4" 
-              onClick={() => {
-                  if (step === 2 && !session) setStep(1); // Only go back to 1 if not logged in
-                  else if (step === 3) setStep(2);
-              }}
-              disabled={step === 2 && status === "authenticated"} // Cannot go back to Auth if logged in
-              >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver
-            </Button>
-          )}
-
-          <CardTitle className="text-2xl font-bold text-center pt-2">
-            {step === 1 && "Crear Cuenta"}
-            {step === 2 && "Elige tu Perfil"}
-            {step === 3 && "Planes Profesionales"}
-          </CardTitle>
-          <CardDescription className="text-center">
-            {step === 1 && "Ingresa tus datos o usa Google para comenzar"}
-            {step === 2 && "¿Cómo te gustaría usar la plataforma?"}
-            {step === 3 && "Selecciona el plan ideal para ti"}
-          </CardDescription>
-        </CardHeader>
+        <RegisterHeader
+          step={step}
+          canGoBack={step > 1}
+          backDisabled={step === 2 && status === "authenticated"}
+          onBack={() => {
+            if (step === 2 && !session) setStep(1);
+            else if (step === 3) setStep(2);
+          }}
+        />
         
         <CardContent className="space-y-4">
           {error && (
