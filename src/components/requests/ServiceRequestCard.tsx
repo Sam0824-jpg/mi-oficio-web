@@ -1,0 +1,194 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2 } from "lucide-react";
+import type { RequestRole, ServiceRequest } from "./types";
+
+function formatScheduled(dateStr: string) {
+  return new Date(dateStr.endsWith("Z") ? dateStr.slice(0, -1) : dateStr).toLocaleString("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+export function ServiceRequestCard({
+  req,
+  role,
+  updating,
+  deleting,
+  onDelete,
+  onReject,
+  onPropose,
+  onConfirmDate,
+}: {
+  req: ServiceRequest;
+  role: RequestRole;
+  updating: boolean;
+  deleting: boolean;
+  onDelete: () => void;
+  onReject: (kind: "request" | "proposal") => void;
+  onPropose: () => void;
+  onConfirmDate: (dateStr: string) => void;
+}) {
+  return (
+    <div className="p-4 rounded-2xl border bg-card hover:bg-accent/5 transition-colors group relative">
+      <div className="flex justify-between items-start mb-2">
+        <div>
+          <h4 className="font-semibold flex items-center gap-2">
+            {role === "OWNER" ? (
+              <><User className="h-4 w-4 text-muted-foreground" /> {req.client.name}</>
+            ) : (
+              <><Briefcase className="h-4 w-4 text-muted-foreground" /> {req.oficio.titulo}</>
+            )}
+          </h4>
+          <p className="text-xs text-muted-foreground">
+            {new Date(req.createdAt).toLocaleDateString()}
+          </p>
+        </div>
+
+        <div className="flex flex-col items-end gap-2">
+          <div
+            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wide shrink-0 ${
+              req.status === "SCHEDULED" || req.status === "ACCEPTED"
+                ? "bg-green-50 text-green-700 border-green-200"
+                : req.status === "REJECTED"
+                  ? "bg-red-50 text-red-700 border-red-200"
+                  : req.status === "PROPOSED"
+                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                    : "bg-yellow-50 text-yellow-700 border-yellow-200"
+            }`}
+          >
+            {req.status === "SCHEDULED"
+              ? "AGENDADO"
+              : req.status === "ACCEPTED"
+                ? "ACEPTADO"
+                : req.status === "PROPOSED"
+                  ? "PROPUESTA"
+                  : req.status === "REJECTED"
+                    ? "RECHAZADO"
+                    : "PENDIENTE"}
+          </div>
+
+          <button
+            onClick={onDelete}
+            disabled={deleting}
+            className="text-muted-foreground hover:text-red-500 transition-colors p-1"
+            title="Eliminar del historial"
+          >
+            {deleting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-xl mb-3">
+        &quot;{req.description}&quot;
+      </p>
+
+      {role === "OWNER" && req.status === "PENDING" && (
+        <div className="grid grid-cols-2 gap-3 mt-4">
+          <Button
+            variant="outline"
+            className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-9 text-xs px-2 flex items-center justify-center gap-2"
+            onClick={() => onReject("request")}
+            disabled={updating}
+          >
+            {updating ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+            <span className="truncate">Rechazar</span>
+          </Button>
+          <Button
+            className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-9 text-xs px-2 font-semibold flex items-center justify-center gap-2"
+            onClick={onPropose}
+            disabled={updating}
+          >
+            {updating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Calendar className="h-3.5 w-3.5" />}
+            <span className="truncate">Agendar</span>
+          </Button>
+        </div>
+      )}
+
+      {role === "OWNER" && (req.status === "PROPOSED" || req.status === "SCHEDULED") && (
+        <div className="text-sm text-muted-foreground bg-secondary/10 p-2 rounded-lg mt-2">
+          {req.status === "SCHEDULED" ? (
+            <p className="text-green-600 font-medium">
+              <Check className="inline h-4 w-4 mr-1" />
+              Cita agendada para: {formatScheduled(req.scheduledDate!)}
+            </p>
+          ) : (
+            <p className="text-blue-600">
+              Has enviado una propuesta de fechas. Esperando confirmación del cliente.
+            </p>
+          )}
+        </div>
+      )}
+
+      {role === "USER" && req.status === "PROPOSED" && req.proposedDates && (
+        <div className="mt-4 animate-in fade-in slide-in-from-top-3">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 flex gap-3 text-amber-800 text-xs">
+            <div className="shrink-0 mt-0.5">
+              <Clock className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="font-bold mb-1">Selecciona una fecha</p>
+              <p className="text-amber-800/90 leading-relaxed">
+                Al confirmar una fecha, las demás propuestas se desestimarán.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {JSON.parse(req.proposedDates).map((dateStr: string, idx: number) => {
+              const date = new Date(dateStr);
+              return (
+                <div
+                  key={idx}
+                  className="group relative bg-card hover:border-primary/50 transition-all duration-200 border rounded-2xl p-3 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3"
+                >
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="bg-primary/10 text-primary h-10 w-10 rounded-full flex items-center justify-center shrink-0">
+                      <Calendar className="h-5 w-5" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-bold text-sm capitalize text-foreground">
+                        {date.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}
+                      </span>
+                      <span className="text-muted-foreground text-xs font-medium">
+                        {date.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button
+                    className="h-8 px-4 w-auto rounded-full bg-blue-600 text-white hover:bg-blue-700 font-medium text-xs shadow-sm hover:scale-105 transition-all"
+                    onClick={() => onConfirmDate(dateStr)}
+                    disabled={updating}
+                  >
+                    {updating ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <Check className="h-3 w-3 mr-2" />}
+                    Confirmar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex justify-center">
+            <Button
+              variant="ghost"
+              className="text-red-500 hover:text-red-700 hover:bg-red-50 text-xs gap-2 h-8"
+              onClick={() => onReject("proposal")}
+              disabled={updating}
+            >
+              <X className="h-3.5 w-3.5" />
+              Rechazar Propuesta
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {role === "USER" && req.status === "SCHEDULED" && (
+        <div className="text-sm text-green-600 font-medium flex items-center gap-2 bg-green-50 p-2 rounded-lg mt-2">
+          <Check className="h-4 w-4" /> Cita confirmada para el {formatScheduled(req.scheduledDate!)}
+        </div>
+      )}
+    </div>
+  );
+}
