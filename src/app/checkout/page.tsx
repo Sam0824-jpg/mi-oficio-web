@@ -9,14 +9,14 @@ import {
   useStripe,
   useElements
 } from '@stripe/react-stripe-js';
-import { Loader2, ArrowLeft, ShieldCheck, Check, Tag, Lock } from "lucide-react";
+import { Loader2, ShieldCheck, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
+import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
+import { CheckoutCouponField, type CouponMessage } from "@/components/checkout/CheckoutCouponField";
 import { PLAN_INFO } from "@/components/checkout/plan-info";
 import Link from "next/link";
-import Image from "next/image";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -184,7 +184,7 @@ export default function CheckoutPage() {
     // Coupon State
     const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
     const [couponCode, setCouponCode] = useState('');
-    const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+    const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
     const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
     const plan = planType ? PLAN_INFO[planType] : null;
@@ -354,32 +354,7 @@ export default function CheckoutPage() {
 
     return (
         <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 via-white to-gray-100/80 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex flex-col">
-            {/* Header */}
-            <div className="w-full py-4 px-4 md:px-8 flex items-center justify-between border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 z-50">
-                <Button 
-                    variant="ghost" 
-                    onClick={() => router.back()} 
-                    className="group flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium pl-0 hover:bg-transparent transition-colors"
-                >
-                    <div className="h-8 w-8 rounded-full bg-muted/80 flex items-center justify-center group-hover:bg-muted transition-colors">
-                        <ArrowLeft className="h-4 w-4" />
-                    </div>
-                    <span className="hidden sm:inline">Volver</span>
-                </Button>
-                
-                <div className="flex items-center gap-2">
-                    <div className="relative w-6 h-6">
-                        <Image src="/3.png" alt="FyNe" fill className="object-contain dark:invert" />
-                    </div>
-                    <span className="font-bold text-sm tracking-tight">FyNe</span>
-                </div>
-
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                    <Lock className="h-3 w-3" />
-                    <span className="hidden sm:inline">Pago Seguro</span>
-                    <span className="sm:hidden">SSL</span>
-                </div>
-            </div>
+            <CheckoutHeader onBack={() => router.back()} />
 
             <div className="flex-1 flex flex-col lg:flex-row">
                 <CheckoutOrderSummary
@@ -411,39 +386,13 @@ export default function CheckoutPage() {
                                     <p className="text-sm text-muted-foreground mt-1">Ingresa los datos de tu tarjeta de débito o crédito</p>
                                 </div>
 
-                                {/* Coupon Input */}
-                                <div className="space-y-2.5">
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
-                                            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                            <Input 
-                                                placeholder="Código de descuento" 
-                                                className="pl-9 h-10 bg-muted/30 border-border/60 rounded-xl text-sm focus-visible:ring-1 focus-visible:ring-foreground/20"
-                                                value={couponCode}
-                                                onChange={(e) => setCouponCode(e.target.value)}
-                                                disabled={isVerifyingCoupon || (couponMessage?.type === 'success')}
-                                            />
-                                        </div>
-                                        <Button 
-                                            variant="outline" 
-                                            onClick={handleApplyCoupon}
-                                            disabled={!couponCode || isVerifyingCoupon || (couponMessage?.type === 'success')}
-                                            className="rounded-xl h-10 px-5 text-sm font-medium"
-                                        >
-                                            {isVerifyingCoupon ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
-                                        </Button>
-                                    </div>
-                                    {couponMessage && (
-                                        <div className={`text-sm flex items-center gap-2 px-3 py-2 rounded-lg ${
-                                            couponMessage.type === 'success' 
-                                                ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50' 
-                                                : 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50'
-                                        }`}>
-                                            {couponMessage.type === 'success' ? <Check className="h-4 w-4 shrink-0" /> : <ShieldCheck className="h-4 w-4 shrink-0" />}
-                                            <span>{couponMessage.text}</span>
-                                        </div>
-                                    )}
-                                </div>
+                                <CheckoutCouponField
+                                    couponCode={couponCode}
+                                    couponMessage={couponMessage}
+                                    isVerifying={isVerifyingCoupon}
+                                    onCodeChange={setCouponCode}
+                                    onApply={handleApplyCoupon}
+                                />
 
                                 {/* Stripe Payment Element */}
                                 <div className="bg-background rounded-2xl border border-border/60 shadow-sm p-5 md:p-6">
