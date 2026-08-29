@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -11,66 +11,21 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { RegisterAuthStep } from "@/components/register/RegisterAuthStep";
 import { RegisterRoleStep } from "@/components/register/RegisterRoleStep";
-import { hasTrialOrBillingHistory } from "@/lib/trial";
+import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const { data: session, status } = useSession();
-  
-  // Step 1: Auth (Login/Register)
-  // Step 2: Role Selection
-  // Step 3: Plan Selection (Professional or Mercadito)
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const { session, status, step, setStep, isTrialEligible } = useRegister();
+
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isTrialEligible, setIsTrialEligible] = useState(true);
 
-  // Auth Form State
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: ""
   });
-
-    // Effect to handle navigation based on session status
-  useEffect(() => {
-    if (status !== "authenticated") {
-        void fetch("/api/auth/oauth-intent", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mode: "register" }),
-        });
-    }
-
-    if (status === "authenticated") {
-        // If logged in, move to Role Selection (Step 2) automatically if strictly on step 1
-        if (step === 1) {
-            setStep(2);
-        }
-    }
-  }, [status, step]);
-
-  useEffect(() => {
-    if (status !== "authenticated") return;
-
-    // Misma regla que el checkout: un usuario con historial de pagos no
-    // debe ver el badge de 7 días gratis aunque entre por /register.
-    let cancelled = false;
-    fetch("/api/users/me", { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-            if (cancelled || !data?.user) return;
-            setIsTrialEligible(!hasTrialOrBillingHistory(data.user.subscriptions));
-        })
-        .catch(() => {
-            // Si falla, el servidor de checkout sigue siendo la autoridad.
-        });
-    return () => {
-        cancelled = true;
-    };
-  }, [status]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
