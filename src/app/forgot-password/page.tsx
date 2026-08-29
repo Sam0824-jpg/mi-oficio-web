@@ -2,10 +2,11 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import Link from "next/link";
-import { KeyRound, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ForgotPasswordForm } from "@/components/login/ForgotPasswordForm";
+import { ForgotPasswordHeader } from "@/components/login/ForgotPasswordHeader";
 
 function ForgotPasswordContent() {
   const searchParams = useSearchParams();
@@ -66,15 +67,7 @@ function ForgotPasswordContent() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50/50 p-4">
       <Card className="w-full max-w-md shadow-xl border-gray-100 dark:border-gray-800">
-        <CardHeader className="space-y-1 text-center pb-2">
-          <div className="mx-auto bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-4 text-primary">
-            <KeyRound size={32} />
-          </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Recuperar Contraseña</CardTitle>
-          <CardDescription className="text-base text-gray-500">
-            Ingresa tu correo y te enviaremos las instrucciones.
-          </CardDescription>
-        </CardHeader>
+        <ForgotPasswordHeader />
         <CardContent className="pt-6">
           <ForgotPasswordForm
             email={email}
