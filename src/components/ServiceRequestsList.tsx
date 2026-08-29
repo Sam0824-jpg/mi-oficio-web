@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 
 interface ServiceRequest {
@@ -126,6 +127,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
     };
 
     const [requestToDelete, setRequestToDelete] = useState<number | null>(null);
+    const [rejectTarget, setRejectTarget] = useState<{ id: number; kind: "request" | "proposal" } | null>(null);
 
     const confirmDelete = async () => {
         if (!requestToDelete) return;
@@ -238,11 +240,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                 <Button 
                                     variant="outline" 
                                     className="w-full rounded-xl text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 h-9 text-xs px-2 flex items-center justify-center gap-2"
-                                    onClick={() => {
-                                        if (confirm("¿Estás seguro de rechazar esta solicitud? Se notificará al cliente.")) {
-                                            handleStatusUpdate(req.id, 'REJECTED');
-                                        }
-                                    }}
+                                    onClick={() => setRejectTarget({ id: req.id, kind: "request" })}
                                     disabled={updating === req.id}
                                 >
                                     {updating === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <X className="h-3.5 w-3.5" />}
@@ -330,11 +328,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                                     <Button 
                                         variant="ghost" 
                                         className="text-red-500 hover:text-red-700 hover:bg-red-50 text-xs gap-2 h-8"
-                                        onClick={() => {
-                                            if (confirm("¿Estás seguro de rechazar la propuesta? Esto cancelará la solicitud.")) {
-                                                handleStatusUpdate(req.id, 'REJECTED');
-                                            }
-                                        }}
+                                        onClick={() => setRejectTarget({ id: req.id, kind: "proposal" })}
                                         disabled={updating === req.id}
                                     >
                                         <X className="h-3.5 w-3.5" />
@@ -481,6 +475,22 @@ export function ServiceRequestsList({ role, oficioId }: { role: 'USER' | 'OWNER'
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
+
+                <ConfirmDialog
+                    open={rejectTarget !== null}
+                    onOpenChange={(open) => { if (!open) setRejectTarget(null); }}
+                    title={rejectTarget?.kind === "proposal" ? "¿Rechazar la propuesta?" : "¿Rechazar esta solicitud?"}
+                    description={rejectTarget?.kind === "proposal"
+                        ? "Esto cancelará la solicitud."
+                        : "Se notificará al cliente."}
+                    confirmLabel="Rechazar"
+                    loading={updating !== null}
+                    onConfirm={async () => {
+                        if (!rejectTarget) return;
+                        await handleStatusUpdate(rejectTarget.id, "REJECTED");
+                        setRejectTarget(null);
+                    }}
+                />
             </CardContent>
         </Card>
     );

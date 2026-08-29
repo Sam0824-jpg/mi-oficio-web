@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"; // Ensure this import works
 import { X, Plus, Tag, Check, Sparkles, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 export interface CatalogItem {
     id: number;
@@ -30,6 +31,8 @@ export function ServiceKeywordsEditor({
     const [adding, setAdding] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [itemToDelete, setItemToDelete] = useState<number | null>(null);
+    const [deleting, setDeleting] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const isLimitReached = initialKeywords.length >= maxItems;
@@ -103,11 +106,11 @@ export function ServiceKeywordsEditor({
              return;
         }
 
-        if (!confirm("¿Eliminar este servicio?")) return;
         if (!oficioId) return;
 
         const previous = [...initialKeywords];
         onUpdate(initialKeywords.filter(i => i.id !== itemId));
+        setDeleting(true);
 
         try {
             const res = await fetch(`/api/oficios/${oficioId}/catalog?itemId=${itemId}`, {
@@ -116,10 +119,14 @@ export function ServiceKeywordsEditor({
             if (!res.ok) {
                 onUpdate(previous);
                 toast.error("Error al eliminar");
+            } else {
+                setItemToDelete(null);
             }
         } catch (error) {
             console.error(error);
             onUpdate(previous);
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -150,7 +157,7 @@ export function ServiceKeywordsEditor({
                             {item.name}
                             <button 
                                 type="button" 
-                                onClick={() => handleDelete(item.id)}
+                                onClick={() => mode === "controlled" ? handleDelete(item.id) : setItemToDelete(item.id)}
                                 className="h-5 w-5 rounded-full flex items-center justify-center text-muted-foreground/50 hover:bg-background/80 hover:text-red-500 transition-colors"
                             >
                                 <X className="h-3 w-3" />
@@ -237,6 +244,16 @@ export function ServiceKeywordsEditor({
                     </p>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={itemToDelete !== null}
+                onOpenChange={(open) => { if (!open) setItemToDelete(null); }}
+                title="¿Eliminar este servicio?"
+                description="Se quitará de tu lista de servicios destacados."
+                confirmLabel="Eliminar"
+                loading={deleting}
+                onConfirm={() => { if (itemToDelete !== null) void handleDelete(itemToDelete); }}
+            />
         </div>
     );
 }

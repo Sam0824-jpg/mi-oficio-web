@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 interface Vacante {
   id: number;
@@ -59,6 +60,7 @@ export default function EmpleosPage() {
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [selectedVacanteId, setSelectedVacanteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [canPostJobs, setCanPostJobs] = useState(false);
   const [maxJobsPerWeek, setMaxJobsPerWeek] = useState(0);
   const [jobsCreatedCount, setJobsCreatedCount] = useState(0);
@@ -114,10 +116,7 @@ export default function EmpleosPage() {
     }
   }, [vacanteIdParam, empleos]);
 
-  const handleDelete = async (e: React.MouseEvent, id: number) => {
-    e.stopPropagation(); 
-    if (!confirm("¿Estás seguro de eliminar este empleo? Se eliminarán también todas las postulaciones asociadas. Esta acción no se puede deshacer.")) return;
-    
+  const handleDelete = async (id: number) => {
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {
@@ -126,6 +125,7 @@ export default function EmpleosPage() {
 
       if (res.ok) {
         setEmpleos(prev => prev.filter(v => v.id !== id));
+        setJobToDelete(null);
       } else {
         toast.error("Error al eliminar el empleo.");
       }
@@ -293,7 +293,10 @@ export default function EmpleosPage() {
                                         </DropdownMenuItem>
                                         <DropdownMenuItem 
                                             className="text-red-600 focus:text-red-600"
-                                            onClick={(e) => handleDelete(e, job.id)}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setJobToDelete(job.id);
+                                            }}
                                             disabled={deletingId === job.id}
                                         >
                                             {deletingId === job.id ? (
@@ -448,7 +451,10 @@ export default function EmpleosPage() {
                                         </DropdownMenuItem>
                                         <DropdownMenuItem 
                                             className="text-red-600 focus:text-red-600"
-                                            onClick={(e) => handleDelete(e, empleo.id)}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setJobToDelete(empleo.id);
+                                            }}
                                             disabled={deletingId === empleo.id}
                                         >
                                             {deletingId === empleo.id ? (
@@ -479,6 +485,16 @@ export default function EmpleosPage() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={jobToDelete !== null}
+        onOpenChange={(open) => { if (!open) setJobToDelete(null); }}
+        title="¿Eliminar este empleo?"
+        description="Se eliminarán también todas las postulaciones asociadas. Esta acción no se puede deshacer."
+        confirmLabel="Sí, eliminar empleo"
+        loading={deletingId !== null}
+        onConfirm={() => { if (jobToDelete !== null) void handleDelete(jobToDelete); }}
+      />
     </div>
   );
 }

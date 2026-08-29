@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/lib/toast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 interface Vacante {
   id: number;
@@ -33,6 +34,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   const [vacantes, setVacantes] = useState<Vacante[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [viewingCandidatesFor, setViewingCandidatesFor] = useState<{ id: number, title: string } | null>(null);
 
   useEffect(() => {
@@ -54,8 +56,6 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   }, [oficioId]);
 
   const handleDelete = async (id: number) => {
-    if (!confirm("¿Estás seguro de eliminar este empleo? Se eliminarán también todas las postulaciones asociadas. Esta acción no se puede deshacer.")) return;
-    
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {
@@ -64,6 +64,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
 
       if (res.ok) {
         setVacantes(prev => prev.filter(v => v.id !== id));
+        setJobToDelete(null);
       } else {
         toast.error("Error al eliminar el empleo.");
       }
@@ -138,7 +139,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
                         </DropdownMenuItem>
                         <DropdownMenuItem 
                             className="text-red-600 focus:text-red-600"
-                            onClick={() => handleDelete(vacante.id)}
+                            onClick={() => setJobToDelete(vacante.id)}
                             disabled={deletingId === vacante.id}
                         >
                             {deletingId === vacante.id ? (
@@ -155,6 +156,16 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
           </CardContent>
         </Card>
       ))}
+
+      <ConfirmDialog
+        open={jobToDelete !== null}
+        onOpenChange={(open) => { if (!open) setJobToDelete(null); }}
+        title="¿Eliminar este empleo?"
+        description="Se eliminarán también todas las postulaciones asociadas. Esta acción no se puede deshacer."
+        confirmLabel="Sí, eliminar empleo"
+        loading={deletingId !== null}
+        onConfirm={() => { if (jobToDelete !== null) void handleDelete(jobToDelete); }}
+      />
     </div>
   );
 }

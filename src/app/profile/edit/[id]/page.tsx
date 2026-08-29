@@ -18,6 +18,7 @@ import { SUBSCRIPTION_FEATURES, getUserActivePlan } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
 import { toast } from "@/lib/toast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 interface Category {
   id: number;
@@ -43,6 +44,8 @@ export default function EditProfilePage() {
     // Gallery upload states
     const [uploadCategory, setUploadCategory] = useState("");
     const [isUploading, setIsUploading] = useState(false);
+    const [photoToDelete, setPhotoToDelete] = useState<number | null>(null);
+    const [deletingPhoto, setDeletingPhoto] = useState(false);
 
     // Custom Category State
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
@@ -311,18 +314,20 @@ export default function EditProfilePage() {
     };
 
     const handleDeleteGalleryPhoto = async (photoId: number) => {
-        if (!confirm("¿Estás seguro de eliminar esta foto?")) return;
-
+        setDeletingPhoto(true);
         try {
             const res = await fetch(`/api/oficios/gallery?id=${photoId}`, { method: "DELETE" });
             if (res.ok) {
                 setOficioData(prev => ({ ...prev, fotos: prev.fotos.filter(p => p.id !== photoId) }));
+                setPhotoToDelete(null);
             } else {
                 toast.error("Error al eliminar la foto");
             }
         } catch (error) {
             console.error(error);
             toast.error("Error de conexión");
+        } finally {
+            setDeletingPhoto(false);
         }
     };
 
@@ -714,7 +719,7 @@ export default function EditProfilePage() {
                                                 onChange={handleUploadGallery} 
                                                 onRemove={(url) => {
                                                     const photo = oficioData.fotos.find(f => f.url === url);
-                                                    if (photo) handleDeleteGalleryPhoto(photo.id);
+                                                    if (photo) setPhotoToDelete(photo.id);
                                                 }}
                                                 maxFiles={featurePlan.galleryLimit || 10}
                                                 onLimitReached={() => {
@@ -779,6 +784,16 @@ export default function EditProfilePage() {
                     </form>
                 </CardContent>
             </Card>
+
+            <ConfirmDialog
+                open={photoToDelete !== null}
+                onOpenChange={(open) => { if (!open) setPhotoToDelete(null); }}
+                title="¿Eliminar esta foto?"
+                description="Se quitará de la galería de este perfil. Esta acción no se puede deshacer."
+                confirmLabel="Eliminar foto"
+                loading={deletingPhoto}
+                onConfirm={() => { if (photoToDelete !== null) void handleDeleteGalleryPhoto(photoToDelete); }}
+            />
         </div>
     );
 }
