@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft, CreditCard } from "lucide-react";
 import { CancelSubscriptionDialog } from "@/components/suscripcion/CancelSubscriptionDialog";
 import { CurrentPlanCard } from "@/components/suscripcion/CurrentPlanCard";
-import { PLAN_PRIORITY } from "@/lib/permissions";
+import { getActiveSubscription, getRelevantPlan } from "@/components/suscripcion/plan-helpers";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { useSuscripcion } from "@/hooks/useSuscripcion";
 import { toast } from "@/lib/toast";
@@ -104,79 +104,8 @@ export default function SubscriptionPage() {
         }
     };
 
-    const getActiveSubscription = () => {
-        if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
-        
-        const now = new Date();
-
-        // Robust Sort (Matching Backend Logic)
-        const sorted = [...user.subscriptions].sort((a: any, b: any) => {
-            // 1. Plan Priority
-            const priorityA = PLAN_PRIORITY[a.planType] || 0;
-            const priorityB = PLAN_PRIORITY[b.planType] || 0;
-            if (priorityA !== priorityB) return priorityB - priorityA;
-
-            // 2. Status Priority
-            const getStatusScore = (s: string) => {
-                 if (s === 'active' || s === 'trialing') return 20; // Active wins
-                 if (s === 'incomplete') return 10; // Incomplete is secondary
-                 return 0;
-            };
-            const scoreA = getStatusScore(a.status);
-            const scoreB = getStatusScore(b.status);
-            if (scoreA !== scoreB) return scoreB - scoreA;
-
-            // 3. Date Priority
-            const dateA = new Date(a.createdAt || 0).getTime();
-            const dateB = new Date(b.createdAt || 0).getTime();
-            return dateB - dateA;
-        });
-
-        const top = sorted[0];
-        if (!top) return null;
-
-        // Si la suscripción dice "active" pero currentPeriodEnd ya pasó,
-        // se considera con pago atrasado aunque la BD no se haya sincronizado todavía.
-        if (
-            top.status === 'active' &&
-            top.currentPeriodEnd &&
-            new Date(top.currentPeriodEnd) < now
-        ) {
-            return { ...top, status: 'past_due' as const };
-        }
-
-        // Si la prueba gratuita (trialing) ya terminó, mostrar mensaje específico,
-        // NO "Vencido" ya que lo que terminó fue la prueba, no un plan pagado.
-        if (
-            top.status === 'trialing' &&
-            top.currentPeriodEnd &&
-            new Date(top.currentPeriodEnd) < now
-        ) {
-            return { ...top, status: 'trial_ended' as any };
-        }
-
-        return top;
-    };
-
-    const getRelevantPlan = () => {
-        if (!user) return undefined;
-
-        const PAID_STATUSES = ['active', 'trialing', 'incomplete', 'past_due', 'canceled', 'cancelled', 'unpaid'];
-
-        const paidSub = user.subscriptions?.find(s =>
-            PAID_STATUSES.includes(s.status) &&
-            s.planType.includes('PROFESSIONAL') &&
-            !s.planType.includes('FREE')
-        );
-
-        if (paidSub) {
-            return paidSub.planType;
-        }
-
-        return 'PROFESSIONAL_FREE';
-    };
-
-    const activeSub = getActiveSubscription();
+    const activeSub = getActiveSubscription(user.subscriptions);
+    const relevantPlan = getRelevantPlan(user.subscriptions);
 
     return (
         <div className="container mx-auto py-8 px-4 max-w-5xl">
@@ -219,7 +148,7 @@ export default function SubscriptionPage() {
                     return (
                         <SubscriptionPlans 
                             type="PROFESSIONAL"
-                            currentPlan={getRelevantPlan()}
+                            currentPlan={relevantPlan}
                             currentStatus={activeSub?.status}
                             onSelect={handlePlanSelect}
                             isTrialEligible={isTrialEligible}
