@@ -6,13 +6,15 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Loader2, ArrowLeft, Facebook, Instagram, Home, MessageCircle } from "lucide-react";
+import { Briefcase, Loader2, ArrowLeft } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
-import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { LocationSection } from "@/components/profile/LocationSection";
 import { CategoryPicker } from "@/components/profile/CategoryPicker";
 import { CustomCategoryModal } from "@/components/profile/CustomCategoryModal";
+import { SocialLinksFields } from "@/components/profile/SocialLinksFields";
+import { DeliveryAndPaymentsFields } from "@/components/profile/DeliveryAndPaymentsFields";
+import { VisibilitySettings } from "@/components/profile/VisibilitySettings";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { SchedulePicker, Schedule } from "@/components/SchedulePicker";
 import { ServiceKeywordsEditor, CatalogItem } from "@/components/ServiceKeywordsEditor";
@@ -155,17 +157,6 @@ export default function CompleteProfilePage() {
                     return prev;
                 }
                 return { ...prev, categorySlugs: [...current, slug] };
-            }
-        });
-    };
-
-    const togglePaymentMethod = (method: string) => {
-        setOficioData(prev => {
-            const current = prev.paymentMethods;
-            if (current.includes(method)) {
-                return { ...prev, paymentMethods: current.filter(m => m !== method) };
-            } else {
-                return { ...prev, paymentMethods: [...current, method] };
             }
         });
     };
@@ -362,101 +353,21 @@ export default function CompleteProfilePage() {
                             </div>
                         )}
 
-                         {/* Redes Sociales */}
-                         <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium flex items-center gap-2">
-                                    <Facebook className="h-4 w-4 text-blue-600" /> Facebook (Opcional)
-                                </Label>
-                                <Input 
-                                    placeholder="https://facebook.com/tu-pagina"
-                                    value={oficioData.facebook}
-                                    onChange={e => setOficioData({...oficioData, facebook: e.target.value})}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium flex items-center gap-2">
-                                    <Instagram className="h-4 w-4 text-pink-600" /> Instagram (Opcional)
-                                </Label>
-                                <Input 
-                                    placeholder="https://instagram.com/tu-usuario"
-                                    value={oficioData.instagram}
-                                    onChange={e => setOficioData({...oficioData, instagram: e.target.value})}
-                                />
-                            </div>
-                            <div className="space-y-2 col-span-2">
-                                <Label className="text-sm font-medium flex items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" className="h-4 w-4 text-green-600">
-                                      <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.5 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
-                                    </svg> WhatsApp (Opcional)
-                                </Label>
-                                <Input 
-                                    placeholder="https://wa.me/521..."
-                                    value={oficioData.whatsapp}
-                                    onChange={e => setOficioData({...oficioData, whatsapp: e.target.value})}
-                                />
-                                <p className="text-xs text-muted-foreground">Ingresa el enlace directo a tu WhatsApp.</p>
-                            </div>
-                        </div>
+                        <SocialLinksFields
+                            facebook={oficioData.facebook}
+                            instagram={oficioData.instagram}
+                            whatsapp={oficioData.whatsapp}
+                            onChange={(patch) => setOficioData((prev) => ({ ...prev, ...patch }))}
+                        />
 
-                         {/* Servicio a Domicilio */}
-                         <div className="flex items-center space-x-2 border p-4 rounded-lg bg-secondary/10">
-                            <Switch 
-                                id="servicio-domicilio"
-                                checked={oficioData.servicioDomicilio}
-                                onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, servicioDomicilio: checked }))}
-                            />
-                            <Label htmlFor="servicio-domicilio" className="flex items-center gap-2 cursor-pointer">
-                                <Home className="h-4 w-4" /> {isMercadito ? "Hago entregas a domicilio" : "Ofrezco Servicio a Domicilio"}
-                            </Label>
-                        </div>
-
-                         {/* Información Financiera */}
-                         <div className="space-y-4 border p-4 rounded-lg bg-secondary/10">
-                            <Label className="text-sm font-medium">Información Financiera</Label>
-                            
-                            <div className="flex flex-col gap-4">
-                                <div className="space-y-0">
-                                    <Label className="text-xs text-muted-foreground block mb-2 font-bold px-1 uppercase tracking-wider">Métodos de Pago</Label>
-                                    <div className="flex flex-col">
-                                        {['Efectivo', 'Transferencia Bancaria', 'Tarjeta de Crédito/Débito', 'Cheque'].map(method => (
-                                            <div key={method} className="flex items-center justify-between py-3 border-b border-border/50 last:border-0">
-                                                <Label htmlFor={`pay-${method}`} className="text-sm font-medium cursor-pointer text-foreground flex-1">{method}</Label>
-                                                <Switch 
-                                                    id={`pay-${method}`}
-                                                    checked={oficioData.paymentMethods.includes(method)}
-                                                    onCheckedChange={() => togglePaymentMethod(method)}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center justify-between border-t pt-4">
-                                    <div className="space-y-0.5">
-                                        <Label htmlFor="factura" className="text-sm font-medium cursor-pointer">¿Emites Factura?</Label>
-                                        <p className="text-xs text-muted-foreground">Indica si tu negocio emite facturas.</p>
-                                    </div>
-                                    <Switch 
-                                        id="factura"
-                                        checked={oficioData.factura}
-                                        onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, factura: checked }))}
-                                    />
-                                </div>
-
-                                <div className="flex items-center justify-between border-t pt-4">
-                                    <div className="space-y-0.5">
-                                        <Label htmlFor="aceptaVales" className="text-sm font-medium cursor-pointer">¿Aceptas vales de despensa?</Label>
-                                        <p className="text-xs text-muted-foreground">Indica si aceptas vales de despensa como método de pago.</p>
-                                    </div>
-                                    <Switch 
-                                        id="aceptaVales"
-                                        checked={oficioData.aceptaVales}
-                                        onCheckedChange={(checked: boolean) => setOficioData(prev => ({ ...prev, aceptaVales: checked }))}
-                                    />
-                                </div>
-                            </div>
-                        </div>
+                        <DeliveryAndPaymentsFields
+                            servicioDomicilio={oficioData.servicioDomicilio}
+                            paymentMethods={oficioData.paymentMethods}
+                            factura={oficioData.factura}
+                            aceptaVales={oficioData.aceptaVales}
+                            domicilioLabel={isMercadito ? "Hago entregas a domicilio" : "Ofrezco Servicio a Domicilio"}
+                            onChange={(patch) => setOficioData((prev) => ({ ...prev, ...patch }))}
+                        />
 
                         <CustomCategoryModal
                             open={showCustomCategoryModal}
@@ -483,35 +394,19 @@ export default function CompleteProfilePage() {
                             />
                         </div>
 
-                         {/* Configuración de Visibilidad - ADDED AS PER STANDARDIZATION */}
-                         <div className="space-y-4 pt-2">
-                             <h4 className="font-medium text-sm">Configuración de Visibilidad</h4>
-                             <div className="flex flex-col gap-4">
-                                {[
-                                    { id: 'showOwnerName', label: "Mostrar 'Gestionado por'", desc: "Muestra tu nombre personal en el perfil público." },
-                                    { id: 'showContact', label: 'Mostrar Teléfono', desc: 'Permitir que los clientes vean tu número de contacto.' },
-                                    { id: 'showLocation', label: 'Mostrar Ubicación', desc: 'Mostrar tu dirección exacta en el mapa.' },
-                                    { id: 'showSchedule', label: 'Mostrar Horarios', desc: 'Mostrar tus días y horas de atención.' },
-                                    { id: 'showSocial', label: 'Mostrar Redes Sociales', desc: 'Enlaces a tu Facebook e Instagram.' },
-                                    { id: 'showGallery', label: 'Mostrar Galería', desc: 'Tus fotos de trabajos realizados.' },
-                                    { id: 'showCatalog', label: 'Mostrar Servicios/Productos', desc: 'Permitir que los clientes vean tu lista de servicios en tu perfil.' },
-                                    { id: 'reviewsVisible', label: 'Mostrar Reseñas', desc: 'Si desactivas esto, nadie podrá ver tus calificaciones ni comentarios.' }
-                                ].map((item) => (
-                                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg bg-secondary/10">
-                                        <div className="space-y-0.5">
-                                            <Label htmlFor={item.id} className="text-base font-medium cursor-pointer">{item.label}</Label>
-                                            <p className="text-sm text-muted-foreground">{item.desc}</p>
-                                        </div>
-                                        <Switch 
-                                            id={item.id}
-                                            // @ts-ignore
-                                            checked={oficioData[item.id]}
-                                            onCheckedChange={(checked) => setOficioData(prev => ({ ...prev, [item.id]: checked }))}
-                                        />
-                                    </div>
-                                ))}
-                             </div>
-                        </div>
+                        <VisibilitySettings
+                            values={{
+                                showOwnerName: oficioData.showOwnerName,
+                                showContact: oficioData.showContact,
+                                showLocation: oficioData.showLocation,
+                                showSchedule: oficioData.showSchedule,
+                                showSocial: oficioData.showSocial,
+                                showGallery: oficioData.showGallery,
+                                showCatalog: oficioData.showCatalog,
+                                reviewsVisible: oficioData.reviewsVisible,
+                            }}
+                            onChange={(key, checked) => setOficioData((prev) => ({ ...prev, [key]: checked }))}
+                        />
 
                          {/* Horario */}
                          <div className="pt-2">
