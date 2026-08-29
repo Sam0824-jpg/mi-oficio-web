@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Search, MapPin, Star, Send } from "lucide-react";
+import { Search, Send } from "lucide-react";
 import { useUserLocation } from "@/hooks/useUserLocation";
-import { cn, normalizeText } from "@/lib/utils";
+import { useBrowserCoords } from "@/hooks/useBrowserCoords";
+import { normalizeText } from "@/lib/utils";
 import { NotifyModal } from "@/components/NotifyModal";
 import { LocationFilterPanel } from "@/components/LocationFilterPanel";
+import { SearchResultFilters } from "@/components/search/SearchResultFilters";
 import {
   CategorySearchResults,
   type Category,
@@ -67,23 +69,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     return p.toString();
   };
 
-  const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
-
-  // Get User Location (for map and distance calculation)
-  useEffect(() => {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                setUserLocation({
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude,
-                });
-            },
-            (error) => console.error("Error getting location:", error)
-        );
-    }
-  }, []);
-
+  const userLocation = useBrowserCoords();
 
   // Search Effect
   useEffect(() => {
@@ -265,53 +251,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
         </div>
       )}
 
-      {/* Filters Section — below Notificar, above location */}
-      <div className="flex gap-1.5 pb-2 w-full">
-          {/* Open Now Filter — first */}
-          <button
-              onClick={() => setIsOpenFilter(!isOpenFilter)}
-              className={cn(
-                  "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                  isOpenFilter 
-                      ? "bg-green-600 text-white border-green-600 shadow-sm" 
-                      : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-              )}
-          >
-              Abierto Ahora
-          </button>
-
-          {/* Distance Filter */}
-          <button
-              onClick={() => setIsNear(!isNear)}
-              className={cn(
-                  "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                  isNear 
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                      : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-              )}
-          >
-              <MapPin className="h-2.5 w-2.5" /> Más Cerca
-          </button>
-
-          {/* Sort Filters: Mejor Calificación */}
-          {[
-              { id: 'rating', label: 'Mejor Calificación', icon: Star },
-          ].map((filter) => (
-              <button
-                  key={filter.id}
-                  onClick={() => setSort(prev => prev === filter.id ? 'none' : filter.id)}
-                  className={cn(
-                      "flex-1 justify-center px-1.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-all border flex items-center gap-1 shrink-0",
-                      sort === filter.id 
-                          ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                          : "bg-background border-border/40 hover:bg-accent/5 text-muted-foreground"
-                  )}
-              >
-                  {filter.icon && <filter.icon className="h-2.5 w-2.5" />}
-                  {filter.label}
-              </button>
-          ))}
-      </div>
+      <SearchResultFilters
+        isOpen={isOpenFilter}
+        onToggleOpen={() => setIsOpenFilter(!isOpenFilter)}
+        isNear={isNear}
+        onToggleNear={() => setIsNear(!isNear)}
+        sort={sort}
+        onToggleSort={(id) => setSort((prev) => (prev === id ? "none" : id))}
+      />
 
       <LocationFilterPanel
         location={userLoc}
