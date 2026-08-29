@@ -9,69 +9,16 @@ import {
   useStripe,
   useElements
 } from '@stripe/react-stripe-js';
-import { Loader2, ArrowLeft, ShieldCheck, Check, Tag, Lock, CreditCard, Sparkles, Star, Zap, Crown } from "lucide-react";
+import { Loader2, ArrowLeft, ShieldCheck, Check, Tag, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
+import { PLAN_INFO } from "@/components/checkout/plan-info";
 import Link from "next/link";
 import Image from "next/image";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
-
-// Plan metadata for the order summary
-const PLAN_INFO: Record<string, { name: string; price: string; priceNumber: string; period: string; features: string[]; icon: React.ReactNode; color: string; gradient: string }> = {
-    'PROFESSIONAL_BASIC': {
-        name: 'Profesional Básico',
-        price: '$49',
-        priceNumber: '49',
-        period: '/mes',
-        icon: <Zap className="h-5 w-5" />,
-        color: 'text-blue-600',
-        gradient: 'from-blue-500/20 to-indigo-500/10',
-        features: [
-            'Ofertas de empleo ilimitadas',
-            'Hasta 3 oficios por perfil',
-            '1 Anuncio semanal',
-            'Recepción de reseñas',
-            'Galería de 5 imágenes',
-            'Agenda de citas',
-        ],
-    },
-    'PROFESSIONAL_PREMIUM': {
-        name: 'Profesional Premium',
-        price: '$69',
-        priceNumber: '69',
-        period: '/mes',
-        icon: <Crown className="h-5 w-5" />,
-        color: 'text-amber-600',
-        gradient: 'from-amber-500/20 to-orange-500/10',
-        features: [
-            'Perfil Verificado (Palomita Azul)',
-            'Prioridad en búsquedas',
-            'Galería ilimitada',
-            'Anuncios ilimitados',
-            'Oficios ilimitados',
-            'Perfiles ilimitados',
-        ],
-    },
-    'MERCADITO_PLUS': {
-        name: 'Mercadito Plus',
-        price: '$39',
-        priceNumber: '39',
-        period: '/mes',
-        icon: <Star className="h-5 w-5" />,
-        color: 'text-emerald-600',
-        gradient: 'from-emerald-500/20 to-teal-500/10',
-        features: [
-            'Perfil Verificado (Palomita Azul)',
-            'Prioridad en publicaciones',
-            'Publicaciones ilimitadas',
-            'Imágenes ilimitadas',
-            'Galería de perfil ilimitada',
-            'Catálogo ilimitado',
-        ],
-    },
-};
 
 function CheckoutForm({ planType, flowType, subscriptionId, isTrialEligible }: { planType: string | null, flowType: 'payment' | 'setup', subscriptionId: string | null, isTrialEligible: boolean }) {
     const stripe = useStripe();
@@ -435,99 +382,11 @@ export default function CheckoutPage() {
             </div>
 
             <div className="flex-1 flex flex-col lg:flex-row">
-                {/* LEFT: Order Summary Panel */}
-                <div className="lg:w-[440px] xl:w-[480px] lg:border-r border-border/40 bg-muted/20 dark:bg-zinc-900/50 p-6 md:p-8 lg:p-10 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] lg:overflow-y-auto">
-                    <div className="max-w-md mx-auto lg:max-w-none">
-                        {/* Plan Badge */}
-                        {plan && (
-                            <div className="space-y-6">
-                                <div>
-                                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Resumen del pedido</p>
-                                    
-                                    <div className={`p-5 rounded-2xl bg-gradient-to-br ${plan.gradient} border border-border/50 dark:border-border/30`}>
-                                        <div className="flex items-start gap-4">
-                                            <div className={`h-12 w-12 rounded-xl bg-background shadow-sm border border-border/50 flex items-center justify-center ${plan.color}`}>
-                                                {plan.icon}
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <h2 className="font-bold text-lg text-foreground leading-tight">{plan.name}</h2>
-                                                <div className="flex items-baseline gap-1 mt-1">
-                                                    <span className="text-3xl font-black tracking-tight text-foreground">{plan.price}</span>
-                                                    <span className="text-sm text-muted-foreground font-medium">MXN{plan.period}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Trial Banner */}
-                                {isTrialEligible && (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS') && (
-                                    <div className="p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/40 rounded-2xl">
-                                        <div className="flex items-start gap-3">
-                                            <div className="h-8 w-8 bg-blue-500 rounded-lg flex items-center justify-center shrink-0 shadow-sm">
-                                                <Sparkles className="h-4 w-4 text-white" />
-                                            </div>
-                                            <div className="text-sm flex-1">
-                                                <p className="font-semibold text-blue-800 dark:text-blue-300 mb-1">7 días de prueba gratis</p>
-                                                <p className="text-blue-700/80 dark:text-blue-400/80 text-xs leading-relaxed">
-                                                    Sin cargo hoy. Se cobrará el <strong className="text-blue-800 dark:text-blue-300">{(() => {
-                                                        const date = new Date();
-                                                        date.setDate(date.getDate() + 7);
-                                                        return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' }).format(date);
-                                                    })()}</strong> si no cancelas.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Features List */}
-                                <div className="space-y-3">
-                                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Incluye</p>
-                                    <ul className="space-y-2.5">
-                                        {plan.features.map((feature, i) => (
-                                            <li key={i} className="flex items-center gap-3 text-sm">
-                                                <div className="h-5 w-5 rounded-full bg-foreground/10 flex items-center justify-center shrink-0">
-                                                    <Check className="h-3 w-3 text-foreground stroke-[2.5]" />
-                                                </div>
-                                                <span className="text-foreground/80">{feature}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-
-                                {/* Divider */}
-                                <div className="w-full h-px bg-border/60" />
-
-                                {/* Trust Signals */}
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                        <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
-                                        <span>Encriptación SSL de 256-bits</span>
-                                    </div>
-                                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                        <CreditCard className="h-4 w-4 text-muted-foreground/60 shrink-0" />
-                                        <span>Procesado de forma segura por Stripe</span>
-                                    </div>
-                                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                        <svg className="h-4 w-4 text-muted-foreground/60 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                        </svg>
-                                        <span>Cancela en cualquier momento sin penalización</span>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Fallback if no plan info */}
-                        {!plan && (
-                            <div className="text-center py-8 text-muted-foreground">
-                                <CreditCard className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                                <p className="text-sm">Cargando detalles del plan...</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                <CheckoutOrderSummary
+                    plan={plan}
+                    planType={planType}
+                    isTrialEligible={isTrialEligible}
+                />
 
                 {/* RIGHT: Payment Form */}
                 <div className="flex-1 flex flex-col items-center justify-start p-6 md:p-8 lg:p-10">
