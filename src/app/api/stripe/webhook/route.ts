@@ -237,7 +237,7 @@ export async function POST(req: Request) {
       });
 
       if (dbSub?.user?.email) {
-          console.log(`[WEBHOOK] Sending trial ending email to: ${dbSub.user.email}`);
+          console.log(`[WEBHOOK] Sending trial ending email to user ${dbSub.userId}`);
           
           const trialEndTimestamp = subscription.trial_end;
           const trialEndDate = trialEndTimestamp ? new Date(trialEndTimestamp * 1000) : new Date(Date.now() + 3 * 24 * 60 * 60 * 1000); // Fallback to +3 days if missing

@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     const html = getHtmlTemplate('Restablecer Contraseña', body, resetLink, 'Crear Nueva Contraseña');
 
     if (!process.env.RESEND_API_KEY) {
-        console.log(`[MOCK EMAIL] To: ${email}, Link: ${resetLink}`);
+        console.log(`[AUTH] Reset email skipped (no RESEND_API_KEY) for user ${user.id}`);
     } else {
         await resend.emails.send({
             from: process.env.EMAIL_FROM || 'FyNe <notificaciones@fyne.mx>',

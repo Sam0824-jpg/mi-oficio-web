@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     // 2. Scan all candidates for ALL ACTIVE subscriptions
     let activeSubsFound: { sub: any, customerId: string }[] = [];
 
-    console.log(`[STRIPE_SYNC] Scanning ${customersToCheck.length} customers for email ${user.email}...`);
+    console.log(`[STRIPE_SYNC] Scanning ${customersToCheck.length} customers for user ${user.id}...`);
 
     for (const customerId of customersToCheck) {
         const subscriptions = await stripe.subscriptions.list({
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
     }
 
     if (activeSubsFound.length === 0) {
-       console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.email} across ${customersToCheck.length} customers.`);
+       console.log(`[STRIPE_SYNC] No active/trialing subscription found for user ${user.id} across ${customersToCheck.length} customers.`);
         return NextResponse.json({ message: "No active or trialing subscription found in Stripe" });
     }
 

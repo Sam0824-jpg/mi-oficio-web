@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       }
     });
 
-    console.log(`[AUTH] Password reset successful for user ${user.email}`);
+    console.log(`[AUTH] Password reset successful for user ${user.id}`);
 
     return NextResponse.json({ message: "Password updated successfully" });
 

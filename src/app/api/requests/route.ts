@@ -73,8 +73,6 @@ export async function GET(request: Request) {
         const role = searchParams.get("role"); // 'client' or 'owner'
 
         const oficioIdParam = searchParams.get("oficioId");
-        
-        console.log(`API/Requests GET: Role=${role}, OficioId=${oficioIdParam}, User=${user.email} (${userId})`);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let whereClause: any = {};
