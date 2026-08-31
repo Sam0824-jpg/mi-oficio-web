@@ -4,13 +4,18 @@ import { useRouter } from 'next/navigation';
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Briefcase, ArrowLeft, MessageCircle } from "lucide-react";
-import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicFeed } from "@/components/PublicFeed";
 import { PublicProfileHeader } from "@/components/public-profile/PublicProfileHeader";
 import { PublicProfileGallery } from "@/components/public-profile/PublicProfileGallery";
 import { PublicProfileInfoTab } from "@/components/public-profile/PublicProfileInfoTab";
+import {
+  PublicProfileError,
+  PublicProfileIncomplete,
+  PublicProfileLoading,
+  PublicProfileNav,
+} from "@/components/public-profile/PublicProfileChrome";
 import { usePublicProfile } from "@/hooks/usePublicProfile";
 
 export default function PublicProfilePage() {
@@ -28,35 +33,18 @@ export default function PublicProfilePage() {
   } = usePublicProfile();
 
   if (loading) {
-    return (
-      <div className="container mx-auto p-8 max-w-4xl flex justify-center items-center min-h-[50vh]">
-        <div className="animate-pulse text-muted-foreground">Cargando perfil público...</div>
-      </div>
-    );
+    return <PublicProfileLoading />;
   }
 
   if (error || !user) {
-    return (
-      <div className="container mx-auto p-8 max-w-4xl text-center">
-        <p className="text-destructive mb-4">{error || 'Perfil no disponible'}</p>
-        <Button asChild>
-            <Link href="/">Volver al Inicio</Link>
-        </Button>
-      </div>
-    );
+    return <PublicProfileError error={error || "Perfil no disponible"} />;
   }
 
   const isOwnerView = !!(session?.user?.id && String(session.user.id) === String(user.id));
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-24">
-      <div className="flex justify-between items-center mb-6">
-        <Button variant="ghost" size="sm" asChild>
-            <Link href="/" className="flex items-center gap-2">
-                <ArrowLeft className="h-4 w-4" /> Volver
-            </Link>
-        </Button>
-
+      <PublicProfileNav>
         {user && user.role === 'OWNER' && session?.user && (session.user as any).id !== user.id && (
             <div className="flex items-center gap-2">
                 <Button
@@ -91,15 +79,10 @@ export default function PublicProfilePage() {
                 </Button>
             </div>
         )}
-      </div>
+      </PublicProfileNav>
 
       {!oficio && user.role === 'OWNER' ? (
-        <Card className="rounded-3xl border-dashed">
-          <CardContent className="p-12 text-center text-muted-foreground">
-            <Briefcase className="h-12 w-12 mx-auto mb-4 opacity-20" />
-            <p>Este profesional aún no ha completado la información de su negocio.</p>
-          </CardContent>
-        </Card>
+        <PublicProfileIncomplete />
       ) : null}
 
       {user.role === 'OWNER' && oficio && (
@@ -152,12 +135,7 @@ export default function PublicProfilePage() {
       )}
 
       {user.role === 'OWNER' && !oficio && (
-        <Card className="rounded-3xl border-dashed">
-          <CardContent className="p-12 text-center text-muted-foreground">
-            <Briefcase className="h-12 w-12 mx-auto mb-4 opacity-20" />
-            <p>Este profesional aún no ha completado la información de su negocio.</p>
-          </CardContent>
-        </Card>
+        <PublicProfileIncomplete />
       )}
     </div>
   );
