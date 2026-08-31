@@ -106,6 +106,111 @@ const hydrateInclude = {
     _count: { select: { reviews: true } },
 } as const;
 
+async function trySqlRatingPage({
+    prisma,
+    where,
+    sort,
+    page,
+    limit,
+    userLat,
+    userLon,
+    canUseLocalidadFallback,
+}: {
+    prisma: ReturnType<typeof getPrisma>;
+    where: Prisma.OficioWhereInput;
+    sort: "rating" | "rating_price";
+    page: number;
+    limit: number;
+    userLat: number;
+    userLon: number;
+    canUseLocalidadFallback: boolean;
+}) {
+    const totalCount = await prisma.oficio.count({ where });
+    if (totalCount === 0 && canUseLocalidadFallback) {
+        return null;
+    }
+
+    const orderBy: Prisma.OficioOrderByWithRelationInput[] =
+        sort === "rating"
+            ? [{ avgRating: "desc" }, { id: "desc" }]
+            : [{ avgRatingPrice: "desc" }, { id: "desc" }];
+
+    const pageRows = await prisma.oficio.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+            id: true,
+            schedule: true,
+            latitud: true,
+            longitud: true,
+        },
+    });
+
+    const pageIds = pageRows.map((o) => o.id);
+    const hydrated =
+        pageIds.length === 0
+            ? []
+            : await prisma.oficio.findMany({
+                where: { id: { in: pageIds } },
+                include: hydrateInclude,
+            });
+    const byId = new Map(hydrated.map((o) => [o.id, o]));
+
+    const results = pageRows.flatMap((lean) => {
+        const oficio = byId.get(lean.id);
+        if (!oficio) return [];
+        const owner = oficio.owner;
+        const activePlan = getUserActivePlan(owner);
+        const distance =
+            userLat && userLon && lean.latitud && lean.longitud
+                ? calculateDistance(userLat, userLon, lean.latitud, lean.longitud)
+                : undefined;
+
+        return [
+            {
+                id: oficio.id,
+                ownerId: oficio.ownerId,
+                titulo: oficio.titulo,
+                logo: oficio.logo,
+                descripcion: oficio.descripcion,
+                avgRating: oficio.avgRating,
+                reviewsCount: oficio._count.reviews,
+                localidad: oficio.localidad,
+                estado: oficio.estado,
+                pais: oficio.pais || "México",
+                latitud: oficio.latitud,
+                longitud: oficio.longitud,
+                distance: distance ? parseFloat(distance.toFixed(2)) : null,
+                minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
+                isOpen: isBusinessOpen(lean.schedule),
+                canReceiveRequest:
+                    activePlan === "PROFESSIONAL_BASIC" || activePlan === "PROFESSIONAL_PREMIUM",
+                canReceiveReviews: true,
+                verified: oficio.verified || activePlan === "PROFESSIONAL_PREMIUM",
+                schedule: oficio.schedule,
+                category: oficio.categories[0]
+                    ? { slug: oficio.categories[0].slug, name: oficio.categories[0].name }
+                    : null,
+                catalog: oficio.catalog,
+            },
+        ];
+    });
+
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+    return {
+        results,
+        pagination: {
+            page,
+            limit,
+            totalCount,
+            totalPages,
+            hasMore: page < totalPages,
+        },
+    };
+}
+
 export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
@@ -169,6 +274,22 @@ export async function GET(req: Request) {
         if (textWhere) and.push(textWhere);
 
         const where: Prisma.OficioWhereInput = and.length > 0 ? { AND: and } : {};
+
+        if (!isOpen && (sort === "rating" || sort === "rating_price")) {
+            const sqlPage = await trySqlRatingPage({
+                prisma,
+                where,
+                sort,
+                page,
+                limit,
+                userLat,
+                userLon,
+                canUseLocalidadFallback: scope === "localidad" && localidades.length > 0 && !!estado,
+            });
+            if (sqlPage) {
+                return NextResponse.json(sqlPage);
+            }
+        }
 
         const leanSelect = {
             id: true,
