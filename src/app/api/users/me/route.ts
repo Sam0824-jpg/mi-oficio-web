@@ -76,31 +76,33 @@ export async function GET(req: Request) {
 
     const now = new Date();
     const startOfWeek = startOfMexicoWeek(now);
-    const recentJobsCount = await prisma.vacante.count({
-        where: {
-            oficio: { ownerId: user.id },
-            creadoEn: { gte: startOfWeek }
-        }
-    });
+    const oficioId = user.oficios[0]?.id;
 
-    const recentPostsCount = await prisma.post.count({
-        where: {
-            authorId: user.id,
-            createdAt: { gte: startOfWeek }
-        }
-    });
-    
-    // Count Mercadito Items (Batches + Singles)
-    const recentMercaditoItems = user.oficios.length > 0 ? await prisma.catalogItem.findMany({
-        where: {
-            oficioId: user.oficios[0].id,
+    const [recentJobsCount, recentPostsCount, recentMercaditoItems] = await Promise.all([
+        prisma.vacante.count({
+            where: {
+                oficio: { ownerId: user.id },
+                creadoEn: { gte: startOfWeek },
+            },
+        }),
+        prisma.post.count({
+            where: {
+                authorId: user.id,
+                createdAt: { gte: startOfWeek },
+            },
+        }),
+        oficioId
+            ? prisma.catalogItem.findMany({
+                where: {
+                    oficioId,
+                    isProduct: true,
+                    createdAt: { gte: startOfWeek },
+                },
+                select: { batchId: true, id: true },
+            })
+            : Promise.resolve([]),
+    ]);
 
-            isProduct: true,
-            createdAt: { gte: startOfWeek }
-        },
-        select: { batchId: true, id: true }
-    }) : [];
-    
     const uniqueBatches = new Set(recentMercaditoItems.filter(i => i.batchId).map(i => i.batchId));
     const singles = recentMercaditoItems.filter(i => !i.batchId).length;
     const mercaditoCount = uniqueBatches.size + singles;
