@@ -139,9 +139,13 @@ export async function POST(req: Request) {
     const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
     
     // Check Initiator (Sender) Permission
-    const sender = await prisma.user.findUnique({ 
-        where: { id: userId }, 
-        include: { subscriptions: true } 
+    const sender = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            subscriptions: {
+                select: { planType: true, status: true, currentPeriodEnd: true },
+            },
+        },
     });
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { requireUserId } from "@/lib/auth";
 import { sendNewJobEmail } from "@/lib/email";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
@@ -77,23 +78,23 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    
-    if (!session?.user?.email) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ 
-        where: { email: session.user.email },
-        include: { subscriptions: true } // Include subscriptions
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            subscriptions: {
+                select: { planType: true, status: true, currentPeriodEnd: true },
+            },
+        },
     });
-    
+
     if (!user) {
          return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
     }
-    
-    const userId = user.id;
 
     // --- SUBSCRIPTION CHECK ---
     const plan = getUserActivePlan(user);
@@ -144,7 +145,8 @@ export async function POST(req: Request) {
     
     // Verificar que el usuario sea OWNER y tenga un oficio
     const userOficio = await prisma.oficio.findFirst({
-        where: { ownerId: userId }
+        where: { ownerId: userId },
+        select: { id: true, titulo: true },
     });
 
     if (!userOficio) {
