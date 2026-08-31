@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Briefcase } from "lucide-react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { DeleteAccountSection } from "@/components/profile/DeleteAccountSection";
 import { ProfileActionDialogs, type ProfileSelectionType } from "@/components/profile/ProfileActionDialogs";
@@ -11,6 +9,7 @@ import { ProfilePersonalCard } from "@/components/profile/ProfilePersonalCard";
 import { ProfileAddButton } from "@/components/profile/ProfileAddButton";
 import { ProfileOficioTabs } from "@/components/profile/ProfileOficioTabs";
 import { ProfileStatusCards } from "@/components/profile/ProfileStatusCards";
+import { ProfileError, ProfileHeader, ProfileLoading } from "@/components/profile/ProfileChrome";
 import { useProfileDashboard } from "@/hooks/useProfileDashboard";
 
 export default function ProfilePage() {
@@ -42,42 +41,17 @@ export default function ProfilePage() {
   const [profileSelectionType, setProfileSelectionType] = useState<ProfileSelectionType | null>(null);
 
   if (loading) {
-    return (
-      <div className="container mx-auto p-8 max-w-4xl flex justify-center items-center min-h-[50vh]">
-        <div className="animate-pulse text-muted-foreground flex flex-col items-center gap-2">
-          {isJustSubscribed ? (
-            <>
-              <Briefcase className="h-8 w-8 text-primary animate-bounce" />
-              <span className="text-lg font-medium text-primary">Activando membresía...</span>
-            </>
-          ) : (
-            "Cargando perfil..."
-          )}
-        </div>
-      </div>
-    );
+    return <ProfileLoading isJustSubscribed={isJustSubscribed} />;
   }
 
   if (error) {
-    return (
-      <div className="container mx-auto p-8 max-w-4xl text-center">
-        <p className="text-destructive mb-4">{error}</p>
-        <Button onClick={() => window.location.reload()}>Reintentar</Button>
-      </div>
-    );
+    return <ProfileError error={error} onRetry={() => window.location.reload()} />;
   }
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-40">
       <div className="flex flex-col gap-4 w-full">
-        <div className="flex items-center gap-4 w-full">
-          <div className="w-full">
-            <div className="flex items-center justify-between gap-4">
-              <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
-            </div>
-            <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
-          </div>
-        </div>
+        <ProfileHeader />
 
         <ProfileQuickActions
           role={user?.role}
