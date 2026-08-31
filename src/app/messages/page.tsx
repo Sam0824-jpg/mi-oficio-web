@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { ChatList } from "@/components/ChatList";
 import { ChatWindow } from "@/components/ChatWindow";
-import { Loader2 } from "lucide-react";
+import { MessagesEmptyPane, MessagesLoading } from "@/components/messages/MessagesChrome";
 import { useMessages } from "@/hooks/useMessages";
 
 function MessagesContent() {
@@ -17,11 +17,7 @@ function MessagesContent() {
   } = useMessages();
 
   if (loading) {
-    return (
-      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <MessagesLoading />;
   }
 
   return (
@@ -42,9 +38,7 @@ function MessagesContent() {
               currentUserId={currentUserId}
             />
           ) : (
-            <div className="h-full flex items-center justify-center text-muted-foreground">
-              Selecciona una conversación para comenzar
-            </div>
+            <MessagesEmptyPane />
           )}
         </div>
       </div>
@@ -54,11 +48,7 @@ function MessagesContent() {
 
 export default function MessagesPage() {
   return (
-    <Suspense fallback={
-      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    }>
+    <Suspense fallback={<MessagesLoading />}>
       <MessagesContent />
     </Suspense>
   );
