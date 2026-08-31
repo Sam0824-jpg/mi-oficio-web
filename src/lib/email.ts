@@ -75,7 +75,7 @@ async function sendEmail({ to, subject, html }: { to: string; subject: string; h
     });
     return { success: true, data };
   } catch (error) {
-    console.error('Error sending email:', error);
+    console.error("Error sending email");
     return { success: false, error };
   }
 }
@@ -109,7 +109,7 @@ async function createNotification({
     });
 
     if (!user) {
-      console.warn(`Cannot create notification: user not found for email ${toEmail}`);
+      console.warn("Cannot create notification: user not found");
       return;
     }
 

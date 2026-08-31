@@ -47,7 +47,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const identifier = `nextauth-${email}`;
             const rateLimit = checkRateLimit(identifier);
             if (!rateLimit.success) {
-                console.log(`[RateLimit] Blocked login attempt for ${email}`);
+                console.log("[RateLimit] Blocked login attempt");
                 throw new Error(rateLimit.message);
             }
 
@@ -77,7 +77,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account, profile }) {
-      console.log("SignIn Callback:", { email: user.email, provider: account?.provider });
+      console.log("SignIn Callback:", { provider: account?.provider });
       
       if (account?.provider === "google" || account?.provider === "facebook") {
         if (!user.email) {
