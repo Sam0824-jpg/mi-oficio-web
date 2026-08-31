@@ -11,21 +11,39 @@ export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    // Only check if window is defined
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
-      const isAuthenticated = !!token || status === "authenticated";
-      
-      if (isAuthenticated) {
-        fetchUnreadCount(); // Fetch immediately
-        
-        const intervalId = setInterval(() => {
-          fetchUnreadCount();
-        }, 30000); // 30 seconds
-        
-        return () => clearInterval(intervalId); // Cleanup
+    if (typeof window === "undefined") return;
+    const token = localStorage.getItem("token");
+    const isAuthenticated = !!token || status === "authenticated";
+    if (!isAuthenticated) return;
+
+    fetchUnreadCount();
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const stopPolling = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = undefined;
       }
+    };
+    const startPolling = () => {
+      stopPolling();
+      void fetchUnreadCount();
+      interval = setInterval(fetchUnreadCount, 30000);
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopPolling();
+      else startPolling();
+    };
+
+    if (!document.hidden) {
+      interval = setInterval(fetchUnreadCount, 30000);
     }
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [status]);
 
   const fetchUnreadCount = async () => {

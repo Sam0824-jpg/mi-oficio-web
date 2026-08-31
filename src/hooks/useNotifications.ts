@@ -53,15 +53,40 @@ export function useNotifications() {
   };
 
   useEffect(() => {
-    if (session) {
-      fetchNotifications();
+    if (!session) return;
 
-      const intervalId = setInterval(() => {
+    fetchNotifications();
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const stopPolling = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = undefined;
+      }
+    };
+    const startPolling = () => {
+      stopPolling();
+      void fetchNotifications({ silent: true });
+      interval = setInterval(() => {
         fetchNotifications({ silent: true });
       }, 30000);
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopPolling();
+      else startPolling();
+    };
 
-      return () => clearInterval(intervalId);
+    if (!document.hidden) {
+      interval = setInterval(() => {
+        fetchNotifications({ silent: true });
+      }, 30000);
     }
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [session, filter]);
 
   const markAsRead = async (notificationIds: number[], read: boolean = true) => {
