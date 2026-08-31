@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { toast } from "@/lib/toast";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { FeedLocationPanel } from "@/components/FeedLocationPanel";
+import { FeedEmpty, FeedLoading } from "@/components/feed/FeedChrome";
 import { FeedPostCard } from "@/components/feed/FeedPostCard";
 import { FeedImageDialog } from "@/components/feed/FeedImageDialog";
 import { HomeSearchBar } from "@/components/feed/HomeSearchBar";
@@ -67,14 +67,7 @@ export default function Home() {
           {!loading && <RecommendedPostsRow posts={recommendedPosts} />}
 
           {loading ? (
-            <div className="space-y-6">
-              {[1, 2, 3].map((i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardHeader className="h-20 bg-muted/50 rounded-t-xl" />
-                  <CardContent className="h-32 bg-muted/30" />
-                </Card>
-              ))}
-            </div>
+            <FeedLoading />
           ) : (
             <div className="space-y-6">
               {!isOwner && !hasOficios && (!userPlan || !userPlan.includes("MERCADITO")) && (
@@ -90,9 +83,7 @@ export default function Home() {
               )}
 
               {posts.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p>No hay publicaciones recientes.</p>
-                </div>
+                <FeedEmpty />
               ) : (
                 posts.map((post) => (
                   <FeedPostCard
