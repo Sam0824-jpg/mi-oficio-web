@@ -115,11 +115,11 @@ export function OficioDashboard({
               <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                 <div className="flex items-center gap-1.5 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-md font-bold text-xs border border-yellow-200">
                   <Star className="h-3.5 w-3.5 fill-current" />
-                  {oficio.reviews && oficio.reviews.length > 0
-                    ? (oficio.reviews.reduce((acc, r) => acc + r.rating, 0) / oficio.reviews.length).toFixed(1)
+                  {(oficio._count?.reviews ?? oficio.reviews?.length ?? 0) > 0
+                    ? (oficio.avgRating ?? 0).toFixed(1)
                     : "5.0"}
                 </div>
-                <span className="text-xs">({oficio.reviews ? oficio.reviews.length : 0} reseñas)</span>
+                <span className="text-xs">({oficio._count?.reviews ?? oficio.reviews?.length ?? 0} reseñas)</span>
                 <span className="text-border mx-1">|</span>
                 <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
               </div>

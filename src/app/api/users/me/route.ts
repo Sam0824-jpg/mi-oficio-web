@@ -40,7 +40,7 @@ export async function GET(req: Request) {
             fotos: true,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             _count: {
-                select: { followers: true }
+                select: { followers: true, reviews: true }
             } as any,
             reviews: {
               include: {
@@ -52,7 +52,8 @@ export async function GET(req: Request) {
               },
               orderBy: {
                 createdAt: 'desc'
-              }
+              },
+              take: 20,
             },
             catalog: true
           }

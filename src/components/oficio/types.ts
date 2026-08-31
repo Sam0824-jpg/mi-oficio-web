@@ -28,7 +28,8 @@ export interface OficioProfile {
   showCatalog: boolean;
   showOwnerName?: boolean;
   verified?: boolean;
-  _count?: { followers: number };
+  avgRating?: number;
+  _count?: { followers: number; reviews?: number };
   catalog?: { id: number; name: string }[];
   schedule?: string | null;
   reviews: {
