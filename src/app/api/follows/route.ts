@@ -1,27 +1,27 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
-import { requireUserId } from "@/lib/auth";
+import { getCurrentUserId, requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { toggleFollowBody, updateFollowPrefsBody } from "@/lib/schemas";
+import { clampLimit } from "@/lib/cursor";
 
 export async function GET(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
+    const userId = await getCurrentUserId();
+    if (!userId) {
       return NextResponse.json([]);
     }
 
+    const { searchParams } = new URL(req.url);
+    const limit = clampLimit(searchParams.get("limit"), 200, 200);
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-      include: { follows: true }
+    const follows = await prisma.follow.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: limit,
     });
 
-    if (!user) return NextResponse.json([]);
-
-    // Return list of follows
-    return NextResponse.json(user.follows);
+    return NextResponse.json(follows);
   } catch (error) {
     console.error("Error fetching follows:", error);
     return NextResponse.json([], { status: 500 });
