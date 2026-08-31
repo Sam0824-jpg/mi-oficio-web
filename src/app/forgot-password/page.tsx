@@ -2,10 +2,9 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { ForgotPasswordForm } from "@/components/login/ForgotPasswordForm";
+import { ForgotPasswordFooter } from "@/components/login/ForgotPasswordFooter";
 import { ForgotPasswordHeader } from "@/components/login/ForgotPasswordHeader";
 
 function ForgotPasswordContent() {
@@ -84,12 +83,7 @@ function ForgotPasswordContent() {
             }}
           />
         </CardContent>
-        <CardFooter className="flex justify-center border-t border-gray-50 bg-gray-50/50 p-6 rounded-b-xl">
-          <Link href="/login" className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 transition-colors font-medium">
-            <ArrowLeft size={16} />
-            Volver al inicio de sesión
-          </Link>
-        </CardFooter>
+        <ForgotPasswordFooter />
       </Card>
     </div>
   );
