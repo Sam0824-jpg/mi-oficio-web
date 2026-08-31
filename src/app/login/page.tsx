@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { LoginForm } from "@/components/login/LoginForm";
 import { LoginHeader } from "@/components/login/LoginHeader";
+import { AuthPageLoading } from "@/components/login/AuthPageLoading";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -87,7 +88,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Cargando...</div>}>
+    <Suspense fallback={<AuthPageLoading />}>
       <LoginContent />
     </Suspense>
   );

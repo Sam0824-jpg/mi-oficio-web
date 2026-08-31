@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ForgotPasswordForm } from "@/components/login/ForgotPasswordForm";
 import { ForgotPasswordFooter } from "@/components/login/ForgotPasswordFooter";
 import { ForgotPasswordHeader } from "@/components/login/ForgotPasswordHeader";
+import { AuthPageLoading } from "@/components/login/AuthPageLoading";
 
 function ForgotPasswordContent() {
   const searchParams = useSearchParams();
@@ -91,7 +92,7 @@ function ForgotPasswordContent() {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Cargando...</div>}>
+    <Suspense fallback={<AuthPageLoading />}>
       <ForgotPasswordContent />
     </Suspense>
   );
