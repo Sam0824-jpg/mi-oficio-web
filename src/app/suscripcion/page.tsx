@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { CancelSubscriptionDialog } from "@/components/suscripcion/CancelSubscriptionDialog";
@@ -10,15 +9,21 @@ import { SuscripcionError, SuscripcionLoading } from "@/components/suscripcion/S
 import { getActiveSubscription, getRelevantPlan } from "@/components/suscripcion/plan-helpers";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { useSuscripcion } from "@/hooks/useSuscripcion";
-import { toast } from "@/lib/toast";
 
 export default function SubscriptionPage() {
     const router = useRouter();
-    const { loading, setLoading, user, error } = useSuscripcion();
-
-    const [isCancelling, setIsCancelling] = useState(false);
-    const [showCancelDialog, setShowCancelDialog] = useState(false);
-    const [cancelSuccess, setCancelSuccess] = useState(false);
+    const {
+        loading,
+        user,
+        error,
+        isCancelling,
+        showCancelDialog,
+        cancelSuccess,
+        selectPlan,
+        cancelSubscription,
+        requestCancel,
+        closeCancelDialog,
+    } = useSuscripcion();
 
     if (loading) {
         return <SuscripcionLoading />;
@@ -32,56 +37,6 @@ export default function SubscriptionPage() {
         return null;
     }
 
-    const handlePlanSelect = async (planType: string) => {
-        setLoading(true);
-        try {
-            const planPriceMap: Record<string, string | undefined> = {
-                "PROFESSIONAL_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC,
-                "PROFESSIONAL_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM,
-            };
-
-            const priceId = planPriceMap[planType];
-
-            if (priceId) {
-                window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
-            } else {
-                const res = await fetch("/api/users/upgrade", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ planType })
-                });
-
-                if (!res.ok) throw new Error("Error al actualizar plan");
-
-                window.location.href = "/profile/complete";
-            }
-
-        } catch (err) {
-            console.error(err);
-            toast.error("Hubo un error al seleccionar el plan.");
-            setLoading(false);
-        }
-    };
-
-    const handleCancelSubscription = async () => {
-        setIsCancelling(true);
-        try {
-            const res = await fetch("/api/stripe/cancel", { method: "POST" });
-            if (!res.ok) throw new Error("Error al cancelar");
-
-            setCancelSuccess(true);
-            setTimeout(() => {
-                window.location.reload();
-            }, 2000);
-
-        } catch (err) {
-            console.error(err);
-            toast.error("No se pudo cancelar la suscripción. Intenta nuevamente.");
-            setIsCancelling(false);
-            setShowCancelDialog(false);
-        }
-    };
-
     const activeSub = getActiveSubscription(user.subscriptions);
     const relevantPlan = getRelevantPlan(user.subscriptions);
     const isTrialEligible = !hasTrialOrBillingHistory(user.subscriptions);
@@ -93,8 +48,8 @@ export default function SubscriptionPage() {
             {activeSub && (
                 <CurrentPlanCard
                     activeSub={activeSub}
-                    onSelectPlan={handlePlanSelect}
-                    onRequestCancel={() => setShowCancelDialog(true)}
+                    onSelectPlan={selectPlan}
+                    onRequestCancel={requestCancel}
                 />
             )}
 
@@ -102,8 +57,8 @@ export default function SubscriptionPage() {
                 open={showCancelDialog}
                 cancelSuccess={cancelSuccess}
                 isCancelling={isCancelling}
-                onClose={() => setShowCancelDialog(false)}
-                onConfirm={handleCancelSubscription}
+                onClose={closeCancelDialog}
+                onConfirm={cancelSubscription}
             />
 
             <div className="bg-card rounded-3xl border shadow-sm p-6 md:p-8">
@@ -111,7 +66,7 @@ export default function SubscriptionPage() {
                     type="PROFESSIONAL"
                     currentPlan={relevantPlan}
                     currentStatus={activeSub?.status}
-                    onSelect={handlePlanSelect}
+                    onSelect={selectPlan}
                     isTrialEligible={isTrialEligible}
                 />
             </div>
