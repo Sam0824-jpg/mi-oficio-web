@@ -73,10 +73,33 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
     setLoading(true);
     setMessages([]);
     void loadInitial();
-    const interval = setInterval(pollNew, 5000);
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const stopPolling = () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = undefined;
+      }
+    };
+    const startPolling = () => {
+      stopPolling();
+      void pollNew();
+      interval = setInterval(pollNew, 5000);
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopPolling();
+      else startPolling();
+    };
+
+    if (!document.hidden) {
+      interval = setInterval(pollNew, 5000);
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       cancelled = true;
-      clearInterval(interval);
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [conversationId]);
 
