@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Briefcase, CreditCard, Store } from "lucide-react";
+import { checkoutHref } from "@/lib/plans";
 
 interface IncompleteSub {
   planType: string;
@@ -18,14 +19,6 @@ interface ProfileStatusCardsProps {
   optimisticPlan: string | null;
   activePlan: string;
   oficiosCount: number;
-}
-
-function checkoutHref(planType: string) {
-  const priceId =
-    planType === "PROFESSIONAL_BASIC" ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC :
-    planType === "PROFESSIONAL_PREMIUM" ? process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM :
-    planType === "MERCADITO_PLUS" ? process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS : "";
-  return `/checkout?priceId=${priceId}&planType=${planType}`;
 }
 
 export function ProfileStatusCards({

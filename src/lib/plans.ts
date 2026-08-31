@@ -16,6 +16,12 @@ export function resolvePriceId(planType: unknown): string | null {
     return PAID_PLAN_PRICE_IDS[planType] ?? null;
 }
 
+/** URL del checkout embebido para un plan de pago. */
+export function checkoutHref(planType: string): string {
+    const priceId = resolvePriceId(planType) ?? "";
+    return `/checkout?priceId=${priceId}&planType=${planType}`;
+}
+
 /**
  * Planes que puede recibir una cuenta recién creada. Los de pago se conceden
  * únicamente desde el webhook de Stripe, después de confirmar el cobro.

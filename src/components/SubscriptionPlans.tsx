@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { SubscriptionButton } from "./SubscriptionButton";
 import { cn } from "@/lib/utils";
+import { resolvePriceId } from "@/lib/plans";
 
 interface PlanFeature {
     text: string;
@@ -57,7 +58,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
             price: "$49/mes",
             description: "Impulsa tu negocio",
             planType: "PROFESSIONAL_BASIC",
-            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC || "", 
+            priceId: resolvePriceId("PROFESSIONAL_BASIC") || "", 
             recommended: true,
             features: [
                 { text: "Ofertas de empleo ilimitadas", included: true },
@@ -75,7 +76,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
             price: "$69/mes",
             description: "Máxima visibilidad y confianza",
             planType: "PROFESSIONAL_PREMIUM",
-            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM || "",
+            priceId: resolvePriceId("PROFESSIONAL_PREMIUM") || "",
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },
                 { text: "Prioridad destacada en búsquedas", included: true },
@@ -111,7 +112,7 @@ export function SubscriptionPlans({ type, currentPlan, currentStatus, onSelect, 
             price: "$39/mes",
             description: "Para vendedores profesionales",
             planType: "MERCADITO_PLUS",
-            priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS || "",
+            priceId: resolvePriceId("MERCADITO_PLUS") || "",
             recommended: true,
             features: [
                 { text: "Perfil Verificado (Palomita Azul)", included: true },

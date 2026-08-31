@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { checkoutHref } from "@/lib/plans";
 
 interface SubscriptionButtonProps {
     planType: string;
@@ -11,13 +12,13 @@ interface SubscriptionButtonProps {
     isCurrent?: boolean;
 }
 
-export function SubscriptionButton({ planType, priceId, currentPlan, isCurrent }: SubscriptionButtonProps) {
+export function SubscriptionButton({ planType, currentPlan, isCurrent }: SubscriptionButtonProps) {
     const [loading, setLoading] = useState(false);
 
     const handleSubscribe = () => {
         setLoading(true);
         // Redirect to Embedded Checkout Page
-        window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
+        window.location.href = checkoutHref(planType);
     };
 
     if (isCurrent) {
