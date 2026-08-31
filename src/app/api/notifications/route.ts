@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
 import { clampLimit } from "@/lib/cursor";
 import { requireUserId } from "@/lib/auth";
@@ -9,19 +8,10 @@ import { updateNotificationsBody } from "@/lib/schemas";
 // GET /api/notifications - Fetch user's notifications
 export async function GET(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email }
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
-        }
 
         // Get query parameters for pagination
         const { searchParams } = new URL(req.url);
@@ -30,7 +20,7 @@ export async function GET(req: Request) {
         const cursorId = parseInt(searchParams.get('cursor') || '', 10);
 
         const where = {
-            userId: user.id,
+            userId: authz.userId,
             ...(unreadOnly ? { read: false } : {}),
             ...(Number.isFinite(cursorId) && cursorId > 0 ? { id: { lt: cursorId } } : {}),
         };
@@ -41,7 +31,7 @@ export async function GET(req: Request) {
                 orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
                 take: limit + 1,
             }),
-            prisma.notification.count({ where: { userId: user.id, read: false } })
+            prisma.notification.count({ where: { userId: authz.userId, read: false } })
         ]);
 
         const hasMore = notifications.length > limit;

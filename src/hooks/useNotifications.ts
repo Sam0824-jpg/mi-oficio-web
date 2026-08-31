@@ -30,9 +30,9 @@ export function useNotifications() {
     router.replace(`/notifications?${params.toString()}`, { scroll: false });
   };
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (opts?: { silent?: boolean }) => {
     try {
-      setLoading(true);
+      if (!opts?.silent) setLoading(true);
       const params = new URLSearchParams({
         unreadOnly: filter === "unread" ? "true" : "false",
         limit: "50",
@@ -48,7 +48,7 @@ export function useNotifications() {
     } catch (error) {
       console.error("Error fetching notifications:", error);
     } finally {
-      setLoading(false);
+      if (!opts?.silent) setLoading(false);
     }
   };
 
@@ -57,7 +57,7 @@ export function useNotifications() {
       fetchNotifications();
 
       const intervalId = setInterval(() => {
-        fetchNotifications();
+        fetchNotifications({ silent: true });
       }, 30000);
 
       return () => clearInterval(intervalId);
