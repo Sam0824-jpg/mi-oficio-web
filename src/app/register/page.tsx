@@ -1,8 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
@@ -13,73 +10,21 @@ import { RegisterError, RegisterPlanLoading } from "@/components/register/Regist
 import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const { session, status, step, setStep, isTrialEligible, isLoading, setIsLoading, error, setError, selectPlan } = useRegister();
-
-  const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
-
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: ""
-  });
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.id]: e.target.value
-    });
-  };
-
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-
-    try {
-        // Create basic USER account
-        const res = await fetch("/api/users", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...formData, role: "USER" }) 
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-            throw new Error(data.error || "Error al registrarse");
-        }
-
-         // Auto-login
-        const loginRes = await signIn("credentials", {
-            redirect: false,
-            email: formData.email,
-            password: formData.password
-        });
-
-        if (loginRes?.ok && !loginRes.error) {
-            setStep(2); // Move to Role Selection
-        } else {
-             // Should not happen if registration worked, but fallback
-             router.push("/login");
-        }
-
-    } catch (err: any) {
-        setError(err.message || "Ocurrió un error");
-    } finally {
-        setIsLoading(false);
-    }
-  };
-
-  const handleRoleSelect = (selectedRole: "USER" | "OWNER") => {
-    if (selectedRole === "USER") {
-         // Client just goes to profile or home
-         router.push("/profile");
-         return;
-    }
-    setRole("OWNER");
-    setStep(3); // Go to Plan Selection
-  };
+  const {
+    session,
+    status,
+    step,
+    setStep,
+    isTrialEligible,
+    isLoading,
+    error,
+    setError,
+    formData,
+    handleInputChange,
+    submitAuth,
+    selectRole,
+    selectPlan,
+  } = useRegister();
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
@@ -102,13 +47,13 @@ export default function RegisterPage() {
               formData={formData}
               isLoading={isLoading}
               onChange={handleInputChange}
-              onSubmit={handleAuthSubmit}
+              onSubmit={submitAuth}
               onError={setError}
             />
           )}
 
           {step === 2 && (
-            <RegisterRoleStep onSelect={handleRoleSelect} />
+            <RegisterRoleStep onSelect={selectRole} />
           )}
 
           {/* STEP 3: PLAN SELECTION (PROFESSIONAL ONLY) */}

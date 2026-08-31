@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { signIn, useSession } from "next-auth/react";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { FREE_PLANS, resolvePriceId } from "@/lib/plans";
+import type { RegisterFormData } from "@/components/register/RegisterAuthStep";
 
 export function useRegister() {
+  const router = useRouter();
   const { data: session, status } = useSession();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isTrialEligible, setIsTrialEligible] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState<RegisterFormData>({
+    name: "",
+    email: "",
+    password: "",
+  });
 
   useEffect(() => {
     if (status !== "authenticated") {
@@ -45,6 +53,58 @@ export function useRegister() {
       cancelled = true;
     };
   }, [status]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.id]: e.target.value,
+    });
+  };
+
+  const submitAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, role: "USER" }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Error al registrarse");
+      }
+
+      const loginRes = await signIn("credentials", {
+        redirect: false,
+        email: formData.email,
+        password: formData.password,
+      });
+
+      if (loginRes?.ok && !loginRes.error) {
+        setStep(2);
+      } else {
+        router.push("/login");
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Ocurrió un error";
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const selectRole = (selectedRole: "USER" | "OWNER") => {
+    if (selectedRole === "USER") {
+      router.push("/profile");
+      return;
+    }
+    setStep(3);
+  };
 
   const selectPlan = async (planType: string) => {
     setIsLoading(true);
@@ -86,9 +146,12 @@ export function useRegister() {
     setStep,
     isTrialEligible,
     isLoading,
-    setIsLoading,
     error,
     setError,
+    formData,
+    handleInputChange,
+    submitAuth,
+    selectRole,
     selectPlan,
   };
 }
