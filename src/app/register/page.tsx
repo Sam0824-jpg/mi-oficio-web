@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
 
 import { SubscriptionPlans } from "@/components/SubscriptionPlans";
 import { RegisterAuthStep } from "@/components/register/RegisterAuthStep";
 import { RegisterRoleStep } from "@/components/register/RegisterRoleStep";
 import { RegisterHeader } from "@/components/register/RegisterHeader";
+import { RegisterError, RegisterPlanLoading } from "@/components/register/RegisterStatusView";
 import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterPage() {
@@ -142,11 +142,7 @@ export default function RegisterPage() {
         />
         
         <CardContent className="space-y-4">
-          {error && (
-            <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md text-center">
-              {error}
-            </div>
-          )}
+          {error && <RegisterError error={error} />}
 
           {step === 1 && (
             <RegisterAuthStep
@@ -166,11 +162,7 @@ export default function RegisterPage() {
           {step === 3 && (
             <div className="space-y-4">
                 {isLoading ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground animate-pulse">
-                        <Loader2 className="h-12 w-12 animate-spin mb-4 text-primary" />
-                        <p className="text-lg">Procesando selección de plan...</p>
-                        <p className="text-sm opacity-70">Esto solo tomará un momento</p>
-                    </div>
+                    <RegisterPlanLoading />
                 ) : (
                     <SubscriptionPlans 
                         type="PROFESSIONAL"
