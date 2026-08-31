@@ -1,11 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { usePublicar } from "@/hooks/usePublicar";
 import { PublicarForm } from "@/components/publicar/PublicarForm";
+import { PublicarHeader, PublicarNav } from "@/components/publicar/PublicarChrome";
 
 export default function PublicarPage() {
   const router = useRouter();
@@ -23,19 +22,10 @@ export default function PublicarPage() {
 
   return (
     <div className="container max-w-2xl mx-auto py-10 px-4">
-      <Button
-        variant="ghost"
-        className="mb-6 pl-0 hover:pl-2 transition-all"
-        onClick={() => router.back()}
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Volver
-      </Button>
+      <PublicarNav onBack={() => router.back()} />
 
       <Card className="border-border/60 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold">Crear Nueva Publicación</CardTitle>
-        </CardHeader>
+        <PublicarHeader />
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <PublicarForm
