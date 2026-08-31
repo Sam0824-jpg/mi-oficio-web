@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CouponMessage } from "@/components/checkout/CheckoutCouponField";
 
 export function useCheckout(priceId: string | null, planType: string | null) {
   const [clientSecret, setClientSecret] = useState("");
@@ -8,6 +9,9 @@ export function useCheckout(priceId: string | null, planType: string | null) {
   const [errorMessage, setErrorMessage] = useState("");
   const [isTrialEligible, setIsTrialEligible] = useState(false);
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
+  const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
   useEffect(() => {
     if (!priceId || !planType) {
@@ -43,14 +47,68 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       });
   }, [priceId, planType]);
 
+  const applyCoupon = async () => {
+    if (!couponCode || !subscriptionId) return;
+    setIsVerifyingCoupon(true);
+    setCouponMessage(null);
+
+    try {
+      const verifyRes = await fetch("/api/stripe/verify-coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode }),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyData.valid) {
+        throw new Error(verifyData.message || "Cupón inválido");
+      }
+
+      const updateRes = await fetch("/api/stripe/update-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscriptionId: subscriptionId,
+          promotionCodeId: verifyData.promotionCodeId,
+          couponId: verifyData.couponId,
+        }),
+      });
+      const updateData = await updateRes.json();
+
+      if (updateData.error) {
+        throw new Error(updateData.error);
+      }
+
+      setCouponMessage({ type: "success", text: `¡Descuento aplicado! ${verifyData.discountLabel}` });
+
+      if (updateData.clientSecret) {
+        setClientSecret(updateData.clientSecret);
+        if (updateData.flowType) {
+          setFlowType(updateData.flowType);
+        }
+        if (updateData.newSubscriptionId) {
+          setSubscriptionId(updateData.newSubscriptionId);
+        }
+      }
+    } catch (error: unknown) {
+      console.error(error);
+      const text = error instanceof Error ? error.message : "Error al aplicar cupón";
+      setCouponMessage({ type: "error", text });
+    } finally {
+      setIsVerifyingCoupon(false);
+    }
+  };
+
   return {
     clientSecret,
-    setClientSecret,
     flowType,
-    setFlowType,
     errorMessage,
     isTrialEligible,
     subscriptionId,
-    setSubscriptionId,
+    couponCode,
+    setCouponCode,
+    couponMessage,
+    isVerifyingCoupon,
+    applyCoupon,
   };
 }

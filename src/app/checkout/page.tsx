@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useCheckout } from "@/hooks/useCheckout";
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
 import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
-import { CheckoutCouponField, type CouponMessage } from "@/components/checkout/CheckoutCouponField";
+import { CheckoutCouponField } from "@/components/checkout/CheckoutCouponField";
 import { CheckoutPaymentPanel } from "@/components/checkout/CheckoutPaymentPanel";
 import { CheckoutMissingPlan } from "@/components/checkout/CheckoutMissingPlan";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
@@ -24,76 +23,18 @@ export default function CheckoutPage() {
     
     const {
         clientSecret,
-        setClientSecret,
         flowType,
-        setFlowType,
         errorMessage,
         isTrialEligible,
         subscriptionId,
-        setSubscriptionId,
+        couponCode,
+        setCouponCode,
+        couponMessage,
+        isVerifyingCoupon,
+        applyCoupon,
     } = useCheckout(priceId, planType);
 
-    const [couponCode, setCouponCode] = useState('');
-    const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
-    const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
-
     const plan = planType ? PLAN_INFO[planType] : null;
-
-    const handleApplyCoupon = async () => {
-        if (!couponCode || !subscriptionId) return;
-        setIsVerifyingCoupon(true);
-        setCouponMessage(null);
-
-        try {
-            // 1. Verify Coupon
-            const verifyRes = await fetch('/api/stripe/verify-coupon', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: couponCode }),
-            });
-            const verifyData = await verifyRes.json();
-
-            if (!verifyData.valid) {
-                throw new Error(verifyData.message || "Cupón inválido");
-            }
-
-            // 2. Update Subscription
-            const updateRes = await fetch('/api/stripe/update-subscription', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    subscriptionId: subscriptionId,
-                    promotionCodeId: verifyData.promotionCodeId,
-                    couponId: verifyData.couponId
-                }),
-            });
-            const updateData = await updateRes.json();
-
-            if (updateData.error) {
-                throw new Error(updateData.error);
-            }
-
-            // Success
-            setCouponMessage({ type: 'success', text: `¡Descuento aplicado! ${verifyData.discountLabel}` });
-            
-            // Update clientSecret if returned
-            if (updateData.clientSecret) {
-                setClientSecret(updateData.clientSecret);
-                if (updateData.flowType) {
-                    setFlowType(updateData.flowType);
-                }
-                if (updateData.newSubscriptionId) {
-                    setSubscriptionId(updateData.newSubscriptionId);
-                }
-            }
-
-        } catch (error: any) {
-            console.error(error);
-            setCouponMessage({ type: 'error', text: error.message || "Error al aplicar cupón" });
-        } finally {
-            setIsVerifyingCoupon(false);
-        }
-    };
 
     if (!priceId || !planType) {
         return <CheckoutMissingPlan onBack={() => router.back()} />;
@@ -124,7 +65,7 @@ export default function CheckoutPage() {
                                 couponMessage={couponMessage}
                                 isVerifying={isVerifyingCoupon}
                                 onCodeChange={setCouponCode}
-                                onApply={handleApplyCoupon}
+                                onApply={applyCoupon}
                             />
 
                             <div className="bg-background rounded-2xl border border-border/60 shadow-sm p-5 md:p-6">
