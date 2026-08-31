@@ -14,11 +14,9 @@ import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { session, status, step, setStep, isTrialEligible } = useRegister();
+  const { session, status, step, setStep, isTrialEligible, isLoading, setIsLoading, error, setError, selectPlan } = useRegister();
 
   const [role, setRole] = useState<"USER" | "OWNER" | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -83,51 +81,6 @@ export default function RegisterPage() {
     setStep(3); // Go to Plan Selection
   };
 
-  const handlePlanSelect = async (planType: string) => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-          // Case 1: FREE Plans -> Upgrade API
-          if (planType === "PROFESSIONAL_FREE" || planType === "MERCADITO_FREE") {
-              const res = await fetch("/api/users/upgrade", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ 
-                      planType,
-                      // We also enforce the role update here effectively
-                  })
-              });
-              
-              if (!res.ok) throw new Error("Error al actualizar el plan");
-              
-              // Success -> Go to Profile Dashboard
-              window.location.href = "/profile";
-              return;
-          }
-
-          // Case 2: PAID Plans -> Stripe
-          const planPriceMap: Record<string, string | undefined> = {
-            "PROFESSIONAL_BASIC": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_BASIC,
-            "PROFESSIONAL_PREMIUM": process.env.NEXT_PUBLIC_STRIPE_PRICE_PROFESSIONAL_PREMIUM,
-            "MERCADITO_PLUS": process.env.NEXT_PUBLIC_STRIPE_PRICE_MERCADITO_PLUS,
-          };
-
-          const priceId = planPriceMap[planType];
-          
-          if (!priceId) throw new Error("Error de configuración de pagos");
-
-          // Redirect to Embedded Checkout Page
-          window.location.href = `/checkout?priceId=${priceId}&planType=${planType}`;
-          return;
-
-      } catch (err: any) {
-          console.error(err);
-          setError(err.message || "Error al procesar la selección");
-          setIsLoading(false);
-      }
-  };
-
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] py-12 px-4">
       <Card className={`w-full shadow-xl border-muted/40 transition-all duration-300 ${step === 3 ? 'max-w-5xl' : 'max-w-md'}`}>
@@ -166,7 +119,7 @@ export default function RegisterPage() {
                 ) : (
                     <SubscriptionPlans 
                         type="PROFESSIONAL"
-                        onSelect={handlePlanSelect} 
+                        onSelect={selectPlan} 
                         isTrialEligible={isTrialEligible}
                     />
                 )}
