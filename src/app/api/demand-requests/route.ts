@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { parseBody } from "@/lib/parse-body";
 import { createDemandBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
+import { clampLimit } from "@/lib/cursor";
 
 // POST /api/demand-requests — Crear solicitud de demanda
 export async function POST(req: Request) {
@@ -111,10 +112,12 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "OPEN";
+    const limit = clampLimit(searchParams.get("limit"), 80, 200);
 
     const requests = await prisma.demandRequest.findMany({
       where: { clientId: authz.userId, status },
       orderBy: { createdAt: "desc" },
+      take: limit,
       include: {
         responses: {
           where: { status: "ACCEPTED" },

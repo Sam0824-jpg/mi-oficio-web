@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createRequestBody } from "@/lib/schemas";
+import { clampLimit } from "@/lib/cursor";
 
 export async function POST(request: Request) {
     try {
@@ -62,7 +63,10 @@ export async function GET(request: Request) {
         }
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+        const user = await prisma.user.findUnique({
+            where: { email: session.user.email },
+            select: { id: true },
+        });
         
         if (!user) {
              return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
@@ -71,8 +75,18 @@ export async function GET(request: Request) {
 
         const { searchParams } = new URL(request.url);
         const role = searchParams.get("role"); // 'client' or 'owner'
+        const limit = clampLimit(searchParams.get("limit"), 200, 200);
 
         const oficioIdParam = searchParams.get("oficioId");
+        const statusParam = searchParams.get("status");
+        const allowedStatus = [
+            "PENDING",
+            "PROPOSED",
+            "SCHEDULED",
+            "COMPLETED",
+            "REJECTED",
+            "CANCELLED",
+        ];
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let whereClause: any = {};
@@ -90,12 +104,15 @@ export async function GET(request: Request) {
                     select: { id: true }
                 });
                 const oficioIds = userOficios.map((o: { id: number }) => o.id);
-                console.log(`API/Requests: Found Owned Oficios: ${oficioIds.join(', ')}`);
                 whereClause = { oficioId: { in: oficioIds } };
             }
         } else {
             // Default to client requests
             whereClause = { clientId: userId };
+        }
+
+        if (statusParam && allowedStatus.includes(statusParam)) {
+            whereClause.status = statusParam;
         }
 
         const requests = await prisma.serviceRequest.findMany({
@@ -104,10 +121,9 @@ export async function GET(request: Request) {
                 oficio: { select: { titulo: true, ownerId: true } },
                 client: { select: { name: true, email: true } }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            take: limit,
         });
-        
-        console.log(`API/Requests: Found ${requests.length} requests for query:`, JSON.stringify(whereClause));
 
         return NextResponse.json(requests);
 

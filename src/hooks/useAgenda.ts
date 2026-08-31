@@ -68,7 +68,7 @@ export function useAgenda() {
           let combinedServices: any[] = [];
 
           if (!oficioId) {
-            const queryParamsUser = new URLSearchParams({ role: "user" });
+            const queryParamsUser = new URLSearchParams({ role: "user", status: "SCHEDULED" });
             const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
             if (resUser.ok) {
               const dataUser = await resUser.json();
@@ -77,7 +77,7 @@ export function useAgenda() {
           }
 
           if (userRole === "OWNER") {
-            const queryParamsOwner = new URLSearchParams({ role: "owner" });
+            const queryParamsOwner = new URLSearchParams({ role: "owner", status: "SCHEDULED" });
             if (oficioId) queryParamsOwner.append("oficioId", oficioId);
 
             const resOwner = await fetch(`/api/requests?${queryParamsOwner.toString()}`);
