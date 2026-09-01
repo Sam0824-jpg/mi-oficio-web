@@ -266,13 +266,8 @@ export async function DELETE(req: Request) {
         // 6. Delete Job Alerts
         await tx.jobAlert.deleteMany({ where: { userId: user.id } });
 
-        // 7. Delete Posts and related SavedPosts (Incoming)
-        const userPosts = await tx.post.findMany({ where: { authorId: user.id }, select: { id: true } });
-        const userPostIds = userPosts.map(p => p.id);
-        if (userPostIds.length > 0) {
-            await tx.savedPost.deleteMany({ where: { postId: { in: userPostIds } } }); 
-            await tx.post.deleteMany({ where: { authorId: user.id } });
-        }
+        await tx.savedPost.deleteMany({ where: { post: { authorId: user.id } } });
+        await tx.post.deleteMany({ where: { authorId: user.id } });
 
         // 8. Delete Subscriptions (DB records)
         await tx.subscription.deleteMany({ where: { userId: user.id } });
