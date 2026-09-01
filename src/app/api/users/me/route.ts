@@ -42,7 +42,7 @@ export async function GET(req: Request) {
         // Pero si es OWNER, debería tener uno.
         oficios: {
           include: {
-            categories: true,
+            categories: { select: { name: true, slug: true } },
             fotos: {
               select: { id: true, url: true, category: true },
               take: 40,
