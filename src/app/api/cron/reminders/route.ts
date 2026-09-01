@@ -20,13 +20,16 @@ export async function GET(request: Request) {
         
         // We filter in memory for complex date logic, or strictly query broad range
         // For performance, let's fetch requests scheduled in the future (or recent past for missed reminders)
+        const reminderHorizon = new Date(now.getTime() + 36 * 60 * 60 * 1000);
          const activeRequests = await prisma.serviceRequest.findMany({
             where: {
                 status: 'SCHEDULED',
                 scheduledDate: {
-                    gte: now // Only future or very recent
+                    gte: now,
+                    lte: reminderHorizon,
                 }
             },
+            take: 200,
             include: {
                 client: { select: { name: true, email: true } },
                 oficio: {
@@ -119,15 +122,18 @@ export async function GET(request: Request) {
         
         // Update: Send 2 hours after scheduled time (instead of 24h)
         const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
+        const ratingLookback = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
                 status: { in: ['SCHEDULED', 'COMPLETED'] },
                 scheduledDate: {
-                   lte: twoHoursAgo
+                   lte: twoHoursAgo,
+                   gte: ratingLookback,
                 },
                 ratingReminderSent: false
             },
+            take: 100,
             include: {
                 client: { select: { name: true, email: true } },
                 oficio: {
