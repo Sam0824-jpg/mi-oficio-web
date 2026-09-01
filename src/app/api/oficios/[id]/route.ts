@@ -26,7 +26,7 @@ export async function GET(
       where: { id: oficioId },
       include: {
         categories: true,
-        catalog: true,
+        catalog: { select: { id: true, name: true } },
       }
     });
 
@@ -66,7 +66,8 @@ export async function PUT(
 
     const prisma = getPrisma();
     const existingOficio = await prisma.oficio.findUnique({
-      where: { id: oficioId }
+      where: { id: oficioId },
+      select: { ownerId: true, latitud: true, longitud: true },
     });
 
     if (!existingOficio || existingOficio.ownerId !== authz.userId) {
@@ -194,7 +195,8 @@ export async function DELETE(
 
     const prisma = getPrisma();
     const existingOficio = await prisma.oficio.findUnique({
-      where: { id: oficioId }
+      where: { id: oficioId },
+      select: { ownerId: true },
     });
 
     if (!existingOficio || existingOficio.ownerId !== authz.userId) {
