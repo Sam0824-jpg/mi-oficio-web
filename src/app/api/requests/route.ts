@@ -82,23 +82,14 @@ export async function GET(request: Request) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let whereClause: any = {};
         if (role === 'owner') {
+            whereClause = { oficio: { ownerId: userId } };
             if (oficioIdParam) {
-                // Filter by specific oficio (and ensure ownership)
-                whereClause = {
-                    oficioId: parseInt(oficioIdParam),
-                    oficio: { ownerId: userId }
-                };
-            } else {
-                // Find requests for ALL oficios owned by this user
-                const userOficios = await prisma.oficio.findMany({
-                    where: { ownerId: userId },
-                    select: { id: true }
-                });
-                const oficioIds = userOficios.map((o: { id: number }) => o.id);
-                whereClause = { oficioId: { in: oficioIds } };
+                const oficioId = parseInt(oficioIdParam, 10);
+                if (Number.isFinite(oficioId)) {
+                    whereClause.oficioId = oficioId;
+                }
             }
         } else {
-            // Default to client requests
             whereClause = { clientId: userId };
         }
 
