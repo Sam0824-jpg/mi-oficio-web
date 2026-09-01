@@ -24,17 +24,45 @@ export async function GET(
     const prisma = getPrisma();
     const oficio = await prisma.oficio.findUnique({
       where: { id: oficioId },
-      include: {
+      select: {
+        ownerId: true,
+        titulo: true,
+        descripcion: true,
+        logo: true,
+        telefono: true,
+        direccionText: true,
+        googleMapsUrl: true,
+        facebook: true,
+        instagram: true,
+        whatsapp: true,
+        latitud: true,
+        longitud: true,
+        localidad: true,
+        estado: true,
+        schedule: true,
+        servicioDomicilio: true,
+        paymentMethods: true,
+        factura: true,
+        aceptaVales: true,
+        reviewsVisible: true,
+        showOwnerName: true,
+        showContact: true,
+        showLocation: true,
+        showSchedule: true,
+        showSocial: true,
+        showGallery: true,
+        showCatalog: true,
         categories: { select: { slug: true } },
         catalog: { select: { id: true, name: true } },
-      }
+      },
     });
 
     if (!oficio || oficio.ownerId !== authz.userId) {
       return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
-    return NextResponse.json(oficio);
+    const { ownerId: _ownerId, ...payload } = oficio;
+    return NextResponse.json(payload);
 
   } catch (error) {
     console.error("Error fetching oficio:", error);
