@@ -248,16 +248,11 @@ export async function DELETE(req: Request) {
         // 1. Delete Messages sent by user
         await tx.message.deleteMany({ where: { senderId: user.id } });
 
-        // 2. Delete Conversations (User involved)
-        const conversations = await tx.conversation.findMany({
-            where: { OR: [{ participant1Id: user.id }, { participant2Id: user.id }] },
-            select: { id: true }
-        });
-        const conversationIds = conversations.map((c) => c.id);
-        if (conversationIds.length > 0) {
-            await tx.message.deleteMany({ where: { conversationId: { in: conversationIds } } });
-            await tx.conversation.deleteMany({ where: { id: { in: conversationIds } } });
-        }
+        const conversationWhere = {
+            OR: [{ participant1Id: user.id }, { participant2Id: user.id }],
+        };
+        await tx.message.deleteMany({ where: { conversation: conversationWhere } });
+        await tx.conversation.deleteMany({ where: conversationWhere });
 
         // 3. Delete Service Requests (Sent by user)
         await tx.serviceRequest.deleteMany({ where: { clientId: user.id } });
