@@ -6,34 +6,44 @@ import { SavedPostsList } from "@/components/saved/SavedPostsList";
 
 export default async function SavedPostsPage() {
   const session = await auth();
-  
-  if (!session || !session.user?.email) {
+
+  if (!session?.user) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    include: {
-        savedPosts: {
-            include: {
-                post: {
-                     include: {
-                        author: true,
-                        oficio: true
-                     }
-                }
-            }
-        }
-    }
-  });
+  let userId = parseInt(String((session.user as { id?: string }).id || ""), 10);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    if (!session.user.email) redirect("/login");
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: { id: true },
+    });
+    if (!user) return <div>User not found</div>;
+    userId = user.id;
+  }
 
-  if (!user) return <div>User not found</div>;
+  const savedPosts = await prisma.savedPost.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      createdAt: true,
+      post: {
+        select: {
+          content: true,
+          author: { select: { name: true } },
+          oficio: { select: { titulo: true } },
+        },
+      },
+    },
+  });
 
   return (
     <div className="container max-w-2xl mx-auto py-8 px-4 min-h-screen">
       <SavedPostsHeader />
 
-      <SavedPostsList savedPosts={user.savedPosts} />
+      <SavedPostsList savedPosts={savedPosts} />
     </div>
   );
 }

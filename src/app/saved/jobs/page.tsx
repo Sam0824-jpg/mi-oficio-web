@@ -6,33 +6,46 @@ import { SavedJobsList } from "@/components/saved/SavedJobsList";
 
 export default async function SavedJobsPage() {
   const session = await auth();
-  
-  if (!session || !session.user?.email) {
+
+  if (!session?.user) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    include: {
-        savedJobs: {
-            include: {
-                vacante: {
-                    include: {
-                        oficio: true
-                    }
-                }
-            }
-        }
-    }
-  });
+  let userId = parseInt(String((session.user as { id?: string }).id || ""), 10);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    if (!session.user.email) redirect("/login");
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: { id: true },
+    });
+    if (!user) return <div>User not found</div>;
+    userId = user.id;
+  }
 
-  if (!user) return <div>User not found</div>;
+  const savedJobs = await prisma.savedVacante.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      vacante: {
+        select: {
+          id: true,
+          titulo: true,
+          descripcion: true,
+          sueldo: true,
+          creadoEn: true,
+          oficio: { select: { titulo: true } },
+        },
+      },
+    },
+  });
 
   return (
     <div className="container max-w-2xl mx-auto py-8 px-4 min-h-screen">
       <SavedJobsHeader />
 
-      <SavedJobsList savedJobs={user.savedJobs} />
+      <SavedJobsList savedJobs={savedJobs} />
     </div>
   );
 }
