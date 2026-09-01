@@ -185,12 +185,16 @@ export async function GET(request: Request) {
                 status: 'trialing',
                 currentPeriodEnd: {
                     lte: threeDaysFromNow,
-                    gte: now // Don't notify for expired/past
+                    gte: now
                 }
             },
-            include: {
-                user: { select: { id: true, email: true, name: true } }
-            }
+            select: {
+                userId: true,
+                currentPeriodEnd: true,
+                user: { select: { email: true, name: true } },
+            },
+            take: 100,
+            orderBy: { currentPeriodEnd: "asc" },
         });
 
         // =================================================================
