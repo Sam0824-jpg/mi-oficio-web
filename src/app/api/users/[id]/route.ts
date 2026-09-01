@@ -21,7 +21,32 @@ export async function GET(
     const oficioIdParam = url.searchParams.get("oficioId");
     const requestedOficioId = oficioIdParam ? parseInt(oficioIdParam, 10) : NaN;
 
-    const oficioInclude = {
+    const oficioSelect = {
+      id: true,
+      titulo: true,
+      descripcion: true,
+      logo: true,
+      telefono: true,
+      direccionText: true,
+      googleMapsUrl: true,
+      facebook: true,
+      instagram: true,
+      whatsapp: true,
+      servicioDomicilio: true,
+      latitud: true,
+      longitud: true,
+      paymentMethods: true,
+      reviewsVisible: true,
+      showContact: true,
+      showLocation: true,
+      showSchedule: true,
+      showSocial: true,
+      showGallery: true,
+      showCatalog: true,
+      showOwnerName: true,
+      verified: true,
+      avgRating: true,
+      schedule: true,
       categories: { select: { name: true, slug: true } },
       catalog: { select: { id: true, name: true } },
       fotos: {
@@ -31,19 +56,22 @@ export async function GET(
       },
       _count: { select: { reviews: true } },
       reviews: {
-        include: {
-          author: {
-            select: {
-              name: true,
-            },
-          },
+        select: {
+          id: true,
+          rating: true,
+          ratingService: true,
+          ratingPrice: true,
+          ratingQuality: true,
+          comentario: true,
+          createdAt: true,
+          author: { select: { name: true } },
         },
         orderBy: {
           createdAt: "desc" as const,
         },
         take: 20,
       },
-    };
+    } as const;
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -58,7 +86,7 @@ export async function GET(
             ? { where: { id: requestedOficioId } }
             : {}),
           take: 1,
-          include: oficioInclude,
+          select: oficioSelect,
         },
       },
     });
@@ -75,7 +103,7 @@ export async function GET(
     if (!oficio && Number.isFinite(requestedOficioId)) {
       const fallback = await prisma.oficio.findFirst({
         where: { ownerId: user.id },
-        include: oficioInclude,
+        select: oficioSelect,
       });
       if (fallback) oficio = { ...fallback };
     }
