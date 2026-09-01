@@ -194,16 +194,15 @@ export async function PUT(req: Request) {
     const userId = authz.userId;
 
 
-    // 2. Buscar el oficio del usuario
     const userOficio = await prisma.oficio.findFirst({
-      where: { ownerId: userId }
+      where: { ownerId: userId },
+      select: { id: true },
     });
 
     if (!userOficio) {
       return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
     }
 
-    // 3. Actualizar datos
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dataToUpdate: any = {};
     if (descripcion !== undefined) dataToUpdate.descripcion = descripcion;
@@ -223,7 +222,19 @@ export async function PUT(req: Request) {
 
     const updatedOficio = await prisma.oficio.update({
       where: { id: userOficio.id },
-      data: dataToUpdate
+      data: dataToUpdate,
+      select: {
+        id: true,
+        descripcion: true,
+        reviewsVisible: true,
+        showContact: true,
+        showLocation: true,
+        showSchedule: true,
+        showSocial: true,
+        showGallery: true,
+        paymentMethods: true,
+        categories: { select: { slug: true } },
+      },
     });
 
     return NextResponse.json(updatedOficio);
