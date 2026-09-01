@@ -6,7 +6,9 @@ export async function GET() {
 
   try {
     const categories = await prisma.category.findMany({
-      include: {
+      select: {
+        slug: true,
+        name: true,
         _count: {
           select: { oficios: true }
         }
