@@ -6,29 +6,45 @@ import { FollowingList } from "@/components/following/FollowingList";
 
 export default async function FollowingPage() {
   const session = await auth();
-  
-  if (!session || !session.user?.email) {
+
+  if (!session?.user) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    include: {
-        follows: {
-            include: {
-                oficio: true
-            }
-        }
-    }
-  });
+  let userId = parseInt(String((session.user as { id?: string }).id || ""), 10);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    if (!session.user.email) redirect("/login");
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: { id: true },
+    });
+    if (!user) return <div>User not found</div>;
+    userId = user.id;
+  }
 
-  if (!user) return <div>User not found</div>;
+  const follows = await prisma.follow.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      createdAt: true,
+      oficio: {
+        select: {
+          id: true,
+          ownerId: true,
+          titulo: true,
+          logo: true,
+        },
+      },
+    },
+  });
 
   return (
     <div className="container max-w-2xl mx-auto py-8 px-4 min-h-screen">
       <FollowingHeader />
 
-      <FollowingList follows={user.follows} />
+      <FollowingList follows={follows} />
     </div>
   );
 }
