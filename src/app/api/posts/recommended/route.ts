@@ -22,7 +22,9 @@ export async function GET(req: Request) {
     // 1. Obtener los oficios que el usuario sigue directamente
     const follows = await prisma.follow.findMany({
       where: { userId },
-      select: { oficioId: true }
+      select: { oficioId: true },
+      take: 200,
+      orderBy: { id: "desc" },
     });
 
     const followedOficioIds = follows.map((f: any) => f.oficioId);
