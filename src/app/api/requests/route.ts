@@ -32,7 +32,10 @@ export async function POST(request: Request) {
 
         const oficio = await prisma.oficio.findUnique({
             where: { id: oficioId },
-            include: { owner: { select: { email: true } } }
+            select: {
+                titulo: true,
+                owner: { select: { email: true } },
+            },
         });
 
         if (oficio?.owner?.email) {
