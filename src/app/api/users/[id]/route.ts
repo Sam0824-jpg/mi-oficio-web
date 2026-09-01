@@ -24,7 +24,11 @@ export async function GET(
     const oficioInclude = {
       categories: true,
       catalog: { select: { id: true, name: true } },
-      fotos: true,
+      fotos: {
+        select: { id: true, url: true, category: true },
+        take: 40,
+        orderBy: { id: "desc" as const },
+      },
       _count: { select: { reviews: true } },
       reviews: {
         include: {

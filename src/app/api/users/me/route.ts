@@ -43,7 +43,11 @@ export async function GET(req: Request) {
         oficios: {
           include: {
             categories: true,
-            fotos: true,
+            fotos: {
+              select: { id: true, url: true, category: true },
+              take: 40,
+              orderBy: { id: "desc" },
+            },
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             _count: {
                 select: { followers: true, reviews: true }
