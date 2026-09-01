@@ -22,7 +22,7 @@ export async function GET(
     const requestedOficioId = oficioIdParam ? parseInt(oficioIdParam, 10) : NaN;
 
     const oficioInclude = {
-      categories: true,
+      categories: { select: { name: true, slug: true } },
       catalog: { select: { id: true, name: true } },
       fotos: {
         select: { id: true, url: true, category: true },
