@@ -177,7 +177,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
-            include: { oficio: true }
+            select: { id: true, clientId: true, oficio: { select: { ownerId: true } } },
         });
 
         if (!serviceRequest) {

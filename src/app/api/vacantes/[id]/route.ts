@@ -13,9 +13,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     // Allow fetching details (public or private is fine, but for form pre-fill we just need data)
     const vacante = await prisma.vacante.findUnique({
       where: { id: parseInt(id) },
-      include: {
-        oficio: true // to check ownership in frontend if needed, or just display context
-      }
     });
 
     if (!vacante) {
@@ -48,7 +45,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const vacante = await prisma.vacante.findUnique({
       where: { id: vacanteId },
-      include: { oficio: true }
+      select: { id: true, oficio: { select: { ownerId: true } } },
     });
 
     if (!vacante || vacante.oficio.ownerId !== authz.userId) {
@@ -89,9 +86,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     // 1. Find the vacante and check ownership via Oficio
     const vacante = await prisma.vacante.findUnique({
       where: { id: parseInt(id) },
-      include: {
-        oficio: true
-      }
+      select: { id: true, oficio: { select: { ownerId: true } } },
     });
 
     if (!vacante) {

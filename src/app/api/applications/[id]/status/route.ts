@@ -24,11 +24,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         where: { id: Number(id) },
         include: {
             vacante: {
-                include: {
-                    oficio: true
-                }
-            }
-        }
+                select: {
+                    oficio: { select: { ownerId: true } },
+                },
+            },
+        },
     });
 
     if (!application) {
