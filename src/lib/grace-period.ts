@@ -22,6 +22,8 @@ export async function enforceExpiredGracePeriods(now = new Date()) {
             userId: true,
             planType: true,
         },
+        take: 100,
+        orderBy: { graceDeadline: "asc" },
     });
 
     let downgraded = 0;
