@@ -196,7 +196,37 @@ export async function PUT(
     const updatedOficio = await prisma.oficio.update({
       where: { id: oficioId },
       data: updateData,
-      include: { categories: true }
+      select: {
+        id: true,
+        titulo: true,
+        descripcion: true,
+        logo: true,
+        telefono: true,
+        direccionText: true,
+        googleMapsUrl: true,
+        facebook: true,
+        instagram: true,
+        whatsapp: true,
+        latitud: true,
+        longitud: true,
+        localidad: true,
+        estado: true,
+        schedule: true,
+        servicioDomicilio: true,
+        paymentMethods: true,
+        factura: true,
+        aceptaVales: true,
+        reviewsVisible: true,
+        showOwnerName: true,
+        showContact: true,
+        showLocation: true,
+        showSchedule: true,
+        showSocial: true,
+        showGallery: true,
+        showCatalog: true,
+        categories: { select: { slug: true } },
+        catalog: { select: { id: true, name: true } },
+      },
     });
 
     return NextResponse.json(updatedOficio);
