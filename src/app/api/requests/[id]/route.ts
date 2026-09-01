@@ -24,14 +24,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
         const serviceRequest = await prisma.serviceRequest.findUnique({
             where: { id: requestId },
-            include: { 
+            select: {
+                status: true,
+                clientId: true,
                 oficio: {
-                    include: {
-                        owner: { select: { email: true, name: true, id: true } } // Added id selection
-                    }
+                    select: {
+                        ownerId: true,
+                        titulo: true,
+                        owner: { select: { email: true, name: true } },
+                    },
                 },
-                client: { select: { id: true, email: true, name: true } } 
-            }
+                client: { select: { email: true, name: true } },
+            },
         });
 
         if (!serviceRequest) {
