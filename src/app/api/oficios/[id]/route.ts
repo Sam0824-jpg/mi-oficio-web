@@ -25,7 +25,7 @@ export async function GET(
     const oficio = await prisma.oficio.findUnique({
       where: { id: oficioId },
       include: {
-        categories: true,
+        categories: { select: { slug: true } },
         catalog: { select: { id: true, name: true } },
       }
     });
