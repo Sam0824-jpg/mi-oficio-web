@@ -36,32 +36,57 @@ export async function POST(req: Request) {
       },
     });
 
-    // Find all oficios in the selected categories
-    const allCategoryOficios = await prisma.oficio.findMany({
-      where: {
-        categories: {
-          some: {
-            slug: { in: categoryIds },
-          },
+    const categoryWhere = {
+      categories: {
+        some: {
+          slug: { in: categoryIds },
         },
       },
+    };
+    const locationWhere =
+      demandScope === "localidad" && Array.isArray(localidades) && localidades.length > 0
+        ? {
+            AND: [
+              { localidad: { not: null } },
+              { localidad: { not: "" } },
+              {
+                OR: localidades.map((loc) => ({
+                  localidad: { contains: loc, mode: "insensitive" as const },
+                })),
+              },
+            ],
+          }
+        : demandScope === "estado" && estado
+          ? {
+              AND: [
+                { estado: { not: null } },
+                { estado: { not: "" } },
+                { estado: { contains: estado, mode: "insensitive" as const } },
+              ],
+            }
+          : null;
+
+    const NOTIFY_CAP = 200;
+    const candidates = await prisma.oficio.findMany({
+      where: locationWhere ? { AND: [categoryWhere, locationWhere] } : categoryWhere,
       select: { id: true, ownerId: true, titulo: true, localidad: true, estado: true },
+      take: NOTIFY_CAP,
+      orderBy: { id: "desc" },
     });
 
-    // In-memory location filtering to properly handle accents (normalizeText)
     const normalizeText = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-    let targetOficios = allCategoryOficios;
-    
+    let targetOficios = candidates;
+
     if (demandScope === "localidad" && Array.isArray(localidades) && localidades.length > 0) {
-      const locNorms = localidades.map(l => normalizeText(l));
-      targetOficios = allCategoryOficios.filter(o => {
+      const locNorms = localidades.map((l) => normalizeText(l));
+      targetOficios = candidates.filter((o) => {
         const oLoc = normalizeText(o.localidad || "");
-        return locNorms.some(ln => oLoc.includes(ln) || ln.includes(oLoc));
+        return locNorms.some((ln) => ln && (oLoc.includes(ln) || ln.includes(oLoc)));
       });
-    } else if (scope === "estado" && estado) {
+    } else if (demandScope === "estado" && estado) {
       const estNorm = normalizeText(estado);
-      targetOficios = allCategoryOficios.filter(o => {
+      targetOficios = candidates.filter((o) => {
         const oEst = normalizeText(o.estado || "");
         return oEst.includes(estNorm) || estNorm.includes(oEst);
       });
