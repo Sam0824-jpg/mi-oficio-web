@@ -209,24 +209,24 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
     const prisma = getPrisma();
-    
-    // Get user ID
-    const user = await prisma.user.findUnique({ 
-        where: { email: session.user.email },
-        include: { oficios: true }
+    const user = await prisma.user.findUnique({
+        where: { id: authz.userId },
+        select: {
+            id: true,
+            oficios: { select: { id: true } },
+        },
     });
     
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
     // 0. Cancel Stripe Subscriptions (CRITICAL)
     const activeSubscriptions = await prisma.subscription.findMany({
-        where: { userId: user.id, status: { in: ['active', 'trialing'] } }
+        where: { userId: user.id, status: { in: ['active', 'trialing'] } },
+        select: { stripeCustomerId: true },
     });
     
     // Perform Stripe operations OUTSIDE the transaction because they are external side effects
