@@ -114,7 +114,7 @@ export async function POST(req: Request) {
               // Find the DB subscription
               const dbSub = await prisma.subscription.findFirst({
                   where: { stripeCustomerId },
-                  include: { user: true }
+                  include: { user: { select: { email: true, name: true } } }
               });
 
               if (dbSub) {
@@ -233,7 +233,7 @@ export async function POST(req: Request) {
       
       const dbSub = await prisma.subscription.findFirst({
         where: { stripeCustomerId },
-        include: { user: true }
+        include: { user: { select: { email: true, name: true } } }
       });
 
       if (dbSub?.user?.email) {
@@ -254,7 +254,7 @@ export async function POST(req: Request) {
       
       const dbSubWithUser = await prisma.subscription.findFirst({
           where: { stripeCustomerId: subscription.customer as string },
-          include: { user: true }
+          include: { user: { select: { email: true, name: true } } }
       });
       const dbSub = dbSubWithUser;
       
