@@ -61,7 +61,7 @@ export async function GET(req: Request) {
               },
               take: 20,
             },
-            catalog: true
+            catalog: { select: { id: true, name: true } },
           }
         }
       },

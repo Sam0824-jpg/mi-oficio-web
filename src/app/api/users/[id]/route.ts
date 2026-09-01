@@ -23,7 +23,7 @@ export async function GET(
 
     const oficioInclude = {
       categories: true,
-      catalog: true,
+      catalog: { select: { id: true, name: true } },
       fotos: true,
       _count: { select: { reviews: true } },
       reviews: {
