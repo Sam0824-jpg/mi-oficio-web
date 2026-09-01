@@ -15,7 +15,13 @@ export async function POST(req: Request) {
     const userId = parseInt(session.user.id as string);
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { subscriptions: true }
+        select: {
+            id: true,
+            email: true,
+            subscriptions: {
+                select: { stripeCustomerId: true },
+            },
+        },
     });
 
     if (!user) return new NextResponse("User not found", { status: 404 });
