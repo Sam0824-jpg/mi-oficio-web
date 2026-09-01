@@ -41,7 +41,36 @@ export async function GET(req: Request) {
         // Nota: En el schema, la relación en User es 'oficios Oficio[]'
         // Pero si es OWNER, debería tener uno.
         oficios: {
-          include: {
+          select: {
+            id: true,
+            titulo: true,
+            descripcion: true,
+            logo: true,
+            telefono: true,
+            direccionText: true,
+            googleMapsUrl: true,
+            facebook: true,
+            instagram: true,
+            whatsapp: true,
+            servicioDomicilio: true,
+            latitud: true,
+            longitud: true,
+            localidad: true,
+            estado: true,
+            paymentMethods: true,
+            factura: true,
+            aceptaVales: true,
+            reviewsVisible: true,
+            showContact: true,
+            showLocation: true,
+            showSchedule: true,
+            showSocial: true,
+            showGallery: true,
+            showCatalog: true,
+            showOwnerName: true,
+            verified: true,
+            avgRating: true,
+            schedule: true,
             categories: { select: { name: true, slug: true } },
             fotos: {
               select: { id: true, url: true, category: true },
@@ -53,12 +82,15 @@ export async function GET(req: Request) {
                 select: { followers: true, reviews: true }
             } as any,
             reviews: {
-              include: {
-                author: {
-                  select: {
-                    name: true
-                  }
-                }
+              select: {
+                id: true,
+                rating: true,
+                ratingService: true,
+                ratingPrice: true,
+                ratingQuality: true,
+                comentario: true,
+                createdAt: true,
+                author: { select: { name: true } },
               },
               orderBy: {
                 createdAt: 'desc'
