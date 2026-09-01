@@ -31,13 +31,9 @@ export async function GET(req: Request) {
         where.isActive = true;
     }
 
-    let userId: number | undefined;
     const session = await auth();
-    
-    if (session?.user?.email) {
-        const user = await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } });
-        userId = user?.id;
-    }
+    const sessionUserId = parseInt(String((session?.user as { id?: string })?.id || ""), 10);
+    const userId = Number.isFinite(sessionUserId) ? sessionUserId : undefined;
 
     const vacantes = await prisma.vacante.findMany({
       where,
