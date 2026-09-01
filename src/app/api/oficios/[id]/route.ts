@@ -209,12 +209,9 @@ export async function DELETE(
       await tx.catalogItem.deleteMany({ where: { oficioId } });
       await tx.serviceRequest.deleteMany({ where: { oficioId } });
 
-      const vacantes = await tx.vacante.findMany({ where: { oficioId }, select: { id: true } });
-      if (vacantes.length > 0) {
-        const vacanteIds = vacantes.map(v => v.id);
-        await tx.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
-        await tx.vacante.deleteMany({ where: { oficioId } });
-      }
+      await tx.jobApplication.deleteMany({ where: { vacante: { oficioId } } });
+      await tx.savedVacante.deleteMany({ where: { vacante: { oficioId } } });
+      await tx.vacante.deleteMany({ where: { oficioId } });
 
       await tx.oficio.delete({
         where: { id: oficioId }
