@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
 import { requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createRequestBody } from "@/lib/schemas";
@@ -56,22 +55,11 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
     try {
-        const session = await auth();
-        
-        if (!session?.user?.email) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const authz = await requireUserId();
+        if (!authz.ok) return authz.response;
+        const userId = authz.userId;
 
         const prisma = getPrisma();
-        const user = await prisma.user.findUnique({
-            where: { email: session.user.email },
-            select: { id: true },
-        });
-        
-        if (!user) {
-             return NextResponse.json({ error: "Usuario no encontrado" }, { status: 401 });
-        }
-        const userId = user.id;
 
         const { searchParams } = new URL(request.url);
         const role = searchParams.get("role"); // 'client' or 'owner'

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { presentSubscriptionAfterGrace } from "@/lib/grace-period";
 import { startOfMexicoWeek } from "@/lib/week";
@@ -12,18 +11,13 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: "No autorizado." },
-        { status: 401 }
-      );
-    }
+    const authz = await requireUserId();
+    if (!authz.ok) return authz.response;
 
     // 3. Buscar usuario y datos relacionados
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
+      where: { id: authz.userId },
       select: {
         id: true,
         name: true,

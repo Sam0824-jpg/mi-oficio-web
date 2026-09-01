@@ -4,6 +4,11 @@ import { getPrisma } from "@/lib/prisma";
 
 export async function getCurrentUserId() {
   const session = await auth();
+  const fromSession = parseInt(String((session?.user as { id?: string })?.id || ""), 10);
+  if (Number.isFinite(fromSession) && fromSession > 0) {
+    return fromSession;
+  }
+
   if (!session?.user?.email) return null;
 
   const prisma = getPrisma();
