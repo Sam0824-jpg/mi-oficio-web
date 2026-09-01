@@ -297,15 +297,9 @@ export async function DELETE(req: Request) {
 
         // 9. Delete Oficios and related data
         for (const oficio of user.oficios) {
-            // Find Vacancies to clear incoming relations
-            const vacantes = await tx.vacante.findMany({ where: { oficioId: oficio.id }, select: { id: true } });
-            const vacanteIds = vacantes.map(v => v.id);
-            
-            if (vacanteIds.length > 0) {
-                await tx.jobApplication.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
-                await tx.savedVacante.deleteMany({ where: { vacanteId: { in: vacanteIds } } });
-                await tx.vacante.deleteMany({ where: { oficioId: oficio.id } });
-            }
+            await tx.jobApplication.deleteMany({ where: { vacante: { oficioId: oficio.id } } });
+            await tx.savedVacante.deleteMany({ where: { vacante: { oficioId: oficio.id } } });
+            await tx.vacante.deleteMany({ where: { oficioId: oficio.id } });
             
             await tx.foto.deleteMany({ where: { oficioId: oficio.id } });
             // SavedCatalogItem cascades automatically if configured, otherwise manual:
