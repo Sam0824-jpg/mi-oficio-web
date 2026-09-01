@@ -49,12 +49,13 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         // --- SUBSCRIPTION CHECK FOR AGENDA USAGE ---
         // If status involves scheduling (PROPOSED or SCHEDULED), check if Owner can use agenda
         if (status === 'PROPOSED' || status === 'SCHEDULED') {
-             // We need owner's subscriptions. 
-             // Currently serviceRequest.oficio.owner only selects email/name/id. 
-             // We must fetch full user or sub relations.
              const ownerWithSubs = await prisma.user.findUnique({
                  where: { id: serviceRequest.oficio.ownerId },
-                 include: { subscriptions: true }
+                 select: {
+                     subscriptions: {
+                         select: { planType: true, status: true, currentPeriodEnd: true },
+                     },
+                 },
              });
 
              if (ownerWithSubs) {

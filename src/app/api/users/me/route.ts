@@ -30,7 +30,19 @@ export async function GET(req: Request) {
         email: true,
         role: true,
         createdAt: true,
-        subscriptions: true, // Include subscriptions
+        subscriptions: {
+          select: {
+            id: true,
+            planType: true,
+            status: true,
+            currentPeriodEnd: true,
+            cancelAtPeriodEnd: true,
+            graceDeadline: true,
+            graceNotified: true,
+            trialUsed: true,
+            createdAt: true,
+          },
+        },
         // Incluir oficio si existe (relación inversa)
         // Nota: En el schema, la relación en User es 'oficios Oficio[]'
         // Pero si es OWNER, debería tener uno.
