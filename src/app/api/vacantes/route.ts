@@ -166,13 +166,15 @@ export async function POST(req: Request) {
     (async () => {
         try {
             const followers = await prisma.follow.findMany({
-                where: { 
+                where: {
                     oficioId: userOficio.id,
-                    notifyJobs: true
+                    notifyJobs: true,
                 },
-                include: {
-                    user: { select: { email: true } }
-                }
+                select: {
+                    user: { select: { email: true } },
+                },
+                take: 200,
+                orderBy: { id: "desc" },
             });
 
             const emailPromises = followers
