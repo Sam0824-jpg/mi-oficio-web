@@ -67,7 +67,9 @@ export function PublicProfileHeader({
                           <span>{oficio.avgRating ? oficio.avgRating.toFixed(1) : "Nuevo"}</span>
                       </div>
                       <span className="text-muted-foreground text-xs md:text-sm">
-                          ({oficio.reviews && oficio.reviews.length > 0 ? `${oficio.reviews.length} reseñas` : "Sin calificaciones"})
+                          ({(oficio._count?.reviews ?? oficio.reviews?.length ?? 0) > 0
+                              ? `${oficio._count?.reviews ?? oficio.reviews.length} reseñas`
+                              : "Sin calificaciones"})
                       </span>
 
                       <div className="h-3 w-px bg-border"></div>

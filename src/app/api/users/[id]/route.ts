@@ -17,6 +17,30 @@ export async function GET(
     }
 
     const prisma = getPrisma();
+    const url = new URL(req.url);
+    const oficioIdParam = url.searchParams.get("oficioId");
+    const requestedOficioId = oficioIdParam ? parseInt(oficioIdParam, 10) : NaN;
+
+    const oficioInclude = {
+      categories: true,
+      catalog: true,
+      fotos: true,
+      _count: { select: { reviews: true } },
+      reviews: {
+        include: {
+          author: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc" as const,
+        },
+        take: 20,
+      },
+    };
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -26,24 +50,12 @@ export async function GET(
         role: true,
         createdAt: true,
         oficios: {
-          include: {
-            categories: true,
-            catalog: true,
-            fotos: true,
-            reviews: {
-              include: {
-                author: {
-                  select: {
-                    name: true
-                  }
-                }
-              },
-              orderBy: {
-                createdAt: 'desc'
-              }
-            }
-          }
-        }
+          ...(Number.isFinite(requestedOficioId)
+            ? { where: { id: requestedOficioId } }
+            : {}),
+          take: 1,
+          include: oficioInclude,
+        },
       },
     });
 
@@ -54,21 +66,14 @@ export async function GET(
       );
     }
 
-    // Estructurar la respuesta
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const url = new URL(req.url);
-    const oficioIdParam = url.searchParams.get("oficioId");
-    
-    let oficio: any = null;
-    if (user.oficios.length > 0) {
-        if (oficioIdParam) {
-            oficio = user.oficios.find(o => o.id === parseInt(oficioIdParam)) || user.oficios[0];
-        } else {
-            oficio = user.oficios[0];
-        }
-        
-        // Clone to avoid mutation issues if any
-        if (oficio) oficio = { ...oficio };
+    let oficio: any = user.oficios[0] ? { ...user.oficios[0] } : null;
+    if (!oficio && Number.isFinite(requestedOficioId)) {
+      const fallback = await prisma.oficio.findFirst({
+        where: { ownerId: user.id },
+        include: oficioInclude,
+      });
+      if (fallback) oficio = { ...fallback };
     }
 
     // Obtener contadores si existe el oficio
@@ -77,7 +82,10 @@ export async function GET(
         const followersCount = await (prisma as any).follow.count({
             where: { oficioId: oficio.id }
         });
-        oficio._count = { followers: followersCount };
+        oficio._count = {
+            followers: followersCount,
+            reviews: oficio._count?.reviews ?? 0,
+        };
 
         // 3. Filtrar datos según visibilidad
         if (!oficio.showContact) {
@@ -110,6 +118,7 @@ export async function GET(
     // Get user subscription plan to determine if reviews are allowed
    const subscriptions = await prisma.subscription.findMany({
         where: { userId: user.id },
+        select: { planType: true, status: true, currentPeriodEnd: true },
         orderBy: { createdAt: 'desc' }
     });
     const latestSub = subscriptions[0];

@@ -19,7 +19,7 @@ export interface OficioProfile {
   facebook: string | null;
   instagram: string | null;
   whatsapp: string | null;
-  _count: { followers: number };
+  _count: { followers: number; reviews?: number };
   categories: { name: string; slug: string }[];
   fotos: { id: number; url: string }[];
   avgRating: number;
