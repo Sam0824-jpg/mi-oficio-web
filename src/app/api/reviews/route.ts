@@ -58,24 +58,22 @@ export async function POST(req: Request) {
       }
     });
 
-    // Recalcular los promedios del oficio
-    const allReviews = await prisma.review.findMany({
-        where: { oficioId }
+    const stats = await prisma.review.aggregate({
+        where: { oficioId },
+        _avg: {
+            rating: true,
+            ratingPrice: true,
+            ratingQuality: true,
+        },
     });
-    const count = allReviews.length;
 
-    const newAvgRating   = allReviews.reduce((s, r) => s + r.rating, 0) / count;
-    const newAvgPrice    = allReviews.reduce((s, r) => s + r.ratingPrice, 0) / count;
-    const newAvgQuality  = allReviews.reduce((s, r) => s + r.ratingQuality, 0) / count;
-
-    // Actualizar el oficio con TODOS los promedios
     await prisma.oficio.update({
         where: { id: oficioId },
-        data: { 
-            avgRating: newAvgRating,
-            avgRatingPrice: newAvgPrice,
-            avgRatingQuality: newAvgQuality,
-        }
+        data: {
+            avgRating: stats._avg.rating ?? 0,
+            avgRatingPrice: stats._avg.ratingPrice ?? 0,
+            avgRatingQuality: stats._avg.ratingQuality ?? 0,
+        },
     });
 
     return NextResponse.json(review, { status: 201 });
