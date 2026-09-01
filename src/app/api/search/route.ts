@@ -304,9 +304,13 @@ export async function GET(req: Request) {
             ...(sort === "price" ? { catalog: { select: { price: true } } } : {}),
         } as const;
 
+        const MEMORY_CANDIDATE_CAP = 400;
+
         let candidates = await prisma.oficio.findMany({
             where,
             select: leanSelect,
+            take: MEMORY_CANDIDATE_CAP,
+            orderBy: { id: "desc" },
         });
 
         if (candidates.length === 0 && scope === "localidad" && localidades.length > 0 && estado) {
@@ -321,6 +325,8 @@ export async function GET(req: Request) {
             const fallback = await prisma.oficio.findMany({
                 where: fallbackWhere,
                 select: leanSelect,
+                take: MEMORY_CANDIDATE_CAP,
+                orderBy: { id: "desc" },
             });
             const locNorms = localidades.map((l) => normalizeText(l));
             candidates = fallback.filter((o) => {
