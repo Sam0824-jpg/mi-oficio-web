@@ -33,7 +33,10 @@ export async function POST(req: Request) {
     let targetOficioId = oficioId;
 
     if (!targetOficioId) {
-      const firstOficio = await prisma.oficio.findFirst({ where: { ownerId: authz.userId } });
+      const firstOficio = await prisma.oficio.findFirst({
+        where: { ownerId: authz.userId },
+        select: { id: true },
+      });
       if (!firstOficio) return NextResponse.json({ error: "Oficio not found" }, { status: 404 });
       targetOficioId = firstOficio.id;
     } else {
