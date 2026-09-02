@@ -143,10 +143,18 @@ export async function GET(req: Request) {
       where: { clientId: authz.userId, status },
       orderBy: { createdAt: "desc" },
       take: limit,
-      include: {
+      select: {
+        id: true,
+        description: true,
+        imageUrl: true,
+        scope: true,
+        status: true,
+        createdAt: true,
         responses: {
           where: { status: "ACCEPTED" },
-          include: {
+          select: {
+            id: true,
+            status: true,
             oficio: {
               select: {
                 id: true,
