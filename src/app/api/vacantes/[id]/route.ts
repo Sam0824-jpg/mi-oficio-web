@@ -13,6 +13,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     // Allow fetching details (public or private is fine, but for form pre-fill we just need data)
     const vacante = await prisma.vacante.findUnique({
       where: { id: parseInt(id) },
+      select: {
+        titulo: true,
+        descripcion: true,
+        tipoHorario: true,
+        rangoHoras: true,
+        diasLaborales: true,
+        sueldo: true,
+        applicationConfig: true,
+      },
     });
 
     if (!vacante) {
