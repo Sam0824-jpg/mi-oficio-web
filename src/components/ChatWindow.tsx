@@ -24,15 +24,40 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<Message[]>([]);
+  const hasMoreOlderRef = useRef(false);
+  const loadingOlderRef = useRef(false);
+  const readyRef = useRef(false);
+  const stickToBottomRef = useRef(true);
+  const pendingScrollRestoreRef = useRef<number | null>(null);
+  const fetchNewRef = useRef<() => Promise<void>>(async () => {});
+  const onScrollRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
 
   useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const restoreFrom = pendingScrollRestoreRef.current;
+    if (restoreFrom != null) {
+      el.scrollTop = el.scrollHeight - restoreFrom;
+      pendingScrollRestoreRef.current = null;
+      return;
+    }
+    if (stickToBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages]);
+
+  useEffect(() => {
     let cancelled = false;
+    readyRef.current = false;
+    hasMoreOlderRef.current = false;
+    stickToBottomRef.current = true;
 
     const mergeIncoming = (incoming: Message[]) => {
       if (incoming.length === 0) return;
@@ -48,15 +73,21 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         const res = await fetch(`/api/conversations/${conversationId}/messages?limit=50`);
         if (!res.ok) return;
         const data = await res.json();
-        if (!cancelled) setMessages(data.messages || []);
+        if (cancelled) return;
+        setMessages(data.messages || []);
+        hasMoreOlderRef.current = Boolean(data.hasMore);
       } catch (error) {
         console.error("Error fetching messages", error);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          readyRef.current = true;
+          setLoading(false);
+        }
       }
     };
 
-    const pollNew = async () => {
+    const fetchNew = async () => {
+      if (!readyRef.current || cancelled) return;
       const lastId = messagesRef.current.at(-1)?.id ?? 0;
       try {
         const res = await fetch(
@@ -66,54 +97,108 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         const data = await res.json();
         if (!cancelled) mergeIncoming(data.messages || []);
       } catch (error) {
-        console.error("Error polling messages", error);
+        console.error("Error fetching new messages", error);
       }
+    };
+    fetchNewRef.current = fetchNew;
+
+    const fetchOlder = async () => {
+      if (!readyRef.current || cancelled || loadingOlderRef.current || !hasMoreOlderRef.current) {
+        return;
+      }
+      const firstId = messagesRef.current[0]?.id;
+      if (firstId == null) return;
+      const el = scrollRef.current;
+      loadingOlderRef.current = true;
+      setLoadingOlder(true);
+      try {
+        const res = await fetch(
+          `/api/conversations/${conversationId}/messages?beforeId=${firstId}&limit=50`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        const older: Message[] = data.messages || [];
+        hasMoreOlderRef.current = Boolean(data.hasMore);
+        if (older.length && el) {
+          pendingScrollRestoreRef.current = el.scrollHeight;
+        }
+        setMessages((prev) => {
+          const seen = new Set(prev.map((m) => m.id));
+          const extra = older.filter((m) => !seen.has(m.id));
+          return extra.length ? [...extra, ...prev] : prev;
+        });
+      } catch (error) {
+        console.error("Error fetching older messages", error);
+      } finally {
+        loadingOlderRef.current = false;
+        if (!cancelled) setLoadingOlder(false);
+      }
+    };
+
+    onScrollRef.current = () => {
+      const el = scrollRef.current;
+      if (!el) return;
+      stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      if (el.scrollTop < 48) void fetchOlder();
+    };
+
+    let catchUp: ReturnType<typeof setInterval> | undefined;
+    const stopCatchUp = () => {
+      if (catchUp) {
+        clearInterval(catchUp);
+        catchUp = undefined;
+      }
+    };
+    const startCatchUp = () => {
+      stopCatchUp();
+      catchUp = setInterval(() => {
+        if (!document.hidden) void fetchNew();
+      }, 30_000);
+    };
+    const onWake = () => {
+      if (document.hidden) {
+        stopCatchUp();
+        return;
+      }
+      void fetchNew();
+      startCatchUp();
     };
 
     setLoading(true);
     setMessages([]);
-    void loadInitial();
-
-    let interval: ReturnType<typeof setInterval> | undefined;
-    const stopPolling = () => {
-      if (interval) {
-        clearInterval(interval);
-        interval = undefined;
+    setLoadingOlder(false);
+    void loadInitial().then(() => {
+      if (cancelled) return;
+      const el = scrollRef.current;
+      if (el && hasMoreOlderRef.current && el.scrollHeight <= el.clientHeight + 8) {
+        void fetchOlder();
       }
-    };
-    const startPolling = () => {
-      stopPolling();
-      void pollNew();
-      interval = setInterval(pollNew, 5000);
-    };
-    const onVisibility = () => {
-      if (document.hidden) stopPolling();
-      else startPolling();
-    };
+      if (!document.hidden) startCatchUp();
+    });
 
-    if (!document.hidden) {
-      interval = setInterval(pollNew, 5000);
-    }
-    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
+    window.addEventListener("online", onWake);
+    window.addEventListener("pageshow", onWake);
 
     return () => {
       cancelled = true;
-      stopPolling();
-      document.removeEventListener("visibilitychange", onVisibility);
+      readyRef.current = false;
+      stopCatchUp();
+      document.removeEventListener("visibilitychange", onWake);
+      window.removeEventListener("focus", onWake);
+      window.removeEventListener("online", onWake);
+      window.removeEventListener("pageshow", onWake);
     };
   }, [conversationId]);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim()) return;
 
     setSending(true);
+    stickToBottomRef.current = true;
     try {
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
@@ -125,8 +210,9 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
       if (res.ok) {
         const message = await res.json();
-        setMessages((prev) => [...prev, message]);
+        setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
         setNewMessage("");
+        void fetchNewRef.current();
       }
     } catch (error) {
       console.error("Error sending message", error);
@@ -141,7 +227,11 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         <h3 className="font-bold text-lg">{otherUser.name}</h3>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={scrollRef}>
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-4"
+        ref={scrollRef}
+        onScroll={() => onScrollRef.current()}
+      >
         {loading ? (
           <div className="flex justify-center py-10">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -151,19 +241,26 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
             No hay mensajes aún. ¡Saluda! 👋
           </div>
         ) : (
-          messages.map((msg) => {
-            const isMe = msg.senderId === currentUserId;
-            return (
-              <div key={msg.id} className={cn("flex", isMe ? "justify-end" : "justify-start")}>
-                <div className={cn(
-                  "max-w-[75%] px-4 py-2 rounded-2xl text-sm",
-                  isMe ? "bg-primary text-primary-foreground rounded-br-none" : "bg-muted rounded-bl-none"
-                )}>
-                  {msg.content}
-                </div>
+          <>
+            {loadingOlder && (
+              <div className="flex justify-center py-2">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
-            );
-          })
+            )}
+            {messages.map((msg) => {
+              const isMe = msg.senderId === currentUserId;
+              return (
+                <div key={msg.id} className={cn("flex", isMe ? "justify-end" : "justify-start")}>
+                  <div className={cn(
+                    "max-w-[75%] px-4 py-2 rounded-2xl text-sm",
+                    isMe ? "bg-primary text-primary-foreground rounded-br-none" : "bg-muted rounded-bl-none"
+                  )}>
+                    {msg.content}
+                  </div>
+                </div>
+              );
+            })}
+          </>
         )}
       </div>
 
