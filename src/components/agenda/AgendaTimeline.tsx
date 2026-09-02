@@ -1,7 +1,8 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Calendar, Clock, User, Briefcase } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, Check, Clock, Loader2, User, Briefcase } from "lucide-react";
 import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import type { AgendaViewMode, ScheduledService } from "./types";
@@ -30,16 +31,25 @@ function getServiceContext(service: ScheduledService, myUserId: number) {
   };
 }
 
+function canMarkCompleted(scheduledDate: string) {
+  const at = new Date(scheduledDate).getTime();
+  return Number.isFinite(at) && Date.now() >= at;
+}
+
 export function AgendaTimeline({
   selectedDate,
   viewMode,
   displayedServices,
   myUserId,
+  updatingId,
+  onComplete,
 }: {
   selectedDate: Date;
   viewMode: AgendaViewMode;
   displayedServices: ScheduledService[];
   myUserId: number;
+  updatingId: number | null;
+  onComplete: (id: number) => void;
 }) {
   return (
     <div className="lg:col-span-4">
@@ -126,6 +136,23 @@ export function AgendaTimeline({
                               <Clock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
                               <span className="line-clamp-2">"{service.description}"</span>
                             </div>
+                            {canMarkCompleted(service.scheduledDate) && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="mt-2 h-8 rounded-full text-xs gap-1.5"
+                                disabled={updatingId === service.id}
+                                onClick={() => onComplete(service.id)}
+                              >
+                                {updatingId === service.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Check className="h-3.5 w-3.5" />
+                                )}
+                                Marcar como realizado
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </>

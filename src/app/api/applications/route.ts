@@ -5,6 +5,7 @@ import { sendNewApplicationEmail } from "@/lib/email";
 import { parseBody } from "@/lib/parse-body";
 import { createApplicationBody } from "@/lib/schemas";
 import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
+import { isUniqueConstraintError } from "@/lib/prisma-error";
 
 export async function POST(req: Request) {
   try {
@@ -71,6 +72,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ id: application.id });
   } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      return NextResponse.json({ error: "Ya te has postulado a esta vacante" }, { status: 400 });
+    }
     console.error("Error creating application:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

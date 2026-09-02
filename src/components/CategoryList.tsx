@@ -8,6 +8,7 @@ import { LocationFilterPanel } from "@/components/LocationFilterPanel";
 import { SearchResultFilters } from "@/components/search/SearchResultFilters";
 import { CategorySearchBar } from "@/components/search/CategorySearchBar";
 import { CategoryRecents } from "@/components/search/CategoryRecents";
+import { CategoryResultsError } from "@/components/search/CategoryResultsChrome";
 import { CategorySearchResults, type Category } from "@/components/CategorySearchResults";
 
 interface CategoryListProps {
@@ -27,6 +28,8 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
     searchTerm,
     setSearchTerm,
     matchingOficios,
+    error,
+    reload,
     activeTab,
     setActiveTab,
     sort,
@@ -85,26 +88,30 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
 
       <div className="space-y-4">
         <div className="space-y-3">
-            <CategorySearchResults
-              searchTerm={searchTerm}
-              matchingOficios={matchingOficios}
-              locationScope={userLoc.scope}
-              locationEstado={userLoc.estado}
-              locationLocalidad={userLoc.localidad}
-              selectedLocalidades={selectedLocalidades}
-              sort={sort}
-              isNear={isNear}
-              userLocation={userLocation}
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              showMap={showMap}
-              setShowMap={setShowMap}
-              filteredGroups={filteredGroups}
-              openGroups={openGroups}
-              toggleGroup={toggleGroup}
-              saveRecent={saveRecent}
-              locationAwareCounts={locationAwareCounts}
-            />
+            {error && searchTerm.trim() ? (
+              <CategoryResultsError onRetry={() => void reload()} />
+            ) : (
+              <CategorySearchResults
+                searchTerm={searchTerm}
+                matchingOficios={matchingOficios}
+                locationScope={userLoc.scope}
+                locationEstado={userLoc.estado}
+                locationLocalidad={userLoc.localidad}
+                selectedLocalidades={selectedLocalidades}
+                sort={sort}
+                isNear={isNear}
+                userLocation={userLocation}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                showMap={showMap}
+                setShowMap={setShowMap}
+                filteredGroups={filteredGroups}
+                openGroups={openGroups}
+                toggleGroup={toggleGroup}
+                saveRecent={saveRecent}
+                locationAwareCounts={locationAwareCounts}
+              />
+            )}
         </div>
 
         {filteredGroups.length === 0 && !searchTerm && (

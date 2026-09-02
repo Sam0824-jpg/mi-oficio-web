@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useBrowserCoords } from "@/hooks/useBrowserCoords";
@@ -15,6 +15,7 @@ export function useCategoryListSearch(
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
+  const [error, setError] = useState(false);
   const [activeTab, setActiveTab] = useState<SearchTab>("products");
   const [sort, setSort] = useState("none");
   const [isOpenFilter, setIsOpenFilter] = useState(false);
@@ -31,45 +32,67 @@ export function useCategoryListSearch(
     );
   };
 
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(async () => {
-      try {
-        const url = buildOficioSearchUrl({
-          query: searchTerm,
-          locationQuery: buildSearchLocationQuery({
-            scope: userLoc.scope,
-            estado: userLoc.estado,
-            localidad: userLoc.localidad,
-            selectedLocalidades,
-          }),
-          isNear,
-          sort,
-          isOpen: isOpenFilter,
-          userLocation,
-        });
+  const fetchMatches = useCallback(async () => {
+    try {
+      const url = buildOficioSearchUrl({
+        query: searchTerm,
+        locationQuery: buildSearchLocationQuery({
+          scope: userLoc.scope,
+          estado: userLoc.estado,
+          localidad: userLoc.localidad,
+          selectedLocalidades,
+        }),
+        isNear,
+        sort,
+        isOpen: isOpenFilter,
+        userLocation,
+      });
 
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          setMatchingOficios(Array.isArray(data) ? data : data.results || []);
-        }
-      } catch (error) {
-        console.error("Error searching oficios:", error);
+      const res = await fetch(url);
+      if (!res.ok) {
+        setMatchingOficios([]);
+        setError(true);
+        return;
       }
+      const data = await res.json();
+      setError(false);
+      setMatchingOficios(Array.isArray(data) ? data : data.results || []);
+    } catch (err) {
+      console.error("Error searching oficios:", err);
+      setMatchingOficios([]);
+      setError(true);
+    }
+  }, [
+    searchTerm,
+    sort,
+    isOpenFilter,
+    isNear,
+    userLocation,
+    userLoc.scope,
+    userLoc.localidad,
+    userLoc.estado,
+    selectedLocalidades,
+  ]);
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      void fetchMatches();
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, sort, isOpenFilter, isNear, userLocation, userLoc.scope, userLoc.localidad, userLoc.estado, selectedLocalidades]);
+  }, [fetchMatches]);
 
   useEffect(() => {
+    if (error) {
+      setActiveTab("categories");
+      return;
+    }
     if (searchTerm.trim().length > 0 && matchingOficios.length > 0) {
       setActiveTab("businesses");
     } else {
       setActiveTab("categories");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matchingOficios, searchTerm]);
+  }, [matchingOficios, searchTerm, error]);
 
   const locationAwareCounts = buildLocationAwareCounts(matchingOficios);
   const filteredGroups = filterCategoryGroups(groupOrder, groupedCategories, searchTerm);
@@ -78,6 +101,8 @@ export function useCategoryListSearch(
     searchTerm,
     setSearchTerm,
     matchingOficios,
+    error,
+    reload: fetchMatches,
     activeTab,
     setActiveTab,
     sort,

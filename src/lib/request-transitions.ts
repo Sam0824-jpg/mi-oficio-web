@@ -11,7 +11,7 @@ const ALLOWED: Record<string, { from: string[]; actors: RequestActor[] }[]> = {
     { from: ["PENDING", "PROPOSED", "SCHEDULED"], actors: ["owner"] },
     { from: ["PROPOSED", "SCHEDULED"], actors: ["client"] },
   ],
-  COMPLETED: [{ from: ["SCHEDULED"], actors: ["owner"] }],
+  COMPLETED: [{ from: ["SCHEDULED"], actors: ["owner", "client"] }],
   ACCEPTED: [{ from: ["PENDING"], actors: ["owner"] }],
 };
 

@@ -537,6 +537,7 @@ model JobApplication {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
+  @@unique([vacanteId, applicantId])
   @@index([vacanteId])
   @@index([applicantId])
 }

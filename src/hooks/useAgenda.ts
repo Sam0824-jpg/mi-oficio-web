@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import type { AgendaViewMode, ScheduledService } from "@/components/agenda/types";
 import { parseLocalDateParam, sameMexicoDay, sameMexicoMonth } from "@/lib/mexico-date";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 export function useAgenda() {
   const router = useRouter();
@@ -50,6 +51,29 @@ export function useAgenda() {
       }
     } catch (error) {
       console.error("Error updating notifications:", error);
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  const handleComplete = async (serviceId: number) => {
+    setUpdating(serviceId);
+    try {
+      const res = await fetch(`/api/requests/${serviceId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "COMPLETED" }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo marcar el servicio.");
+        return;
+      }
+      setServices((prev) => prev.filter((s) => s.id !== serviceId));
+      toast("Servicio marcado como realizado.");
+    } catch (error) {
+      console.error("Error completing service:", error);
+      toast.error("No se pudo marcar el servicio.");
     } finally {
       setUpdating(null);
     }
@@ -133,5 +157,6 @@ export function useAgenda() {
     setIsNotificationOpen,
     updating,
     handleUpdateNotifications,
+    handleComplete,
   };
 }

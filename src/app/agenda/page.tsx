@@ -21,6 +21,7 @@ export default function AgendaPage() {
     setIsNotificationOpen,
     updating,
     handleUpdateNotifications,
+    handleComplete,
   } = useAgenda();
 
   if (loading) return <AgendaLoading />;
@@ -46,6 +47,8 @@ export default function AgendaPage() {
             viewMode={viewMode}
             displayedServices={displayedServices}
             myUserId={myUserId}
+            updatingId={updating}
+            onComplete={handleComplete}
           />
         </div>
       </div>
