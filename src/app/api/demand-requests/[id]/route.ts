@@ -17,9 +17,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     const demandRequest = await prisma.demandRequest.findFirst({
       where: { id: requestId, clientId: authz.userId },
-      include: {
+      select: {
+        id: true,
+        description: true,
+        imageUrl: true,
+        scope: true,
         responses: {
-          include: {
+          select: {
+            id: true,
+            status: true,
+            responseNote: true,
             oficio: {
               select: {
                 id: true,
