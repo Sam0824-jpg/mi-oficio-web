@@ -18,6 +18,7 @@ export interface JobApplication {
   vacante: {
     titulo: string;
     oficio: {
+      id: number;
       titulo: string;
       logo: string | null;
       localidad: string | null;

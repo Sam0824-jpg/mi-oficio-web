@@ -138,7 +138,7 @@ export function EmpleoCard({
                   shareContent({
                     title: empleo.titulo,
                     text: `Mira esta vacante en FyNe: ${empleo.titulo}`,
-                    url: `${window.location.origin}/empleos/${empleo.id}`,
+                    url: `${window.location.origin}/empleos?vacanteId=${empleo.id}`,
                   })
                 }
               >

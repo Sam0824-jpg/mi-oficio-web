@@ -300,6 +300,10 @@ export async function DELETE(
       await tx.savedVacante.deleteMany({ where: { vacante: { oficioId } } });
       await tx.vacante.deleteMany({ where: { oficioId } });
 
+      await tx.conversation.deleteMany({ where: { oficioId } });
+      await tx.savedPost.deleteMany({ where: { post: { oficioId } } });
+      await tx.post.deleteMany({ where: { oficioId } });
+
       await tx.oficio.delete({
         where: { id: oficioId }
       });

@@ -129,7 +129,7 @@ export async function GET(request: Request) {
 
         const pastRequests = await prisma.serviceRequest.findMany({
             where: {
-                status: { in: ['SCHEDULED', 'COMPLETED'] },
+                status: { in: ['COMPLETED'] },
                 scheduledDate: {
                    lte: twoHoursAgo,
                    gte: ratingLookback,

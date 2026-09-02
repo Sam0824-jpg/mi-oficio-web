@@ -10,6 +10,7 @@ export function useMessages() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const oficioId = searchParams.get("oficioId");
+  const conversationIdParam = searchParams.get("conversationId");
   const { data: session, status } = useSession();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -36,6 +37,10 @@ export function useMessages() {
           setConversations(page.items);
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
+          if (conversationIdParam) {
+            const wanted = parseInt(conversationIdParam, 10);
+            if (Number.isFinite(wanted)) setSelectedId(wanted);
+          }
         }
       } catch (error) {
         console.error("Error loading conversations", error);
@@ -45,7 +50,7 @@ export function useMessages() {
     };
 
     fetchConversations();
-  }, [status, router, oficioId]);
+  }, [status, router, oficioId, conversationIdParam]);
 
   const loadMore = async () => {
     if (!hasMore || !nextCursor || loadingMore) return;

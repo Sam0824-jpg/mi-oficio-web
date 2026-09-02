@@ -62,7 +62,8 @@ export default function PublicProfilePage() {
                             });
 
                             if (res.ok) {
-                                router.push("/messages");
+                                const data = await res.json();
+                                router.push(data.id ? `/messages?conversationId=${data.id}` : "/messages");
                             } else if (res.status === 401) {
                                 router.push("/login");
                             } else {

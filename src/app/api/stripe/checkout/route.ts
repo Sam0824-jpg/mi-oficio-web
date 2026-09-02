@@ -180,59 +180,16 @@ export async function POST(req: Request) {
         }
     }
     
-    // MANUAL PAYMENT INTENT CREATION FALLBACK
-    // If we still don't have a PaymentIntent for a paid plan, we create one manually associated with the invoice.
-    let manualClientSecret = '';
-    
-    const latestInvoiceAny = subscription.latest_invoice as any;
-    const isPaidPlanCheck = !planType.includes('FREE');
-
-    if (isPaidPlanCheck && (!latestInvoiceAny?.payment_intent) && latestInvoiceAny?.amount_due > 0) {
-         console.warn(`[STRIPE_CHECKOUT] STILL missing PaymentIntent for sub ${subscription.id}. Creating manual PaymentIntent...`);
-         try {
-             // Create a PI for the amount
-             const paymentIntent = await stripe.paymentIntents.create({
-                 amount: latestInvoiceAny.amount_due,
-                 currency: latestInvoiceAny.currency || 'mxn',
-                 customer: stripeCustomerId,
-                 description: `Subscription ${subscription.id} (Manual Recovery)`,
-                 metadata: {
-                     subscriptionId: subscription.id,
-                     userId: userIdStr
-                 },
-                 // Important: Do NOT attach to invoice directly if finalizing via subscription, 
-                 // but we can't easily attach a new PI to an open invoice that Stripe manages.
-                 // So we just charge the customer. BUT this disconnects the payment from the invoice slightly.
-                 // BETTER: Retrying the invoice payment attempts to generate a PI?
-                 // No, let's try to update the invoice? No, finalized invoices are locked.
-                 
-                 // ACTUALLY: The correct way is to pay the invoice.
-                 // But we can't pay it without a payment method.
-                 // We need a client secret to collect the payment method.
-                 
-                 // If the invoice is OPEN, it should have a PI or we can create one?
-                 // Let's use the 'automatic' confirmation flow.
-                 setup_future_usage: 'off_session',
-             });
-             
-             manualClientSecret = paymentIntent.client_secret as string;
-             console.log("[STRIPE_CHECKOUT] Created manual fallack PaymentIntent");
-         } catch (manualErr) {
-             console.error("[STRIPE_CHECKOUT] Failed manual PI creation:", manualErr);
-         }
-    }
-
     console.log("[STRIPE_CHECKOUT] Subscription created:", {
         id: subscription.id,
         planType,
         status: subscription.status,
         latestInvoiceId: typeof subscription.latest_invoice === 'object' ? (subscription.latest_invoice as any)?.id : subscription.latest_invoice,
         hasPaymentIntent: typeof subscription.latest_invoice === 'object' ? !!(subscription.latest_invoice as any)?.payment_intent : 'not-expanded',
-        pendingSetupIntent: !!subscription.pending_setup_intent,
-        manualFallback: !!manualClientSecret
+        pendingSetupIntent: !!subscription.pending_setup_intent
     });
 
-    let clientSecret = manualClientSecret || '';
+    let clientSecret = '';
     let flowType = 'payment';
 
     const pendingSetupIntent = subscription.pending_setup_intent as any;

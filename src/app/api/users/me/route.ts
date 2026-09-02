@@ -265,24 +265,25 @@ export async function DELETE(req: Request) {
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
 
     // 0. Cancel Stripe Subscriptions (CRITICAL)
-    const activeSubscriptions = await prisma.subscription.findMany({
-        where: { userId: user.id, status: { in: ['active', 'trialing'] } },
+    const billingSubscriptions = await prisma.subscription.findMany({
+        where: { userId: user.id, stripeCustomerId: { not: null } },
         select: { stripeCustomerId: true },
     });
     
     // Perform Stripe operations OUTSIDE the transaction because they are external side effects
-    for (const sub of activeSubscriptions) {
-        if (sub.stripeCustomerId) {
-             try {
-                 const stripesubs = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all' });
-                 for (const ss of stripesubs.data) {
-                     if (ss.status === 'active' || ss.status === 'trialing') {
-                         await stripe.subscriptions.cancel(ss.id);
-                     }
-                 }
-             } catch (e) {
-                 console.error("Failed to cancel stripe subscription for user", user.id, e);
-             }
+    const seenCustomers = new Set<string>();
+    for (const sub of billingSubscriptions) {
+        if (!sub.stripeCustomerId || seenCustomers.has(sub.stripeCustomerId)) continue;
+        seenCustomers.add(sub.stripeCustomerId);
+        try {
+            const stripesubs = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all' });
+            for (const ss of stripesubs.data) {
+                if (ss.status !== 'canceled' && ss.status !== 'incomplete_expired') {
+                    await stripe.subscriptions.cancel(ss.id);
+                }
+            }
+        } catch (e) {
+            console.error("Failed to cancel stripe subscription for user", user.id, e);
         }
     }
 
@@ -358,7 +359,10 @@ export async function DELETE(req: Request) {
             await tx.serviceRequest.deleteMany({ where: { oficioId: oficio.id } }); 
             await tx.review.deleteMany({ where: { oficioId: oficio.id } }); 
             // @ts-ignore
-            await tx.follow.deleteMany({ where: { oficioId: oficio.id } }); 
+            await tx.follow.deleteMany({ where: { oficioId: oficio.id } });
+            await tx.conversation.deleteMany({ where: { oficioId: oficio.id } });
+            await tx.savedPost.deleteMany({ where: { post: { oficioId: oficio.id } } });
+            await tx.post.deleteMany({ where: { oficioId: oficio.id } });
             
             await tx.oficio.delete({ where: { id: oficio.id } });
         }

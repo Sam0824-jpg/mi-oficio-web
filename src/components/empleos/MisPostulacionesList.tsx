@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Briefcase, MapPin, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { optimizeImage } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import type { JobApplication } from "./types";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 
@@ -33,6 +36,39 @@ export function MisPostulacionesList({
   loadingMore?: boolean;
   onLoadMore?: () => void;
 }) {
+  const router = useRouter();
+  const [contactingId, setContactingId] = useState<number | null>(null);
+
+  const handleContact = async (app: JobApplication) => {
+    setContactingId(app.id);
+    try {
+      const res = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetUserId: app.vacante.oficio.ownerId,
+          oficioId: app.vacante.oficio.id,
+        }),
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "No se pudo abrir el chat");
+        return;
+      }
+      const data = await res.json();
+      router.push(data.id ? `/messages?conversationId=${data.id}` : "/messages");
+    } catch (error) {
+      console.error(error);
+      toast.error("Error de conexión");
+    } finally {
+      setContactingId(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center py-20">
@@ -93,7 +129,11 @@ export function MisPostulacionesList({
                 </Button>
 
                 {app.status === "ACCEPTED" && (
-                  <Button className="w-full sm:w-auto rounded-full bg-green-600 hover:bg-green-700">
+                  <Button
+                    className="w-full sm:w-auto rounded-full bg-green-600 hover:bg-green-700"
+                    disabled={contactingId === app.id}
+                    onClick={() => handleContact(app)}
+                  >
                     Contactar
                   </Button>
                 )}

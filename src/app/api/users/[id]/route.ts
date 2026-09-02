@@ -122,7 +122,7 @@ export async function GET(
         // 3. Filtrar datos según visibilidad
         if (!oficio.showContact) {
             oficio.telefono = "Oculto por el profesional";
-             // No need to hide user email here, we handle it below
+            oficio.whatsapp = null;
         }
         if (!oficio.showLocation) {
             oficio.direccionText = "Ubicación oculta";

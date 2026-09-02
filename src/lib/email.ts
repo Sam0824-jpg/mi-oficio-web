@@ -386,6 +386,26 @@ export async function sendRateProfessionalEmail(to: string, clientName: string, 
 }
 
 export async function sendTrialEndingEmail(to: string, userName: string, trialEndDate: Date) {
+    const { getPrisma } = await import('@/lib/prisma');
+    const prisma = getPrisma();
+    const user = await prisma.user.findUnique({
+      where: { email: to },
+      select: { id: true },
+    });
+    if (user) {
+      const alreadyNotified = await prisma.notification.findFirst({
+        where: {
+          userId: user.id,
+          type: 'TRIAL_ENDING',
+          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+        select: { id: true },
+      });
+      if (alreadyNotified) {
+        return { success: true, skipped: true };
+      }
+    }
+
     const formattedDate = new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(trialEndDate);
     const subject = `Tu prueba gratis está por terminar el ${formattedDate}`;
     const body = `
