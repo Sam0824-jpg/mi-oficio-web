@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // Verify ownership: The user must own the Oficio that posted the Vacante
     const application = await prisma.jobApplication.findUnique({
         where: { id: Number(id) },
-        include: {
+        select: {
             vacante: {
                 select: {
                     oficio: { select: { ownerId: true } },
@@ -42,12 +42,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const updated = await prisma.jobApplication.update({
         where: { id: Number(id) },
         data: { status },
-        include: {
-            // Sin `select` se devolvía el hash de la contraseña y el token de
-            // reseteo del postulante al empleador.
+        select: {
+            id: true,
+            status: true,
             applicant: { select: { id: true, name: true, email: true } },
-            vacante: { select: { id: true, titulo: true } }
-        }
+            vacante: { select: { id: true, titulo: true } },
+        },
     });
 
     // Send email notification to Candidate
