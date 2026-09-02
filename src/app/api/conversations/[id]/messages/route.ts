@@ -112,10 +112,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // Verify membership
     const conversation = await prisma.conversation.findUnique({
       where: { id: conversationId },
-      include: {
+      select: {
+        participant1Id: true,
+        participant2Id: true,
         participant1: { select: { id: true, name: true, email: true } },
-        participant2: { select: { id: true, name: true, email: true } }
-      }
+        participant2: { select: { id: true, name: true, email: true } },
+      },
     });
 
     if (!conversation) {
@@ -126,18 +128,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Create message
     const message = await prisma.message.create({
       data: {
         conversationId,
         senderId: userId,
         content
-      }
+      },
+      select: {
+        id: true,
+        content: true,
+        senderId: true,
+        createdAt: true,
+      },
     });
 
-    // Send email notification
     try {
-        const recipientId = conversation.participant1Id === userId ? conversation.participant2Id : conversation.participant1Id;
         const recipient = conversation.participant1Id === userId ? conversation.participant2 : conversation.participant1;
         const sender = conversation.participant1Id === userId ? conversation.participant1 : conversation.participant2;
 
@@ -153,10 +158,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         // Don't fail the request if email fails
     }
 
-    // Update conversation timestamp
     await prisma.conversation.update({
       where: { id: conversationId },
-      data: { lastMessageAt: new Date() }
+      data: { lastMessageAt: new Date() },
+      select: { id: true },
     });
 
     return NextResponse.json(message);
