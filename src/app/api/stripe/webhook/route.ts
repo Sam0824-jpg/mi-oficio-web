@@ -109,7 +109,7 @@ export async function POST(req: Request) {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId as string);
           if (subscription) {
               const stripeCustomerId = subscription.customer as string;
-              const graceDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000); // +2 días (cubre el único reintento del día 1 y un día de margen)
+              const graceDeadline = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
               // Find the DB subscription
               const dbSub = await prisma.subscription.findFirst({

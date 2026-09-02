@@ -19,12 +19,14 @@ export function usePublicarEmpleo() {
   const { data: session, status } = useSession();
   const [appConfig, setAppConfig] = useState<JobAppConfig>(EMPTY_CONFIG);
   const [saveAsDefault, setSaveAsDefault] = useState(false);
+  const [oficios, setOficios] = useState<{ id: number; titulo: string }[]>([]);
+  const [oficioId, setOficioId] = useState<number | null>(null);
 
   useEffect(() => {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(`/login?callbackUrl=${encodeURIComponent("/profile/publicar-empleo")}`);
       return;
     }
 
@@ -48,6 +50,13 @@ export function usePublicarEmpleo() {
               return;
             }
           }
+          const list = Array.isArray(data.oficios)
+            ? data.oficios.map((o: { id: number; titulo: string }) => ({ id: o.id, titulo: o.titulo }))
+            : [];
+          setOficios(list);
+          if (list.length >= 1) {
+            setOficioId((current) => current ?? list[0].id);
+          }
         })
         .catch((err) => console.error(err));
     }
@@ -68,5 +77,8 @@ export function usePublicarEmpleo() {
     setAppConfig,
     saveAsDefault,
     setSaveAsDefault,
+    oficios,
+    oficioId,
+    setOficioId,
   };
 }

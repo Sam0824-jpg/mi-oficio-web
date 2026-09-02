@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { requireUserId } from "@/lib/auth";
+import { requireUserId, resolveOwnedOficio } from "@/lib/auth";
 import { sendNewJobEmail } from "@/lib/email";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
@@ -146,20 +146,15 @@ export async function POST(req: Request) {
         rangoHoras, 
         diasLaborales, 
         sueldo,
-        applicationConfig
+        applicationConfig,
+        oficioId: requestedOficioId,
     } = parsed.data;
 
     // prisma is already defined above
     
-    // Verificar que el usuario sea OWNER y tenga un oficio
-    const userOficio = await prisma.oficio.findFirst({
-        where: { ownerId: userId },
-        select: { id: true, titulo: true },
-    });
-
-    if (!userOficio) {
-        return NextResponse.json({ error: "Debes tener un oficio registrado para publicar empleos." }, { status: 403 });
-    }
+    const owned = await resolveOwnedOficio(userId, requestedOficioId);
+    if (!owned.ok) return owned.response;
+    const userOficio = owned.oficio;
 
     const vacante = await prisma.vacante.create({
       data: {

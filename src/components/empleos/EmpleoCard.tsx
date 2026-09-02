@@ -31,12 +31,14 @@ export function EmpleoCard({
   deletingId,
   onToggleSave,
   onRequestDelete,
+  onApplied,
 }: {
   empleo: Vacante;
   myUserId: number | null;
   deletingId: number | null;
   onToggleSave: (e: React.MouseEvent, vacanteId: number) => void;
   onRequestDelete: (id: number) => void;
+  onApplied?: (vacanteId: number) => void;
 }) {
   return (
     <Card id={`vacante-${empleo.id}`} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
@@ -109,6 +111,7 @@ export function EmpleoCard({
               vacanteId={empleo.id}
               vacanteTitulo={empleo.titulo}
               vacanteConfig={empleo.applicationConfig ? JSON.parse(empleo.applicationConfig) : null}
+              onApplied={() => onApplied?.(empleo.id)}
             />
           </div>
         )}

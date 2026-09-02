@@ -6,6 +6,13 @@ import { useSession } from "next-auth/react";
 import { isSameDay, isSameMonth } from "date-fns";
 import type { AgendaViewMode, ScheduledService } from "@/components/agenda/types";
 
+function parseLocalDateParam(value: string | null): Date {
+  if (!value) return new Date();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return new Date();
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+}
+
 export function useAgenda() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -15,7 +22,7 @@ export function useAgenda() {
 
   const [services, setServices] = useState<ScheduledService[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState(dateParam ? new Date(dateParam) : new Date());
+  const [selectedDate, setSelectedDate] = useState(() => parseLocalDateParam(dateParam));
   const [viewMode, setViewMode] = useState<AgendaViewMode>("DAY");
 
   const [notificationServiceId, setNotificationServiceId] = useState<number | null>(null);
@@ -52,7 +59,9 @@ export function useAgenda() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(
+        `/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`
+      );
       return;
     }
 

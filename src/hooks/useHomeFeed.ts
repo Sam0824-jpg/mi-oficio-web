@@ -13,6 +13,8 @@ export function useHomeFeed() {
   const { data: session } = useSession();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -104,10 +106,19 @@ export function useHomeFeed() {
 
     let cancelled = false;
     setLoading(true);
+    setError(false);
+    setPosts([]);
     fetch(url)
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
         if (cancelled) return;
+        if (!res.ok) {
+          setError(true);
+          setNextCursor(null);
+          setHasMore(false);
+          setLoading(false);
+          return;
+        }
+        const data = await res.json();
         const page = readPagedItems<FeedPost>(data);
         setPosts(page.items);
         setNextCursor(page.nextCursor);
@@ -116,13 +127,19 @@ export function useHomeFeed() {
       })
       .catch((err) => {
         console.error("Error fetching posts:", err);
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setError(true);
+          setPosts([]);
+          setNextCursor(null);
+          setHasMore(false);
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades, followedOficioIds]);
+  }, [feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades, followedOficioIds, reloadToken]);
 
   const loadMore = async () => {
     if (!hasMore || !nextCursor || loadingMore) return;
@@ -133,6 +150,7 @@ export function useHomeFeed() {
         : "";
       const qs = [locationQs, followedQs, "limit=20", `cursor=${encodeURIComponent(nextCursor)}`].filter(Boolean).join("&");
       const res = await fetch(`/api/posts?${qs}`);
+      if (!res.ok) throw new Error("Failed to load more posts");
       const data = await res.json();
       const page = readPagedItems<FeedPost>(data);
       setPosts((prev) => {
@@ -161,10 +179,14 @@ export function useHomeFeed() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades]);
 
+  const reload = () => setReloadToken((n) => n + 1);
+
   return {
     session,
     posts,
     loading,
+    error,
+    reload,
     loadingMore,
     hasMore,
     loadMore,

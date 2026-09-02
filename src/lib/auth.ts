@@ -40,8 +40,51 @@ export async function requireOficioOwner(oficioId: number, userId: number) {
   if (!oficio || oficio.ownerId !== userId) {
     return {
       ok: false as const,
-      response: NextResponse.json({ error: "Invalid profile selected" }, { status: 403 }),
+      response: NextResponse.json({ error: "No tienes permiso" }, { status: 403 }),
     };
   }
   return { ok: true as const };
+}
+
+/** Resuelve un oficio del usuario: id pedido, o el único que tenga. */
+export async function resolveOwnedOficio(userId: number, oficioId?: number | null) {
+  const prisma = getPrisma();
+  if (oficioId) {
+    const oficio = await prisma.oficio.findFirst({
+      where: { id: oficioId, ownerId: userId },
+      select: { id: true, titulo: true },
+    });
+    if (!oficio) {
+      return {
+        ok: false as const,
+        response: NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 }),
+      };
+    }
+    return { ok: true as const, oficio };
+  }
+
+  const oficios = await prisma.oficio.findMany({
+    where: { ownerId: userId },
+    select: { id: true, titulo: true },
+    take: 2,
+  });
+  if (oficios.length === 0) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { error: "Debes tener un oficio registrado." },
+        { status: 403 }
+      ),
+    };
+  }
+  if (oficios.length > 1) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { error: "Elige un perfil (oficioId)." },
+        { status: 400 }
+      ),
+    };
+  }
+  return { ok: true as const, oficio: oficios[0] };
 }

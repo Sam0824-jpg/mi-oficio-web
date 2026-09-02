@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { presentSubscriptionAfterGrace } from "@/lib/grace-period";
 import { startOfMexicoWeek } from "@/lib/week";
-import { requireUserId } from "@/lib/auth";
+import { requireUserId, resolveOwnedOficio } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { updateMeOficioBody } from "@/lib/schemas";
 
@@ -184,24 +184,15 @@ export async function PUT(req: Request) {
 
     const parsed = parseBody(updateMeOficioBody, await req.json());
     if (!parsed.ok) return parsed.response;
-    const { descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery, paymentMethods } = parsed.data;
+    const { oficioId, descripcion, reviewsVisible, categorySlugs, showContact, showLocation, showSchedule, showSocial, showGallery, paymentMethods } = parsed.data;
 
     if (descripcion === undefined && reviewsVisible === undefined && categorySlugs === undefined && showContact === undefined && showLocation === undefined && showSchedule === undefined && showSocial === undefined && showGallery === undefined && paymentMethods === undefined) {
       return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
     }
 
     const prisma = getPrisma();
-    const userId = authz.userId;
-
-
-    const userOficio = await prisma.oficio.findFirst({
-      where: { ownerId: userId },
-      select: { id: true },
-    });
-
-    if (!userOficio) {
-      return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
-    }
+    const owned = await resolveOwnedOficio(authz.userId, oficioId);
+    if (!owned.ok) return owned.response;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dataToUpdate: any = {};
@@ -221,7 +212,7 @@ export async function PUT(req: Request) {
     }
 
     const updatedOficio = await prisma.oficio.update({
-      where: { id: userOficio.id },
+      where: { id: owned.oficio.id },
       data: dataToUpdate,
       select: {
         id: true,

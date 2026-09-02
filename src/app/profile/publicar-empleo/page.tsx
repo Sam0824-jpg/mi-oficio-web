@@ -13,7 +13,7 @@ import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
-  const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault } = usePublicarEmpleo();
+  const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault, oficios, oficioId, setOficioId } = usePublicarEmpleo();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +38,10 @@ export default function PublicarEmpleoPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!oficioId) {
+      setError("Elige un perfil para publicar el empleo.");
+      return;
+    }
     setIsLoading(true);
     setError(null);
 
@@ -53,6 +57,7 @@ export default function PublicarEmpleoPage() {
         },
         body: JSON.stringify({
             ...formData,
+            oficioId,
             applicationConfig: appConfig
         }),
       });
@@ -85,6 +90,27 @@ export default function PublicarEmpleoPage() {
               </div>
             )}
 
+            {oficios.length > 1 && (
+              <div className="space-y-2">
+                <label htmlFor="oficioId" className="text-sm font-medium">
+                  Publicar como
+                </label>
+                <select
+                  id="oficioId"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  value={oficioId ?? ""}
+                  onChange={(e) => setOficioId(Number(e.target.value))}
+                  required
+                >
+                  {oficios.map((oficio) => (
+                    <option key={oficio.id} value={oficio.id}>
+                      {oficio.titulo}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <JobVacancyFields
               formData={formData}
               onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
@@ -109,7 +135,7 @@ export default function PublicarEmpleoPage() {
                 </label>
             </div>
 
-            <Button className="w-full mt-4" disabled={isLoading || formData.diasLaborales.length === 0}>
+            <Button className="w-full mt-4" disabled={isLoading || !oficioId || formData.diasLaborales.length === 0}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

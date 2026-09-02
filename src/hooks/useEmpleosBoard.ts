@@ -133,16 +133,23 @@ export function useEmpleosBoard() {
   const handleToggleSave = async (e: React.MouseEvent, vacanteId: number) => {
     e.preventDefault();
 
+    if (!session?.user) {
+      window.location.href = `/login?callbackUrl=${encodeURIComponent(
+        window.location.pathname + window.location.search
+      )}`;
+      return;
+    }
+
+    let previousSaved: Vacante["savedBy"] | undefined;
     setEmpleos((prev) =>
       prev.map((emp) => {
-        if (emp.id === vacanteId) {
-          const isSaved = emp.savedBy && emp.savedBy.length > 0;
-          return {
-            ...emp,
-            savedBy: isSaved ? [] : [{ id: 0 }],
-          };
-        }
-        return emp;
+        if (emp.id !== vacanteId) return emp;
+        previousSaved = emp.savedBy;
+        const isSaved = emp.savedBy && emp.savedBy.length > 0;
+        return {
+          ...emp,
+          savedBy: isSaved ? [] : [{ id: 0 }],
+        };
       })
     );
 
@@ -155,7 +162,18 @@ export function useEmpleosBoard() {
       if (!res.ok) throw new Error("Failed to save");
     } catch (err) {
       console.error(err);
+      setEmpleos((prev) =>
+        prev.map((emp) => (emp.id === vacanteId ? { ...emp, savedBy: previousSaved } : emp))
+      );
     }
+  };
+
+  const handleApplied = (vacanteId: number) => {
+    setEmpleos((prev) =>
+      prev.map((emp) =>
+        emp.id === vacanteId ? { ...emp, applications: [{ status: "PENDING" }] } : emp
+      )
+    );
   };
 
   const filteredEmpleos = empleos.filter(
@@ -187,5 +205,6 @@ export function useEmpleosBoard() {
     myApplicationsCount,
     handleDelete,
     handleToggleSave,
+    handleApplied,
   };
 }

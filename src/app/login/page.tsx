@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { LoginForm } from "@/components/login/LoginForm";
 import { LoginHeader } from "@/components/login/LoginHeader";
 import { AuthPageLoading } from "@/components/login/AuthPageLoading";
+import { safeCallbackUrl } from "@/lib/safe-callback-url";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -15,6 +16,7 @@ function LoginContent() {
   const [status, setStatus] = useState("");
 
   const searchParams = useSearchParams();
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
   useEffect(() => {
     void fetch("/api/auth/oauth-intent", {
@@ -59,7 +61,7 @@ function LoginContent() {
       } else {
         setStatus(`Login exitoso. Redirigiendo...`);
         // Force reload to ensure session is picked up
-        window.location.href = "/profile";
+        window.location.href = callbackUrl;
       }
     } catch {
       setError("Ocurrió un error inesperado.");
@@ -80,6 +82,7 @@ function LoginContent() {
           onPasswordChange={setPassword}
           onSubmit={handleSubmit}
           onError={setError}
+          callbackUrl={callbackUrl}
         />
       </Card>
     </div>

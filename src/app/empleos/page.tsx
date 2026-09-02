@@ -28,6 +28,7 @@ export default function EmpleosPage() {
     myJobs,
     handleDelete,
     handleToggleSave,
+    handleApplied,
   } = useEmpleosBoard();
 
   return (
@@ -69,6 +70,7 @@ export default function EmpleosPage() {
                   deletingId={deletingId}
                   onToggleSave={handleToggleSave}
                   onRequestDelete={setJobToDelete}
+                  onApplied={handleApplied}
                 />
               ))}
           </div>

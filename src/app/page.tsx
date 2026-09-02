@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { FeedLocationPanel } from "@/components/FeedLocationPanel";
-import { FeedEmpty, FeedLoading } from "@/components/feed/FeedChrome";
+import { FeedEmpty, FeedError, FeedLoading } from "@/components/feed/FeedChrome";
 import { FeedPostCard } from "@/components/feed/FeedPostCard";
 import { FeedImageDialog } from "@/components/feed/FeedImageDialog";
 import { HomeSearchBar } from "@/components/feed/HomeSearchBar";
@@ -19,6 +19,8 @@ export default function Home() {
     session,
     posts,
     loading,
+    error,
+    reload,
     loadingMore,
     hasMore,
     loadMore,
@@ -86,7 +88,9 @@ export default function Home() {
                 </div>
               )}
 
-              {posts.length === 0 ? (
+              {error ? (
+                <FeedError onRetry={reload} />
+              ) : posts.length === 0 ? (
                 <FeedEmpty />
               ) : (
                 <>

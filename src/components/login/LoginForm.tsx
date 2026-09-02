@@ -15,6 +15,7 @@ export function LoginForm({
   onPasswordChange,
   onSubmit,
   onError,
+  callbackUrl = "/profile",
 }: {
   email: string;
   password: string;
@@ -24,6 +25,7 @@ export function LoginForm({
   onPasswordChange: (value: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   onError: (message: string) => void;
+  callbackUrl?: string;
 }) {
   return (
     <>
@@ -82,7 +84,7 @@ export function LoginForm({
             className="w-full bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 font-medium flex items-center justify-center gap-2"
             onClick={async () => {
               try {
-                await startOAuth("google", "login", "/profile");
+                await startOAuth("google", "login", callbackUrl);
               } catch (err) {
                 onError(err instanceof Error ? err.message : "Error al iniciar sesión.");
               }

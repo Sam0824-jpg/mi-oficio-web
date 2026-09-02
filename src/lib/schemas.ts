@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 const optionalText = z.string().nullish();
+const positiveId = z.coerce.number().int().positive();
+const optionalPositiveId = z.preprocess(
+  (val) => (val == null || val === "" ? undefined : val),
+  positiveId.optional()
+);
 
 export const createPostBody = z.object({
   content: z.string().trim().min(1).max(4000),
@@ -40,6 +45,7 @@ export const createVacanteBody = z.object({
   diasLaborales: z.union([z.array(z.string()), z.string()]),
   sueldo: z.string().max(120).nullish(),
   applicationConfig: z.unknown().nullish(),
+  oficioId: optionalPositiveId,
 });
 
 export const upgradePlanBody = z.object({
@@ -77,12 +83,6 @@ export const updateVacanteBody = z.object({
   applicationConfig: z.unknown().nullish(),
   isActive: z.boolean().optional(),
 });
-
-const positiveId = z.coerce.number().int().positive();
-const optionalPositiveId = z.preprocess(
-  (val) => (val == null || val === "" ? undefined : val),
-  positiveId.optional()
-);
 
 export const savePostBody = z.object({
   postId: positiveId,
@@ -254,6 +254,7 @@ export const oauthIntentBody = z.object({
 });
 
 export const updateMeOficioBody = z.object({
+  oficioId: optionalPositiveId,
   descripcion: z.string().max(8000).nullish(),
   reviewsVisible: z.boolean().optional(),
   categorySlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),

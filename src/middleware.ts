@@ -15,7 +15,9 @@ export default auth((req) => {
   let response = NextResponse.next();
 
   if (isOnProtectedPath && !isLoggedIn) {
-    response = NextResponse.redirect(new URL("/login", req.nextUrl))
+    const loginUrl = new URL("/login", req.nextUrl);
+    loginUrl.searchParams.set("callbackUrl", pathname + req.nextUrl.search);
+    response = NextResponse.redirect(loginUrl)
   }
 
   // Interceptar peticiones preflight (OPTIONS)

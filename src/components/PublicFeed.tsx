@@ -6,8 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell, Bookmark } from "lucide-react";
-import { optimizeImage, shareContent } from "@/lib/utils";
+import { optimizeImage, shareContent, cn } from "@/lib/utils";
 import { SafeImage } from "@/components/SafeImage";
+import { useSession } from "next-auth/react";
+import { toast } from "@/lib/toast";
 
 interface Vacante {
   id: number;
@@ -53,6 +55,68 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const [vacanteCursor, setVacanteCursor] = useState<string | null>(null);
   const [hasMorePosts, setHasMorePosts] = useState(false);
   const [hasMoreVacantes, setHasMoreVacantes] = useState(false);
+  const { status } = useSession();
+  const [savedVacantes, setSavedVacantes] = useState<Record<number, boolean>>({});
+  const [savedPosts, setSavedPosts] = useState<Record<number, boolean>>({});
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const goLogin = () => {
+    window.location.href = `/login?callbackUrl=${encodeURIComponent(
+      window.location.pathname + window.location.search
+    )}`;
+  };
+
+  const toggleSaveVacante = async (vacanteId: number) => {
+    if (status === "unauthenticated") {
+      goLogin();
+      return;
+    }
+    setSavingKey(`vacante-${vacanteId}`);
+    try {
+      const res = await fetch("/api/vacantes/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vacanteId }),
+      });
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to save");
+      const data = await res.json();
+      setSavedVacantes((prev) => ({ ...prev, [vacanteId]: !!data.saved }));
+    } catch {
+      toast.error("No se pudo guardar el empleo.");
+    } finally {
+      setSavingKey(null);
+    }
+  };
+
+  const toggleSavePost = async (postId: number) => {
+    if (status === "unauthenticated") {
+      goLogin();
+      return;
+    }
+    setSavingKey(`post-${postId}`);
+    try {
+      const res = await fetch("/api/posts/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postId }),
+      });
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to save");
+      const data = await res.json();
+      setSavedPosts((prev) => ({ ...prev, [postId]: !!data.isSaved }));
+    } catch {
+      toast.error("No se pudo guardar la publicación.");
+    } finally {
+      setSavingKey(null);
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -217,8 +281,15 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                     
                                     {/* Footer */}
                                     <div className="px-4 py-2 border-t flex justify-center gap-8 items-center text-muted-foreground">
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-primary">
-                                            <Bookmark className="h-4 w-4" />
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className={cn("h-8 w-8 hover:text-primary", savedVacantes[vacante.id] && "text-primary")}
+                                          disabled={savingKey === `vacante-${vacante.id}`}
+                                          onClick={() => void toggleSaveVacante(vacante.id)}
+                                          aria-label={savedVacantes[vacante.id] ? "Quitar de guardados" : "Guardar empleo"}
+                                        >
+                                            <Bookmark className={cn("h-4 w-4", savedVacantes[vacante.id] && "fill-current")} />
                                         </Button>
                                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => shareContent({ title: vacante.titulo, text: `Vacante en ${oficioName}: ${vacante.titulo}`, url: `${window.location.origin}/empleos?vacanteId=${vacante.id}` })}>
                                             <Share2 className="h-4 w-4" />
@@ -281,8 +352,15 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
 
                                     {/* Footer */}
                                     <div className="px-4 py-2 border-t flex justify-between items-center text-muted-foreground">
-                                        <Button variant="ghost" size="sm" className="gap-2 text-xs hover:text-primary">
-                                            <Bookmark className="h-4 w-4" /> Guardar
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className={cn("gap-2 text-xs hover:text-primary", savedPosts[post.id] && "text-primary")}
+                                          disabled={savingKey === `post-${post.id}`}
+                                          onClick={() => void toggleSavePost(post.id)}
+                                        >
+                                            <Bookmark className={cn("h-4 w-4", savedPosts[post.id] && "fill-current")} />
+                                            {savedPosts[post.id] ? "Guardado" : "Guardar"}
                                         </Button>
                                         <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => shareContent({ title: `Publicación de ${oficioName}`, text: post.content, url: `${window.location.origin}${window.location.pathname}?postId=${post.id}` })}>
                                             <Share2 className="h-4 w-4" /> Compartir

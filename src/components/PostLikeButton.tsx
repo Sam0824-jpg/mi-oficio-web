@@ -25,10 +25,12 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
         e.stopPropagation();
 
         if (status === "unauthenticated") {
-            router.push("/login"); 
+            const next = window.location.pathname + window.location.search;
+            router.push(`/login?callbackUrl=${encodeURIComponent(next)}`);
             return;
         }
 
+        const previous = isSaved;
         setIsSaved(!isSaved); // Optimistic
 
         try {
@@ -42,11 +44,11 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
             });
 
             if (!res.ok) {
-                setIsSaved(initialIsSaved); // Revert
+                setIsSaved(previous);
             }
         } catch (error) {
             console.error(error);
-            setIsSaved(initialIsSaved);
+            setIsSaved(previous);
         }
     };
 

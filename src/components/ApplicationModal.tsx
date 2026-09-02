@@ -16,12 +16,13 @@ interface ApplicationModalProps {
   vacanteTitulo: string;
   trigger?: React.ReactNode;
   vacanteConfig?: Record<string, Record<string, boolean>> | null;
+  onApplied?: () => void;
 }
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
-export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteConfig }: ApplicationModalProps) {
+export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteConfig, onApplied }: ApplicationModalProps) {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,7 +50,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
 
     try {
       if (status === "unauthenticated") {
-        router.push("/login");
+        router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
         return;
       }
 
@@ -80,6 +81,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
       }
 
       setSuccess(true);
+      onApplied?.();
       setTimeout(() => {
         setOpen(false);
         setSuccess(false);
@@ -100,7 +102,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
 
     try {
         if (status === "unauthenticated") {
-            router.push("/login");
+            router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
             return;
         }
 
@@ -124,6 +126,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         }
 
         setSuccess(true);
+        onApplied?.();
         setTimeout(() => {
             setOpen(false);
             setSuccess(false);
