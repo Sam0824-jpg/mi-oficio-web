@@ -37,7 +37,17 @@ export async function GET(req: Request) {
 
     const vacantes = await prisma.vacante.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        titulo: true,
+        descripcion: true,
+        tipoHorario: true,
+        rangoHoras: true,
+        diasLaborales: true,
+        sueldo: true,
+        creadoEn: true,
+        isActive: true,
+        applicationConfig: true,
         oficio: {
          select: {
              titulo: true,
