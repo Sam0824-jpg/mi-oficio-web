@@ -23,7 +23,8 @@ export async function POST(req: Request) {
       where: {
         vacanteId,
         applicantId: userId
-      }
+      },
+      select: { id: true },
     });
 
     if (existing) {
