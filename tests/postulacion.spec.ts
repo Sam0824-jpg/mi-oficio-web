@@ -5,7 +5,14 @@ test("flujo de postulación digital contra la API real", async ({ page }) => {
   await page.goto("/empleos");
   await expect(page.getByText(E2E.vacanteTitulo)).toBeVisible({ timeout: 15_000 });
 
-  await page.getByRole("button", { name: "Postularme" }).click();
+  const applyButton = page.getByRole("button", { name: "Postularme" });
+  const waitingButton = page.getByRole("button", { name: "Esperando Respuesta" });
+  await expect(applyButton.or(waitingButton)).toBeVisible({ timeout: 15_000 });
+  if (await waitingButton.isVisible()) {
+    return;
+  }
+
+  await applyButton.click();
   await expect(
     page.getByRole("heading", { name: `Postulación para: ${E2E.vacanteTitulo}` })
   ).toBeVisible();

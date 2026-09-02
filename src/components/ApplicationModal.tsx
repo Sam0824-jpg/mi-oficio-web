@@ -44,6 +44,17 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
   // Upload State
   const [fileUrl, setFileUrl] = useState("");
 
+  const showAppliedSuccess = () => {
+    setSuccess(true);
+    window.setTimeout(() => {
+      setOpen(false);
+      setSuccess(false);
+      setFileUrl("");
+      setFormData({ fullName: "", email: "", phone: "", address: "", experience: "", education: "", skills: "" });
+      onApplied?.();
+    }, 2000);
+  };
+
   const handleSubmit = async (type: "DIGITAL" | "UPLOAD") => {
     setError("");
     setLoading(true);
@@ -80,14 +91,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         throw new Error(data.error || "Error al enviar solicitud");
       }
 
-      setSuccess(true);
-      onApplied?.();
-      setTimeout(() => {
-        setOpen(false);
-        setSuccess(false);
-        setFileUrl("");
-        setFormData({ fullName: "", email: "", phone: "", address: "", experience: "", education: "", skills: "" });
-      }, 2000);
+      showAppliedSuccess();
 
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
@@ -125,12 +129,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
             throw new Error(resData.error || "Error al enviar solicitud");
         }
 
-        setSuccess(true);
-        onApplied?.();
-        setTimeout(() => {
-            setOpen(false);
-            setSuccess(false);
-        }, 2000);
+        showAppliedSuccess();
 
     } catch (err) {
         setError(err instanceof Error ? err.message : "Error desconocido");

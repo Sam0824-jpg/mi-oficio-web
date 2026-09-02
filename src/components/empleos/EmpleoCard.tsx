@@ -40,6 +40,8 @@ export function EmpleoCard({
   onRequestDelete: (id: number) => void;
   onApplied?: (vacanteId: number) => void;
 }) {
+  const applied = Boolean(empleo.applications && empleo.applications.length > 0);
+
   return (
     <Card id={`vacante-${empleo.id}`} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
       <CardHeader>
@@ -101,7 +103,7 @@ export function EmpleoCard({
         </div>
       </CardContent>
       <CardFooter className="flex gap-3">
-        {empleo.applications && empleo.applications.length > 0 ? (
+        {applied ? (
           <Button disabled className="flex-1 rounded-full bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/20 border border-yellow-500/50 cursor-not-allowed">
             Esperando Respuesta
           </Button>
