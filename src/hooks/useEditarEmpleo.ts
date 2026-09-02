@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { JobAppConfig, JobVacancyFormData } from "@/components/empleos/types";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 const EMPTY_FORM: JobVacancyFormData = {
   titulo: "",
@@ -33,7 +34,7 @@ export function useEditarEmpleo(id: string | undefined) {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
 

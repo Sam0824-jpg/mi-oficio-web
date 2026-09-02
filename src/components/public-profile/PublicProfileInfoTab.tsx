@@ -137,7 +137,16 @@ export function PublicProfileInfoTab({
                      <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-3">
                          {oficio.direccionText && (
                             <p className="font-medium text-foreground">{oficio.direccionText}</p>
-                         )}                         <div className="pt-1">
+                         )}
+                         <div className="pt-1 space-y-2">
+                             {oficio.googleMapsUrl && (
+                                 <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full" asChild>
+                                     <a href={oficio.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+                                         <MapPin className="h-4 w-4 text-primary" />
+                                         Abrir en Google Maps
+                                     </a>
+                                 </Button>
+                             )}
                              {oficio.latitud && oficio.longitud && (
                                  <Dialog>
                                      <DialogTrigger asChild>

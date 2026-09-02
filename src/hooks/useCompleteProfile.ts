@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { getUserActivePlan } from "@/lib/permissions";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useCompleteProfile() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export function useCompleteProfile() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
 

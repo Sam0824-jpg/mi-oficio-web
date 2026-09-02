@@ -11,6 +11,7 @@ import { optimizeImage } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import type { JobApplication } from "./types";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 function StatusBadge({ status }: { status: JobApplication["status"] }) {
   switch (status) {
@@ -51,7 +52,7 @@ export function MisPostulacionesList({
         }),
       });
       if (res.status === 401) {
-        router.push("/login");
+        router.push(loginWithCallback());
         return;
       }
       if (!res.ok) {

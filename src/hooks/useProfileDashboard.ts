@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { type OficioProfile } from "@/components/OficioDashboard";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export interface DashboardUser {
   id: number;
@@ -111,7 +112,7 @@ export function useProfileDashboard() {
             setSelectedOficioId(data.oficios[0].id);
           }
         } else {
-          if (res.status === 401) router.push("/login");
+          if (res.status === 401) router.push(loginWithCallback());
         }
       } catch (err) {
         console.error(err);

@@ -5,6 +5,20 @@ import { Calendar, Clock, User, Briefcase } from "lucide-react";
 import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import type { AgendaViewMode, ScheduledService } from "./types";
+import { formatMexicoYmd } from "@/lib/mexico-date";
+
+function formatMexicoTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("es-MX", {
+    timeZone: "America/Mexico_City",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatMexicoDayMonth(iso: string) {
+  const [year, month, day] = formatMexicoYmd(new Date(iso)).split("-");
+  return `${day}/${month}`;
+}
 
 function getServiceContext(service: ScheduledService, myUserId: number) {
   const isClient = service.clientId === myUserId;
@@ -74,11 +88,11 @@ export function AgendaTimeline({
                       <>
                         <div className="absolute left-0 top-0 h-16 flex flex-col items-center">
                           <div className="z-10 bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm mb-1">
-                            {format(new Date(service.scheduledDate.endsWith("Z") ? service.scheduledDate.slice(0, -1) : service.scheduledDate), "hh:mm a")}
+                            {formatMexicoTime(service.scheduledDate)}
                           </div>
                           {viewMode === "MONTH" && (
                             <div className="z-10 text-[9px] text-muted-foreground font-bold mb-1">
-                              {format(new Date(service.scheduledDate), "dd/MM")}
+                              {formatMexicoDayMonth(service.scheduledDate)}
                             </div>
                           )}
                           <div className="w-2.5 h-2.5 rounded-full border-2 border-primary bg-background z-10 group-hover:bg-primary transition-colors" />
@@ -89,7 +103,11 @@ export function AgendaTimeline({
                             <div className="flex flex-col">
                               {viewMode === "MONTH" && (
                                 <span className="text-[10px] font-bold text-primary mb-0.5 uppercase">
-                                  {format(new Date(service.scheduledDate), "EEEE d", { locale: es })}
+                                  {new Date(service.scheduledDate).toLocaleDateString("es-MX", {
+                                    timeZone: "America/Mexico_City",
+                                    weekday: "long",
+                                    day: "numeric",
+                                  })}
                                 </span>
                               )}
                               <h4 className="font-bold text-sm text-foreground line-clamp-1">

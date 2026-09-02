@@ -4,6 +4,7 @@ import { getCurrentUserId, requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { toggleFollowBody, updateFollowPrefsBody } from "@/lib/schemas";
 import { clampLimit } from "@/lib/cursor";
+import { isUniqueConstraintError } from "@/lib/prisma-error";
 
 export async function GET(req: Request) {
   try {
@@ -60,12 +61,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ isFollowing: false });
     }
 
-    await prisma.follow.create({
-      data: {
-        userId: authz.userId,
-        oficioId
-      }
-    });
+    try {
+      await prisma.follow.create({
+        data: {
+          userId: authz.userId,
+          oficioId
+        }
+      });
+    } catch (error) {
+      if (!isUniqueConstraintError(error)) throw error;
+    }
     return NextResponse.json({ isFollowing: true });
   } catch (error) {
     console.error("Error toggling follow:", error);
@@ -83,27 +88,38 @@ export async function PUT(req: Request) {
     const { oficioId, notifyJobs, notifyPosts } = parsed.data;
 
     const prisma = getPrisma();
-    const existingFollow = await prisma.follow.findUnique({
-      where: {
-        userId_oficioId: {
-          userId: authz.userId,
-          oficioId
-        }
-      },
+    const followKey = {
+      userId_oficioId: {
+        userId: authz.userId,
+        oficioId
+      }
+    };
+
+    let existingFollow = await prisma.follow.findUnique({
+      where: followKey,
       select: { id: true, notifyJobs: true, notifyPosts: true },
     });
 
     if (!existingFollow) {
-      const newFollow = await prisma.follow.create({
-        data: {
-          userId: authz.userId,
-          oficioId,
-          notifyJobs: notifyJobs ?? false,
-          notifyPosts: notifyPosts ?? false
-        },
-        select: { oficioId: true, notifyJobs: true, notifyPosts: true },
-      });
-      return NextResponse.json(newFollow);
+      try {
+        const newFollow = await prisma.follow.create({
+          data: {
+            userId: authz.userId,
+            oficioId,
+            notifyJobs: notifyJobs ?? false,
+            notifyPosts: notifyPosts ?? false
+          },
+          select: { oficioId: true, notifyJobs: true, notifyPosts: true },
+        });
+        return NextResponse.json(newFollow);
+      } catch (error) {
+        if (!isUniqueConstraintError(error)) throw error;
+        existingFollow = await prisma.follow.findUnique({
+          where: followKey,
+          select: { id: true, notifyJobs: true, notifyPosts: true },
+        });
+        if (!existingFollow) throw error;
+      }
     }
 
     const updatedFollow = await prisma.follow.update({

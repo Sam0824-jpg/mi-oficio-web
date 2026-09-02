@@ -3,15 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { isSameDay, isSameMonth } from "date-fns";
 import type { AgendaViewMode, ScheduledService } from "@/components/agenda/types";
-
-function parseLocalDateParam(value: string | null): Date {
-  if (!value) return new Date();
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return new Date();
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
-}
+import { parseLocalDateParam, sameMexicoDay, sameMexicoMonth } from "@/lib/mexico-date";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useAgenda() {
   const router = useRouter();
@@ -24,6 +18,10 @@ export function useAgenda() {
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(() => parseLocalDateParam(dateParam));
   const [viewMode, setViewMode] = useState<AgendaViewMode>("DAY");
+
+  useEffect(() => {
+    setSelectedDate(parseLocalDateParam(dateParam));
+  }, [dateParam]);
 
   const [notificationServiceId, setNotificationServiceId] = useState<number | null>(null);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -59,9 +57,7 @@ export function useAgenda() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push(
-        `/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`
-      );
+      router.push(loginWithCallback());
       return;
     }
 
@@ -114,9 +110,9 @@ export function useAgenda() {
   const displayedServices = services
     .filter((s) => {
       if (viewMode === "MONTH") {
-        return isSameMonth(new Date(s.scheduledDate), selectedDate);
+        return sameMexicoMonth(s.scheduledDate, selectedDate);
       }
-      return isSameDay(new Date(s.scheduledDate), selectedDate);
+      return sameMexicoDay(s.scheduledDate, selectedDate);
     })
     .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime());
 

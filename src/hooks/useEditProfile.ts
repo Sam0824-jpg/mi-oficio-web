@@ -7,6 +7,7 @@ import type { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { getUserActivePlan } from "@/lib/permissions";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 const DEFAULT_SCHEDULE = {
   mon: { open: "09:00", close: "18:00", active: true },
@@ -106,7 +107,7 @@ export function useEditProfile(id: string | undefined) {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
 

@@ -3,9 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isSameDay, isSameMonth } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import type { AgendaViewMode, ScheduledService } from "./types";
+import { sameMexicoDay, sameMexicoMonth } from "@/lib/mexico-date";
 
 export function AgendaCalendar({
   services,
@@ -56,7 +57,7 @@ export function AgendaCalendar({
 
         <div className="flex w-full overflow-x-auto py-4 gap-2 md:gap-4 snap-x scrollbar-hide">
           {daysInMonth.map((day, idx) => {
-            const dayServices = services.filter((s) => isSameDay(new Date(s.scheduledDate), day));
+            const dayServices = services.filter((s) => sameMexicoDay(s.scheduledDate, day));
             const isSelected = isSameDay(day, selectedDate) && viewMode === "DAY";
             const isToday = isSameDay(day, new Date());
             const hasEvents = dayServices.length > 0;
@@ -99,7 +100,7 @@ export function AgendaCalendar({
           className="bg-gradient-to-br from-primary/5 to-primary/10 border-none shadow-sm hover:shadow-md transition-all cursor-pointer hover:ring-2 hover:ring-primary/20"
         >
           <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
-            <span className="text-3xl font-black text-primary">{services.filter((s) => isSameDay(new Date(s.scheduledDate), new Date())).length}</span>
+            <span className="text-3xl font-black text-primary">{services.filter((s) => sameMexicoDay(s.scheduledDate, new Date())).length}</span>
             <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Citas Hoy</span>
           </CardContent>
         </Card>
@@ -111,7 +112,7 @@ export function AgendaCalendar({
         >
           <CardContent className="p-6 flex flex-col items-center text-center justify-center h-full">
             <span className="text-3xl font-black text-orange-600">
-              {services.filter((s) => isSameMonth(new Date(s.scheduledDate), selectedDate)).length}
+              {services.filter((s) => sameMexicoMonth(s.scheduledDate, selectedDate)).length}
             </span>
             <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-2">Total Mes</span>
           </CardContent>

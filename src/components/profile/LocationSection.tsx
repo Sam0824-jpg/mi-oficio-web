@@ -22,7 +22,7 @@ interface LocationSectionProps {
     onLocationChange: (data: { lat?: string; lng?: string; direccionText?: string; googleMapsUrl?: string }) => void;
 }
 
-export function LocationSection({ lat, lng, googleMapsUrl, localidad, estado, onLocationChange }: LocationSectionProps) {
+export function LocationSection({ lat, lng, direccionText, googleMapsUrl, localidad, estado, onLocationChange }: LocationSectionProps) {
     const [showMapModal, setShowMapModal] = useState(false);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [gpsLoading, setGpsLoading] = useState(false);
@@ -129,18 +129,30 @@ export function LocationSection({ lat, lng, googleMapsUrl, localidad, estado, on
 
                 <div className={`grid transition-all duration-200 ${isDetailsOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                     <div className="overflow-hidden">
-                        <div className="px-4 pb-4 pt-3 space-y-2">
-                            <Label className="flex items-center gap-2 text-sm">
-                                <LinkIcon className="h-3.5 w-3.5" /> Google Maps
-                            </Label>
-                            <Input
-                                placeholder="https://maps.app.goo.gl/..."
-                                value={googleMapsUrl || ""}
-                                onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                Pega el link de tu negocio en Google Maps para que los clientes puedan llegar fácilmente.
-                            </p>
+                        <div className="px-4 pb-4 pt-3 space-y-4">
+                            <div className="space-y-2">
+                                <Label className="flex items-center gap-2 text-sm">
+                                    <MapPin className="h-3.5 w-3.5" /> Dirección
+                                </Label>
+                                <Input
+                                    placeholder="Calle, número, colonia..."
+                                    value={direccionText || ""}
+                                    onChange={(e) => onLocationChange({ direccionText: e.target.value })}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="flex items-center gap-2 text-sm">
+                                    <LinkIcon className="h-3.5 w-3.5" /> Google Maps
+                                </Label>
+                                <Input
+                                    placeholder="https://maps.app.goo.gl/..."
+                                    value={googleMapsUrl || ""}
+                                    onChange={(e) => onLocationChange({ googleMapsUrl: e.target.value })}
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    Pega el link de tu negocio en Google Maps para que los clientes puedan llegar fácilmente.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -17,6 +17,7 @@ import {
   PublicProfileNav,
 } from "@/components/public-profile/PublicProfileChrome";
 import { usePublicProfile } from "@/hooks/usePublicProfile";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function PublicProfilePage() {
   const router = useRouter();
@@ -65,7 +66,7 @@ export default function PublicProfilePage() {
                                 const data = await res.json();
                                 router.push(data.id ? `/messages?conversationId=${data.id}` : "/messages");
                             } else if (res.status === 401) {
-                                router.push("/login");
+                                router.push(loginWithCallback());
                             } else {
                                 console.error("Error creating conversation");
                             }

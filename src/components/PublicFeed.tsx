@@ -5,11 +5,12 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell, Bookmark } from "lucide-react";
+import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bookmark } from "lucide-react";
 import { optimizeImage, shareContent, cn } from "@/lib/utils";
 import { SafeImage } from "@/components/SafeImage";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
+import { SubscribeButton } from "@/components/SubscribeButton";
 
 interface Vacante {
   id: number;
@@ -325,9 +326,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                             <div className="flex items-center justify-between gap-2">
                                                 <p className="font-bold text-sm text-foreground truncate">{oficioName}</p>
                                                 <div className="flex items-center shrink-0">
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
-                                                        <Bell className="h-4 w-4" />
-                                                    </Button>
+                                                    <SubscribeButton oficioId={oficioId} variant="icon" size="icon" className="h-8 w-8" />
                                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </Button>

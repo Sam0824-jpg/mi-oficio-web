@@ -7,6 +7,8 @@ import { Loader2, Send, X, MessageCircle } from "lucide-react";
 import { useSession, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface RequestServiceButtonProps {
     oficioId: number;
@@ -44,9 +46,26 @@ export function RequestServiceButton({
                    // Let's use a query param 'startChat' if supported later, or just base messages.
                    // User asked for "Mensaje" button.
                    if (ownerId && session?.user?.id) {
-                       // Logic to start conversation or go to existing one would be here.
-                       // Simple redirect for now.
-                       router.push(`/messages?chatWith=${ownerId}`);
+                       void (async () => {
+                           try {
+                               const res = await fetch("/api/conversations", {
+                                   method: "POST",
+                                   headers: { "Content-Type": "application/json" },
+                                   body: JSON.stringify({ targetUserId: ownerId, oficioId }),
+                               });
+                               if (!res.ok) {
+                                   const data = await res.json().catch(() => ({}));
+                                   toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat.");
+                                   return;
+                               }
+                               const conv = await res.json();
+                               router.push(`/messages?conversationId=${conv.id}`);
+                           } catch {
+                               toast.error("No se pudo abrir el chat.");
+                           }
+                       })();
+                   } else if (!session?.user) {
+                       router.push(loginWithCallback(`/messages?chatWith=${ownerId ?? ""}`));
                    } else {
                        router.push('/messages');
                    }
@@ -72,7 +91,7 @@ export function RequestServiceButton({
         
         const currentSession = await getSession();
         if (!currentSession) {
-            router.push('/login');
+            router.push(loginWithCallback());
             return;
         }
 

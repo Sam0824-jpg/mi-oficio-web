@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { resolvePriceId } from "@/lib/plans";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export interface SuscripcionUser {
   id: number;
@@ -38,7 +39,7 @@ export function useSuscripcion() {
       const res = await fetch("/api/users/me", { cache: "no-store" });
       if (!res.ok) {
         if (res.status === 401 || res.status === 404) {
-          router.push("/login");
+          router.push(loginWithCallback());
           return null;
         }
         throw new Error("No se pudo cargar la información de suscripción.");

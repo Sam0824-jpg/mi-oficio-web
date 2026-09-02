@@ -195,7 +195,7 @@ export async function POST(req: Request) {
                                 ];
 
                       const benefitList = benefitLines.join('\n');
-                      const graceDate = graceDeadline.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+                      const graceDate = graceDeadline.toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric' });
 
                       // Notificación in-app
                       await prisma.notification.create({

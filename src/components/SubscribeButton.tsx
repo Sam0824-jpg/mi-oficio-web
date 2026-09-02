@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import {
   Tooltip,
   TooltipContent,
@@ -43,7 +44,7 @@ export function SubscribeButton({ oficioId, className, variant = "icon", size = 
     e.preventDefault();
 
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
 

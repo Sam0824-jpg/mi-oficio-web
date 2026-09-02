@@ -30,6 +30,7 @@ export function useCategoryResults(categorySlug: string) {
   const searchParams = useSearchParams();
   const [results, setResults] = useState<OficioCategoryResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const [sort, setSort] = useState("none");
   const [isOpen, setIsOpen] = useState(false);
   const [isNear, setIsNear] = useState(false);
@@ -54,6 +55,7 @@ export function useCategoryResults(categorySlug: string) {
 
   const fetchResults = useCallback(async () => {
     setLoading(true);
+    setError(false);
     const url = buildOficioSearchUrl({
       category: categorySlug,
       locationQuery: buildSearchLocationQuery({
@@ -70,15 +72,18 @@ export function useCategoryResults(categorySlug: string) {
 
     try {
       const res = await fetch(url);
-      const data = await res.json();
-      if (res.ok) {
-        setResults(Array.isArray(data) ? data : data.results || []);
-      } else {
-        console.error("Error al buscar:", data.error);
+      if (!res.ok) {
+        setError(true);
         setResults([]);
+        return;
       }
+      const data = await res.json();
+      setError(false);
+      setResults(Array.isArray(data) ? data : data.results || []);
     } catch (e) {
       console.error("Fallo de red:", e);
+      setError(true);
+      setResults([]);
     } finally {
       setLoading(false);
     }
@@ -101,6 +106,7 @@ export function useCategoryResults(categorySlug: string) {
   return {
     results,
     loading,
+    error,
     sort,
     setSort,
     isOpen,

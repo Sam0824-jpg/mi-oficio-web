@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { OficioSearchCard } from "@/components/OficioSearchCard";
 import { SearchResultFilters } from "@/components/search/SearchResultFilters";
-import { CategoryResultsEmpty, CategoryResultsHeader, CategoryResultsLoading } from "@/components/search/CategoryResultsChrome";
+import { CategoryResultsEmpty, CategoryResultsError, CategoryResultsHeader, CategoryResultsLoading } from "@/components/search/CategoryResultsChrome";
 import { LocationFilterPanel } from "@/components/LocationFilterPanel";
 import { useCategoryResults } from "@/hooks/useCategoryResults";
 import dynamic from "next/dynamic";
@@ -23,6 +23,7 @@ export default function SearchResultsPage() {
   const {
     results,
     loading,
+    error,
     sort,
     setSort,
     isOpen,
@@ -70,6 +71,8 @@ export default function SearchResultsPage() {
 
       {loading ? (
         <CategoryResultsLoading />
+      ) : error ? (
+        <CategoryResultsError onRetry={() => void fetchResults()} />
       ) : showMap ? (
         <div className="animate-in fade-in zoom-in-95 duration-300">
           <BusinessMap businesses={results} userLocation={null} />
@@ -82,7 +85,7 @@ export default function SearchResultsPage() {
         </div>
       )}
 
-      {results.length === 0 && !loading && (
+      {results.length === 0 && !loading && !error && (
         <CategoryResultsEmpty
           hasLocalidad={!!userLoc.localidad}
           onViewCountry={() => {

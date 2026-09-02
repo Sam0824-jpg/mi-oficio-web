@@ -5,6 +5,7 @@ import { getCurrentUserId, requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createConversationBody } from "@/lib/schemas";
 import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
+import { isUniqueConstraintError } from "@/lib/prisma-error";
 
 // GET: List all conversations for the current user
 export async function GET(req: Request) {
@@ -179,14 +180,27 @@ export async function POST(req: Request) {
     // -----------------------------
 
     if (!conversation) {
-      conversation = await prisma.conversation.create({
-        data: {
-          participant1Id: p1,
-          participant2Id: p2,
-          oficioId: targetOficioId
-        },
-        select: conversationSelect,
-      });
+      try {
+        conversation = await prisma.conversation.create({
+          data: {
+            participant1Id: p1,
+            participant2Id: p2,
+            oficioId: targetOficioId
+          },
+          select: conversationSelect,
+        });
+      } catch (error) {
+        if (!isUniqueConstraintError(error)) throw error;
+        conversation = await prisma.conversation.findFirst({
+          where: {
+            participant1Id: p1,
+            participant2Id: p2,
+            oficioId: targetOficioId
+          },
+          select: conversationSelect,
+        });
+        if (!conversation) throw error;
+      }
     }
 
     return NextResponse.json(conversation);

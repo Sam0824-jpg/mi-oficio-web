@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 interface Message {
   id: number;
@@ -213,9 +214,13 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
         setNewMessage("");
         void fetchNewRef.current();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo enviar el mensaje.");
       }
     } catch (error) {
       console.error("Error sending message", error);
+      toast.error("No se pudo enviar el mensaje.");
     } finally {
       setSending(false);
     }

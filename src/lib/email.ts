@@ -293,7 +293,7 @@ export async function sendRequestRejectedEmail(to: string, clientName: string, s
 
 export async function sendServiceScheduledEmail(to: string, ownerName: string, clientName: string, serviceTitle: string, date: Date, confirmLink?: string) {
     const subject = `¡Cita Confirmada! - ${serviceTitle}`;
-    const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const formattedDate = date.toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
     const body = `
       <p>Hola <strong>${ownerName}</strong>,</p>
@@ -324,7 +324,7 @@ export async function sendProposalReceivedEmail(to: string, clientName: string, 
 
 export async function sendAppointmentReminderEmail(to: string, userName: string, serviceTitle: string, date: Date, otherPartyName: string, label?: string) {
     const subject = `Recordatorio${label ? `: ${label}` : ''}: Cita Próxima - ${serviceTitle}`;
-    const formattedDate = date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const formattedDate = date.toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
@@ -406,7 +406,7 @@ export async function sendTrialEndingEmail(to: string, userName: string, trialEn
       }
     }
 
-    const formattedDate = new Intl.DateTimeFormat('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(trialEndDate);
+    const formattedDate = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(trialEndDate);
     const subject = `Tu prueba gratis está por terminar el ${formattedDate}`;
     const body = `
       <p>Hola <strong>${userName}</strong>,</p>
@@ -446,6 +446,7 @@ export async function sendGracePeriodEmail(
     benefits: string[]
 ) {
     const graceDate = new Intl.DateTimeFormat('es-MX', {
+        timeZone: 'America/Mexico_City',
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     }).format(graceDeadline);
 

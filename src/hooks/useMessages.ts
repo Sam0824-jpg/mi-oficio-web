@@ -5,12 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { Conversation } from "@/components/ChatList";
 import { readPagedItems } from "@/lib/paged-list";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useMessages() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const oficioId = searchParams.get("oficioId");
   const conversationIdParam = searchParams.get("conversationId");
+  const chatWithParam = searchParams.get("chatWith");
   const { data: session, status } = useSession();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -23,7 +25,7 @@ export function useMessages() {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
 
@@ -42,6 +44,28 @@ export function useMessages() {
             if (Number.isFinite(wanted)) setSelectedId(wanted);
           }
         }
+
+        const targetUserId = chatWithParam ? parseInt(chatWithParam, 10) : NaN;
+        if (Number.isFinite(targetUserId) && session?.user?.id) {
+          const created = await fetch("/api/conversations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              targetUserId,
+              oficioId: oficioId ? parseInt(oficioId, 10) : undefined,
+            }),
+          });
+          if (created.ok) {
+            const conv = await created.json();
+            if (conv?.id) {
+              setSelectedId(conv.id);
+              const next = new URLSearchParams(searchParams.toString());
+              next.delete("chatWith");
+              next.set("conversationId", String(conv.id));
+              router.replace(`/messages?${next.toString()}`);
+            }
+          }
+        }
       } catch (error) {
         console.error("Error loading conversations", error);
       } finally {
@@ -50,7 +74,7 @@ export function useMessages() {
     };
 
     fetchConversations();
-  }, [status, router, oficioId, conversationIdParam]);
+  }, [status, router, oficioId, conversationIdParam, chatWithParam, session?.user?.id, searchParams]);
 
   const loadMore = async () => {
     if (!hasMore || !nextCursor || loadingMore) return;

@@ -3,6 +3,8 @@ import { getPrisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { updateRequestBody } from "@/lib/schemas";
+import { canTransitionRequest, type RequestActor } from "@/lib/request-transitions";
+import { formatMexicoDate, formatMexicoYmd } from "@/lib/mexico-date";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -76,9 +78,29 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         }
         // -------------------------------------------
 
-        // Specific Roles Logic
-        // Owner typically proposes (PROPOSED) or Accepts (ACCEPTED) or Rejects (REJECTED)
-        // Client typically Confirms (SCHEDULED) or Cancels (CANCELLED)
+        const actor: RequestActor = isOwner ? "owner" : "client";
+        if (!canTransitionRequest(serviceRequest.status, status, actor)) {
+            return NextResponse.json(
+                { error: "No puedes cambiar la solicitud a ese estado." },
+                { status: 400 }
+            );
+        }
+
+        const isSameStatus = serviceRequest.status === status;
+        const changingSchedule =
+            proposedDates !== undefined || scheduledDate !== undefined;
+        if (isSameStatus && changingSchedule && status !== "SCHEDULED") {
+            return NextResponse.json(
+                { error: "No puedes cambiar las fechas en este estado." },
+                { status: 400 }
+            );
+        }
+        if (isSameStatus && changingSchedule && status === "SCHEDULED" && !notificationPreferences) {
+            return NextResponse.json(
+                { error: "La cita ya está confirmada." },
+                { status: 400 }
+            );
+        }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const updateData: any = { status };
@@ -132,7 +154,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             }
         } else if (status === 'SCHEDULED' && isClient && !wasAlreadyScheduled) {
             const confirmedAt = scheduledDate != null ? new Date(scheduledDate) : new Date();
-            const agendaLink = `/agenda?date=${scheduledDate ?? ""}`;
+            const agendaLink = `/agenda?date=${formatMexicoYmd(confirmedAt)}`;
 
             if (serviceRequest.oficio.owner.email) {
                  const { sendServiceScheduledEmail } = await import("@/lib/email");
@@ -151,7 +173,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
                 data: {
                     userId: serviceRequest.oficio.ownerId,
                     title: "Servicio Agendado",
-                    message: `El cliente ha confirmado la fecha del servicio para el ${confirmedAt.toLocaleDateString()}.`,
+                    message: `El cliente ha confirmado la fecha del servicio para el ${formatMexicoDate(confirmedAt)}.`,
                     type: "SCHEDULE_CONFIRMED",
                     link: agendaLink
                 }

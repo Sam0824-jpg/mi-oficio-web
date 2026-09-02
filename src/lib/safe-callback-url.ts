@@ -15,3 +15,10 @@ export function safeCallbackUrl(raw: string | null | undefined, fallback = "/pro
   }
   return path;
 }
+
+export function loginWithCallback(next?: string): string {
+  const dest =
+    next ??
+    (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/profile");
+  return `/login?callbackUrl=${encodeURIComponent(safeCallbackUrl(dest))}`;
+}

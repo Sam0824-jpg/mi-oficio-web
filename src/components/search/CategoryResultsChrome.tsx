@@ -90,3 +90,14 @@ export function CategoryResultsEmpty({
     </div>
   );
 }
+
+export function CategoryResultsError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="text-center py-24 bg-secondary/10 rounded-3xl border border-border/40 border-dashed space-y-3">
+      <p className="text-xl text-muted-foreground">No se pudo cargar la búsqueda.</p>
+      <Button variant="outline" onClick={onRetry} className="rounded-full text-xs">
+        Reintentar
+      </Button>
+    </div>
+  );
+}

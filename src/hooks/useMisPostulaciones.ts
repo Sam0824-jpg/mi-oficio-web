@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { JobApplication } from "@/components/empleos/types";
 import { readPagedItems } from "@/lib/paged-list";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useMisPostulaciones() {
   const { status } = useSession();
@@ -17,7 +18,7 @@ export function useMisPostulaciones() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      router.push(loginWithCallback());
       return;
     }
     if (status === "loading") return;
@@ -32,7 +33,7 @@ export function useMisPostulaciones() {
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
         } else if (res.status === 401) {
-          router.push("/login");
+          router.push(loginWithCallback());
         }
       } catch (error) {
         console.error("Error fetching applications", error);
