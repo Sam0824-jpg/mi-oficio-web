@@ -33,7 +33,11 @@ export async function GET(req: Request) {
     const conversations = await prisma.conversation.findMany({
       where,
       take: 80,
-      include: {
+      select: {
+        id: true,
+        participant1Id: true,
+        participant2Id: true,
+        updatedAt: true,
         oficio: {
             select: { titulo: true, logo: true, ownerId: true }
         },
@@ -54,6 +58,7 @@ export async function GET(req: Request) {
           }
         },
         messages: {
+          select: { content: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
           take: 1
         }
