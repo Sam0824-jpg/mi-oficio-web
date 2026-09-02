@@ -169,7 +169,8 @@ export async function POST(req: Request) {
         sueldo,
         applicationConfig: applicationConfig ? JSON.stringify(applicationConfig) : null,
         oficioId: userOficio.id
-      } as any
+      } as any,
+      select: { id: true },
     });
 
     // Notify Followers
