@@ -34,6 +34,7 @@ export async function POST(req: Request) {
         pais: pais || "México",
         categoryIds: JSON.stringify(categoryIds),
       },
+      select: { id: true },
     });
 
     const categoryWhere = {
