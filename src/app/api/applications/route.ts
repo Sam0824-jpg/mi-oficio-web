@@ -110,7 +110,13 @@ export async function GET(req: Request) {
 
         const applications = await prisma.jobApplication.findMany({
             where: whereClause,
-            include: {
+            select: {
+                id: true,
+                status: true,
+                type: true,
+                digitalData: true,
+                fileUrl: true,
+                createdAt: true,
                 vacante: {
                     select: { titulo: true, oficio: { select: { titulo: true } } }
                 },
@@ -124,12 +130,14 @@ export async function GET(req: Request) {
         return NextResponse.json(applications);
 
     } else {
-        // Default: Get applications made BY this user (Candidate view)
         const applications = await prisma.jobApplication.findMany({
             where: {
                 applicantId: userId
             },
-            include: {
+            select: {
+                id: true,
+                status: true,
+                createdAt: true,
                 vacante: {
                     select: { 
                         titulo: true, 
