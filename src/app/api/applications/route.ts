@@ -40,28 +40,22 @@ export async function POST(req: Request) {
         fileUrl,
         status: "PENDING"
       },
-      include: {
+      select: {
+        id: true,
         vacante: {
           select: {
-            id: true,
             titulo: true,
             oficio: {
               select: {
-                id: true,
-                titulo: true,
-                // Solo los campos que necesita la notificación por email.
-                // Un `include` completo devolvía el hash de la contraseña y el
-                // token de reseteo del empleador al postulante.
-                owner: { select: { id: true, name: true, email: true } }
-              }
-            }
-          }
+                owner: { select: { email: true } },
+              },
+            },
+          },
         },
-        applicant: { select: { id: true, name: true } }
-      }
+        applicant: { select: { name: true } },
+      },
     });
 
-    // Send email notification to Employer
     const employerEmail = application.vacante.oficio.owner.email;
     const applicantName = application.applicant.name;
     const jobTitle = application.vacante.titulo;
@@ -74,7 +68,7 @@ export async function POST(req: Request) {
         }
     }
 
-    return NextResponse.json(application);
+    return NextResponse.json({ id: application.id });
   } catch (error) {
     console.error("Error creating application:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
