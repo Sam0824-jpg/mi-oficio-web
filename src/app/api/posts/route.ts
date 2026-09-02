@@ -7,6 +7,7 @@ import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
 import { parseBody } from "@/lib/parse-body";
 import { createPostBody } from "@/lib/schemas";
+import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
 
 // GET: Fetch posts (location + followed in SQL; score only the page)
 export async function GET(req: Request) {
@@ -16,6 +17,8 @@ export async function GET(req: Request) {
     
     const { searchParams } = new URL(req.url);
     const oficioId = searchParams.get('oficioId');
+    const limit = clampLimit(searchParams.get("limit"), 20, 50);
+    const cursorFilter = olderThanCursor(searchParams.get("cursor"), "createdAt");
 
     const scope = searchParams.get('scope') || 'pais';
     const localidadesParam = searchParams.get('localidades') || '';
@@ -65,13 +68,13 @@ export async function GET(req: Request) {
     } as const;
 
     if (oficioId) {
-      const posts = await prisma.post.findMany({
-        where: { oficioId: parseInt(oficioId, 10) },
+      const rows = await prisma.post.findMany({
+        where: { AND: [{ oficioId: parseInt(oficioId, 10) }, cursorFilter] },
         select: postSelect,
-        orderBy: { createdAt: 'desc' },
-        take: 50,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: limit + 1,
       });
-      return NextResponse.json(posts);
+      return NextResponse.json(takePage(rows, limit, (p) => ({ id: p.id, at: p.createdAt })));
     }
 
     const locationClauses: Prisma.PostWhereInput[] = [];
@@ -92,30 +95,26 @@ export async function GET(req: Request) {
     const locationWhere: Prisma.PostWhereInput =
       locationClauses.length > 0 ? { OR: locationClauses } : {};
 
-    type FeedPost = Prisma.PostGetPayload<{ select: typeof postSelect }>;
-
-    const [locationPosts, followedPosts] = await Promise.all([
-      prisma.post.findMany({
-        where: locationWhere,
-        select: postSelect,
-        orderBy: { createdAt: 'desc' },
-        take: 60,
-      }),
-      followedOficioIds.length > 0
-        ? prisma.post.findMany({
-            where: { oficioId: { in: followedOficioIds } },
-            select: postSelect,
-            orderBy: { createdAt: 'desc' },
-            take: 40,
-          })
-        : Promise.resolve([] as FeedPost[]),
-    ]);
-
-    const byId = new Map<number, (typeof locationPosts)[number]>();
-    for (const post of [...followedPosts, ...locationPosts]) {
-      byId.set(post.id, post);
+    const feedOr: Prisma.PostWhereInput[] = [];
+    if (locationWhere.OR) feedOr.push(...locationWhere.OR);
+    if (followedOficioIds.length > 0) {
+      feedOr.push({ oficioId: { in: followedOficioIds } });
     }
-    const posts = [...byId.values()];
+    const feedWhere: Prisma.PostWhereInput = {
+      AND: [
+        feedOr.length > 0 ? { OR: feedOr } : {},
+        cursorFilter,
+      ],
+    };
+
+    const rows = await prisma.post.findMany({
+      where: feedWhere,
+      select: postSelect,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit + 1,
+    });
+    const page = takePage(rows, limit, (p) => ({ id: p.id, at: p.createdAt }));
+    const posts = page.items;
 
     const now = new Date();
 
@@ -163,7 +162,11 @@ export async function GET(req: Request) {
       return b.boostedDate - a.boostedDate;
     });
 
-    return NextResponse.json(scoredPosts);
+    return NextResponse.json({
+      items: scoredPosts,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    });
 
   } catch (error) {
     console.error("Error fetching posts:", error);

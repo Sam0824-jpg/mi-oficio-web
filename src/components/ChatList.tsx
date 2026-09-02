@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { User, Briefcase } from "lucide-react";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 export interface Conversation {
   id: number;
@@ -18,9 +19,12 @@ interface ChatListProps {
   conversations: Conversation[];
   selectedId: number | null;
   onSelect: (id: number) => void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
-export function ChatList({ conversations, selectedId, onSelect }: ChatListProps) {
+export function ChatList({ conversations, selectedId, onSelect, hasMore, loadingMore, onLoadMore }: ChatListProps) {
   return (
     <div className="flex flex-col h-full border-r bg-muted/10">
       <div className="p-4 border-b bg-background/50 backdrop-blur-sm">
@@ -66,6 +70,9 @@ export function ChatList({ conversations, selectedId, onSelect }: ChatListProps)
                 </button>
                 );
             })
+        )}
+        {onLoadMore && (
+          <LoadMoreButton hasMore={Boolean(hasMore)} loading={Boolean(loadingMore)} onClick={onLoadMore} />
         )}
       </div>
     </div>

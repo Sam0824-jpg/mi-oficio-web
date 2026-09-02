@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { readPagedItems } from "@/lib/paged-list";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 interface Vacante {
   id: number;
@@ -33,6 +35,9 @@ import { JobCandidatesViewer } from "@/components/JobCandidatesViewer";
 export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   const [vacantes, setVacantes] = useState<Vacante[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [viewingCandidatesFor, setViewingCandidatesFor] = useState<{ id: number, title: string } | null>(null);
@@ -40,10 +45,12 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   useEffect(() => {
     const fetchVacantes = async () => {
       try {
-        const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner`);
+        const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20`);
         if (res.ok) {
-          const data = await res.json();
-          setVacantes(data);
+          const page = readPagedItems<Vacante>(await res.json());
+          setVacantes(page.items);
+          setNextCursor(page.nextCursor);
+          setHasMore(page.hasMore);
         }
       } catch (error) {
         console.error("Error fetching vacantes:", error);
@@ -54,6 +61,26 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
 
     fetchVacantes();
   }, [oficioId]);
+
+  const loadMore = async () => {
+    if (!hasMore || !nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      if (!res.ok) return;
+      const page = readPagedItems<Vacante>(await res.json());
+      setVacantes((prev) => {
+        const seen = new Set(prev.map((v) => v.id));
+        return [...prev, ...page.items.filter((v) => !seen.has(v.id))];
+      });
+      setNextCursor(page.nextCursor);
+      setHasMore(page.hasMore);
+    } catch (error) {
+      console.error("Error fetching more vacantes:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleDelete = async (id: number) => {
     setDeletingId(id);
@@ -156,6 +183,8 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
           </CardContent>
         </Card>
       ))}
+
+      <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
 
       <ConfirmDialog
         open={jobToDelete !== null}

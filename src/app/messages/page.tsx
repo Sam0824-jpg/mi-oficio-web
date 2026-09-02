@@ -12,6 +12,9 @@ function MessagesContent() {
     selectedId,
     setSelectedId,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     selectedConversation,
     currentUserId,
   } = useMessages();
@@ -28,6 +31,9 @@ function MessagesContent() {
             conversations={conversations}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            onLoadMore={loadMore}
           />
         </div>
         <div className={`col-span-2 ${!selectedId ? "hidden md:block" : "block"} h-full bg-muted/5`}>

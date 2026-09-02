@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { optimizeImage } from "@/lib/utils";
 import type { JobApplication } from "./types";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 function StatusBadge({ status }: { status: JobApplication["status"] }) {
   switch (status) {
@@ -22,9 +23,15 @@ function StatusBadge({ status }: { status: JobApplication["status"] }) {
 export function MisPostulacionesList({
   loading,
   applications,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
 }: {
   loading: boolean;
   applications: JobApplication[];
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 }) {
   if (loading) {
     return (
@@ -100,6 +107,9 @@ export function MisPostulacionesList({
           </CardContent>
         </Card>
       ))}
+      {onLoadMore && (
+        <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={onLoadMore} />
+      )}
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Briefcase, User, Phone, Mail, MapPin, FileText, Download, Check, X, Loader2 } from "lucide-react";
 import { optimizeImage } from "@/lib/utils";
 import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
+import { readPagedItems } from "@/lib/paged-list";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 interface Application {
   id: number;
@@ -30,19 +32,24 @@ interface Application {
 export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: number; vacanteId?: number }) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchApplications = async () => {
       try {
-        const query = new URLSearchParams({ role: "employer" });
+        const query = new URLSearchParams({ role: "employer", limit: "20" });
         if (oficioId) query.append("oficioId", oficioId.toString());
         if (vacanteId) query.append("vacanteId", vacanteId.toString());
 
         const res = await fetch(`/api/applications?${query.toString()}`);
         if (res.ok) {
-          const data = await res.json();
-          setApplications(data);
+          const page = readPagedItems<Application>(await res.json());
+          setApplications(page.items);
+          setNextCursor(page.nextCursor);
+          setHasMore(page.hasMore);
         }
       } catch (error) {
         console.error("Error fetching applications", error);
@@ -53,6 +60,29 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
 
     fetchApplications();
   }, [oficioId, vacanteId]);
+
+  const loadMore = async () => {
+    if (!hasMore || !nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const query = new URLSearchParams({ role: "employer", limit: "20", cursor: nextCursor });
+      if (oficioId) query.append("oficioId", oficioId.toString());
+      if (vacanteId) query.append("vacanteId", vacanteId.toString());
+      const res = await fetch(`/api/applications?${query.toString()}`);
+      if (!res.ok) return;
+      const page = readPagedItems<Application>(await res.json());
+      setApplications((prev) => {
+        const seen = new Set(prev.map((a) => a.id));
+        return [...prev, ...page.items.filter((a) => !seen.has(a.id))];
+      });
+      setNextCursor(page.nextCursor);
+      setHasMore(page.hasMore);
+    } catch (error) {
+      console.error("Error fetching more applications", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
     setProcessingId(id);
@@ -298,6 +328,7 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
             );
         })}
       </div>
+      <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
     </div>
   );
 }

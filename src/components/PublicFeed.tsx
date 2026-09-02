@@ -37,6 +37,8 @@ type FeedItem = Vacante | Post;
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useSearchParams } from "next/navigation";
+import { readPagedItems } from "@/lib/paged-list";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: number, oficioName: string, oficioLogo: string | null }) {
   const searchParams = useSearchParams();
@@ -44,27 +46,35 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const vacanteIdParam = searchParams.get('vacanteId');
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMorePosts, setLoadingMorePosts] = useState(false);
+  const [loadingMoreVacantes, setLoadingMoreVacantes] = useState(false);
+  const [postCursor, setPostCursor] = useState<string | null>(null);
+  const [vacanteCursor, setVacanteCursor] = useState<string | null>(null);
+  const [hasMorePosts, setHasMorePosts] = useState(false);
+  const [hasMoreVacantes, setHasMoreVacantes] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [vacantesRes, postsRes] = await Promise.all([
-            fetch(`/api/vacantes?oficioId=${oficioId}`),
-            fetch(`/api/posts?oficioId=${oficioId}`)
+            fetch(`/api/vacantes?oficioId=${oficioId}&limit=20`),
+            fetch(`/api/posts?oficioId=${oficioId}&limit=20`)
         ]);
 
         let combinedFeed: FeedItem[] = [];
 
         if (vacantesRes.ok) {
-            const vacantes = await vacantesRes.json();
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            combinedFeed = [...combinedFeed, ...vacantes.map((v: any) => ({ ...v, type: 'vacante' }))];
+            const page = readPagedItems<Vacante>(await vacantesRes.json());
+            setVacanteCursor(page.nextCursor);
+            setHasMoreVacantes(page.hasMore);
+            combinedFeed = [...combinedFeed, ...page.items.map((v) => ({ ...v, type: "vacante" as const }))];
         }
 
         if (postsRes.ok) {
-            const posts = await postsRes.json();
-             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            combinedFeed = [...combinedFeed, ...posts.map((p: any) => ({ ...p, type: 'post' }))];
+            const page = readPagedItems<Post>(await postsRes.json());
+            setPostCursor(page.nextCursor);
+            setHasMorePosts(page.hasMore);
+            combinedFeed = [...combinedFeed, ...page.items.map((p) => ({ ...p, type: "post" as const }))];
         }
 
         // Sort by date desc
@@ -87,6 +97,52 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
 
     fetchData();
   }, [oficioId]);
+
+  const loadMoreVacantes = async () => {
+    if (!hasMoreVacantes || !vacanteCursor || loadingMoreVacantes) return;
+    setLoadingMoreVacantes(true);
+    try {
+      const res = await fetch(`/api/vacantes?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(vacanteCursor)}`);
+      if (!res.ok) return;
+      const page = readPagedItems<Vacante>(await res.json());
+      setVacanteCursor(page.nextCursor);
+      setHasMoreVacantes(page.hasMore);
+      setFeed((prev) => {
+        const seen = new Set(prev.filter((i) => i.type === "vacante").map((i) => i.id));
+        const extra = page.items
+          .filter((v) => !seen.has(v.id) && v.isActive)
+          .map((v) => ({ ...v, type: "vacante" as const }));
+        return [...prev, ...extra];
+      });
+    } catch (error) {
+      console.error("Error fetching more vacantes:", error);
+    } finally {
+      setLoadingMoreVacantes(false);
+    }
+  };
+
+  const loadMorePosts = async () => {
+    if (!hasMorePosts || !postCursor || loadingMorePosts) return;
+    setLoadingMorePosts(true);
+    try {
+      const res = await fetch(`/api/posts?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(postCursor)}`);
+      if (!res.ok) return;
+      const page = readPagedItems<Post>(await res.json());
+      setPostCursor(page.nextCursor);
+      setHasMorePosts(page.hasMore);
+      setFeed((prev) => {
+        const seen = new Set(prev.filter((i) => i.type === "post").map((i) => i.id));
+        const extra = page.items
+          .filter((p) => !seen.has(p.id))
+          .map((p) => ({ ...p, type: "post" as const }));
+        return [...prev, ...extra];
+      });
+    } catch (error) {
+      console.error("Error fetching more posts:", error);
+    } finally {
+      setLoadingMorePosts(false);
+    }
+  };
 
   // Scroll to post/vacante if params exist
   useEffect(() => {
@@ -170,6 +226,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                 </CardContent>
                             </Card>
                         ))}
+                        <LoadMoreButton hasMore={hasMoreVacantes} loading={loadingMoreVacantes} onClick={loadMoreVacantes} />
                     </div>
                 ) : (
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
@@ -233,6 +290,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                 </CardContent>
                             </Card>
                         ))}
+                        <LoadMoreButton hasMore={hasMorePosts} loading={loadingMorePosts} onClick={loadMorePosts} />
                     </div>
                 ) : (
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">

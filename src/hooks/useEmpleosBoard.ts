@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import type { Vacante } from "@/components/empleos/types";
+import { readPagedItems } from "@/lib/paged-list";
 
 export function useEmpleosBoard() {
   const { data: session } = useSession();
@@ -19,14 +20,19 @@ export function useEmpleosBoard() {
   const [maxJobsPerWeek, setMaxJobsPerWeek] = useState(0);
   const [jobsCreatedCount, setJobsCreatedCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [myJobs, setMyJobs] = useState<Vacante[]>([]);
 
   useEffect(() => {
-    fetch("/api/vacantes")
+    fetch("/api/vacantes?limit=20")
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) {
-          setEmpleos(data);
-        }
+        const page = readPagedItems<Vacante>(data);
+        setEmpleos(page.items);
+        setNextCursor(page.nextCursor);
+        setHasMore(page.hasMore);
         setLoading(false);
       })
       .catch((err) => {
@@ -48,10 +54,46 @@ export function useEmpleosBoard() {
               setJobsCreatedCount(data.usage.jobsLastWeek);
             }
           }
+          const oficioIds = Array.isArray(data.oficios)
+            ? data.oficios.map((o: { id: number }) => o.id).filter(Boolean)
+            : [];
+          if (oficioIds.length > 0) {
+            Promise.all(
+              oficioIds.map((id: number) =>
+                fetch(`/api/vacantes?oficioId=${id}&role=owner&limit=50`).then((r) => r.json())
+              )
+            )
+              .then((pages) => {
+                const jobs = pages.flatMap((p) => readPagedItems<Vacante>(p).items);
+                const seen = new Set<number>();
+                setMyJobs(jobs.filter((j) => (seen.has(j.id) ? false : (seen.add(j.id), true))));
+              })
+              .catch((err) => console.error(err));
+          }
         })
         .catch((err) => console.error(err));
     }
   }, [session]);
+
+  const loadMore = async () => {
+    if (!hasMore || !nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/vacantes?limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      const data = await res.json();
+      const page = readPagedItems<Vacante>(data);
+      setEmpleos((prev) => {
+        const seen = new Set(prev.map((v) => v.id));
+        return [...prev, ...page.items.filter((v) => !seen.has(v.id))];
+      });
+      setNextCursor(page.nextCursor);
+      setHasMore(page.hasMore);
+    } catch (err) {
+      console.error("Error loading more vacantes:", err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (vacanteIdParam && empleos.length > 0) {
@@ -75,6 +117,7 @@ export function useEmpleosBoard() {
 
       if (res.ok) {
         setEmpleos((prev) => prev.filter((v) => v.id !== id));
+        setMyJobs((prev) => prev.filter((v) => v.id !== id));
         setJobToDelete(null);
       } else {
         toast.error("Error al eliminar el empleo.");
@@ -122,7 +165,6 @@ export function useEmpleosBoard() {
   );
 
   const myUserId = session?.user?.id ? parseInt(session.user.id as string) : null;
-  const myJobs = empleos.filter((e) => e.oficio.ownerId === myUserId);
   const myApplicationsCount = myJobs.reduce((acc, job) => acc + (job._count?.applications || 0), 0);
 
   return {
@@ -130,6 +172,9 @@ export function useEmpleosBoard() {
     searchTerm,
     setSearchTerm,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     deletingId,
     jobToDelete,
     setJobToDelete,

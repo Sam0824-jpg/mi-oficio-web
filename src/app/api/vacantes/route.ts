@@ -7,6 +7,7 @@ import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
 import { parseBody } from "@/lib/parse-body";
 import { createVacanteBody } from "@/lib/schemas";
+import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
 
 
 
@@ -16,6 +17,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const oficioId = searchParams.get('oficioId');
     const role = searchParams.get('role'); // 'owner' to see even non-active ones?
+    const limit = clampLimit(searchParams.get("limit"), 20, 50);
 
     const where: any = {};
     
@@ -36,7 +38,7 @@ export async function GET(req: Request) {
     const userId = Number.isFinite(sessionUserId) ? sessionUserId : undefined;
 
     const vacantes = await prisma.vacante.findMany({
-      where,
+      where: { AND: [where, olderThanCursor(searchParams.get("cursor"), "creadoEn")] },
       select: {
         id: true,
         titulo: true,
@@ -69,13 +71,13 @@ export async function GET(req: Request) {
             select: { id: true }
         } : undefined
       },
-      orderBy: {
-        creadoEn: 'desc'
-      },
-      take: oficioId ? 200 : 80,
+      orderBy: [{ creadoEn: "desc" }, { id: "desc" }],
+      take: limit + 1,
     });
 
-    return NextResponse.json(vacantes);
+    return NextResponse.json(
+      takePage(vacantes, limit, (v) => ({ id: v.id, at: v.creadoEn }))
+    );
   } catch (error) {
     console.error("Error fetching vacantes:", error);
     return NextResponse.json({ error: "Error al obtener vacantes" }, { status: 500 });

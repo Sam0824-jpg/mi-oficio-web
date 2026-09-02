@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId, requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createConversationBody } from "@/lib/schemas";
+import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
 
 // GET: List all conversations for the current user
 export async function GET(req: Request) {
@@ -15,6 +16,7 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const oficioIdParam = searchParams.get("oficioId");
+    const limit = clampLimit(searchParams.get("limit"), 30, 80);
 
     const prisma = getPrisma();
 
@@ -31,13 +33,14 @@ export async function GET(req: Request) {
     }
 
     const conversations = await prisma.conversation.findMany({
-      where,
-      take: 80,
+      where: { AND: [where, olderThanCursor(searchParams.get("cursor"), "lastMessageAt")] },
+      take: limit + 1,
       select: {
         id: true,
         participant1Id: true,
         participant2Id: true,
         updatedAt: true,
+        lastMessageAt: true,
         oficio: {
             select: { titulo: true, logo: true, ownerId: true }
         },
@@ -63,13 +66,11 @@ export async function GET(req: Request) {
           take: 1
         }
       },
-      orderBy: {
-        lastMessageAt: 'desc'
-      }
+      orderBy: [{ lastMessageAt: "desc" }, { id: "desc" }],
     });
 
-    // Format response to be friendlier
-    const formatted = conversations
+    const page = takePage(conversations, limit, (c) => ({ id: c.id, at: c.lastMessageAt }));
+    const formatted = page.items
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .map((conv: any) => {
         const otherUser = conv.participant1Id === userId ? conv.participant2 : conv.participant1;
@@ -100,9 +101,13 @@ export async function GET(req: Request) {
           updatedAt: conv.updatedAt
         };
       })
-      .filter(Boolean); // Remove nulls
+      .filter(Boolean);
 
-    return NextResponse.json(formatted);
+    return NextResponse.json({
+      items: formatted,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    });
   } catch (error) {
     console.error("Error GET /conversations:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

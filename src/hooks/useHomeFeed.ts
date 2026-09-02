@@ -7,11 +7,15 @@ import { useFeedLocation } from "@/hooks/useFeedLocation";
 import { buildSearchLocationQuery } from "@/lib/search-url";
 import { toast } from "@/lib/toast";
 import type { FeedPost } from "@/components/feed/types";
+import { readPagedItems } from "@/lib/paged-list";
 
 export function useHomeFeed() {
   const { data: session } = useSession();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [recommendedPosts, setRecommendedPosts] = useState<FeedPost[]>([]);
 
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
@@ -95,22 +99,54 @@ export function useHomeFeed() {
     const followedQs = followedOficioIds.length > 0
       ? `followedOficioIds=${followedOficioIds.join(",")}`
       : "";
-    const qs = [locationQs, followedQs].filter(Boolean).join("&");
-    const url = `/api/posts${qs ? `?${qs}` : ""}`;
+    const qs = [locationQs, followedQs, "limit=20"].filter(Boolean).join("&");
+    const url = `/api/posts?${qs}`;
 
+    let cancelled = false;
     setLoading(true);
     fetch(url)
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) setPosts(data);
+        if (cancelled) return;
+        const page = readPagedItems<FeedPost>(data);
+        setPosts(page.items);
+        setNextCursor(page.nextCursor);
+        setHasMore(page.hasMore);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching posts:", err);
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades, followedOficioIds]);
+
+  const loadMore = async () => {
+    if (!hasMore || !nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const followedQs = followedOficioIds.length > 0
+        ? `followedOficioIds=${followedOficioIds.join(",")}`
+        : "";
+      const qs = [locationQs, followedQs, "limit=20", `cursor=${encodeURIComponent(nextCursor)}`].filter(Boolean).join("&");
+      const res = await fetch(`/api/posts?${qs}`);
+      const data = await res.json();
+      const page = readPagedItems<FeedPost>(data);
+      setPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...page.items.filter((p) => !seen.has(p.id))];
+      });
+      setNextCursor(page.nextCursor);
+      setHasMore(page.hasMore);
+    } catch (err) {
+      console.error("Error fetching more posts:", err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (session) {
@@ -129,6 +165,9 @@ export function useHomeFeed() {
     session,
     posts,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     recommendedPosts,
     isMercaditoUser,
     hasOficios,

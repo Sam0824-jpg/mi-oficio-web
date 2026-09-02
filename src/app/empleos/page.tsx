@@ -8,6 +8,7 @@ import { EmpleosEmpty, EmpleosHeader, EmpleosLoading, EmpleosSearchBar } from "@
 import { MisEmpleosDialog } from "@/components/empleos/MisEmpleosDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useEmpleosBoard } from "@/hooks/useEmpleosBoard";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 export default function EmpleosPage() {
   const {
@@ -15,6 +16,9 @@ export default function EmpleosPage() {
     searchTerm,
     setSearchTerm,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     deletingId,
     jobToDelete,
     setJobToDelete,
@@ -55,18 +59,23 @@ export default function EmpleosPage() {
       {loading ? (
         <EmpleosLoading />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEmpleos.map((empleo) => (
-              <EmpleoCard
-                key={empleo.id}
-                empleo={empleo}
-                myUserId={myUserId}
-                deletingId={deletingId}
-                onToggleSave={handleToggleSave}
-                onRequestDelete={setJobToDelete}
-              />
-            ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredEmpleos.map((empleo) => (
+                <EmpleoCard
+                  key={empleo.id}
+                  empleo={empleo}
+                  myUserId={myUserId}
+                  deletingId={deletingId}
+                  onToggleSave={handleToggleSave}
+                  onRequestDelete={setJobToDelete}
+                />
+              ))}
+          </div>
+          {!searchTerm && (
+            <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
+          )}
+        </>
       )}
 
       {!loading && filteredEmpleos.length === 0 && (

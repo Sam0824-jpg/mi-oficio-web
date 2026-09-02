@@ -4,6 +4,7 @@ import { getCurrentUserId } from "@/lib/auth";
 import { sendNewApplicationEmail } from "@/lib/email";
 import { parseBody } from "@/lib/parse-body";
 import { createApplicationBody } from "@/lib/schemas";
+import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
 
 export async function POST(req: Request) {
   try {
@@ -84,6 +85,8 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const role = searchParams.get("role"); // 'candidate' or 'employer'
+    const limit = clampLimit(searchParams.get("limit"), 20, 50);
+    const cursorFilter = olderThanCursor(searchParams.get("cursor"), "createdAt");
 
     const prisma = getPrisma();
 
@@ -109,7 +112,7 @@ export async function GET(req: Request) {
         }
 
         const applications = await prisma.jobApplication.findMany({
-            where: whereClause,
+            where: { AND: [whereClause, cursorFilter] },
             select: {
                 id: true,
                 status: true,
@@ -124,15 +127,17 @@ export async function GET(req: Request) {
                     select: { name: true, email: true, id: true }
                 }
             },
-            orderBy: { createdAt: 'desc' },
-            take: 100,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: limit + 1,
         });
-        return NextResponse.json(applications);
+        return NextResponse.json(
+            takePage(applications, limit, (a) => ({ id: a.id, at: a.createdAt }))
+        );
 
     } else {
         const applications = await prisma.jobApplication.findMany({
             where: {
-                applicantId: userId
+                AND: [{ applicantId: userId }, cursorFilter],
             },
             select: {
                 id: true,
@@ -147,10 +152,12 @@ export async function GET(req: Request) {
                     }
                 }
             },
-            orderBy: { createdAt: 'desc' },
-            take: 100,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: limit + 1,
         });
-        return NextResponse.json(applications);
+        return NextResponse.json(
+            takePage(applications, limit, (a) => ({ id: a.id, at: a.createdAt }))
+        );
     }
 
   } catch (error) {

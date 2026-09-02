@@ -12,12 +12,16 @@ import { FeedPostCard } from "@/components/feed/FeedPostCard";
 import { FeedImageDialog } from "@/components/feed/FeedImageDialog";
 import { HomeSearchBar } from "@/components/feed/HomeSearchBar";
 import { RecommendedPostsRow } from "@/components/feed/RecommendedPostsRow";
+import { LoadMoreButton } from "@/components/LoadMoreButton";
 
 export default function Home() {
   const {
     session,
     posts,
     loading,
+    loadingMore,
+    hasMore,
+    loadMore,
     recommendedPosts,
     hasOficios,
     maxPostsPerWeek,
@@ -85,18 +89,21 @@ export default function Home() {
               {posts.length === 0 ? (
                 <FeedEmpty />
               ) : (
-                posts.map((post) => (
-                  <FeedPostCard
-                    key={post.id}
-                    post={post}
-                    currentUserId={session?.user?.id}
-                    onImageClick={setSelectedImage}
-                    onPostDeleted={handlePostDeleted}
-                    onPostUpdated={handlePostUpdated}
-                    onHide={handleHidePost}
-                    onReport={handleReportPost}
-                  />
-                ))
+                <>
+                  {posts.map((post) => (
+                    <FeedPostCard
+                      key={post.id}
+                      post={post}
+                      currentUserId={session?.user?.id}
+                      onImageClick={setSelectedImage}
+                      onPostDeleted={handlePostDeleted}
+                      onPostUpdated={handlePostUpdated}
+                      onHide={handleHidePost}
+                      onReport={handleReportPost}
+                    />
+                  ))}
+                  <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
+                </>
               )}
             </div>
           )}
