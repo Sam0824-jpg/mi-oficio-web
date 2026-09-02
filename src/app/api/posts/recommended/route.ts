@@ -54,7 +54,14 @@ export async function GET(req: Request) {
             }
           }
         },
-        include: {
+        select: {
+          id: true,
+          content: true,
+          imageUrl: true,
+          images: true,
+          createdAt: true,
+          authorId: true,
+          oficioId: true,
           oficio: {
             select: { id: true, titulo: true, logo: true, localidad: true, estado: true }
           },
@@ -93,7 +100,14 @@ export async function GET(req: Request) {
 
       posts = await prisma.post.findMany({
         where,
-        include: {
+        select: {
+          id: true,
+          content: true,
+          imageUrl: true,
+          images: true,
+          createdAt: true,
+          authorId: true,
+          oficioId: true,
           oficio: {
             select: { id: true, titulo: true, logo: true, localidad: true, estado: true }
           },

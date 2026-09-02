@@ -17,6 +17,11 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const follows = await prisma.follow.findMany({
       where: { userId },
+      select: {
+        oficioId: true,
+        notifyJobs: true,
+        notifyPosts: true,
+      },
       orderBy: { createdAt: "desc" },
       take: limit,
     });
@@ -44,7 +49,8 @@ export async function POST(req: Request) {
           userId: authz.userId,
           oficioId
         }
-      }
+      },
+      select: { id: true },
     });
 
     if (existingFollow) {
@@ -83,7 +89,8 @@ export async function PUT(req: Request) {
           userId: authz.userId,
           oficioId
         }
-      }
+      },
+      select: { id: true, notifyJobs: true, notifyPosts: true },
     });
 
     if (!existingFollow) {
@@ -93,7 +100,8 @@ export async function PUT(req: Request) {
           oficioId,
           notifyJobs: notifyJobs ?? false,
           notifyPosts: notifyPosts ?? false
-        }
+        },
+        select: { oficioId: true, notifyJobs: true, notifyPosts: true },
       });
       return NextResponse.json(newFollow);
     }
@@ -103,7 +111,8 @@ export async function PUT(req: Request) {
       data: {
         notifyJobs: notifyJobs ?? existingFollow.notifyJobs,
         notifyPosts: notifyPosts ?? existingFollow.notifyPosts
-      }
+      },
+      select: { oficioId: true, notifyJobs: true, notifyPosts: true },
     });
     return NextResponse.json(updatedFollow);
   } catch (error) {

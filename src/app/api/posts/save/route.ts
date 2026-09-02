@@ -20,7 +20,8 @@ export async function POST(req: Request) {
             userId: authz.userId,
             postId: parsedPostId
         }
-      }
+      },
+      select: { id: true },
     });
 
     if (existingSave) {

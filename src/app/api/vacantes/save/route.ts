@@ -20,7 +20,8 @@ export async function POST(req: Request) {
                     userId: authz.userId,
                     vacanteId: parsedId
                 }
-            }
+            },
+            select: { id: true },
         });
 
         if (existing) {

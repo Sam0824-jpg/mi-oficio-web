@@ -27,7 +27,8 @@ export async function POST(request: Request) {
                 oficioId,
                 description,
                 status: "PENDING"
-            }
+            },
+            select: { id: true },
         });
 
         const oficio = await prisma.oficio.findUnique({
@@ -99,9 +100,17 @@ export async function GET(request: Request) {
 
         const requests = await prisma.serviceRequest.findMany({
             where: whereClause,
-            include: {
+            select: {
+                id: true,
+                description: true,
+                status: true,
+                createdAt: true,
+                proposedDates: true,
+                scheduledDate: true,
+                clientId: true,
+                notificationPreferences: true,
                 oficio: { select: { titulo: true, ownerId: true } },
-                client: { select: { name: true, email: true } }
+                client: { select: { name: true, email: true } },
             },
             orderBy: { createdAt: 'desc' },
             take: limit,

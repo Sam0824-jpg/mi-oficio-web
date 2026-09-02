@@ -88,7 +88,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
         const updatedRequest = await prisma.serviceRequest.update({
             where: { id: requestId },
-            data: updateData
+            data: updateData,
+            select: { id: true, status: true },
         });
 
         // NOTIFICATIONS LOGIC

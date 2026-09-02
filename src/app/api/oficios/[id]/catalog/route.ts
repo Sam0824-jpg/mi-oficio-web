@@ -56,7 +56,8 @@ export async function POST(
         name,
         price: 0,
         isProduct: false
-      }
+      },
+      select: { id: true, name: true },
     });
 
     return NextResponse.json(newItem);
@@ -94,7 +95,8 @@ export async function DELETE(
       const prisma = getPrisma();
 
       const item = await prisma.catalogItem.findUnique({
-          where: { id: itemId }
+          where: { id: itemId },
+          select: { id: true, oficioId: true },
       });
 
       if (!item || item.oficioId !== oficioId) {

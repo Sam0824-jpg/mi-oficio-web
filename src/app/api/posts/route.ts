@@ -29,7 +29,14 @@ export async function GET(req: Request) {
       ? followedIdsParam.split(',').map(Number).filter(Boolean)
       : [];
 
-    const postInclude = {
+    const postSelect = {
+        id: true,
+        content: true,
+        imageUrl: true,
+        images: true,
+        createdAt: true,
+        authorId: true,
+        oficioId: true,
         oficio: {
             select: {
                 id: true,
@@ -60,7 +67,7 @@ export async function GET(req: Request) {
     if (oficioId) {
       const posts = await prisma.post.findMany({
         where: { oficioId: parseInt(oficioId, 10) },
-        include: postInclude,
+        select: postSelect,
         orderBy: { createdAt: 'desc' },
         take: 50,
       });
@@ -85,19 +92,19 @@ export async function GET(req: Request) {
     const locationWhere: Prisma.PostWhereInput =
       locationClauses.length > 0 ? { OR: locationClauses } : {};
 
-    type FeedPost = Prisma.PostGetPayload<{ include: typeof postInclude }>;
+    type FeedPost = Prisma.PostGetPayload<{ select: typeof postSelect }>;
 
     const [locationPosts, followedPosts] = await Promise.all([
       prisma.post.findMany({
         where: locationWhere,
-        include: postInclude,
+        select: postSelect,
         orderBy: { createdAt: 'desc' },
         take: 60,
       }),
       followedOficioIds.length > 0
         ? prisma.post.findMany({
             where: { oficioId: { in: followedOficioIds } },
-            include: postInclude,
+            select: postSelect,
             orderBy: { createdAt: 'desc' },
             take: 40,
           })
@@ -230,7 +237,8 @@ export async function POST(req: Request) {
         images: finalImages,
         authorId: userId,
         oficioId // Save the selected profile ID
-      }
+      },
+      select: { id: true },
     });
 
     // Notify Followers

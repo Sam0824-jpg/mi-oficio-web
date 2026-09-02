@@ -30,7 +30,10 @@ export async function GET(request: Request) {
                 }
             },
             take: 200,
-            include: {
+            select: {
+                id: true,
+                scheduledDate: true,
+                remindersLog: true,
                 client: { select: { name: true, email: true } },
                 oficio: {
                     select: {
@@ -134,7 +137,8 @@ export async function GET(request: Request) {
                 ratingReminderSent: false
             },
             take: 100,
-            include: {
+            select: {
+                id: true,
                 client: { select: { name: true, email: true } },
                 oficio: {
                     select: {
@@ -213,7 +217,8 @@ export async function GET(request: Request) {
                     createdAt: {
                         gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
                     }
-                }
+                },
+                select: { id: true },
             });
 
             if (!alreadyNotified) {

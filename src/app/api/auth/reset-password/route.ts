@@ -32,7 +32,8 @@ export async function POST(req: Request) {
         resetTokenExpiry: {
           gt: new Date()
         }
-      }
+      },
+      select: { id: true },
     });
 
     if (!user) {

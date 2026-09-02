@@ -69,7 +69,8 @@ export async function POST(req: Request) {
         url,
         oficioId: targetOficioId,
         category: fotoCategory
-      }
+      },
+      select: { id: true, url: true, category: true },
     });
 
     return NextResponse.json(foto, { status: 201 });
@@ -93,7 +94,7 @@ export async function DELETE(req: Request) {
     const prisma = getPrisma();
     const foto = await prisma.foto.findUnique({
       where: { id },
-      include: { oficio: { select: { ownerId: true } } }
+      select: { oficio: { select: { ownerId: true } } },
     });
 
     if (!foto) return NextResponse.json({ error: "Photo not found" }, { status: 404 });

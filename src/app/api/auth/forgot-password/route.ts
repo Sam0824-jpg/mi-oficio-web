@@ -29,7 +29,10 @@ export async function POST(req: Request) {
     const { email } = parsed.data;
 
     const prisma = getPrisma();
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, resetTokenExpiry: true },
+    });
 
     if (!user) {
       // Return success to prevent enumeration

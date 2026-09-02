@@ -55,7 +55,8 @@ export async function POST(req: Request) {
         ratingPrice,
         ratingQuality,
         comentario
-      }
+      },
+      select: { id: true },
     });
 
     const stats = await prisma.review.aggregate({
@@ -74,6 +75,7 @@ export async function POST(req: Request) {
             avgRatingPrice: stats._avg.ratingPrice ?? 0,
             avgRatingQuality: stats._avg.ratingQuality ?? 0,
         },
+        select: { id: true },
     });
 
     return NextResponse.json(review, { status: 201 });

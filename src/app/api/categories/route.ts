@@ -52,7 +52,17 @@ export async function POST(request: Request) {
             .replace(/^-+|-+$/g, '');
 
         // Check if exists
-        const existing = await prisma.category.findUnique({ where: { slug } });
+        const categorySelect = {
+            id: true,
+            name: true,
+            slug: true,
+            group: true,
+        } as const;
+
+        const existing = await prisma.category.findUnique({
+            where: { slug },
+            select: categorySelect,
+        });
         if (existing) {
              return NextResponse.json(existing);
         }
@@ -62,7 +72,8 @@ export async function POST(request: Request) {
                 name,
                 slug,
                 group
-            }
+            },
+            select: categorySelect,
         });
 
         return NextResponse.json(newCategory);

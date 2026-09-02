@@ -114,7 +114,14 @@ export async function POST(req: Request) {
               // Find the DB subscription
               const dbSub = await prisma.subscription.findFirst({
                   where: { stripeCustomerId },
-                  include: { user: { select: { email: true, name: true } } }
+                  select: {
+                    id: true,
+                    userId: true,
+                    planType: true,
+                    graceDeadline: true,
+                    graceNotified: true,
+                    user: { select: { email: true, name: true } },
+                  },
               });
 
               if (dbSub) {
@@ -233,7 +240,14 @@ export async function POST(req: Request) {
       
       const dbSub = await prisma.subscription.findFirst({
         where: { stripeCustomerId },
-        include: { user: { select: { email: true, name: true } } }
+        select: {
+          id: true,
+          userId: true,
+          planType: true,
+          graceDeadline: true,
+          graceNotified: true,
+          user: { select: { email: true, name: true } },
+        },
       });
 
       if (dbSub?.user?.email) {
@@ -254,7 +268,14 @@ export async function POST(req: Request) {
       
       const dbSubWithUser = await prisma.subscription.findFirst({
           where: { stripeCustomerId: subscription.customer as string },
-          include: { user: { select: { email: true, name: true } } }
+          select: {
+            id: true,
+            userId: true,
+            planType: true,
+            graceDeadline: true,
+            graceNotified: true,
+            user: { select: { email: true, name: true } },
+          },
       });
       const dbSub = dbSubWithUser;
       
@@ -430,7 +451,8 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
     // we MUST NOT overwrite the valid one with the incomplete one.
     if (finalStatus === 'incomplete') {
          const existingSub = await prisma.subscription.findUnique({
-             where: { userId: userId }
+             where: { userId: userId },
+             select: { status: true },
          });
 
          if (existingSub) {

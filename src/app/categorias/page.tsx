@@ -7,7 +7,6 @@ import { CategoryList } from '@/components/CategoryList';
 export const dynamic = 'force-dynamic';
 
 type CategoryWithCount = {
-    id: number;
     name: string;
     slug: string;
     group: string;
@@ -19,7 +18,10 @@ type CategoryWithCount = {
 async function getCategories() {
     const prisma = getPrisma();
     const categories = await prisma.category.findMany({
-        include: {
+        select: {
+            name: true,
+            slug: true,
+            group: true,
             _count: {
                 select: { oficios: true }
             }

@@ -79,12 +79,13 @@ export async function PATCH(
         return NextResponse.json({ error: "No tienes permiso para editar esta publicación" }, { status: 403 });
     }
 
-    const updatedPost = await prisma.post.update({
+    await prisma.post.update({
       where: { id: postId },
       data: { content: parsed.data.content },
+      select: { id: true },
     });
 
-    return NextResponse.json({ success: true, post: updatedPost });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error updating post:", error);
     return NextResponse.json(

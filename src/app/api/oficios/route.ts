@@ -122,7 +122,8 @@ export async function POST(req: Request) {
         fotos: galleryImages.length > 0 ? {
           create: galleryImages.map((url) => ({ url }))
         } : undefined
-      }
+      },
+      select: { id: true },
     });
 
     return NextResponse.json(newOficio, { status: 201 });
