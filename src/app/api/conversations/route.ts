@@ -127,12 +127,20 @@ export async function POST(req: Request) {
     const targetOficioId = oficioId ?? null;
 
     // Check if exists using findFirst (to handle composite with null gracefully)
+    const conversationSelect = {
+      id: true,
+      participant1Id: true,
+      participant2Id: true,
+      oficioId: true,
+    } as const;
+
     let conversation = await prisma.conversation.findFirst({
       where: {
           participant1Id: p1,
           participant2Id: p2,
           oficioId: targetOficioId
-      }
+      },
+      select: conversationSelect,
     });
     
     // --- CHAT PERMISSION CHECK ---
@@ -166,7 +174,8 @@ export async function POST(req: Request) {
           participant1Id: p1,
           participant2Id: p2,
           oficioId: targetOficioId
-        }
+        },
+        select: conversationSelect,
       });
     }
 
