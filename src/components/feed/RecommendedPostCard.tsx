@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { User } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import type { FeedPost } from "@/components/feed/types";
+import { SafeImage } from "@/components/SafeImage";
 
 export function RecommendedPostCard({ post }: { post: FeedPost }) {
   const router = useRouter();
@@ -15,9 +16,9 @@ export function RecommendedPostCard({ post }: { post: FeedPost }) {
     >
       <Card className="w-full h-full border-border/60 shadow-md hover:shadow-xl transition-all duration-300 bg-card overflow-hidden flex flex-col rounded-2xl">
         <CardHeader className="p-3 pb-2 flex-row gap-2 items-center space-y-0 shrink-0">
-          <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
+          <div className="relative h-7 w-7 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden">
             {post.oficio?.logo ? (
-              <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+              <SafeImage src={post.oficio.logo} alt="" fill sizes="28px" className="object-cover" />
             ) : (
               <User className="h-3.5 w-3.5" />
             )}
@@ -33,11 +34,13 @@ export function RecommendedPostCard({ post }: { post: FeedPost }) {
         </CardHeader>
         <CardContent className="p-3 pt-0 flex-1 overflow-hidden">
           {(post.images?.[0] || post.imageUrl) ? (
-            <div className="w-full h-[90px] rounded-lg overflow-hidden mb-1.5 shrink-0">
-              <img
-                src={post.images?.[0] || post.imageUrl}
+            <div className="relative w-full h-[90px] rounded-lg overflow-hidden mb-1.5 shrink-0">
+              <SafeImage
+                src={post.images?.[0] || post.imageUrl || ""}
                 alt=""
-                className="w-full h-full object-cover"
+                fill
+                sizes="180px"
+                className="object-cover"
               />
             </div>
           ) : null}

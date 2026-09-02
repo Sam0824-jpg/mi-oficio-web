@@ -8,6 +8,7 @@ import { PostActions } from "@/components/PostActions";
 import { PostLikeButton } from "@/components/PostLikeButton";
 import { ExpandableText } from "@/components/ExpandableText";
 import { PostCarousel } from "@/components/PostCarousel";
+import { SafeImage } from "@/components/SafeImage";
 import type { FeedPost } from "@/components/feed/types";
 
 export function FeedPostCard({
@@ -34,9 +35,9 @@ export function FeedPostCard({
           href={`/profile/${post.authorId}${post.oficio?.id ? `?oficioId=${post.oficio.id}` : ""}`}
           className="flex-1 flex gap-3 items-center group cursor-pointer min-w-0"
         >
-          <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden group-hover:ring-2 ring-primary/20 transition-all">
+          <div className="relative h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 border border-border overflow-hidden group-hover:ring-2 ring-primary/20 transition-all">
             {post.oficio?.logo ? (
-              <img src={post.oficio.logo} alt="" className="w-full h-full object-cover" />
+              <SafeImage src={post.oficio.logo} alt="" fill sizes="40px" className="object-cover" />
             ) : (
               <div className="flex items-center justify-center w-full h-full bg-muted text-muted-foreground">
                 <User className="h-5 w-5" />

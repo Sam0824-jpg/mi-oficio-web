@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bell, Bookmark } from "lucide-react";
 import { optimizeImage, shareContent } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 
 interface Vacante {
   id: number;
@@ -272,8 +273,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
 
                                     {/* Image Attachment */}
                                     {post.imageUrl && (
-                                        <div className="mt-3">
-                                            <img src={optimizeImage(post.imageUrl, 800)} alt="Post content" className="w-full h-auto object-cover max-h-[500px] bg-muted" />
+                                        <div className="relative mt-3 w-full aspect-[4/5] max-h-[500px] overflow-hidden bg-muted">
+                                            <SafeImage src={post.imageUrl} alt="Publicación" fill sizes="(max-width: 768px) 100vw, 42rem" className="object-cover" />
                                         </div>
                                     )}
 

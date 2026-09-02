@@ -1,5 +1,5 @@
 import { Image as ImageIcon } from "lucide-react";
-import { optimizeImage } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 
 export function OficioDashboardGallery({ fotos }: { fotos: { id: number; url: string }[] }) {
   return (
@@ -13,8 +13,8 @@ export function OficioDashboardGallery({ fotos }: { fotos: { id: number; url: st
       {fotos && fotos.length > 0 ? (
         <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
           {fotos.map((foto) => (
-            <div key={foto.id} className="aspect-square rounded-lg overflow-hidden border bg-muted shadow-sm">
-              <img src={optimizeImage(foto.url, 500)} alt="Imagen de galería" className="h-full w-full object-cover" />
+            <div key={foto.id} className="relative aspect-square rounded-lg overflow-hidden border bg-muted shadow-sm">
+              <SafeImage src={foto.url} alt="Imagen de galería" fill sizes="(max-width: 768px) 33vw, 25vw" className="object-cover" />
             </div>
           ))}
         </div>

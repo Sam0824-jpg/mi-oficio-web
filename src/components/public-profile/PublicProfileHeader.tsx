@@ -5,7 +5,7 @@ import { CardHeader } from "@/components/ui/card";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { RequestServiceButton } from "@/components/RequestServiceButton";
-import { optimizeImage } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 import type { OficioProfile, UserProfile } from "./types";
 
 export function PublicProfileHeader({
@@ -33,9 +33,9 @@ export function PublicProfileHeader({
        <div className="flex flex-col gap-6 w-full mt-4">
           <div className="flex items-center gap-4 w-full">
               <div className="relative shrink-0">
-                  <div className="h-20 w-20 md:h-24 md:w-24 bg-primary/10 rounded-full flex items-center justify-center text-primary overflow-hidden border-4 border-background shadow-sm">
+                  <div className="relative h-20 w-20 md:h-24 md:w-24 bg-primary/10 rounded-full flex items-center justify-center text-primary overflow-hidden border-4 border-background shadow-sm">
                       {oficio.logo ? (
-                          <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                          <SafeImage src={oficio.logo} alt={oficio.titulo} fill sizes="(max-width: 768px) 80px, 96px" className="object-cover" priority />
                       ) : (
                           <Briefcase className="h-8 w-8 md:h-10 md:w-10" />
                       )}

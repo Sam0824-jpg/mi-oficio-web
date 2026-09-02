@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SafeImage } from "@/components/SafeImage";
 
 export type ProfileSelectionType =
   | "MESSAGES"
@@ -177,7 +178,9 @@ export function ProfileActionDialogs({
                   <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                     <Link href={`/messages?oficioId=${oficio.id}`}>
                       {oficio.logo ? (
-                        <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                        <span className="relative h-6 w-6 rounded-full overflow-hidden border border-muted shrink-0">
+                          <SafeImage src={oficio.logo} alt="" fill sizes="24px" className="object-cover" />
+                        </span>
                       ) : (
                         <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                           <Briefcase className="h-3.5 w-3.5 text-primary" />
@@ -211,7 +214,9 @@ export function ProfileActionDialogs({
                     setProfileSelectionType(null);
                   }}>
                     {oficio.logo ? (
-                      <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                      <span className="relative h-6 w-6 rounded-full overflow-hidden border border-muted shrink-0">
+                        <SafeImage src={oficio.logo} alt="" fill sizes="24px" className="object-cover" />
+                      </span>
                     ) : (
                       <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                         <Briefcase className="h-3.5 w-3.5 text-primary" />
@@ -245,7 +250,9 @@ export function ProfileActionDialogs({
                       <Button key={oficio.id} variant="outline" className="w-full justify-start gap-3 h-auto py-3 whitespace-normal" asChild onClick={() => setProfileSelectionType(null)}>
                         <Link href={`/agenda?oficioId=${oficio.id}`}>
                           {oficio.logo ? (
-                            <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                            <span className="relative h-6 w-6 rounded-full overflow-hidden border border-muted shrink-0">
+                              <SafeImage src={oficio.logo} alt="" fill sizes="24px" className="object-cover" />
+                            </span>
                           ) : (
                             <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                               <Briefcase className="h-3.5 w-3.5 text-primary" />
@@ -268,7 +275,9 @@ export function ProfileActionDialogs({
                   setProfileSelectionType(null);
                 }}>
                   {oficio.logo ? (
-                    <img src={oficio.logo} alt="" className="h-6 w-6 rounded-full object-cover border border-muted" />
+                    <span className="relative h-6 w-6 rounded-full overflow-hidden border border-muted shrink-0">
+                      <SafeImage src={oficio.logo} alt="" fill sizes="24px" className="object-cover" />
+                    </span>
                   ) : (
                     <span className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <Briefcase className="h-3.5 w-3.5 text-primary" />

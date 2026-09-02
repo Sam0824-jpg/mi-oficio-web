@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 
 interface PostCarouselProps {
   images: string[];
@@ -51,10 +52,12 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
   if (images.length === 1) {
     return (
       <div className={cn("rounded-lg overflow-hidden border border-border/50 bg-secondary/10 relative aspect-[4/5]", className)}>
-        <img 
-          src={images[0]} 
-          alt={alt} 
-          className="w-full h-full object-cover cursor-zoom-in"
+        <SafeImage
+          src={images[0]}
+          alt={alt}
+          fill
+          sizes="(max-width: 768px) 100vw, 42rem"
+          className="object-cover cursor-zoom-in"
           onClick={() => onImageClick?.(images[0])}
         />
       </div>
@@ -85,10 +88,12 @@ export function PostCarousel({ images, alt = "Post content", className, onImageC
       >
         {images.map((src, index) => (
           <div key={index} className="w-full h-full flex-shrink-0 relative">
-             <img
+             <SafeImage
                 src={src}
                 alt={`${alt} ${index + 1}`}
-                className="w-full h-full object-cover cursor-zoom-in select-none"
+                fill
+                sizes="(max-width: 768px) 100vw, 42rem"
+                className="object-cover cursor-zoom-in select-none"
                 onClick={() => onImageClick?.(src)}
                 draggable={false}
               />

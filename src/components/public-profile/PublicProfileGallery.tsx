@@ -3,7 +3,7 @@
 import { Image as ImageIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { optimizeImage } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 import type { OficioProfile } from "./types";
 
 export function PublicProfileGallery({ oficio }: { oficio: OficioProfile }) {
@@ -43,7 +43,7 @@ export function PublicProfileGallery({ oficio }: { oficio: OficioProfile }) {
                                     <Dialog key={foto.id}>
                                         <DialogTrigger asChild>
                                             <div className="group relative aspect-[4/5] rounded-xl overflow-hidden border bg-muted shadow-sm hover:shadow-md transition-all cursor-pointer">
-                                                <img src={optimizeImage(foto.url, 500)} alt="Imagen de galería" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                <SafeImage src={foto.url} alt="Imagen de galería" fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-110" />
                                                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                     <span className="text-white font-medium text-sm bg-black/50 px-3 py-1 rounded-full">Ver</span>
                                                 </div>
@@ -51,11 +51,15 @@ export function PublicProfileGallery({ oficio }: { oficio: OficioProfile }) {
                                         </DialogTrigger>
                                         <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden bg-black/90 border-none">
                                             <div className="relative w-full h-full flex items-center justify-center p-4">
-                                                <img
+                                            <div className="relative w-full h-[85vh]">
+                                                <SafeImage
                                                     src={foto.url}
                                                     alt="Vista completa"
-                                                    className="max-w-full max-h-[85vh] object-contain rounded-md"
+                                                    fill
+                                                    sizes="90vw"
+                                                    className="object-contain"
                                                 />
+                                            </div>
                                             </div>
                                         </DialogContent>
                                     </Dialog>

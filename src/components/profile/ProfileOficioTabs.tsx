@@ -5,6 +5,7 @@ import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { Briefcase } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { SafeImage } from "@/components/SafeImage";
 
 interface ProfileOficioTabsProps {
   oficios: OficioProfile[];
@@ -46,7 +47,9 @@ export function ProfileOficioTabs({
                 <div className="absolute -bottom-[2px] left-0 right-0 h-[3px] bg-card z-30" />
               )}
               {o.logo ? (
-                <img src={o.logo} className="w-5 h-5 rounded-full object-cover border border-muted" alt="" />
+                <span className="relative w-5 h-5 rounded-full overflow-hidden border border-muted shrink-0">
+                  <SafeImage src={o.logo} alt="" fill sizes="20px" className="object-cover" />
+                </span>
               ) : (
                 <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
                   <Briefcase className="w-3 h-3 text-muted-foreground" />

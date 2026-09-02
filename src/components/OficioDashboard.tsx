@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Pencil, Star, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { cn, optimizeImage } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { FollowersList } from "@/components/FollowersList";
@@ -13,6 +13,7 @@ import { OficioDashboardInfo } from "@/components/oficio/OficioDashboardInfo";
 import { OficioDashboardGallery } from "@/components/oficio/OficioDashboardGallery";
 import { OficioDashboardReviews } from "@/components/oficio/OficioDashboardReviews";
 import { DeleteOficioSection } from "@/components/oficio/DeleteOficioSection";
+import { SafeImage } from "@/components/SafeImage";
 import type { OficioProfile } from "@/components/oficio/types";
 
 export type { OficioProfile };
@@ -92,8 +93,8 @@ export function OficioDashboard({
               <div className="flex items-center gap-3">
                 <div className="shrink-0">
                   {oficio.logo ? (
-                    <div className="h-16 w-16 rounded-full overflow-hidden border border-border/50 shadow-sm">
-                      <img src={optimizeImage(oficio.logo, 200)} alt={oficio.titulo} className="h-full w-full object-cover" />
+                    <div className="relative h-16 w-16 rounded-full overflow-hidden border border-border/50 shadow-sm">
+                      <SafeImage src={oficio.logo} alt={oficio.titulo} fill sizes="64px" className="object-cover" />
                     </div>
                   ) : (
                     <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border border-secondary shadow-sm">
