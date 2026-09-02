@@ -29,8 +29,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         id: true,
         participant1Id: true,
         participant2Id: true,
-        oficioId: true,
-        lastMessageAt: true,
       }
     });
 
@@ -42,14 +40,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const senderSelect = { sender: { select: { id: true, name: true } } } as const;
+    const messageSelect = {
+      id: true,
+      content: true,
+      senderId: true,
+      createdAt: true,
+    } as const;
 
     if (Number.isFinite(afterId) && afterId >= 0) {
       const messages = await prisma.message.findMany({
         where: { conversationId, id: { gt: afterId } },
         orderBy: { id: "asc" },
         take: limit,
-        include: senderSelect,
+        select: messageSelect,
       });
       return NextResponse.json({ messages, hasMore: false });
     }
@@ -59,7 +62,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         where: { conversationId, id: { lt: beforeId } },
         orderBy: { id: "desc" },
         take: limit + 1,
-        include: senderSelect,
+        select: messageSelect,
       });
       const hasMore = older.length > limit;
       const page = hasMore ? older.slice(0, limit) : older;
@@ -73,7 +76,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       where: { conversationId },
       orderBy: { id: "desc" },
       take: limit + 1,
-      include: senderSelect,
+      select: messageSelect,
     });
     const hasMore = latest.length > limit;
     const page = hasMore ? latest.slice(0, limit) : latest;
