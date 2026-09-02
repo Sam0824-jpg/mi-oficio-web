@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
 import { getUserActivePlan } from "@/lib/permissions";
 import { headers } from "next/headers";
+import { oficioIdsMatchingText } from "@/lib/oficio-text-search";
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_MAX = 30;
@@ -35,45 +36,6 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 
 function normalizeText(text: string): string {
     return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
-
-const STOP_WORDS = ["de", "del", "la", "el", "en", "y", "a", "los", "las", "con", "por", "para", "un", "una", "al", "o", "es", "son", "se"];
-
-function textSearchWhere(query: string): Prisma.OficioWhereInput | null {
-    const keywords = normalizeText(query)
-        .split(/\s+/)
-        .filter((w) => w.length > 0 && !STOP_WORDS.includes(w));
-    const terms = keywords.length > 0 ? keywords : [normalizeText(query)];
-    if (!terms[0]) return null;
-
-    return {
-        AND: terms.map((term) => ({
-            OR: [
-                { titulo: { contains: term, mode: "insensitive" } },
-                { descripcion: { contains: term, mode: "insensitive" } },
-                {
-                    categories: {
-                        some: {
-                            OR: [
-                                { name: { contains: term, mode: "insensitive" } },
-                                { slug: { contains: term, mode: "insensitive" } },
-                            ],
-                        },
-                    },
-                },
-                {
-                    catalog: {
-                        some: {
-                            OR: [
-                                { name: { contains: term, mode: "insensitive" } },
-                                { description: { contains: term, mode: "insensitive" } },
-                            ],
-                        },
-                    },
-                },
-            ],
-        })),
-    };
 }
 
 function isBusinessOpen(scheduleStr: string | null): boolean {
@@ -247,6 +209,7 @@ export async function GET(req: Request) {
 
     try {
         const and: Prisma.OficioWhereInput[] = [];
+        let textRankById: Map<number, number> | null = null;
 
         if (categorySlug) {
             and.push({ categories: { some: { slug: categorySlug } } });
@@ -270,8 +233,23 @@ export async function GET(req: Request) {
             });
         }
 
-        const textWhere = query.trim() ? textSearchWhere(query.trim()) : null;
-        if (textWhere) and.push(textWhere);
+        if (query.trim()) {
+            const matched = await oficioIdsMatchingText(prisma, query.trim());
+            if (matched.ids.length === 0) {
+                return NextResponse.json({
+                    results: [],
+                    pagination: {
+                        page,
+                        limit,
+                        totalCount: 0,
+                        totalPages: 1,
+                        hasMore: false,
+                    },
+                });
+            }
+            textRankById = matched.rankById;
+            and.push({ id: { in: matched.ids } });
+        }
 
         const where: Prisma.OficioWhereInput = and.length > 0 ? { AND: and } : {};
 
@@ -317,7 +295,7 @@ export async function GET(req: Request) {
             const fallbackWhere: Prisma.OficioWhereInput = {
                 AND: [
                     ...(categorySlug ? [{ categories: { some: { slug: categorySlug } } }] : []),
-                    ...(textWhere ? [textWhere] : []),
+                    ...(textRankById ? [{ id: { in: [...textRankById.keys()] } }] : []),
                     { estado: { contains: estado, mode: "insensitive" } },
                     { estado: { not: null } },
                 ],
@@ -394,6 +372,10 @@ export async function GET(req: Request) {
                     return 0;
                 };
                 filtered.sort((a, b) => {
+                    if (textRankById) {
+                        const rankDiff = (textRankById.get(a.id) ?? 999) - (textRankById.get(b.id) ?? 999);
+                        if (rankDiff) return rankDiff;
+                    }
                     const diff = localityScore(b) - localityScore(a);
                     if (diff) return diff;
                     if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
