@@ -32,9 +32,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const response = await prisma.demandResponse.update({
       where: { requestId_oficioId: { requestId, oficioId } },
       data: { status, responseNote: trimmedNote },
-      include: {
+      select: {
+        id: true,
+        status: true,
         request: {
-          include: {
+          select: {
+            description: true,
             client: { select: { id: true, name: true, email: true } },
           },
         },
