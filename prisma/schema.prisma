@@ -276,6 +276,7 @@ model Review {
   
   createdAt   DateTime  @default(now())
 
+  @@unique([authorId, oficioId])
   @@index([oficioId])
   @@index([authorId])
 }

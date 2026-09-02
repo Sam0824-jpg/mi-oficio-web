@@ -53,7 +53,11 @@ export async function GET(
         showGallery: true,
         showCatalog: true,
         categories: { select: { slug: true } },
-        catalog: { select: { id: true, name: true } },
+        catalog: { where: { isProduct: false }, select: { id: true, name: true } },
+        fotos: {
+          select: { id: true, url: true, category: true },
+          orderBy: { id: "desc" },
+        },
       },
     });
 
@@ -180,19 +184,6 @@ export async function PUT(
       };
     }
 
-    if (body.catalog) {
-      const catalog = body.catalog.slice(0, features.maxProducts);
-      updateData.catalog = {
-        deleteMany: {},
-        create: catalog.map((item) => ({
-          name: item.name,
-          price: 0,
-          description: "",
-          isProduct: false
-        }))
-      };
-    }
-
     const updatedOficio = await prisma.oficio.update({
       where: { id: oficioId },
       data: updateData,
@@ -225,9 +216,47 @@ export async function PUT(
         showGallery: true,
         showCatalog: true,
         categories: { select: { slug: true } },
-        catalog: { select: { id: true, name: true } },
+        catalog: { where: { isProduct: false }, select: { id: true, name: true } },
       },
     });
+
+    if (body.catalog !== undefined && body.catalog !== null) {
+      const names = [...new Set(body.catalog.map((item) => item.name.trim()).filter(Boolean))]
+        .slice(0, features.maxProducts);
+
+      const existingKeywords = await prisma.catalogItem.findMany({
+        where: { oficioId, isProduct: false },
+        select: { id: true, name: true },
+      });
+
+      const keepNames = new Set(names);
+      const idsToDelete = existingKeywords.filter((k) => !keepNames.has(k.name)).map((k) => k.id);
+      if (idsToDelete.length > 0) {
+        await prisma.catalogItem.deleteMany({ where: { id: { in: idsToDelete } } });
+      }
+
+      const existingNames = new Set(
+        existingKeywords.filter((k) => keepNames.has(k.name)).map((k) => k.name)
+      );
+      const toCreate = names.filter((name) => !existingNames.has(name));
+      if (toCreate.length > 0) {
+        await prisma.catalogItem.createMany({
+          data: toCreate.map((name) => ({
+            oficioId,
+            name,
+            price: 0,
+            description: "",
+            isProduct: false,
+          })),
+        });
+      }
+
+      const catalog = await prisma.catalogItem.findMany({
+        where: { oficioId, isProduct: false },
+        select: { id: true, name: true },
+      });
+      return NextResponse.json({ ...updatedOficio, catalog });
+    }
 
     return NextResponse.json(updatedOficio);
 

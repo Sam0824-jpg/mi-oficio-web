@@ -23,6 +23,7 @@ export async function POST(req: Request) {
         where: { id: oficioId },
         select: {
           id: true,
+          ownerId: true,
           owner: {
             select: {
               subscriptions: {
@@ -35,6 +36,18 @@ export async function POST(req: Request) {
 
     if (!targetOficio) {
         return NextResponse.json({ error: "Oficio no encontrado" }, { status: 404 });
+    }
+
+    if (targetOficio.ownerId === userId) {
+        return NextResponse.json({ error: "No puedes reseñar tu propio oficio." }, { status: 403 });
+    }
+
+    const existingReview = await prisma.review.findFirst({
+        where: { oficioId, authorId: userId },
+        select: { id: true },
+    });
+    if (existingReview) {
+        return NextResponse.json({ error: "Ya dejaste una reseña en este perfil." }, { status: 409 });
     }
 
     const plan = getUserActivePlan(targetOficio.owner);
@@ -80,6 +93,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json(review, { status: 201 });
   } catch (error) {
+    const code = typeof error === "object" && error && "code" in error
+      ? (error as { code: string }).code
+      : "";
+    if (code === "P2002") {
+      return NextResponse.json({ error: "Ya dejaste una reseña en este perfil." }, { status: 409 });
+    }
     console.error("Error creating review:", error);
     return NextResponse.json({ error: "Error al crear la reseña" }, { status: 500 });
   }

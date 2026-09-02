@@ -6,9 +6,11 @@ const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
   const isLoggedIn = !!req.auth
-  const isOnProtectedPath = ["/profile", "/publicar", "/messages"].some(path => 
-    req.nextUrl.pathname.startsWith(path)
-  );
+  const pathname = req.nextUrl.pathname
+  const isPublicProfile = /^\/profile\/\d+\/?$/.test(pathname)
+  const isOnProtectedPath =
+    ["/publicar", "/messages"].some((path) => pathname.startsWith(path)) ||
+    (pathname.startsWith("/profile") && !isPublicProfile)
 
   let response = NextResponse.next();
 

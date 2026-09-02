@@ -525,5 +525,6 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
         
     } catch (dbError) {
         console.error("[WEBHOOK] Database Error:", dbError);
+        throw dbError;
     }
 }

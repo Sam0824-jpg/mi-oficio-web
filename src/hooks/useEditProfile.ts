@@ -18,6 +18,19 @@ const DEFAULT_SCHEDULE = {
   sun: { open: "00:00", close: "00:00", active: false },
 };
 
+function parseSchedule(raw: unknown): typeof DEFAULT_SCHEDULE {
+  if (!raw) return DEFAULT_SCHEDULE;
+  try {
+    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (parsed && typeof parsed === "object" && "mon" in parsed) {
+      return parsed as typeof DEFAULT_SCHEDULE;
+    }
+  } catch {
+    // Horario corrupto: usar el default en lugar de romper el form.
+  }
+  return DEFAULT_SCHEDULE;
+}
+
 export type EditOficioData = {
   categorySlugs: string[];
   titulo: string;
@@ -137,7 +150,7 @@ export function useEditProfile(id: string | undefined) {
             lng: data.longitud?.toString() || "",
             localidad: data.localidad || "",
             estado: data.estado || "",
-            schedule: data.horario ? JSON.parse(data.horario) : DEFAULT_SCHEDULE,
+            schedule: parseSchedule(data.schedule),
             servicioDomicilio: data.servicioDomicilio || false,
             paymentMethods: data.paymentMethods || [],
             factura: data.factura || false,
