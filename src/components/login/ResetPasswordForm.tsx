@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 
 export function ResetPasswordForm({
   hasToken,
@@ -74,7 +75,7 @@ export function ResetPasswordForm({
   }
 
   const passwordsMatch = password.length > 0 && password === confirmPassword;
-  const passwordValid = password.length >= 8;
+  const passwordValid = password.length >= PASSWORD_MIN_LENGTH;
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -89,7 +90,7 @@ export function ResetPasswordForm({
               value={password}
               onChange={(e) => onPasswordChange(e.target.value)}
               className="pl-10 pr-10"
-              placeholder="Mínimo 8 caracteres"
+              placeholder={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres`}
               required
             />
             <button
@@ -103,7 +104,7 @@ export function ResetPasswordForm({
           {password.length > 0 && (
             <div className={cn("text-xs flex items-center gap-1", passwordValid ? "text-green-600" : "text-gray-500")}>
               {passwordValid ? <Check size={12} /> : <div className="w-1 h-1 rounded-full bg-gray-400" />}
-              Mínimo 8 caracteres
+              {`Mínimo ${PASSWORD_MIN_LENGTH} caracteres`}
             </div>
           )}
         </div>

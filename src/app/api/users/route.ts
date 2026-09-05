@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs"; 
 import { UserRole } from "@prisma/client";
 import { resolveInitialPlan } from "@/lib/plans";
 import { reverseGeocode } from "@/lib/geocode";
@@ -9,8 +8,7 @@ import { registerBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
 import { issueVerificationEmail } from "@/lib/email-verification";
-
-const SALT_ROUNDS = 10; 
+import { hashPassword } from "@/lib/password"; 
 
 // POST: Crear un nuevo usuario (Registro)
 export async function POST(req: Request) {
@@ -53,7 +51,7 @@ export async function POST(req: Request) {
     }
 
     // 4. Hashing de la contraseña
-    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+    const hashedPassword = await hashPassword(password);
 
     // 4b. Geocodificación ANTES de abrir la transacción: es una llamada HTTP a un
     // servicio externo y mantenerla dentro bloqueaba una conexión de la base de

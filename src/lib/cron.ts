@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "crypto";
+
 /**
  * Autorización de los endpoints de cron.
  *
@@ -14,5 +16,15 @@ export function isAuthorizedCron(req: Request): boolean {
         return false;
     }
 
-    return req.headers.get("authorization") === `Bearer ${secret}`;
+    return bearerMatches(req.headers.get("authorization"), secret);
+}
+
+/** Comparación en tiempo constante. Exportada para las comprobaciones de helpers. */
+export function bearerMatches(header: string | null, secret: string): boolean {
+    if (!header) return false;
+    const expected = `Bearer ${secret}`;
+    const a = Buffer.from(header);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
 }

@@ -23,7 +23,6 @@ const CSP_REPORT_ONLY = [
 
 const nextConfig: NextConfig = {
   experimental: {
-    viewTransition: true,
     scrollRestoration: true,
   },
   images: {

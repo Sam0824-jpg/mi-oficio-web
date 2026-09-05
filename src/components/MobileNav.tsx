@@ -24,16 +24,10 @@ export function MobileNav({ variant = 'default' }: MobileNavProps = {}) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const isAuthenticated = !!token || status === "authenticated";
-    setIsLoggedIn(isAuthenticated);
+    setIsLoggedIn(status === "authenticated");
   }, [open, status]);
 
   const handleLogout = async () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("userId");
-    
     await signOut({ redirect: false });
     
     setIsLoggedIn(false);

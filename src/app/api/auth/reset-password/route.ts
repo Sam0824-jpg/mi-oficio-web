@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs"; 
 import { hashToken } from "@/lib/tokens";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
 import { parseBody } from "@/lib/parse-body";
 import { resetPasswordBody } from "@/lib/schemas";
+import { hashPassword } from "@/lib/password";
+import { bumpSessionVersion } from "@/lib/session-version";
 
 const MAX_ATTEMPTS_PER_IP = 10;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -40,18 +41,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "El enlace de recuperación es inválido o ha expirado." }, { status: 400 });
     }
 
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await hashPassword(password);
 
-    // Update user
     await prisma.user.update({
       where: { id: user.id },
       data: {
         password: hashedPassword,
         resetToken: null,
-        resetTokenExpiry: null
+        resetTokenExpiry: null,
       }
     });
+    await bumpSessionVersion(user.id);
 
     console.log(`[AUTH] Password reset successful for user ${user.id}`);
 

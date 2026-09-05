@@ -30,7 +30,6 @@ export function useProfileDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
-  const [optimisticPlan, setOptimisticPlan] = useState<string | null>(null);
 
   const getEffectiveActiveSubscription = () => {
     if (!user || !user.subscriptions || user.subscriptions.length === 0) return null;
@@ -70,14 +69,14 @@ export function useProfileDashboard() {
 
   const selectedSub = getEffectiveActiveSubscription();
   const activePlan = selectedSub ? selectedSub.planType : "PROFESSIONAL_FREE";
-  const effectivePlan = optimisticPlan || activePlan;
+  const effectivePlan = activePlan;
 
   const now = typeof window !== "undefined" ? new Date() : new Date();
-  const isStatusActive = (
+  const isStatusActive = !!(
     selectedSub &&
     (selectedSub.status === "active" || selectedSub.status === "trialing") &&
     (!selectedSub.currentPeriodEnd || new Date(selectedSub.currentPeriodEnd) > now)
-  ) || !!optimisticPlan;
+  );
 
   const hasMercaditoSub = user?.subscriptions?.some((s) => s.planType.includes("MERCADITO"));
   const isMercaditoUser = !!(effectivePlan && (effectivePlan.includes("MERCADITO") || hasMercaditoSub || (oficios.length > 0 && oficios.every((o) => o.categories.some((c) => c.slug === "mi-mercadito")))));
@@ -86,9 +85,6 @@ export function useProfileDashboard() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("success")) {
       setIsJustSubscribed(true);
-      if (params.get("planType")) {
-        setOptimisticPlan(params.get("planType"));
-      }
     }
   }, []);
 
@@ -138,7 +134,6 @@ export function useProfileDashboard() {
     loading,
     error,
     isJustSubscribed,
-    optimisticPlan,
     selectedSub,
     activePlan,
     effectivePlan,

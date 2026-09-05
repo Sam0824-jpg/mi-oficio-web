@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
 import { startOAuth } from "@/lib/start-oauth";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 
 export type RegisterFormData = {
   name: string;
@@ -51,7 +52,8 @@ export function RegisterAuthStep({
           <Input
             id="password"
             type="password"
-            placeholder="Contraseña"
+            placeholder={`Contraseña (mínimo ${PASSWORD_MIN_LENGTH} caracteres)`}
+            minLength={PASSWORD_MIN_LENGTH}
             value={formData.password}
             onChange={onChange}
             required

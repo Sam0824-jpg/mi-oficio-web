@@ -30,22 +30,18 @@ export default auth((req) => {
   // === POLÍTICAS DE SEGURIDAD (CORS & HEADERS) ===
   const origin = req.headers.get("origin") ?? "";
   
-  // Dominios confiables (Localhost y producción)
+  // Localhost solo fuera de producción: en fyne.mx no hay motivo para
+  // aceptar un origen de desarrollo. Sin Origin no se emite comodín.
   const allowedOrigins = [
-      "http://localhost:3000",
-      "https://mi-oficio-web.vercel.app", 
-      process.env.NEXT_PUBLIC_APP_URL || ""
+      "https://mi-oficio-web.vercel.app",
+      process.env.NEXT_PUBLIC_APP_URL || "",
   ].filter(Boolean);
+  if (process.env.NODE_ENV !== "production") {
+      allowedOrigins.push("http://localhost:3000");
+  }
 
-  // Si hay origen y pertenece a nuestros dominios permitidos, lo dejamos pasar
   if (origin && allowedOrigins.includes(origin)) {
       response.headers.set("Access-Control-Allow-Origin", origin);
-  } else if (!origin) {
-      // Peticiones server-to-server o same-origin a veces no envían 'origin', las permitimos
-      response.headers.set("Access-Control-Allow-Origin", "*");
-  } else {
-      // Origen bloqueado por CORS
-      response.headers.set("Access-Control-Allow-Origin", "null");
   }
 
   response.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");

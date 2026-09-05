@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordForm } from "@/components/login/ResetPasswordForm";
 import { ResetPasswordHeader } from "@/components/login/ResetPasswordHeader";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
@@ -36,8 +37,8 @@ function ResetPasswordContent() {
     setLoading(true);
     setError("");
 
-    if (password.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      setError(`La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`);
       setLoading(false);
       return;
     }

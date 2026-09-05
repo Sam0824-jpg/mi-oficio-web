@@ -6,6 +6,7 @@ import {
   type ExternalUrlKind,
 } from "@/lib/external-url";
 import { isCloudinaryUrl } from "@/lib/media";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 
 const optionalText = z.string().nullish();
 
@@ -255,7 +256,7 @@ export const updateOficioBody = z.object({
 
 export const registerBody = z.object({
   email: z.string().trim().email().max(200),
-  password: z.string().min(8).max(200),
+  password: z.string().min(PASSWORD_MIN_LENGTH).max(200),
   role: z.enum(["USER", "OWNER"]),
   name: z.string().trim().min(1).max(120),
   planType: z.string().max(80).nullish(),
@@ -308,7 +309,7 @@ export const deleteMeBody = z.object({
 
 export const resetPasswordBody = z.object({
   token: z.string().trim().min(1).max(200),
-  password: z.string().min(8).max(200),
+  password: z.string().min(PASSWORD_MIN_LENGTH).max(200),
 });
 
 export const oauthIntentBody = z.object({

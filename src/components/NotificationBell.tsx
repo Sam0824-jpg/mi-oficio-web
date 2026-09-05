@@ -7,14 +7,12 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
 
 export function NotificationBell() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const token = localStorage.getItem("token");
-    const isAuthenticated = !!token || status === "authenticated";
-    if (!isAuthenticated) return;
+    if (status !== "authenticated") return;
 
     fetchUnreadCount();
 

@@ -53,34 +53,14 @@ export function useSuscripcion() {
         if (!data || !isMounted) return;
 
         const params = new URLSearchParams(window.location.search);
-        const isOptimisticSuccess = params.get("success") === "true";
-        const optimisticPlanType = params.get("planType");
-
-        let userData = data.user;
-
-        if (isOptimisticSuccess && optimisticPlanType && userData?.subscriptions) {
-          const subs = userData.subscriptions;
-          const top = subs[0];
-          userData = {
-            ...userData,
-            subscriptions: [{
-              ...(top || {}),
-              id: top?.id || 0,
-              planType: optimisticPlanType,
-              status: "active",
-              currentPeriodEnd: top?.currentPeriodEnd || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-              createdAt: top?.createdAt || new Date().toISOString(),
-              cancelAtPeriodEnd: false,
-            }],
-          };
-        }
+        const justReturnedFromCheckout = params.get("success") === "true";
 
         if (isMounted) {
-          setUser(userData ?? null);
+          setUser(data.user ?? null);
           setLoading(false);
         }
 
-        const needsSync = isOptimisticSuccess ||
+        const needsSync = justReturnedFromCheckout ||
           data.user?.subscriptions?.some((s) => s.status === "incomplete");
 
         if (needsSync) {

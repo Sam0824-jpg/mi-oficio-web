@@ -8,6 +8,8 @@ import { escapeHtml, raw, safeHref, safeHtml } from "../src/lib/html-escape.ts";
 import { coarseCoords, mapsHrefFromCoords, publicCoords, publicLocation } from "../src/lib/oficio-visibility.ts";
 import { ipFromHeaders } from "../src/lib/rate-limit.ts";
 import { isCloudinaryHost } from "../src/lib/media.ts";
+import { bearerMatches } from "../src/lib/cron.ts";
+import { PASSWORD_MIN_LENGTH } from "../src/lib/password-policy.ts";
 
 let failures = 0;
 
@@ -104,6 +106,15 @@ console.log("\n-- origen de archivos --");
 check("un host ajeno no se pinta", isCloudinaryHost("https://evil.example/cv.pdf"), false);
 check("javascript no pasa", isCloudinaryHost("javascript:alert(1)"), false);
 check("Cloudinary https sí", isCloudinaryHost("https://res.cloudinary.com/demo/image/upload/x.pdf"), true);
+
+console.log("\n-- cron --");
+check("el Bearer correcto pasa", bearerMatches("Bearer s3cret", "s3cret"), true);
+check("un Bearer distinto no pasa", bearerMatches("Bearer other", "s3cret"), false);
+check("sin cabecera no pasa", bearerMatches(null, "s3cret"), false);
+check("una longitud distinta no lanza", bearerMatches("Bearer x", "s3cret"), false);
+
+console.log("\n-- contraseña --");
+check("el mínimo es 12", PASSWORD_MIN_LENGTH, 12);
 
 console.log(`\n${failures === 0 ? "Todo correcto" : `${failures} comprobaciones fallidas`}\n`);
 process.exit(failures === 0 ? 0 : 1);

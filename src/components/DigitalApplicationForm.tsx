@@ -24,7 +24,7 @@ interface DigitalApplicationFormProps {
 export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalApplicationFormProps) {
   const [formData, setFormData] = useState<ApplicationFormData>(INITIAL_APPLICATION_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saveForFuture, setSaveForFuture] = useState(true);
+  const [saveForFuture, setSaveForFuture] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("saved_application_form");
@@ -94,10 +94,11 @@ export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalA
 
   const handleSubmit = () => {
     if (!validate()) return;
+    // Nombre, teléfono e historial laboral no se quedan en el dispositivo
+    // después de enviar: en un equipo compartido el siguiente usuario los leía.
+    localStorage.removeItem("saved_application_form");
     if (saveForFuture) {
       localStorage.setItem("saved_application_form", JSON.stringify(formData));
-    } else {
-      localStorage.removeItem("saved_application_form");
     }
     onSubmit(formData, null);
   };

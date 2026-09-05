@@ -48,7 +48,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const prisma = getPrisma();
             const user = await prisma.user.findUnique({
                 where: { email },
-                select: { id: true, email: true, name: true, role: true, password: true },
+                select: { id: true, email: true, name: true, role: true, password: true, sessionVersion: true },
             });
 
             if (!user || !user.password) {
@@ -63,7 +63,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             if (passwordsMatch) {
                 await resetAttempts(pairKey);
                 await resetAttempts(ipKey);
-                return { id: String(user.id), email: user.email, name: user.name, role: user.role };
+                return {
+                    id: String(user.id),
+                    email: user.email,
+                    name: user.name,
+                    role: user.role,
+                    sessionVersion: user.sessionVersion,
+                };
             }
 
             await recordFailedAttempt(pairKey);
@@ -108,14 +114,46 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     // although merging ...authConfig.callbacks should work for jwt/session.
     // However, the signIn callback above overrides the one in authConfig (if it existed).
     async jwt({ token, user }) {
-        if (user) {
-            token.id = user.id;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            token.role = (user as any).role;
+        const rawId = (user as { id?: string } | undefined)?.id ?? token.id ?? token.sub;
+        const userId = parseInt(String(rawId ?? ""), 10);
+        if (!userId) return token;
+
+        const prisma = getPrisma();
+        const dbUser = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true, role: true, sessionVersion: true },
+        });
+
+        if (!dbUser) {
+            return { ...token, error: "InvalidSession" };
         }
+
+        // Login fresco: se copia la versión actual. Los JWT emitidos antes de
+        // este campo se tratan como versión 0, el default de la columna.
+        if (user) {
+            token.id = String(dbUser.id);
+            token.role = dbUser.role;
+            token.sessionVersion = dbUser.sessionVersion;
+            delete token.error;
+            return token;
+        }
+
+        const knownVersion = typeof token.sessionVersion === "number" ? token.sessionVersion : 0;
+        if (knownVersion !== dbUser.sessionVersion) {
+            return { ...token, error: "SessionRevoked" };
+        }
+
+        token.id = String(dbUser.id);
+        token.role = dbUser.role;
+        token.sessionVersion = dbUser.sessionVersion;
         return token;
     },
     async session({ session, token }) {
+      if (token.error) {
+        // Sin identidad usable: hasValidSession exige id o email no vacíos.
+        session.user = { ...session.user, id: "", email: "", name: "" };
+        return session;
+      }
       if (session.user && token.sub) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (session.user as any).id = token.sub;

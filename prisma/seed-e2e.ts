@@ -24,7 +24,7 @@ function assertSafeDatabase() {
 async function main() {
   assertSafeDatabase();
 
-  const password = await bcrypt.hash(E2E.password, 10);
+  const password = await bcrypt.hash(E2E.password, 12);
 
   const category = await prisma.category.upsert({
     where: { slug: E2E.categorySlug },

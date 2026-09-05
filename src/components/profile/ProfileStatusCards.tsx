@@ -16,7 +16,6 @@ interface ProfileStatusCardsProps {
   isStatusActive: boolean;
   isMercaditoUser: boolean;
   role?: string;
-  optimisticPlan: string | null;
   activePlan: string;
   oficiosCount: number;
 }
@@ -26,15 +25,14 @@ export function ProfileStatusCards({
   isStatusActive,
   isMercaditoUser,
   role,
-  optimisticPlan,
   activePlan,
   oficiosCount,
 }: ProfileStatusCardsProps) {
   const showIncompletePay = !!(selectedSub && selectedSub.status === "incomplete" && !isStatusActive);
   const showCompleteProfile = (
-    (role === "OWNER" || !!optimisticPlan || isMercaditoUser || activePlan.includes("BASIC") || activePlan.includes("PREMIUM"))
+    (role === "OWNER" || isMercaditoUser || activePlan.includes("BASIC") || activePlan.includes("PREMIUM"))
     && oficiosCount === 0
-    && (isStatusActive || !!optimisticPlan)
+    && isStatusActive
   );
 
   if (!showIncompletePay && !showCompleteProfile) return null;

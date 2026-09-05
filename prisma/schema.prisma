@@ -59,6 +59,10 @@ model User {
   emailVerifyToken       String?
   emailVerifyTokenExpiry DateTime?
 
+  // Se incrementa al cambiar la contraseña. El JWT guarda una copia y, si
+  // no coincide, la sesión se considera revocada aunque el token aún no caduque.
+  sessionVersion Int @default(0)
+
 // Relaciones
   oficios       Oficio[]    
   // ✅ CORREGIDO: Define la relación opuesta aquí.

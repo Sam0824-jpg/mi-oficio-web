@@ -22,7 +22,6 @@ export default function ProfilePage() {
     loading,
     error,
     isJustSubscribed,
-    optimisticPlan,
     selectedSub,
     activePlan,
     effectivePlan,
@@ -80,7 +79,7 @@ export default function ProfilePage() {
 
         <div className="w-full space-y-8">
           <ProfileAddButton
-            visible={(user?.role === "OWNER" || !!optimisticPlan) && !isMercaditoUser && (isStatusActive || !!optimisticPlan)}
+            visible={user?.role === "OWNER" && !isMercaditoUser && isStatusActive}
             oficiosCount={oficios.length}
             maxProfiles={user ? getSubscriptionFeatures(effectivePlan).maxProfiles : 1}
           />
@@ -105,7 +104,6 @@ export default function ProfilePage() {
             isStatusActive={!!isStatusActive}
             isMercaditoUser={isMercaditoUser}
             role={user?.role}
-            optimisticPlan={optimisticPlan}
             activePlan={activePlan}
             oficiosCount={oficios.length}
           />
