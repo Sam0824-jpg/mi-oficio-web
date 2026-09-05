@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireUserId, requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createRequestBody } from "@/lib/schemas";
 import { clampLimit } from "@/lib/cursor";
 
 export async function POST(request: Request) {
     try {
-        const authz = await requireUserId();
+        const authz = await requireVerifiedUser();
         if (!authz.ok) return authz.response;
         const userId = authz.userId;
 

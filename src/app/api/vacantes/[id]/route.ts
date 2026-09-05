@@ -1,7 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId, requireUserId } from "@/lib/auth";
+import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { updateVacanteBody } from "@/lib/schemas";
 
@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const { id } = await params;

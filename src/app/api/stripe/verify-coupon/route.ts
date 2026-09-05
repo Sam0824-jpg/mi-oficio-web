@@ -4,12 +4,26 @@ import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { parseBody } from "@/lib/parse-body";
 import { stripeCouponBody } from "@/lib/schemas";
+import { checkRequestLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const sessionUserId = String(session.user.id);
+
+    // Sin límite, este endpoint es un oráculo: responde si un código existe o no,
+    // así que permitía enumerar cupones por fuerza bruta y encontrar los internos
+    // (incluidos los del 100%) para aplicarlos después.
+    const limit = await checkRequestLimit(`verify-coupon:${sessionUserId}`, 10, 60 * 60 * 1000);
+    if (!limit.success) {
+      return NextResponse.json(
+        { valid: false, message: "Demasiados intentos. Inténtalo más tarde." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 3600) } }
+      );
     }
 
     const parsed = parseBody(stripeCouponBody, await req.json());
@@ -51,7 +65,7 @@ export async function POST(req: Request) {
             }
         } else {
              // If we still don't have a coupon or ID
-             console.error("[VERIFY_COUPON] Structure mismatch. Promo:", JSON.stringify(promo, null, 2));
+             console.error(`[VERIFY_COUPON] Structure mismatch para el código promocional ${promo.id}`);
              return NextResponse.json({ valid: false, message: "Error técnico: Cupón no encontrado en la promoción." });
         }
     }

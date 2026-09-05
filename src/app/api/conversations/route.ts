@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 
-import { getCurrentUserId, requireUserId } from "@/lib/auth";
+import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { createConversationBody } from "@/lib/schemas";
 import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
@@ -118,7 +118,7 @@ export async function GET(req: Request) {
 // POST: Create (or get existing) conversation with a user
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
     const userId = authz.userId;
 

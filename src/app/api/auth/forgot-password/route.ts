@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { Resend } from 'resend';
 import { getHtmlTemplate } from "@/lib/email";
+import { safeHtml } from "@/lib/html-escape";
 import { generateToken, hashToken } from "@/lib/tokens";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
 import { parseBody } from "@/lib/parse-body";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   try {
     // El límite por usuario de más abajo no protege de nada si se prueban emails
     // distintos: sin esto se podía usar el endpoint para mandar correos en masa.
-    const limit = checkRequestLimit(`forgot-password:${getClientIp(req)}`, MAX_REQUESTS_PER_IP, WINDOW_MS);
+    const limit = await checkRequestLimit(`forgot-password:${getClientIp(req)}`, MAX_REQUESTS_PER_IP, WINDOW_MS);
     if (!limit.success) {
       return NextResponse.json(
         { error: "Demasiadas solicitudes. Intenta de nuevo más tarde." },
@@ -34,22 +35,18 @@ export async function POST(req: Request) {
       select: { id: true, name: true, resetTokenExpiry: true },
     });
 
-    if (!user) {
-      // Return success to prevent enumeration
-      // Slow down response slightly to mimic processing time? (Optional, but good practice)
-      await new Promise(resolve => setTimeout(resolve, 500)); 
-      return NextResponse.json({ message: "If an account exists, a reset email has been sent." });
-    }
+    // La misma respuesta y el mismo retardo, exista o no la cuenta, y aunque
+    // el correo se omita por el enfriamiento: el 429 anterior delataba quién
+    // está registrado.
+    const generic = { message: "If an account exists, a reset email has been sent." };
+    const recentlyRequested = Boolean(
+      user?.resetTokenExpiry &&
+        user.resetTokenExpiry.getTime() - Date.now() > 55 * 60 * 1000,
+    );
 
-    // Rate Limiting: Check if a token already exists and is not about to expire immediately
-    // If expiry is > 55 minutes from now, it means it was requested < 5 minutes ago.
-    if (user.resetTokenExpiry) {
-        const resetBuffer = 55 * 60 * 1000; // 55 minutes in ms
-        const timeRemaining = user.resetTokenExpiry.getTime() - Date.now();
-        
-        if (timeRemaining > resetBuffer) {
-             return NextResponse.json({ error: "Please wait before requesting another email." }, { status: 429 });
-        }
+    if (!user || recentlyRequested) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return NextResponse.json(generic);
     }
 
     // Generate token
@@ -68,7 +65,7 @@ export async function POST(req: Request) {
     // Send Email
     const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${token}`;
     
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${user.name || 'Usuario'}</strong>,</p>
       <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <strong>FyNe</strong>.</p>
       <p>Para crear una nueva contraseña, haz clic en el siguiente enlace:</p>
@@ -78,7 +75,7 @@ export async function POST(req: Request) {
       <p>Si no solicitaste este cambio, puedes ignorar este correo de forma segura.</p>
     `;
     
-    const html = getHtmlTemplate('Restablecer Contraseña', body, resetLink, 'Crear Nueva Contraseña');
+    const emailHtml = getHtmlTemplate('Restablecer Contraseña', body, resetLink, 'Crear Nueva Contraseña');
 
     if (!process.env.RESEND_API_KEY) {
         console.log(`[AUTH] Reset email skipped (no RESEND_API_KEY) for user ${user.id}`);
@@ -87,11 +84,11 @@ export async function POST(req: Request) {
             from: process.env.EMAIL_FROM || 'FyNe <notificaciones@fyne.mx>',
             to: email,
             subject: 'Recuperación de Contraseña - FyNe',
-            html
+            html: emailHtml
         });
     }
 
-    return NextResponse.json({ message: "If an account exists, a reset email has been sent." });
+    return NextResponse.json(generic);
 
   } catch (error) {
     console.error("Forgot Password Error:", error);

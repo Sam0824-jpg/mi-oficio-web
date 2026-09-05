@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUserId } from "@/lib/auth";
+import { requireUserId, requireVerifiedUser } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { parseBody } from "@/lib/parse-body";
 import { createDemandBody } from "@/lib/schemas";
@@ -9,7 +9,7 @@ import { clampLimit } from "@/lib/cursor";
 // POST /api/demand-requests — Crear solicitud de demanda
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(createDemandBody, await req.json());

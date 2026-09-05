@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId, requireOficioOwner, requireUserId } from "@/lib/auth";
+import { getCurrentUserId, requireOficioOwner, requireVerifiedUser } from "@/lib/auth";
 import { sendNewPostEmail } from "@/lib/email";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
@@ -178,7 +178,7 @@ export async function GET(req: Request) {
 // POST: Create a new post
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
     const { userId } = authz;
 

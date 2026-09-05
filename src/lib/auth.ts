@@ -31,6 +31,37 @@ export async function requireUserId() {
   return { ok: true as const, userId };
 }
 
+/**
+ * Sesión más correo verificado.
+ *
+ * El registro deja entrar sin verificar; esto cierra las acciones que tocan a
+ * terceros o publican contenido. Las cuentas anteriores a este cambio ya
+ * tienen `emailVerified` rellenado por la migración.
+ */
+export async function requireVerifiedUser() {
+  const authz = await requireUserId();
+  if (!authz.ok) return authz;
+
+  const prisma = getPrisma();
+  const user = await prisma.user.findUnique({
+    where: { id: authz.userId },
+    select: { emailVerified: true },
+  });
+  if (!user?.emailVerified) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        {
+          error: "Verifica tu correo para continuar.",
+          code: "EMAIL_NOT_VERIFIED",
+        },
+        { status: 403 },
+      ),
+    };
+  }
+  return { ok: true as const, userId: authz.userId };
+}
+
 export async function requireOficioOwner(oficioId: number, userId: number) {
   const prisma = getPrisma();
   const oficio = await prisma.oficio.findUnique({

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 
@@ -11,7 +10,6 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
     const [ratings, setRatings] = useState({ service: 0, price: 0, quality: 0 });
     const [comment, setComment] = useState("");
     const { data: session } = useSession();
-    const router = useRouter();
 
     const handleSubmit = async () => {
         if (ratings.service === 0 || ratings.price === 0 || ratings.quality === 0) {
@@ -43,7 +41,8 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
             if (res.ok) {
                 onReviewSubmitted();
             } else {
-                toast.error("Error al enviar la reseña.");
+                const data = await res.json().catch(() => null);
+                toast.error(data?.error || "Error al enviar la reseña.");
             }
         } catch (error) {
             console.error(error);

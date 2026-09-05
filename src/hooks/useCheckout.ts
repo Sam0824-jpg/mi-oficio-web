@@ -67,10 +67,11 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       const updateRes = await fetch("/api/stripe/update-subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // El servidor ya no acepta un id de cupón suelto: revalida el código
+        // promocional contra Stripe y de ahí resuelve el cupón.
         body: JSON.stringify({
           subscriptionId: subscriptionId,
           promotionCodeId: verifyData.promotionCodeId,
-          couponId: verifyData.couponId,
         }),
       });
       const updateData = await updateRes.json();

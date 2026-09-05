@@ -6,6 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { socialHref } from "@/lib/external-url";
 import type { OficioProfile } from "@/components/oficio/types";
 
 type SocialLink = { href: string; label: string; color: string; icon: ReactNode };
@@ -16,6 +17,13 @@ const BusinessMap = dynamic(() => import("@/components/BusinessMap").then((mod) 
 });
 
 export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
+  // Mismo criterio que en el perfil público: se revalida al pintar porque puede
+  // haber valores guardados antes de que el esquema los validara.
+  const whatsappUrl = socialHref(oficio.whatsapp, "whatsapp");
+  const facebookUrl = socialHref(oficio.facebook, "facebook");
+  const instagramUrl = socialHref(oficio.instagram, "instagram");
+  const mapsUrl = socialHref(oficio.googleMapsUrl, "maps");
+
   return (
     <div className="flex flex-col gap-6 mt-4">
       <div className="space-y-2">
@@ -100,15 +108,13 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
               </Link>
             </div>
           )}
-          {(oficio.whatsapp || oficio.facebook || oficio.instagram) && (
+          {(whatsappUrl || facebookUrl || instagramUrl) && (
             <div className="pt-2 border-t border-border/40">
               <p className="text-sm text-muted-foreground mb-3">Redes Sociales</p>
               <div className="flex items-center gap-0 overflow-x-auto scrollbar-hide">
                 {([
-                  oficio.whatsapp && {
-                    href: oficio.whatsapp.startsWith("http")
-                      ? oficio.whatsapp
-                      : `https://wa.me/${oficio.whatsapp.replace(/[^0-9]/g, "")}`,
+                  whatsappUrl && {
+                    href: whatsappUrl,
                     label: "WhatsApp",
                     color: "text-green-600",
                     icon: (
@@ -117,14 +123,14 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
                       </svg>
                     ),
                   },
-                  oficio.facebook && {
-                    href: oficio.facebook,
+                  facebookUrl && {
+                    href: facebookUrl,
                     label: "Facebook",
                     color: "text-blue-600",
                     icon: <Facebook className="h-4 w-4 shrink-0" />,
                   },
-                  oficio.instagram && {
-                    href: oficio.instagram,
+                  instagramUrl && {
+                    href: instagramUrl,
                     label: "Instagram",
                     color: "text-pink-600",
                     icon: <Instagram className="h-4 w-4 shrink-0" />,
@@ -134,6 +140,7 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
                       <Link
                         href={social.href}
                         target="_blank"
+                        rel="noopener noreferrer"
                         className={`flex items-center gap-1.5 py-1 hover:opacity-70 transition-opacity ${social.color}`}
                       >
                         {social.icon}
@@ -162,7 +169,7 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
           ) : (
             <p className="text-sm text-muted-foreground italic">No especificada</p>
           )}
-          {(oficio.latitud || oficio.googleMapsUrl) && (
+          {(oficio.latitud || mapsUrl) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {oficio.latitud && (
                 <Dialog>

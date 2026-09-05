@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireUserId, requireOficioOwner } from "@/lib/auth";
+import { requireOficioOwner, requireUserId } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
+import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
 import { veriffReuseBody } from "@/lib/schemas";
 
@@ -19,6 +20,21 @@ export async function POST(req: Request) {
         }
 
         const prisma = getPrisma();
+        const subscriber = await prisma.user.findUnique({
+            where: { id: authz.userId },
+            select: {
+                subscriptions: {
+                    select: { planType: true, status: true, currentPeriodEnd: true },
+                },
+            },
+        });
+        const { canVerifyProfile } = getSubscriptionFeatures(getUserActivePlan(subscriber));
+        if (!canVerifyProfile) {
+            return NextResponse.json(
+                { error: "La verificación de identidad solo está disponible para usuarios Premium." },
+                { status: 403 },
+            );
+        }
         const hasVerifiedProfile = await prisma.oficio.findFirst({
             where: { ownerId: authz.userId, verified: true },
             select: { id: true },

@@ -1,11 +1,27 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
+import { getCurrentUserId } from "@/lib/auth";
+import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
+import { coarseCoords, mapsHrefFromCoords, publicLocation } from "@/lib/oficio-visibility";
 
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // IDs enteros secuenciales y endpoint público: sin techo esto es un
+    // directorio completo de profesionales (teléfono, WhatsApp, domicilio).
+    const ip = getClientIp(req);
+    const perMinute = await checkRequestLimit(`users-id:${ip}`, 30, 60 * 1000);
+    const perHour = await checkRequestLimit(`users-id-hour:${ip}`, 200, 60 * 60 * 1000);
+    if (!perMinute.success || !perHour.success) {
+      const retryAfter = Math.max(perMinute.retryAfterSeconds ?? 0, perHour.retryAfterSeconds ?? 0);
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes. Intenta de nuevo en un momento." },
+        { status: 429, headers: { "Retry-After": String(retryAfter || 60) } },
+      );
+    }
+
     const { id } = await params;
     const userId = parseInt(id);
 
@@ -124,10 +140,19 @@ export async function GET(
             oficio.telefono = "Oculto por el profesional";
             oficio.whatsapp = null;
         }
-        if (!oficio.showLocation) {
-            oficio.direccionText = "Ubicación oculta";
-            oficio.latitud = null;
-            oficio.longitud = null;
+        // Incluye googleMapsUrl, que antes se escapaba del filtro y apunta
+        // exactamente al mismo lugar que las coordenadas.
+        const published = publicLocation(oficio);
+        const viewerId = await getCurrentUserId();
+        if (viewerId) {
+            Object.assign(oficio, published);
+        } else {
+            const approx = coarseCoords(published);
+            Object.assign(oficio, {
+                ...published,
+                ...approx,
+                googleMapsUrl: mapsHrefFromCoords(approx),
+            });
         }
         if (!oficio.showSchedule) {
             oficio.schedule = null;

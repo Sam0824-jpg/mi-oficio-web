@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { requireUserId, resolveOwnedOficio } from "@/lib/auth";
+import { requireVerifiedUser, resolveOwnedOficio } from "@/lib/auth";
 import { sendNewJobEmail } from "@/lib/email";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { startOfMexicoWeek } from "@/lib/week";
@@ -16,26 +16,34 @@ export async function GET(req: Request) {
     const prisma = getPrisma();
     const { searchParams } = new URL(req.url);
     const oficioId = searchParams.get('oficioId');
-    const role = searchParams.get('role'); // 'owner' to see even non-active ones?
     const limit = clampLimit(searchParams.get("limit"), 20, 50);
 
-    const where: any = {};
-    
-    // If filtering by oficioId (e.g. Owner looking at their own jobs)
-    if (oficioId) {
-        where.oficioId = parseInt(oficioId);
-        // If owner, maybe show all? For now let's keep isActive logic simple or open.
-        // Usually, an owner wants to see ALL their jobs, active or not.
-        // But the previous code hardcoded `where: { isActive: true }`.
-        // Let's allow overriding isActive if it's the specific oficio view (implied by oficioId present?)
-        // Or keep showing only active ones on public feed.
-    } else {
-        where.isActive = true;
-    }
+    const where: { oficioId?: number; isActive?: boolean } = {};
 
     const session = await auth();
     const sessionUserId = parseInt(String((session?.user as { id?: string })?.id || ""), 10);
     const userId = Number.isFinite(sessionUserId) ? sessionUserId : undefined;
+
+    if (oficioId) {
+        const parsedOficioId = parseInt(oficioId, 10);
+        if (!Number.isFinite(parsedOficioId)) {
+            return NextResponse.json({ error: "oficioId inválido." }, { status: 400 });
+        }
+        where.oficioId = parsedOficioId;
+        // Las inactivas solo las ve el dueño. Antes, pasar oficioId bastaba
+        // para listar borradores de cualquiera.
+        if (userId) {
+            const owned = await prisma.oficio.findFirst({
+                where: { id: parsedOficioId, ownerId: userId },
+                select: { id: true },
+            });
+            if (!owned) where.isActive = true;
+        } else {
+            where.isActive = true;
+        }
+    } else {
+        where.isActive = true;
+    }
 
     const vacantes = await prisma.vacante.findMany({
       where: { AND: [where, olderThanCursor(searchParams.get("cursor"), "creadoEn")] },
@@ -86,7 +94,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
     const userId = authz.userId;
 

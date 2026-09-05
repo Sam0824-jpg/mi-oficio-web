@@ -11,7 +11,7 @@ const WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
   try {
-    const limit = checkRequestLimit(`reset-password:${getClientIp(req)}`, MAX_ATTEMPTS_PER_IP, WINDOW_MS);
+    const limit = await checkRequestLimit(`reset-password:${getClientIp(req)}`, MAX_ATTEMPTS_PER_IP, WINDOW_MS);
     if (!limit.success) {
       return NextResponse.json(
         { error: "Demasiados intentos. Intenta de nuevo más tarde." },

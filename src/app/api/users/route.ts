@@ -7,12 +7,22 @@ import { reverseGeocode } from "@/lib/geocode";
 import { parseBody } from "@/lib/parse-body";
 import { registerBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
+import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
+import { issueVerificationEmail } from "@/lib/email-verification";
 
 const SALT_ROUNDS = 10; 
 
 // POST: Crear un nuevo usuario (Registro)
 export async function POST(req: Request) {
   try {
+    const limit = await checkRequestLimit(`register:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+    if (!limit.success) {
+      return NextResponse.json(
+        { error: "Demasiados registros desde esta red. Inténtalo más tarde." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 3600) } },
+      );
+    }
+
     const parsed = parseBody(registerBody, await req.json());
     if (!parsed.ok) return parsed.response;
     const { email, password, role, name, oficioData, planType } = parsed.data;
@@ -131,6 +141,12 @@ export async function POST(req: Request) {
 
       return newUser;
     });
+
+    try {
+      await issueVerificationEmail(result);
+    } catch (error) {
+      console.error("Error enviando correo de verificación:", error);
+    }
 
     return NextResponse.json(result, { status: 201 });
   } catch (error) {

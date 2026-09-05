@@ -24,13 +24,12 @@ export async function POST(req: Request) {
 
     const parsed = parseBody(stripeUpdateSubBody, await req.json());
     if (!parsed.ok) return parsed.response;
-    const { subscriptionId, promotionCodeId, couponId } = parsed.data;
+    const { subscriptionId, promotionCodeId } = parsed.data;
     subIdDebug = subscriptionId;
-    promoIdDebug = promotionCodeId || couponId || "unknown";
+    promoIdDebug = promotionCodeId;
 
     const subId = subscriptionId.trim();
-    const promoId = promotionCodeId ? promotionCodeId.trim() : null;
-    const cId = couponId ? couponId.trim() : null;
+    const promoId = promotionCodeId.trim();
 
     // STRATEGY CHANGE: "Update" on an incomplete initial subscription doesn't reliable re-calculate the initial invoice in Stripe.
     // Instead, we will CANCEL the current incomplete subscription and CREATE A NEW ONE with the coupon applied from the start.
@@ -45,14 +44,42 @@ export async function POST(req: Request) {
       console.warn(`[UPDATE_SUBSCRIPTION] Usuario ${sessionUserId} intentó modificar ${subId}`);
       return new NextResponse("Forbidden", { status: 403 });
     }
+
+    // El descuento se revalida contra Stripe aquí, y no se confía en que el
+    // cliente venga de /verify-coupon: el id del código promocional viaja por el
+    // navegador y se puede sustituir por otro cualquiera.
+    const promo = await stripe.promotionCodes.retrieve(promoId).catch(() => null);
+    if (!promo || !promo.active) {
+      return NextResponse.json({ error: "El código de descuento no es válido." }, { status: 400 });
+    }
+    // Los tipos de Stripe envuelven la respuesta, así que se lee con un tipo
+    // acotado a los dos campos que se comprueban.
+    const promoFields = promo as unknown as {
+      coupon?: string | { valid?: boolean };
+      customer?: string | { id?: string } | null;
+    };
+    const promoCoupon = typeof promoFields.coupon === "string" ? null : promoFields.coupon;
+    if (promoCoupon && promoCoupon.valid === false) {
+      return NextResponse.json({ error: "El código de descuento ya no es válido." }, { status: 400 });
+    }
+    // Un código restringido a un cliente concreto solo vale para ese cliente.
+    const promoCustomerId =
+      typeof promoFields.customer === "string" ? promoFields.customer : promoFields.customer?.id;
+    const subCustomerId = typeof currentSub.customer === "string" ? currentSub.customer : currentSub.customer?.id;
+    if (promoCustomerId && promoCustomerId !== subCustomerId) {
+      console.warn(`[UPDATE_SUBSCRIPTION] Usuario ${sessionUserId} intentó usar el código ${promoId} de otro cliente`);
+      return NextResponse.json({ error: "El código de descuento no es válido." }, { status: 400 });
+    }
+    console.log(`[UPDATE_SUBSCRIPTION] Código ${promoId} aplicado por el usuario ${sessionUserId}`);
     
     // Only use recreation strategy if it's incomplete/trialing (new signup flow).
     // If it's an active running subscription, we should stick to update (but this endpoint seems used mainly for checkout).
     if (currentSub.status !== 'incomplete' && currentSub.status !== 'trialing') {
         // Fallback to old update logic for active subs (if any)
-         const updateParams: any = { expand: ['latest_invoice.payment_intent'] };
-         if (promoId) updateParams.discounts = [{ promotion_code: promoId }];
-         else if (cId) updateParams.discounts = [{ coupon: cId }];
+         const updateParams: any = {
+             expand: ['latest_invoice.payment_intent'],
+             discounts: [{ promotion_code: promoId }],
+         };
          const updatedStr = await stripe.subscriptions.update(subId, updateParams);
          // ... (simplified return for this edge case)
          return NextResponse.json({ success: true });
@@ -72,11 +99,7 @@ export async function POST(req: Request) {
         trial_period_days: (currentSub as any).trial_period_days || undefined,
     };
 
-    if (promoId) {
-        createParams.discounts = [{ promotion_code: promoId }];
-    } else if (cId) {
-        createParams.discounts = [{ coupon: cId }];
-    }
+    createParams.discounts = [{ promotion_code: promoId }];
 
     console.log(`[UPDATE_SUBSCRIPTION] Creating NEW sub with discount...`);
     const newSub = await stripe.subscriptions.create(createParams);

@@ -54,6 +54,11 @@ model User {
   resetToken       String?
   resetTokenExpiry DateTime?
 
+  // Verificación de correo. En la base solo vive el hash; el valor en claro
+  // viaja en el enlace del correo, igual que el token de recuperación.
+  emailVerifyToken       String?
+  emailVerifyTokenExpiry DateTime?
+
 // Relaciones
   oficios       Oficio[]    
   // ✅ CORREGIDO: Define la relación opuesta aquí.

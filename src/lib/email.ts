@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { escapeHtml, raw, safeHref, safeHtml } from '@/lib/html-escape';
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789'); // Default mock key to prevent crash on init
 
@@ -8,15 +9,22 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://fyne.mx';
 
 /**
  * Generates a professional HTML email template.
+ *
+ * `bodyContent` se trata como HTML de confianza: quien llama debe construirlo
+ * con la plantilla `safeHtml` de @/lib/html-escape, que escapa los datos de usuario.
+ * El resto de parámetros se escapan aquí.
  */
 export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: string, ctaText?: string) {
+  const safeTitle = escapeHtml(title);
+  const safeCtaText = escapeHtml(ctaText || 'Ver Detalles');
+  const safeCtaLink = ctaLink ? safeHref(ctaLink, APP_URL) : null;
   return `
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>${title}</title>
+      <title>${safeTitle}</title>
       <style>
         body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f6f9fc; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
         .container { width: 100%; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: 40px; margin-bottom: 40px; }
@@ -36,9 +44,9 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
           <img src="${APP_URL}/3.png" alt="FyNe" style="max-width: 120px; height: auto;" />
         </div>
         <div class="content">
-          <h2>${title}</h2>
+          <h2>${safeTitle}</h2>
           ${bodyContent}
-          ${ctaLink ? `<div style="text-align: center;"><a href="${ctaLink}" class="cta-button">${ctaText || 'Ver Detalles'}</a></div>` : ''}
+          ${safeCtaLink ? `<div style="text-align: center;"><a href="${safeCtaLink}" class="cta-button">${safeCtaText}</a></div>` : ''}
         </div>
         <div class="footer">
           <p>&copy; ${new Date().getFullYear()} FyNe. Todos los derechos reservados.</p>
@@ -56,13 +64,10 @@ export function getHtmlTemplate(title: string, bodyContent: string, ctaLink?: st
  */
 async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
   if (!HAS_KEY) {
-    console.log(`
-    [MOCK EMAIL] 
-    To: ${to}
-    Subject: ${subject}
-    HTML Preview: ${html.substring(0, 200)}...
-    (Add RESEND_API_KEY to .env to send real emails)
-    `);
+    // Sin destinatario ni contenido: son datos personales y estos registros
+    // quedan accesibles a cualquiera con acceso al proyecto en Vercel.
+    console.log(`[MOCK EMAIL] "${subject}" (${html.length} bytes). Añade RESEND_API_KEY a .env para enviar de verdad.`);
+
     return { success: true, id: 'mock-id' };
   }
 
@@ -132,9 +137,21 @@ async function createNotification({
   }
 }
 
+export async function sendVerificationEmail(to: string, userName: string, token: string) {
+  const verifyLink = `${APP_URL}/verify-email?token=${token}`;
+  const subject = "Verifica tu correo en FyNe";
+  const body = safeHtml`
+    <p>Hola <strong>${userName}</strong>,</p>
+    <p>Confirma que este correo es tuyo para poder reseñar, escribir a otros, postularte y publicar en FyNe.</p>
+    <p>El enlace caduca en 24 horas.</p>
+  `;
+  const html = getHtmlTemplate("Verifica tu correo", body, verifyLink, "Verificar correo");
+  return sendEmail({ to, subject, html });
+}
+
 export async function sendNewApplicationEmail(to: string, applicantName: string, jobTitle: string) {
   const subject = `Nueva postulación para ${jobTitle}`;
-  const body = `
+  const body = safeHtml`
     <p><strong>${applicantName}</strong> se ha postulado para tu vacante de <strong>${jobTitle}</strong>.</p>
     <p>Ingresa a tu panel para revisar su perfil completo y gestionar la solicitud.</p>
   `;
@@ -158,11 +175,11 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
       ? `¡Felicidades! Tu solicitud para ${jobTitle} ha sido ACEPTADA`
       : `Estado de tu solicitud para ${jobTitle}`;
   
-  const body = `
+  const body = safeHtml`
     <p>Hola <strong>${applicantName}</strong>,</p>
     <p>El estado de tu postulación para <strong>${jobTitle}</strong> ha cambiado.</p>
     <p>Nuevo estado: <strong style="color: ${isAccepted ? '#10b981' : '#ef4444'}">${isAccepted ? 'ACEPTADA' : 'RECHAZADA'}</strong></p>
-    ${isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>'}
+    ${raw(isAccepted ? '<p>¡Felicidades! El empleador se pondrá en contacto contigo pronto.</p>' : '<p>Gracias por tu interés. Te deseamos éxito en tus futuras búsquedas.</p>')}
   `;
   const html = getHtmlTemplate(isAccepted ? '¡Solicitud Aceptada!' : 'Actualización de Solicitud', body, `${APP_URL}/mis-postulaciones`, 'Ver Mis Postulaciones');
   
@@ -180,7 +197,7 @@ export async function sendApplicationStatusEmail(to: string, applicantName: stri
 
 export async function sendServiceRequestEmail(to: string, clientName: string, serviceTitle: string, description: string) {
   const subject = `Nueva solicitud de servicio: ${serviceTitle}`;
-  const body = `
+  const body = safeHtml`
     <p><strong>${clientName}</strong> está interesado en tus servicios de <strong>${serviceTitle}</strong>.</p>
     <p><strong>Detalles de la solicitud:</strong></p>
     <div class="quote">
@@ -204,7 +221,7 @@ export async function sendServiceRequestEmail(to: string, clientName: string, se
 
 export async function sendNewMessageEmail(to: string, senderName: string, messagePreview: string) {
   const subject = `Nuevo mensaje de ${senderName}`;
-  const body = `
+  const body = safeHtml`
     <p><strong>${senderName}</strong> te ha enviado un mensaje:</p>
     <div class="quote">
       ${messagePreview}
@@ -227,7 +244,7 @@ export async function sendNewMessageEmail(to: string, senderName: string, messag
 
 export async function sendNewPostEmail(to: string, oficioName: string, postPreview: string, postId: number) {
   const subject = `Nueva publicación de ${oficioName}`;
-  const body = `
+  const body = safeHtml`
     <p><strong>${oficioName}</strong> ha compartido una nueva actualización:</p>
     <div class="quote">
       ${postPreview.length > 100 ? postPreview.substring(0, 100) + '...' : postPreview}
@@ -250,7 +267,7 @@ export async function sendNewPostEmail(to: string, oficioName: string, postPrevi
 
 export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: string, jobId: number) {
   const subject = `Nueva vacante en ${oficioName}: ${jobTitle}`;
-  const body = `
+  const body = safeHtml`
     <p><strong>${oficioName}</strong> está buscando talento:</p>
     <h2>${jobTitle}</h2>
     <p>Si cumples con el perfil, no dudes en postularte.</p>
@@ -271,10 +288,10 @@ export async function sendNewJobEmail(to: string, oficioName: string, jobTitle: 
 
 export async function sendRequestRejectedEmail(to: string, clientName: string, serviceTitle: string, userMessage?: string) {
     const subject = `Actualización de solicitud: ${serviceTitle}`;
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${clientName}</strong>,</p>
       <p>Lamentamos informarte que tu solicitud de servicio para <strong>${serviceTitle}</strong> no ha podido ser aceptada en esta ocasión.</p>
-      ${userMessage ? `<p>Mensaje del profesional: "${userMessage}"</p>` : ''}
+      ${raw(userMessage ? safeHtml`<p>Mensaje del profesional: "${userMessage}"</p>` : '')}
       <p>Te invitamos a buscar otros profesionales en la plataforma que puedan ayudarte.</p>
     `;
     const html = getHtmlTemplate('Solicitud Rechazada', body, `${APP_URL}/categorias`, 'Buscar otros profesionales');
@@ -295,7 +312,7 @@ export async function sendServiceScheduledEmail(to: string, ownerName: string, c
     const subject = `¡Cita Confirmada! - ${serviceTitle}`;
     const formattedDate = date.toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${ownerName}</strong>,</p>
       <p>¡Buenas noticias! El cliente <strong>${clientName}</strong> ha aceptado tu propuesta y ha confirmado la cita.</p>
       
@@ -313,7 +330,7 @@ export async function sendServiceScheduledEmail(to: string, ownerName: string, c
 // ... existing code ...
 export async function sendProposalReceivedEmail(to: string, clientName: string, serviceTitle: string, professionalName: string) {
     const subject = `Nueva propuesta para ${serviceTitle}`;
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${clientName}</strong>,</p>
       <p>El profesional <strong>${professionalName}</strong> te ha enviado una propuesta de fechas/presupuesto para tu solicitud de <strong>${serviceTitle}</strong>.</p>
       <p>Ingresa a la plataforma para revisar los detalles y aceptarla o sugerir cambios.</p>
@@ -326,7 +343,7 @@ export async function sendAppointmentReminderEmail(to: string, userName: string,
     const subject = `Recordatorio${label ? `: ${label}` : ''}: Cita Próxima - ${serviceTitle}`;
     const formattedDate = date.toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>Este es un recordatorio de que tienes una cita programada${label ? ` (${label})` : ''} para ${label === '1 hora' || label === '5 minutos' ? 'HOY' : 'mañana'} con <strong>${otherPartyName}</strong>.</p>
       
@@ -354,7 +371,7 @@ export async function sendAppointmentReminderEmail(to: string, userName: string,
 
 export async function sendRepostFailedEmail(to: string, userName: string, itemName: string, limit: number) {
     const subject = `No se pudo republicar tu artículo: ${itemName}`;
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>Intentamos republicar automáticamente tu artículo <strong>"${itemName}"</strong> tal como lo programaste.</p>
       <p>Sin embargo, <strong>has alcanzado tu límite de ${limit} cargas por semana</strong> en tu plan actual.</p>
@@ -366,7 +383,7 @@ export async function sendRepostFailedEmail(to: string, userName: string, itemNa
 
 export async function sendRateProfessionalEmail(to: string, clientName: string, serviceTitle: string, professionalName: string, oficioId: number, confirmLink?: string) {
     const subject = `¿Cómo estuvo tu servicio de ${serviceTitle}?`;
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${clientName}</strong>,</p>
       <p>Esperamos que tu servicio de <strong>${serviceTitle}</strong> con <strong>${professionalName}</strong> haya sido excelente.</p>
       <p>Tu opinión es muy importante para nosotros y ayuda a otros usuarios a tomar mejores decisiones. Por favor, tómate un momento para calificar tu experiencia.</p>
@@ -408,7 +425,7 @@ export async function sendTrialEndingEmail(to: string, userName: string, trialEn
 
     const formattedDate = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(trialEndDate);
     const subject = `Tu prueba gratis está por terminar el ${formattedDate}`;
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>Tu periodo de prueba está próximo a finalizar.</p>
       <div class="quote" style="text-align: center; font-weight: bold; font-size: 16px;">
@@ -453,10 +470,10 @@ export async function sendGracePeriodEmail(
     const subject = `⚠️ Problema con tu pago: El cobro de tu plan ${planName} se reintentará mañana`;
 
     const benefitRows = benefits
-        .map(b => `<li style="margin-bottom: 6px;">${b}</li>`)
+        .map(b => safeHtml`<li style="margin-bottom: 6px;">${b}</li>`)
         .join('');
 
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>Tu pago del plan <strong>${planName}</strong> no pudo procesarse.</p>
       <p>El sistema intentará realizar el cobro nuevamente en <strong>1 día</strong>. Tienes un periodo de gracia hasta la fecha límite para que el pago se acredite y conservar todos tus beneficios.</p>
@@ -468,7 +485,7 @@ export async function sendGracePeriodEmail(
 
       <p><strong>Beneficios que perderás si no renuevas antes de esa fecha:</strong></p>
       <ul style="padding-left: 20px; color: #333;">
-        ${benefitRows}
+        ${raw(benefitRows)}
       </ul>
 
       <p style="color: #6b7280; font-size: 14px;">
@@ -498,7 +515,7 @@ export async function sendSubscriptionDowngradedEmail(
 ) {
     const subject = `Tu plan ${planName} ha sido cancelado`;
 
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>El periodo de gracia de tu plan <strong>${planName}</strong> ha terminado y tu cuenta ha pasado automáticamente al <strong>Plan Gratuito</strong>.</p>
 
@@ -532,23 +549,23 @@ export async function sendDemandResponseEmail(
         ? `✅ ${businessName} tiene lo que buscas`
         : `Tu solicitud no pudo ser atendida por ${businessName}`;
 
-    const body = `
+    const body = safeHtml`
       <p>Hola <strong>${clientName}</strong>,</p>
-      <p>${isAccepted
-        ? `Buenas noticias: <strong>${businessName}</strong> respondió a tu búsqueda.`
-        : `Lamentamos informarte que <strong>${businessName}</strong> no pudo atender tu solicitud en este momento.`
-      }</p>
+      <p>${raw(isAccepted
+        ? safeHtml`Buenas noticias: <strong>${businessName}</strong> respondió a tu búsqueda.`
+        : safeHtml`Lamentamos informarte que <strong>${businessName}</strong> no pudo atender tu solicitud en este momento.`
+      )}</p>
       <div class="quote">
         <strong>Tu búsqueda:</strong> ${requestDescription}
       </div>
-      ${responseNote ? `
+      ${raw(responseNote ? safeHtml`
       <p><strong>Respuesta del negocio:</strong></p>
       <div class="quote">${responseNote}</div>
-      ` : ''}
-      ${isAccepted
+      ` : '')}
+      ${raw(isAccepted
         ? `<p>Puedes contactarlos directamente a través de la plataforma.</p>`
         : `<p>Te invitamos a explorar otros negocios que puedan ayudarte.</p>`
-      }
+      )}
     `;
 
     const html = getHtmlTemplate(

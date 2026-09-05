@@ -1,11 +1,13 @@
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
+import { hasValidSession } from "./lib/session-guard"
 import { NextResponse } from "next/server"
 
 const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
-  const isLoggedIn = !!req.auth
+  // Comprobación afirmativa en lugar de `!!req.auth`: ver src/lib/session-guard.ts
+  const isLoggedIn = hasValidSession(req.auth)
   const pathname = req.nextUrl.pathname
   const isPublicProfile = /^\/profile\/\d+\/?$/.test(pathname)
   const isOnProtectedPath =
@@ -52,7 +54,9 @@ export default auth((req) => {
   // Encabezados de seguridad recomendados por OWASP
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY"); // Evita que incrusten tu app en iFrames (Clickjacking)
-  response.headers.set("X-XSS-Protection", "1; mode=block"); // Detiene scripts maliciosos básicos
+  // X-XSS-Protection se retiró: los navegadores modernos la ignoran y su
+  // auditor original introdujo fugas de información. La sustituye la CSP, que se
+  // define en next.config.ts.
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
   return response;

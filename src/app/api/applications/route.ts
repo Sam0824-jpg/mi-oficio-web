@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
 import { sendNewApplicationEmail } from "@/lib/email";
 import { parseBody } from "@/lib/parse-body";
 import { createApplicationBody } from "@/lib/schemas";
@@ -9,10 +9,9 @@ import { isUniqueConstraintError } from "@/lib/prisma-error";
 
 export async function POST(req: Request) {
   try {
-    const userId = await getCurrentUserId();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireVerifiedUser();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
 
     const parsed = parseBody(createApplicationBody, await req.json());
     if (!parsed.ok) return parsed.response;

@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react";
 
 /** Firma la intención en el servidor y luego redirige al proveedor. */
 export async function startOAuth(
-    provider: "google" | "facebook",
+    provider: "google",
     mode: "register" | "login",
     callbackUrl: string
 ) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { patchPostBody } from "@/lib/schemas";
 
@@ -10,7 +10,7 @@ export async function DELETE(
 ) {
   const params = await props.params;
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const prisma = getPrisma();
@@ -53,7 +53,7 @@ export async function PATCH(
 ) {
   const params = await props.params;
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(patchPostBody, await req.json());

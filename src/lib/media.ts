@@ -20,7 +20,21 @@ export function isCloudinaryUrl(value: unknown): value is string {
     }
 
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    return !cloudName || parsed.pathname.startsWith(`/${cloudName}/`);
+    // Sin el nombre de la cuenta no hay allowlist: fallar en abierto
+    // aceptaría cualquier URL de Cloudinary, incluida la de un atacante.
+    if (!cloudName) return false;
+    return parsed.pathname.startsWith(`/${cloudName}/`);
+}
+
+/** Comprobación de host para pintar, sin depender de variables de entorno. */
+export function isCloudinaryHost(value: unknown): value is string {
+    if (typeof value !== "string" || value.length > 2048) return false;
+    try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" && parsed.hostname === "res.cloudinary.com";
+    } catch {
+        return false;
+    }
 }
 
 const HEIF_BRANDS = new Set(["heic", "heix", "hevc", "heim", "heis", "hevm", "hevs", "mif1", "msf1"]);

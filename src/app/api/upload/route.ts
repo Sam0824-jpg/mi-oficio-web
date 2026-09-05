@@ -9,8 +9,9 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-import { auth } from "@/auth";
 import { detectFileType } from "@/lib/media";
+import { requireVerifiedUser } from "@/lib/auth";
+import { checkRequestLimit } from "@/lib/rate-limit";
 
 // Tipos que la app realmente sube (imágenes de perfil/galería y CV en PDF).
 const ALLOWED_MIME_TYPES = new Set([
@@ -27,9 +28,21 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const authz = await requireVerifiedUser();
+    if (!authz.ok) return authz.response;
+
+    const perMinute = await checkRequestLimit(`upload:${authz.userId}`, 8, 60 * 1000);
+    const perHour = await checkRequestLimit(`upload-hour:${authz.userId}`, 40, 60 * 60 * 1000);
+    if (!perMinute.success || !perHour.success) {
+      return NextResponse.json(
+        { error: "Has subido demasiados archivos. Inténtalo más tarde." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(Math.max(perMinute.retryAfterSeconds ?? 0, perHour.retryAfterSeconds ?? 0) || 60),
+          },
+        },
+      );
     }
 
     const formData = await req.formData();

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUserId, requireOficioOwner } from "@/lib/auth";
+import { requireOficioOwner, requireVerifiedUser } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { sendDemandResponseEmail } from "@/lib/email";
 import { parseBody } from "@/lib/parse-body";
@@ -8,7 +8,7 @@ import { demandRespondBody } from "@/lib/schemas";
 // POST /api/demand-requests/[id]/respond — El negocio acepta o rechaza
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const { id } = await params;

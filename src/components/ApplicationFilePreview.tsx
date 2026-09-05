@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { optimizeImage } from "@/lib/utils";
+import { isCloudinaryHost } from "@/lib/media";
 
 interface ApplicationFilePreviewProps {
   url: string;
@@ -12,6 +13,17 @@ interface ApplicationFilePreviewProps {
 export function ApplicationFilePreview({ url }: ApplicationFilePreviewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
+  if (!isCloudinaryHost(url)) {
+    return (
+      <div className="text-center">
+        <div className="bg-muted p-4 rounded-lg mb-4">
+          <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
+          <p className="text-sm font-medium">Archivo no disponible</p>
+        </div>
+      </div>
+    );
+  }
 
   const isImage = url.match(/\.(jpeg|jpg|gif|png|webp)$/i);
   const isPdf = url.match(/\.pdf$/i);
@@ -60,6 +72,7 @@ export function ApplicationFilePreview({ url }: ApplicationFilePreviewProps) {
             src={url}
             className="w-full h-full"
             title="Vista previa del PDF"
+            sandbox=""
             onLoad={() => setLoading(false)}
             />
         </div>

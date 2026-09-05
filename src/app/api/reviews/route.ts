@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireVerifiedUser } from "@/lib/auth";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
 import { createReviewBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
     const { userId } = authz;
 
@@ -48,6 +48,20 @@ export async function POST(req: Request) {
     });
     if (existingReview) {
         return NextResponse.json({ error: "Ya dejaste una reseña en este perfil." }, { status: 409 });
+    }
+
+    // Sin esto, N cuentas nuevas dejan N reseñas de 1 estrella sin haber
+    // contratado nunca. El correo de "califica tu servicio" solo se envía
+    // tras COMPLETED, así que el flujo legítimo sigue abierto.
+    const completedService = await prisma.serviceRequest.findFirst({
+        where: { oficioId, clientId: userId, status: "COMPLETED" },
+        select: { id: true },
+    });
+    if (!completedService) {
+        return NextResponse.json(
+            { error: "Solo puedes reseñar después de completar un servicio con este profesional." },
+            { status: 403 },
+        );
     }
 
     const plan = getUserActivePlan(targetOficio.owner);

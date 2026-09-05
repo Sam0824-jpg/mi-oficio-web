@@ -1,6 +1,50 @@
 import { z } from "zod";
+import {
+  HOST_LABEL,
+  safeExternalUrl,
+  whatsappHref,
+  type ExternalUrlKind,
+} from "@/lib/external-url";
+import { isCloudinaryUrl } from "@/lib/media";
 
 const optionalText = z.string().nullish();
+
+const optionalCloudinaryUrl = z
+  .string()
+  .max(2048)
+  .nullish()
+  .refine(
+    (value) => value == null || value.trim() === "" || isCloudinaryUrl(value),
+    { message: "La imagen debe estar en Cloudinary" },
+  );
+
+const boundedJson = (maxBytes: number) =>
+  z.unknown().nullish().refine((value) => {
+    if (value == null) return true;
+    try {
+      return JSON.stringify(value).length <= maxBytes;
+    } catch {
+      return false;
+    }
+  }, { message: "Los datos son demasiado grandes" });
+
+/**
+ * Campo de enlace externo con allowlist de esquema y dominio.
+ *
+ * Un valor vacío se acepta porque el formulario envía "" al borrar el campo.
+ */
+const externalUrlField = (kind: ExternalUrlKind, max: number) =>
+  z
+    .string()
+    .max(max)
+    .nullish()
+    .refine(
+      (value) =>
+        value == null ||
+        value.trim() === "" ||
+        (kind === "whatsapp" ? whatsappHref(value) : safeExternalUrl(value, kind)) !== null,
+      { message: `Introduce un enlace de ${HOST_LABEL[kind]} válido (https://...)` },
+    );
 const positiveId = z.coerce.number().int().positive();
 const optionalPositiveId = z.preprocess(
   (val) => (val == null || val === "" ? undefined : val),
@@ -9,8 +53,8 @@ const optionalPositiveId = z.preprocess(
 
 export const createPostBody = z.object({
   content: z.string().trim().min(1).max(4000),
-  imageUrl: optionalText,
-  images: z.array(z.string()).nullish(),
+  imageUrl: optionalCloudinaryUrl,
+  images: z.array(z.string().refine(isCloudinaryUrl, "La imagen debe estar en Cloudinary")).max(12).nullish(),
   oficioId: z.coerce.number().int().positive().optional(),
 });
 
@@ -29,8 +73,8 @@ export const createReviewBody = z.object({
 export const createApplicationBody = z.object({
   vacanteId: z.coerce.number().int().positive(),
   type: z.enum(["DIGITAL", "UPLOAD"]),
-  digitalData: z.unknown().nullish(),
-  fileUrl: optionalText,
+  digitalData: boundedJson(50_000),
+  fileUrl: optionalCloudinaryUrl,
 });
 
 export const applicationStatusBody = z.object({
@@ -44,7 +88,7 @@ export const createVacanteBody = z.object({
   rangoHoras: z.string().max(120).nullish(),
   diasLaborales: z.union([z.array(z.string()), z.string()]),
   sueldo: z.string().max(120).nullish(),
-  applicationConfig: z.unknown().nullish(),
+  applicationConfig: boundedJson(20_000),
   oficioId: optionalPositiveId,
 });
 
@@ -60,9 +104,9 @@ export const demandRespondBody = z.object({
 
 export const updateRequestBody = z.object({
   status: z.enum(["ACCEPTED", "REJECTED", "PROPOSED", "SCHEDULED", "COMPLETED", "CANCELLED"]),
-  proposedDates: z.unknown().nullish(),
+  proposedDates: boundedJson(4_000),
   scheduledDate: z.union([z.string(), z.number()]).nullish(),
-  notificationPreferences: z.unknown().nullish(),
+  notificationPreferences: boundedJson(4_000),
 });
 
 export const createMessageBody = z.object({
@@ -80,7 +124,7 @@ export const updateVacanteBody = z.object({
   rangoHoras: z.string().max(120).nullish(),
   diasLaborales: z.union([z.array(z.string()), z.string()]).optional(),
   sueldo: z.string().max(120).nullish(),
-  applicationConfig: z.unknown().nullish(),
+  applicationConfig: boundedJson(20_000),
   isActive: z.boolean().optional(),
 });
 
@@ -114,7 +158,7 @@ export const createRequestBody = z.object({
 
 export const createDemandBody = z.object({
   description: z.string().trim().min(1).max(4000),
-  imageUrl: optionalText,
+  imageUrl: optionalCloudinaryUrl,
   scope: z.enum(["localidad", "estado", "pais"]).nullish(),
   localidades: z.array(z.string().max(120)).max(50).nullish(),
   estado: optionalText,
@@ -154,12 +198,12 @@ export const createOficioBody = z.object({
   descripcion: z.string().max(8000).nullish(),
   telefono: z.string().max(40).nullish(),
   direccionText: z.string().max(500).nullish(),
-  googleMapsUrl: z.string().max(500).nullish(),
-  facebook: z.string().max(200).nullish(),
-  instagram: z.string().max(200).nullish(),
-  whatsapp: z.string().max(40).nullish(),
+  googleMapsUrl: externalUrlField("maps", 500),
+  facebook: externalUrlField("facebook", 200),
+  instagram: externalUrlField("instagram", 200),
+  whatsapp: externalUrlField("whatsapp", 200),
   logo: optionalText,
-  schedule: z.unknown().nullish(),
+  schedule: boundedJson(8_000),
   servicioDomicilio: z.boolean().nullish(),
   paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
   factura: z.boolean().nullish(),
@@ -185,12 +229,12 @@ export const updateOficioBody = z.object({
   descripcion: z.string().max(8000).nullish(),
   telefono: z.string().max(40).nullish(),
   direccionText: z.string().max(500).nullish(),
-  googleMapsUrl: z.string().max(500).nullish(),
-  facebook: z.string().max(200).nullish(),
-  instagram: z.string().max(200).nullish(),
-  whatsapp: z.string().max(40).nullish(),
+  googleMapsUrl: externalUrlField("maps", 500),
+  facebook: externalUrlField("facebook", 200),
+  instagram: externalUrlField("instagram", 200),
+  whatsapp: externalUrlField("whatsapp", 200),
   logo: optionalText,
-  schedule: z.unknown().nullish(),
+  schedule: boundedJson(8_000),
   servicioDomicilio: z.boolean().nullish(),
   paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
   factura: z.boolean().nullish(),
@@ -227,7 +271,7 @@ export const registerBody = z.object({
     logo: optionalText,
     categorySlug: z.string().trim().min(1).max(80).nullish(),
     categorySlugs: categorySlugsField,
-    schedule: z.unknown().nullish(),
+    schedule: boundedJson(8_000),
     servicioDomicilio: z.boolean().nullish(),
     paymentMethods: z.array(z.string().max(40)).max(20).nullish(),
     lat: optionalCoord,
@@ -236,12 +280,30 @@ export const registerBody = z.object({
 });
 
 export const createCategoryBody = z.object({
-  name: z.string().trim().min(1).max(80),
+  // Escribe en la taxonomía global, así que el nombre se acota: longitud
+  // razonable para un oficio y al menos una letra, para que no entren nombres
+  // hechos solo de signos o emoji.
+  name: z
+    .string()
+    .trim()
+    .min(3)
+    .max(60)
+    .regex(/\p{L}/u, "El nombre debe contener letras"),
   group: z.string().trim().min(1).max(80),
 });
 
 export const forgotPasswordBody = z.object({
   email: z.string().trim().email().max(200),
+});
+
+export const verifyEmailBody = z.object({
+  token: z.string().trim().min(1).max(200),
+});
+
+export const deleteMeBody = z.object({
+  email: z.string().trim().email().max(200),
+  confirm: z.literal("ELIMINAR"),
+  password: z.string().min(1).max(200).optional(),
 });
 
 export const resetPasswordBody = z.object({
@@ -277,9 +339,12 @@ export const stripeCouponBody = z.object({
 
 export const stripeUpdateSubBody = z.object({
   subscriptionId: z.string().trim().min(1).max(200),
-  promotionCodeId: z.string().trim().min(1).max(200).nullish(),
-  couponId: z.string().trim().min(1).max(200).nullish(),
-}).refine((data) => Boolean(data.promotionCodeId || data.couponId));
+  // Solo se acepta el id del código promocional, nunca un id de cupón suelto.
+  // El código promocional es el que lleva las restricciones que Stripe aplica
+  // (activo, caducidad, número de canjes, cliente concreto); un cupón las
+  // esquiva todas, así que quien averiguara un id de cupón podía aplicarlo.
+  promotionCodeId: z.string().trim().min(1).max(200),
+});
 
 export const stripeFinalizeBody = z.object({
   subscriptionId: z.string().trim().min(1).max(200),

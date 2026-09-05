@@ -38,12 +38,13 @@ async function main() {
 
   const owner = await prisma.user.upsert({
     where: { email: E2E.owner.email },
-    update: { password, role: UserRole.OWNER, name: E2E.owner.name },
+    update: { password, role: UserRole.OWNER, name: E2E.owner.name, emailVerified: new Date() },
     create: {
       email: E2E.owner.email,
       password,
       role: UserRole.OWNER,
       name: E2E.owner.name,
+      emailVerified: new Date(),
     },
   });
 
@@ -59,12 +60,13 @@ async function main() {
 
   const applicant = await prisma.user.upsert({
     where: { email: E2E.applicant.email },
-    update: { password, role: UserRole.USER, name: E2E.applicant.name },
+    update: { password, role: UserRole.USER, name: E2E.applicant.name, emailVerified: new Date() },
     create: {
       email: E2E.applicant.email,
       password,
       role: UserRole.USER,
       name: E2E.applicant.name,
+      emailVerified: new Date(),
     },
   });
 

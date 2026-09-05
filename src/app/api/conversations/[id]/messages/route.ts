@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
 import { sendNewMessageEmail } from "@/lib/email";
 import { clampLimit } from "@/lib/cursor";
 import { parseBody } from "@/lib/parse-body";
 import { createMessageBody } from "@/lib/schemas";
+import { checkRequestLimit } from "@/lib/rate-limit";
 
 // GET: List messages for a conversation
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -96,16 +97,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 // POST: Send a message
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const userId = await getCurrentUserId();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireVerifiedUser();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
 
     const { id } = await params;
     const conversationId = parseInt(id, 10);
     if (!Number.isFinite(conversationId)) {
       return NextResponse.json({ error: "Datos inválidos." }, { status: 400 });
     }
+    const sendLimit = await checkRequestLimit(`msg-send:${userId}`, 20, 60 * 1000);
+    if (!sendLimit.success) {
+      return NextResponse.json(
+        { error: "Estás enviando mensajes demasiado rápido. Espera un momento." },
+        { status: 429, headers: { "Retry-After": String(sendLimit.retryAfterSeconds ?? 60) } },
+      );
+    }
+
     const parsed = parseBody(createMessageBody, await req.json());
     if (!parsed.ok) return parsed.response;
     const { content } = parsed.data;
@@ -150,11 +158,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const sender = conversation.participant1Id === userId ? conversation.participant1 : conversation.participant2;
 
         if (recipient && recipient.email && sender) {
-            await sendNewMessageEmail(
-                recipient.email,
-                sender.name || "Un usuario",
-                content
+            // Un correo por conversación cada 10 minutos: sin esto, cada
+            // mensaje es un envío y el chat se convierte en un cañón contra
+            // el buzón de la otra parte (y contra la cuota de Resend).
+            const emailLimit = await checkRequestLimit(
+                `msg-email:${conversationId}:${recipient.id}`,
+                1,
+                10 * 60 * 1000,
             );
+            if (emailLimit.success) {
+                await sendNewMessageEmail(
+                    recipient.email,
+                    sender.name || "Un usuario",
+                    content
+                );
+            }
         }
     } catch (emailError) {
         console.error("Error sending message notification:", emailError);

@@ -5,7 +5,9 @@ import { presentSubscriptionAfterGrace } from "@/lib/grace-period";
 import { startOfMexicoWeek } from "@/lib/week";
 import { requireUserId, resolveOwnedOficio } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
-import { updateMeOficioBody } from "@/lib/schemas";
+import { deleteMeBody, updateMeOficioBody } from "@/lib/schemas";
+import { checkRequestLimit } from "@/lib/rate-limit";
+import bcrypt from "bcryptjs";
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +25,7 @@ export async function GET(req: Request) {
         name: true,
         email: true,
         role: true,
+        emailVerified: true,
         createdAt: true,
         subscriptions: {
           select: {
@@ -156,6 +159,7 @@ export async function GET(req: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        emailVerified: user.emailVerified,
         createdAt: user.createdAt,
         subscriptions: user.subscriptions.map((s) => presentSubscriptionAfterGrace(s, now)),
       },
@@ -244,16 +248,40 @@ export async function DELETE(req: Request) {
     const authz = await requireUserId();
     if (!authz.ok) return authz.response;
 
+    const limit = await checkRequestLimit(`delete-account:${authz.userId}`, 5, 15 * 60 * 1000);
+    if (!limit.success) {
+      return NextResponse.json(
+        { error: "Demasiados intentos. Inténtalo más tarde." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds ?? 900) } },
+      );
+    }
+
+    const parsed = parseBody(deleteMeBody, await req.json().catch(() => ({})));
+    if (!parsed.ok) return parsed.response;
+
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
         where: { id: authz.userId },
         select: {
             id: true,
+            email: true,
+            password: true,
             oficios: { select: { id: true } },
         },
     });
     
     if (!user) return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
+
+    // Sin esto, una sesión robada o el XSS de los enlaces del perfil bastaba
+    // para cancelar Stripe y borrar el negocio entero.
+    if (parsed.data.email.toLowerCase() !== user.email.toLowerCase()) {
+      return NextResponse.json({ error: "El correo no coincide." }, { status: 400 });
+    }
+    if (user.password) {
+      if (!parsed.data.password || !(await bcrypt.compare(parsed.data.password, user.password))) {
+        return NextResponse.json({ error: "Contraseña incorrecta." }, { status: 403 });
+      }
+    }
 
     // 0. Cancel Stripe Subscriptions (CRITICAL)
     const billingSubscriptions = await prisma.subscription.findMany({

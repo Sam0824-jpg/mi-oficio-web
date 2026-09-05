@@ -4,9 +4,8 @@ import { getPrisma } from "@/lib/prisma"
 import { authConfig } from "./auth.config"
 import Credentials from "next-auth/providers/credentials"
 import Google from "next-auth/providers/google"
-import Facebook from "next-auth/providers/facebook"
 import bcrypt from "bcryptjs"
-import { checkRateLimit, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
+import { checkRateLimit, getRequestIp, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
 import { resolveInitialPlan } from "@/lib/plans"
 import { OAUTH_INTENT_COOKIE, verifyOAuthIntent } from "@/lib/oauth-intent"
 
@@ -27,49 +26,48 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         clientId: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
-    Facebook({
-        clientId: process.env.FACEBOOK_CLIENT_ID,
-        clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-        authorization: {
-            params: {
-                scope: "email public_profile",
-            },
-        },
-    }),
     Credentials({
         async authorize(credentials) {
             if (!credentials?.email || !credentials?.password) return null;
             
-            const email = credentials.email as string;
+            const email = (credentials.email as string).trim();
             const password = credentials.password as string;
 
-            // Simple identifier based on email since we don't have req object easily here for IP
-            const identifier = `nextauth-${email}`;
-            const rateLimit = checkRateLimit(identifier);
-            if (!rateLimit.success) {
-                console.log("[RateLimit] Blocked login attempt");
-                throw new Error(rateLimit.message);
+            // El bloqueo va por (IP, correo) y por IP, nunca por correo solo:
+            // indexar solo el correo dejaba a la víctima fuera 15 minutos con
+            // cinco contraseñas incorrectas enviadas desde cualquier sitio.
+            const ip = await getRequestIp();
+            const pairKey = `login:${ip}:${email.toLowerCase()}`;
+            const ipKey = `login-ip:${ip}`;
+            const pairLimit = await checkRateLimit(pairKey);
+            const ipLimit = await checkRateLimit(ipKey);
+            if (!pairLimit.success || !ipLimit.success) {
+                throw new Error(pairLimit.message || ipLimit.message);
             }
 
             const prisma = getPrisma();
-            const user = await prisma.user.findUnique({ 
-                where: { email } 
+            const user = await prisma.user.findUnique({
+                where: { email },
+                select: { id: true, email: true, name: true, role: true, password: true },
             });
 
             if (!user || !user.password) {
-                recordFailedAttempt(identifier);
+                await recordFailedAttempt(pairKey);
+                // 20 fallos desde la misma IP, da igual el correo: credential stuffing.
+                await recordFailedAttempt(ipKey, 20);
                 return null;
             }
 
             const passwordsMatch = await bcrypt.compare(password, user.password);
 
             if (passwordsMatch) {
-                resetAttempts(identifier);
-                return { ...user, id: String(user.id) };
+                await resetAttempts(pairKey);
+                await resetAttempts(ipKey);
+                return { id: String(user.id), email: user.email, name: user.name, role: user.role };
             }
 
-            console.log("Invalid credentials");
-            recordFailedAttempt(identifier);
+            await recordFailedAttempt(pairKey);
+            await recordFailedAttempt(ipKey, 20);
             return null;
         },
     })
@@ -79,7 +77,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async signIn({ user, account, profile }) {
       console.log("SignIn Callback:", { provider: account?.provider });
       
-      if (account?.provider === "google" || account?.provider === "facebook") {
+      if (account?.provider === "google") {
         if (!user.email) {
             console.log("SignIn Error: Email missing");
             return "/login?error=EmailRequired"; // Handle missing email
@@ -138,6 +136,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (!userId) return;
 
         const prisma = getPrisma();
+        // Google ya comprobó el correo. Facebook está en pausa hasta que Meta
+        // verifique la app; las cuentas nuevas por OAuth no pasan por el enlace.
+        await prisma.user.update({
+            where: { id: userId },
+            data: { emailVerified: new Date() },
+            select: { id: true },
+        });
         await prisma.subscription.upsert({
             where: { userId },
             update: {},

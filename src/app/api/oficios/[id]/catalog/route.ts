@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId, requireOficioOwner } from "@/lib/auth";
+import { requireOficioOwner, requireVerifiedUser } from "@/lib/auth";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
 import { catalogItemNameBody } from "@/lib/schemas";
@@ -10,7 +10,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const { id } = await params;
@@ -73,7 +73,7 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
   ) {
     try {
-      const authz = await requireUserId();
+      const authz = await requireVerifiedUser();
       if (!authz.ok) return authz.response;
 
       const { id } = await params;

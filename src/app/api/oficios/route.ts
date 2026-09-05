@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireVerifiedUser } from "@/lib/auth";
 import { reverseGeocode } from "@/lib/geocode";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
@@ -9,7 +9,7 @@ import { isCloudinaryUrl } from "@/lib/media";
 
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(createOficioBody, await req.json());

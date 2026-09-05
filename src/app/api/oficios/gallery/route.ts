@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId, requireOficioOwner } from "@/lib/auth";
+import { requireOficioOwner, requireVerifiedUser } from "@/lib/auth";
 import { isCloudinaryUrl } from "@/lib/media";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
@@ -8,7 +8,7 @@ import { galleryPhotoBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(galleryPhotoBody, await req.json());
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const { searchParams } = new URL(req.url);

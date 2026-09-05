@@ -28,6 +28,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
 import { GracePeriodChecker } from "@/components/GracePeriodChecker";
+import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
 import { ScrollRestorer } from "@/components/ScrollRestorer";
 import { Toaster } from "@/components/Toaster";
 
@@ -115,6 +116,7 @@ export default async function RootLayout({
 
               {/* CONTENIDO PRINCIPAL */}
               <GracePeriodChecker />
+              <VerifyEmailBanner />
               <ScrollRestorer />
               <div className="flex-1 flex flex-col pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))]">
               <main className="flex-1 w-full">

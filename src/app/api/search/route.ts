@@ -4,24 +4,8 @@ import { getPrisma } from "@/lib/prisma";
 import { getUserActivePlan } from "@/lib/permissions";
 import { headers } from "next/headers";
 import { oficioIdsMatchingText } from "@/lib/oficio-text-search";
-
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT_MAX = 30;
-const RATE_LIMIT_WINDOW = 60 * 1000;
-
-function checkRateLimit(ip: string): { ok: boolean; retryAfter?: number } {
-    const now = Date.now();
-    const entry = rateLimitMap.get(ip);
-    if (!entry || now > entry.resetAt) {
-        rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
-        return { ok: true };
-    }
-    if (entry.count >= RATE_LIMIT_MAX) {
-        return { ok: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) };
-    }
-    entry.count++;
-    return { ok: true };
-}
+import { coarseCoords, isLocationHidden, publicCoords } from "@/lib/oficio-visibility";
+import { checkRequestLimit, ipFromHeaders } from "@/lib/rate-limit";
 
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
     const deg2rad = (deg: number) => deg * (Math.PI / 180);
@@ -107,6 +91,7 @@ async function trySqlRatingPage({
             schedule: true,
             latitud: true,
             longitud: true,
+            showLocation: true,
         },
     });
 
@@ -125,8 +110,10 @@ async function trySqlRatingPage({
         if (!oficio) return [];
         const owner = oficio.owner;
         const activePlan = getUserActivePlan(owner);
+        // Sin distancia para quien oculta la ubicación: publicarla permitiría
+        // situarlo variando las coordenadas propias en la consulta.
         const distance =
-            userLat && userLon && lean.latitud && lean.longitud
+            userLat && userLon && lean.latitud && lean.longitud && !isLocationHidden(lean)
                 ? calculateDistance(userLat, userLon, lean.latitud, lean.longitud)
                 : undefined;
 
@@ -142,8 +129,7 @@ async function trySqlRatingPage({
                 localidad: oficio.localidad,
                 estado: oficio.estado,
                 pais: oficio.pais || "México",
-                latitud: oficio.latitud,
-                longitud: oficio.longitud,
+                ...coarseCoords(publicCoords(oficio)),
                 distance: distance ? parseFloat(distance.toFixed(2)) : null,
                 minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
                 isOpen: isBusinessOpen(lean.schedule),
@@ -178,12 +164,12 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
 
     const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-    const rateCheck = checkRateLimit(ip);
-    if (!rateCheck.ok) {
+    const ip = ipFromHeaders(headersList);
+    const rateCheck = await checkRequestLimit(`search:${ip}`, 30, 60 * 1000);
+    if (!rateCheck.success) {
         return NextResponse.json(
             { error: "Demasiadas solicitudes. Intenta de nuevo en un momento." },
-            { status: 429, headers: { "Retry-After": String(rateCheck.retryAfter) } }
+            { status: 429, headers: { "Retry-After": String(rateCheck.retryAfterSeconds ?? 60) } }
         );
     }
 
@@ -208,7 +194,9 @@ export async function GET(req: Request) {
     const userLon = parseFloat(searchParams.get("userLon") || "0");
 
     try {
-        const and: Prisma.OficioWhereInput[] = [];
+        const and: Prisma.OficioWhereInput[] = [
+            { owner: { emailVerified: { not: null } } },
+        ];
         let textRankById: Map<number, number> | null = null;
 
         if (categorySlug) {
@@ -276,6 +264,7 @@ export async function GET(req: Request) {
             estado: true,
             latitud: true,
             longitud: true,
+            showLocation: true,
             avgRating: true,
             avgRatingPrice: true,
             avgRatingQuality: true,
@@ -294,6 +283,7 @@ export async function GET(req: Request) {
         if (candidates.length === 0 && scope === "localidad" && localidades.length > 0 && estado) {
             const fallbackWhere: Prisma.OficioWhereInput = {
                 AND: [
+                    { owner: { emailVerified: { not: null } } },
                     ...(categorySlug ? [{ categories: { some: { slug: categorySlug } } }] : []),
                     ...(textRankById ? [{ id: { in: [...textRankById.keys()] } }] : []),
                     { estado: { contains: estado, mode: "insensitive" } },
@@ -318,7 +308,7 @@ export async function GET(req: Request) {
 
         const scored: Lean[] = candidates.map((oficio) => {
             const distance =
-                userLat && userLon && oficio.latitud && oficio.longitud
+                userLat && userLon && oficio.latitud && oficio.longitud && !isLocationHidden(oficio)
                     ? calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud)
                     : undefined;
             const prices =
@@ -418,8 +408,7 @@ export async function GET(req: Request) {
                     localidad: oficio.localidad,
                     estado: oficio.estado,
                     pais: oficio.pais || "México",
-                    latitud: oficio.latitud,
-                    longitud: oficio.longitud,
+                    ...coarseCoords(publicCoords(oficio)),
                     distance: lean.distance ? parseFloat(lean.distance.toFixed(2)) : null,
                     minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
                     isOpen: lean.isOpen,
