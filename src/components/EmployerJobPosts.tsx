@@ -94,6 +94,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   };
 
   const handleDelete = async (id: number) => {
+    if (deletingId !== null) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {

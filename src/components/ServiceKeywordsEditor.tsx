@@ -92,10 +92,12 @@ export function ServiceKeywordsEditor({
                 inputRef.current?.focus();
             } else {
                 setError("Error al guardar.");
+                toast.error("Error al guardar.");
             }
         } catch (error) {
             console.error(error);
             setError("Error de conexión.");
+            toast.error("Error de conexión.");
         } finally {
             setLoading(false);
         }

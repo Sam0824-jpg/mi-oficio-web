@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import type { JobAppConfig } from "@/components/empleos/types";
 
 const EMPTY_CONFIG: JobAppConfig = {
@@ -27,7 +28,7 @@ export function usePublicarEmpleo() {
     if (status === "loading") return;
 
     if (status === "unauthenticated") {
-      router.push(`/login?callbackUrl=${encodeURIComponent("/profile/publicar-empleo")}`);
+      router.push(loginWithCallback("/profile/publicar-empleo"));
       return;
     }
 

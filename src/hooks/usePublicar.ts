@@ -110,7 +110,9 @@ export function usePublicar() {
       router.push("/");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error desconocido");
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }

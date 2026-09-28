@@ -11,6 +11,8 @@ import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { toast } from "@/lib/toast";
+import { parseJson } from "@/lib/parse-json";
+import { DigitalApplicationDetails, type DigitalApplicationData } from "@/components/DigitalApplicationDetails";
 
 interface Application {
   id: number;
@@ -86,6 +88,7 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
   };
 
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
+    if (processingId !== null) return;
     setProcessingId(id);
     try {
         const res = await fetch(`/api/applications/${id}/status`, {
@@ -137,7 +140,7 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
       ) : (
         <div className="space-y-3">
           {applications.map((app) => {
-              const digitalData = app.digitalData ? JSON.parse(app.digitalData) : null;
+              const digitalData = parseJson<DigitalApplicationData | null>(app.digitalData, null);
               return (
                 <div key={app.id} className="border rounded-lg p-4 bg-card hover:bg-muted/10 transition-colors">
                     <div className="flex justify-between items-start mb-2">
@@ -165,30 +168,7 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
                                 </DialogHeader>
                                 <div className="py-4 space-y-4">
                                      {app.type === 'DIGITAL' && digitalData ? (
-                                        <div className="grid gap-4 text-sm">
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label className="font-bold text-xs uppercase text-muted-foreground">Teléfono</label>
-                                                    <p>{digitalData.phone}</p>
-                                                </div>
-                                                <div>
-                                                    <label className="font-bold text-xs uppercase text-muted-foreground">Dirección</label>
-                                                    <p>{digitalData.address}</p>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label className="font-bold text-xs uppercase text-muted-foreground">Experiencia</label>
-                                                <p className="whitespace-pre-wrap bg-muted/20 p-2 rounded">{digitalData.experience}</p>
-                                            </div>
-                                            <div>
-                                                <label className="font-bold text-xs uppercase text-muted-foreground">Educación</label>
-                                                <p>{digitalData.education}</p>
-                                            </div>
-                                            <div>
-                                                <label className="font-bold text-xs uppercase text-muted-foreground">Habilidades</label>
-                                                <p>{digitalData.skills}</p>
-                                            </div>
-                                        </div>
+                                        <DigitalApplicationDetails data={digitalData} />
                                      ) : app.fileUrl ? (
                                         <ApplicationFilePreview url={app.fileUrl} />
                                      ) : <p className="text-red-500 text-sm">Error en datos de solicitud</p>}

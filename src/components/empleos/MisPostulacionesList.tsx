@@ -43,6 +43,7 @@ export function MisPostulacionesList({
   const [contactingId, setContactingId] = useState<number | null>(null);
 
   const handleContact = async (app: JobApplication) => {
+    if (contactingId !== null) return;
     setContactingId(app.id);
     try {
       const res = await fetch("/api/conversations", {

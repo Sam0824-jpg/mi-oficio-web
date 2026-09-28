@@ -9,6 +9,7 @@ import { JobVacancyFields } from "@/components/empleos/JobVacancyFields";
 import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationFieldsConfig";
 import { EditarEmpleoHeader, EditarEmpleoLoading, EditarEmpleoNav } from "@/components/empleos/EditarEmpleoChrome";
 import { useEditarEmpleo } from "@/hooks/useEditarEmpleo";
+import { toast } from "@/lib/toast";
 
 export default function EditarEmpleoPage() {
   const router = useRouter();
@@ -63,7 +64,9 @@ export default function EditarEmpleoPage() {
       router.push("/empleos");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error desconocido");
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }

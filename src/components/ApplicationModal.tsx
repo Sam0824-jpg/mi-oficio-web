@@ -21,6 +21,8 @@ interface ApplicationModalProps {
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteConfig, onApplied }: ApplicationModalProps) {
   const { data: session, status } = useSession();
@@ -62,7 +64,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
 
     try {
       if (status === "unauthenticated") {
-        router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+        router.push(loginWithCallback());
         return;
       }
 
@@ -95,7 +97,9 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
       showAppliedSuccess();
 
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error desconocido");
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -108,7 +112,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
 
     try {
         if (status === "unauthenticated") {
-            router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+            router.push(loginWithCallback());
             return;
         }
 
@@ -134,7 +138,9 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         showAppliedSuccess();
 
     } catch (err) {
-        setError(err instanceof Error ? err.message : "Error desconocido");
+        const message = err instanceof Error ? err.message : "Error desconocido";
+        setError(message);
+        toast.error(message);
     } finally {
         setLoading(false);
     }

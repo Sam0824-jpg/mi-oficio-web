@@ -10,6 +10,7 @@ import { optimizeImage, shareContent, cn } from "@/lib/utils";
 import { SafeImage } from "@/components/SafeImage";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { SubscribeButton } from "@/components/SubscribeButton";
 
 interface Vacante {
@@ -64,9 +65,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const [postsError, setPostsError] = useState(false);
 
   const goLogin = () => {
-    window.location.href = `/login?callbackUrl=${encodeURIComponent(
-      window.location.pathname + window.location.search
-    )}`;
+    window.location.href = loginWithCallback();
   };
 
   const toggleSaveVacante = async (vacanteId: number) => {

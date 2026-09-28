@@ -8,6 +8,7 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { LocationFilterFields } from "@/components/LocationFilterPanel";
 import { useSession } from "next-auth/react";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 interface Category {
   slug: string;
@@ -107,7 +108,9 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
       setNotified(data.notified ?? 0);
       setStep("success");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Ocurrió un error");
+      const message = err instanceof Error ? err.message : "Ocurrió un error";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Loader2, Check, X, Clock, User, Briefcase, Calendar, Trash2 } from "lucide-react";
 import type { RequestRole, ServiceRequest } from "./types";
+import { parseJson } from "@/lib/parse-json";
 
 function formatScheduled(dateStr: string) {
   return new Date(dateStr.endsWith("Z") ? dateStr.slice(0, -1) : dateStr).toLocaleString("es-MX", {
@@ -136,7 +137,7 @@ export function ServiceRequestCard({
           </div>
 
           <div className="space-y-3">
-            {JSON.parse(req.proposedDates).map((dateStr: string, idx: number) => {
+            {parseJson<string[]>(req.proposedDates, []).map((dateStr: string, idx: number) => {
               const date = new Date(dateStr);
               return (
                 <div

@@ -46,6 +46,7 @@ export function OficioDashboard({
   ];
 
   const handleStartVeriff = async () => {
+    if (saving) return;
     if (!canVerifyProfile) {
       toast.error("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio.");
       return;

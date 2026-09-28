@@ -53,6 +53,7 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
   const [editContent, setEditContent] = useState(initialContent);
 
   const handleDelete = async () => {
+    if (isDeleting) return;
     setIsDeleting(true);
     try {
       const res = await fetch(`/api/posts/${postId}`, {
@@ -74,6 +75,7 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
   };
 
   const handleUpdate = async () => {
+    if (isUpdating) return;
     if (!editContent.trim()) return;
     setIsUpdating(true);
     try {

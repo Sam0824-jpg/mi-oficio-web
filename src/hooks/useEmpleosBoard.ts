@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import type { Vacante } from "@/components/empleos/types";
 import { readPagedItems } from "@/lib/paged-list";
@@ -136,6 +137,7 @@ export function useEmpleosBoard() {
   }, [vacanteIdParam, empleos]);
 
   const handleDelete = async (id: number) => {
+    if (deletingId !== null) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {
@@ -161,9 +163,7 @@ export function useEmpleosBoard() {
     e.preventDefault();
 
     if (!session?.user) {
-      window.location.href = `/login?callbackUrl=${encodeURIComponent(
-        window.location.pathname + window.location.search
-      )}`;
+      window.location.href = loginWithCallback();
       return;
     }
 
@@ -186,6 +186,13 @@ export function useEmpleosBoard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vacanteId }),
       });
+      if (res.status === 401) {
+        setEmpleos((prev) =>
+          prev.map((emp) => (emp.id === vacanteId ? { ...emp, savedBy: previousSaved } : emp))
+        );
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (!res.ok) throw new Error("Failed to save");
     } catch (err) {
       console.error(err);

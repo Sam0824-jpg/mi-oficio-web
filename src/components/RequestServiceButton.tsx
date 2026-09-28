@@ -45,6 +45,10 @@ export function RequestServiceButton({
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ targetUserId: ownerId, oficioId }),
                     });
+                    if (res.status === 401) {
+                        router.push(loginWithCallback(`/messages?chatWith=${ownerId ?? ""}`));
+                        return;
+                    }
                     if (!res.ok) {
                         const data = await res.json().catch(() => ({}));
                         toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat.");
@@ -127,12 +131,15 @@ export function RequestServiceButton({
                     setDescription("");
                 }, 2000);
             } else {
-                const data = await res.json();
-                setError(data.error || "Error al enviar la solicitud.");
+                const data = await res.json().catch(() => ({}));
+                const message = data.error || "Error al enviar la solicitud.";
+                setError(message);
+                toast.error(message);
             }
         } catch (err) {
             console.error(err);
             setError("Error de conexión.");
+            toast.error("Error de conexión.");
         } finally {
             setLoading(false);
         }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { JobAppConfig, JobVacancyFormData } from "@/components/empleos/types";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 const EMPTY_FORM: JobVacancyFormData = {
   titulo: "",
@@ -80,6 +81,7 @@ export function useEditarEmpleo(id: string | undefined) {
         } catch (err) {
           console.error(err);
           setError("Error al cargar datos");
+          toast.error("Error al cargar datos");
         } finally {
           setIsLoading(false);
         }

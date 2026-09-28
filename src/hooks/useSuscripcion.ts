@@ -140,6 +140,7 @@ export function useSuscripcion() {
   };
 
   const cancelSubscription = async () => {
+    if (isCancelling) return;
     setIsCancelling(true);
     try {
       const res = await fetch("/api/stripe/cancel", { method: "POST" });

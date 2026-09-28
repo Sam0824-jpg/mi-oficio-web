@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface LikeButtonProps {
     id: number | string;
@@ -26,8 +27,7 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
         e.stopPropagation();
 
         if (status === "unauthenticated") {
-            const next = window.location.pathname + window.location.search;
-            router.push(`/login?callbackUrl=${encodeURIComponent(next)}`);
+            router.push(loginWithCallback());
             return;
         }
 
@@ -49,6 +49,10 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
 
             if (!res.ok) {
                 setIsSaved(previous);
+                if (res.status === 401) {
+                    router.push(loginWithCallback());
+                    return;
+                }
                 toast.error("No se pudo guardar.");
             }
         } catch (error) {

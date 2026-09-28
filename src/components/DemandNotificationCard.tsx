@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Check, X, Loader2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 
 interface DemandNotificationCardProps {
   notificationId: number;
@@ -71,7 +72,9 @@ export function DemandNotificationCard({
       setStatus(newStatus);
       onResponded?.();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Ocurrió un error");
+      const message = err instanceof Error ? err.message : "Ocurrió un error";
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

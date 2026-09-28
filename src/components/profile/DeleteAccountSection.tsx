@@ -24,6 +24,7 @@ export function DeleteAccountSection() {
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
+    if (loading) return;
     setLoading(true);
     try {
       const res = await fetch("/api/users/me", {

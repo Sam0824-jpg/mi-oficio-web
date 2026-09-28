@@ -25,6 +25,7 @@ export function DeleteOficioSection({
   const [saving, setSaving] = useState(false);
 
   const handleDelete = async () => {
+    if (saving) return;
     setSaving(true);
     try {
       const res = await fetch(`/api/oficios/${oficioId}`, { method: "DELETE" });

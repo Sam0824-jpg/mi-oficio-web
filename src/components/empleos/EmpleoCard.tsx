@@ -12,7 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { shareContent } from "@/lib/utils";
-import type { Vacante } from "./types";
+import type { Vacante, JobAppConfig } from "./types";
+import { parseJson } from "@/lib/parse-json";
 
 function formatTimeAgo(dateString: string) {
   const date = new Date(dateString);
@@ -41,6 +42,8 @@ export function EmpleoCard({
   onApplied?: (vacanteId: number) => void;
 }) {
   const applied = Boolean(empleo.applications && empleo.applications.length > 0);
+  const diasLaborales = parseJson<string[]>(empleo.diasLaborales, []);
+  const vacanteConfig = parseJson<JobAppConfig | null>(empleo.applicationConfig, null);
 
   return (
     <Card id={`vacante-${empleo.id}`} className="flex flex-col hover:border-primary/50 transition-all duration-300 hover:shadow-md h-full">
@@ -86,7 +89,7 @@ export function EmpleoCard({
         </div>
 
         <div className="flex flex-wrap gap-1 mt-2">
-          {JSON.parse(empleo.diasLaborales).map((dia: string) => (
+          {diasLaborales.map((dia: string) => (
             <span key={dia} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary border border-border/50">
               {dia.slice(0, 3)}
             </span>
@@ -112,7 +115,7 @@ export function EmpleoCard({
             <ApplicationModal
               vacanteId={empleo.id}
               vacanteTitulo={empleo.titulo}
-              vacanteConfig={empleo.applicationConfig ? JSON.parse(empleo.applicationConfig) : null}
+              vacanteConfig={vacanteConfig}
               onApplied={() => onApplied?.(empleo.id)}
             />
           </div>

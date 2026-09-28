@@ -10,6 +10,7 @@ import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationF
 import { PublicarEmpleoHeader, PublicarEmpleoNav } from "@/components/empleos/PublicarEmpleoChrome";
 import type { JobVacancyFormData } from "@/components/empleos/types";
 import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
+import { toast } from "@/lib/toast";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
@@ -71,7 +72,9 @@ export default function PublicarEmpleoPage() {
       router.push("/empleos");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error desconocido");
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
