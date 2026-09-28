@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { JobApplication } from "@/components/empleos/types";
 import { readPagedItems } from "@/lib/paged-list";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 export function useMisPostulaciones() {
   const { status } = useSession();
@@ -15,6 +16,7 @@ export function useMisPostulaciones() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -26,17 +28,25 @@ export function useMisPostulaciones() {
     const fetchApplications = async () => {
       try {
         const res = await fetch("/api/applications?limit=20");
+        if (res.status === 401) {
+          router.push(loginWithCallback());
+          return;
+        }
         if (res.ok) {
+          setError(false);
           const data = await res.json();
           const page = readPagedItems<JobApplication>(data);
           setApplications(page.items);
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
-        } else if (res.status === 401) {
-          router.push(loginWithCallback());
+        } else {
+          setError(true);
+          toast.error("No se pudieron cargar tus postulaciones.");
         }
       } catch (error) {
         console.error("Error fetching applications", error);
+        setError(true);
+        toast.error("No se pudieron cargar tus postulaciones.");
       } finally {
         setLoading(false);
       }
@@ -50,7 +60,10 @@ export function useMisPostulaciones() {
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/applications?limit=20&cursor=${encodeURIComponent(nextCursor)}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más postulaciones.");
+        return;
+      }
       const page = readPagedItems<JobApplication>(await res.json());
       setApplications((prev) => {
         const seen = new Set(prev.map((a) => a.id));
@@ -60,10 +73,11 @@ export function useMisPostulaciones() {
       setHasMore(page.hasMore);
     } catch (error) {
       console.error("Error fetching more applications", error);
+      toast.error("No se pudieron cargar más postulaciones.");
     } finally {
       setLoadingMore(false);
     }
   };
 
-  return { applications, loading, loadingMore, hasMore, loadMore };
+  return { applications, error, loading, loadingMore, hasMore, loadMore };
 }

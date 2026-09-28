@@ -10,6 +10,7 @@ import { optimizeImage } from "@/lib/utils";
 import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { toast } from "@/lib/toast";
 
 interface Application {
   id: number;
@@ -32,19 +33,26 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const fetchApplications = async () => {
       try {
         const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}&limit=20`);
         if (res.ok) {
+          setError(false);
           const page = readPagedItems<Application>(await res.json());
           setApplications(page.items);
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
+        } else {
+          setError(true);
+          toast.error("No se pudieron cargar las postulaciones.");
         }
       } catch (error) {
         console.error("Error fetching applications", error);
+        setError(true);
+        toast.error("No se pudieron cargar las postulaciones.");
       } finally {
         setLoading(false);
       }
@@ -58,7 +66,10 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}&limit=20&cursor=${encodeURIComponent(nextCursor)}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más postulaciones.");
+        return;
+      }
       const page = readPagedItems<Application>(await res.json());
       setApplications((prev) => {
         const seen = new Set(prev.map((a) => a.id));
@@ -68,6 +79,7 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
       setHasMore(page.hasMore);
     } catch (error) {
       console.error("Error fetching more applications", error);
+      toast.error("No se pudieron cargar más postulaciones.");
     } finally {
       setLoadingMore(false);
     }
@@ -88,9 +100,13 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
             setApplications(prev => prev.map(app => 
                 app.id === id ? { ...app, status } : app
             ));
+        } else {
+            const data = await res.json().catch(() => ({}));
+            toast.error(typeof data.error === "string" ? data.error : "No se pudo actualizar la solicitud.");
         }
     } catch (error) {
         console.error("Error updating status", error);
+        toast.error("No se pudo actualizar la solicitud.");
     } finally {
         setProcessingId(null);
     }
@@ -106,11 +122,15 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
         </Button>
         <div>
             <h3 className="font-semibold text-lg">{jobTitle}</h3>
-            <p className="text-sm text-muted-foreground">{applications.length} Postulaciones</p>
+            <p className="text-sm text-muted-foreground">{error ? "No se pudieron cargar" : `${applications.length} Postulaciones`}</p>
         </div>
       </div>
 
-      {applications.length === 0 ? (
+      {error ? (
+        <div className="text-center py-8 border border-dashed rounded-lg">
+            <p className="text-muted-foreground">No se pudieron cargar las postulaciones.</p>
+        </div>
+      ) : applications.length === 0 ? (
         <div className="text-center py-8 border border-dashed rounded-lg">
             <p className="text-muted-foreground">Aún no hay candidatos para este empleo.</p>
         </div>

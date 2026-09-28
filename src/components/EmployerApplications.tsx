@@ -11,6 +11,7 @@ import { optimizeImage } from "@/lib/utils";
 import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { toast } from "@/lib/toast";
 
 interface Application {
   id: number;
@@ -36,6 +37,7 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const fetchApplications = async () => {
@@ -46,13 +48,19 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
 
         const res = await fetch(`/api/applications?${query.toString()}`);
         if (res.ok) {
+          setError(false);
           const page = readPagedItems<Application>(await res.json());
           setApplications(page.items);
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
+        } else {
+          setError(true);
+          toast.error("No se pudieron cargar las solicitudes.");
         }
       } catch (error) {
         console.error("Error fetching applications", error);
+        setError(true);
+        toast.error("No se pudieron cargar las solicitudes.");
       } finally {
         setLoading(false);
       }
@@ -69,7 +77,10 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
       if (oficioId) query.append("oficioId", oficioId.toString());
       if (vacanteId) query.append("vacanteId", vacanteId.toString());
       const res = await fetch(`/api/applications?${query.toString()}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más solicitudes.");
+        return;
+      }
       const page = readPagedItems<Application>(await res.json());
       setApplications((prev) => {
         const seen = new Set(prev.map((a) => a.id));
@@ -79,6 +90,7 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
       setHasMore(page.hasMore);
     } catch (error) {
       console.error("Error fetching more applications", error);
+      toast.error("No se pudieron cargar más solicitudes.");
     } finally {
       setLoadingMore(false);
     }
@@ -99,15 +111,27 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
             setApplications(prev => prev.map(app => 
                 app.id === id ? { ...app, status } : app
             ));
+        } else {
+            const data = await res.json().catch(() => ({}));
+            toast.error(typeof data.error === "string" ? data.error : "No se pudo actualizar la solicitud.");
         }
     } catch (error) {
         console.error("Error updating status", error);
+        toast.error("No se pudo actualizar la solicitud.");
     } finally {
         setProcessingId(null);
     }
   };
 
   if (loading) return <div className="text-center py-10"><Loader2 className="animate-spin mx-auto" /></div>;
+
+  if (error) {
+    return (
+        <div className="text-center py-12 border-2 border-dashed rounded-xl bg-muted/30">
+            <p className="text-muted-foreground">No se pudieron cargar las solicitudes de empleo.</p>
+        </div>
+    );
+  }
 
   if (applications.length === 0) {
     return (

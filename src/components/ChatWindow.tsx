@@ -27,6 +27,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<Message[]>([]);
   const hasMoreOlderRef = useRef(false);
@@ -60,6 +61,8 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
     readyRef.current = false;
     hasMoreOlderRef.current = false;
     stickToBottomRef.current = true;
+    setLoadError(false);
+    setMessages([]);
 
     const mergeIncoming = (incoming: Message[]) => {
       if (incoming.length === 0) return;
@@ -78,16 +81,21 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
             window.location.href = loginWithCallback();
             return;
           }
+          if (!cancelled) setLoadError(true);
           toast.error("No se pudieron cargar los mensajes.");
           return;
         }
         const data = await res.json();
         if (cancelled) return;
+        setLoadError(false);
         setMessages(data.messages || []);
         hasMoreOlderRef.current = Boolean(data.hasMore);
       } catch (error) {
         console.error("Error fetching messages", error);
-        if (!cancelled) toast.error("No se pudieron cargar los mensajes.");
+        if (!cancelled) {
+          setLoadError(true);
+          toast.error("No se pudieron cargar los mensajes.");
+        }
       } finally {
         if (!cancelled) {
           readyRef.current = true;
@@ -249,6 +257,10 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         {loading ? (
           <div className="flex justify-center py-10">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : loadError ? (
+          <div className="text-center py-10 text-muted-foreground text-sm">
+            No se pudieron cargar los mensajes.
           </div>
         ) : messages.length === 0 ? (
           <div className="text-center py-10 text-muted-foreground text-sm">

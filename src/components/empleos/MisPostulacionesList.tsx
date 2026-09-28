@@ -26,12 +26,14 @@ function StatusBadge({ status }: { status: JobApplication["status"] }) {
 
 export function MisPostulacionesList({
   loading,
+  error,
   applications,
   hasMore = false,
   loadingMore = false,
   onLoadMore,
 }: {
   loading: boolean;
+  error?: boolean;
   applications: JobApplication[];
   hasMore?: boolean;
   loadingMore?: boolean;
@@ -74,6 +76,16 @@ export function MisPostulacionesList({
     return (
       <div className="flex justify-center py-20">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-16 bg-secondary/10 rounded-3xl border border-dashed">
+        <Briefcase className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+        <h3 className="text-lg font-medium mb-2">No se pudieron cargar tus postulaciones</h3>
+        <p className="text-muted-foreground">Intenta de nuevo en un momento.</p>
       </div>
     );
   }

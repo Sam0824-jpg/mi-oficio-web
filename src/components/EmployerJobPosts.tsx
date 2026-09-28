@@ -41,19 +41,26 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [viewingCandidatesFor, setViewingCandidatesFor] = useState<{ id: number, title: string } | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const fetchVacantes = async () => {
       try {
         const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20`);
         if (res.ok) {
+          setError(false);
           const page = readPagedItems<Vacante>(await res.json());
           setVacantes(page.items);
           setNextCursor(page.nextCursor);
           setHasMore(page.hasMore);
+        } else {
+          setError(true);
+          toast.error("No se pudieron cargar tus empleos.");
         }
       } catch (error) {
         console.error("Error fetching vacantes:", error);
+        setError(true);
+        toast.error("No se pudieron cargar tus empleos.");
       } finally {
         setLoading(false);
       }
@@ -67,7 +74,10 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20&cursor=${encodeURIComponent(nextCursor)}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más empleos.");
+        return;
+      }
       const page = readPagedItems<Vacante>(await res.json());
       setVacantes((prev) => {
         const seen = new Set(prev.map((v) => v.id));
@@ -77,6 +87,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
       setHasMore(page.hasMore);
     } catch (error) {
       console.error("Error fetching more vacantes:", error);
+      toast.error("No se pudieron cargar más empleos.");
     } finally {
       setLoadingMore(false);
     }
@@ -120,7 +131,9 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
     return (
       <div className="text-center py-12 border-2 border-dashed rounded-xl bg-muted/30">
         <Briefcase className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-50" />
-        <p className="text-muted-foreground font-medium">No has publicado ningún empleo aún.</p>
+        <p className="text-muted-foreground font-medium">
+          {error ? "No se pudieron cargar tus empleos." : "No has publicado ningún empleo aún."}
+        </p>
       </div>
     );
   }

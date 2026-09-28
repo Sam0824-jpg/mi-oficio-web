@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { MessageCircle, User, Loader2, MapPin, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "@/lib/toast";
 
 interface AcceptedOficio {
   id: number;
@@ -80,21 +81,35 @@ export function DemandResponsesModal({ open, onClose, demandRequestId }: DemandR
   const router = useRouter();
   const [request, setRequest] = useState<DemandRequest | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  const loadRequest = () => {
+    if (!demandRequestId) return;
+    setLoading(true);
+    setError(false);
+    fetch(`/api/demand-requests/${demandRequestId}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((data) => setRequest(data))
+      .catch(() => {
+        setError(true);
+        setRequest(null);
+        toast.error("No se pudieron cargar las respuestas.");
+      })
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     if (!open || !demandRequestId) return;
-    setLoading(true);
-    fetch(`/api/demand-requests/${demandRequestId}`)
-      .then((r) => r.json())
-      .then((data) => setRequest(data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    loadRequest();
   }, [open, demandRequestId]);
 
   const accepted = request?.responses.filter((r) => r.status === "ACCEPTED") ?? [];
 
   const handleMessage = (ownerId: number, oficioId: number) => {
-    router.push(`/messages?userId=${ownerId}&oficioId=${oficioId}`);
+    router.push(`/messages?chatWith=${ownerId}&oficioId=${oficioId}`);
     onClose();
   };
 
@@ -121,6 +136,15 @@ export function DemandResponsesModal({ open, onClose, demandRequestId }: DemandR
         {loading ? (
           <div className="flex justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : error ? (
+          <div className="text-center py-10 space-y-3">
+            <p className="text-muted-foreground text-sm">
+              No se pudieron cargar las respuestas.
+            </p>
+            <Button variant="outline" size="sm" onClick={loadRequest}>
+              Reintentar
+            </Button>
           </div>
         ) : accepted.length === 0 ? (
           <div className="text-center py-10 space-y-2">

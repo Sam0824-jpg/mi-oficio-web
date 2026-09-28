@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { User, LogOut } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,10 +81,13 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="ghost" size="sm" asChild className="rounded-full px-2 sm:px-4 text-xs sm:text-sm">
-        <Link href="/login">
-          Iniciar Sesión
-        </Link>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="rounded-full px-2 sm:px-4 text-xs sm:text-sm"
+        onClick={() => { window.location.href = loginWithCallback(); }}
+      >
+        Iniciar Sesión
       </Button>
       <Button size="sm" asChild className="rounded-full px-3 sm:px-4 text-xs sm:text-sm">
         <Link href="/register">
