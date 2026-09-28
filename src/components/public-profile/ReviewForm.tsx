@@ -40,6 +40,10 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
                 })
             });
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (res.ok) {
                 onReviewSubmitted();
             } else {

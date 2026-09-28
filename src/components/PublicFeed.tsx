@@ -21,6 +21,7 @@ interface Vacante {
   creadoEn: string;
   isActive: boolean;
   type: 'vacante';
+  savedBy?: { id: number }[];
 }
 
 interface Post {
@@ -36,6 +37,7 @@ interface Post {
         logo: string | null;
     } | null;
     type: 'post';
+    savedBy?: { userId?: number; id?: number }[];
 }
 
 type FeedItem = Vacante | Post;
@@ -44,6 +46,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useSearchParams } from "next/navigation";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+
+function savedFlagsFrom<T extends { id: number; savedBy?: unknown[] }>(items: T[]): Record<number, boolean> {
+  const next: Record<number, boolean> = {};
+  for (const item of items) {
+    next[item.id] = Array.isArray(item.savedBy) && item.savedBy.length > 0;
+  }
+  return next;
+}
 
 export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: number, oficioName: string, oficioLogo: string | null }) {
   const searchParams = useSearchParams();
@@ -138,6 +148,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
             setHasMoreVacantes(page.hasMore);
             setVacantesError(false);
             combinedFeed = [...combinedFeed, ...page.items.map((v) => ({ ...v, type: "vacante" as const }))];
+            setSavedVacantes((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
         } else {
             setVacantesError(true);
         }
@@ -148,6 +159,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
             setHasMorePosts(page.hasMore);
             setPostsError(false);
             combinedFeed = [...combinedFeed, ...page.items.map((p) => ({ ...p, type: "post" as const }))];
+            setSavedPosts((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
         } else {
             setPostsError(true);
         }
@@ -187,6 +199,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       const page = readPagedItems<Vacante>(await res.json());
       setVacanteCursor(page.nextCursor);
       setHasMoreVacantes(page.hasMore);
+      setSavedVacantes((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
       setFeed((prev) => {
         const seen = new Set(prev.filter((i) => i.type === "vacante").map((i) => i.id));
         const extra = page.items
@@ -214,6 +227,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       const page = readPagedItems<Post>(await res.json());
       setPostCursor(page.nextCursor);
       setHasMorePosts(page.hasMore);
+      setSavedPosts((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
       setFeed((prev) => {
         const seen = new Set(prev.filter((i) => i.type === "post").map((i) => i.id));
         const extra = page.items

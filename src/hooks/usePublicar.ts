@@ -102,6 +102,10 @@ export function usePublicar() {
         }),
       });
 
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Error al publicar");

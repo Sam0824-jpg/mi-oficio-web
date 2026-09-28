@@ -47,6 +47,10 @@ export function useAgenda() {
         }),
       });
 
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (res.ok) {
         setIsNotificationOpen(false);
         setNotificationServiceId(null);
@@ -72,6 +76,10 @@ export function useAgenda() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "COMPLETED" }),
       });
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         toast.error(typeof data.error === "string" ? data.error : "No se pudo marcar el servicio.");

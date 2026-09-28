@@ -123,6 +123,10 @@ export function RequestServiceButton({
                 })
             });
 
+            if (res.status === 401) {
+                router.push(loginWithCallback());
+                return;
+            }
             if (res.ok) {
                 setSuccess(true);
                 setTimeout(() => {

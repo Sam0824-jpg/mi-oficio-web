@@ -7,6 +7,7 @@ import { Briefcase, Pencil, Star, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { FollowersList } from "@/components/FollowersList";
 import { OficioDashboardInfo } from "@/components/oficio/OficioDashboardInfo";
@@ -60,8 +61,12 @@ export function OficioDashboard({
         body: JSON.stringify({ oficioId: oficio.id }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok && data.url) {
         window.location.href = data.url;
       } else {

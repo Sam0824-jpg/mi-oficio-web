@@ -11,6 +11,7 @@ import { ApplicationFilePreview } from "@/components/ApplicationFilePreview";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { parseJson } from "@/lib/parse-json";
 import { DigitalApplicationDetails, type DigitalApplicationData } from "@/components/DigitalApplicationDetails";
 
@@ -41,6 +42,10 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
     const fetchApplications = async () => {
       try {
         const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}&limit=20`);
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          return;
+        }
         if (res.ok) {
           setError(false);
           const page = readPagedItems<Application>(await res.json());
@@ -68,6 +73,10 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/applications?role=employer&vacanteId=${vacanteId}&limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (!res.ok) {
         toast.error("No se pudieron cargar más postulaciones.");
         return;

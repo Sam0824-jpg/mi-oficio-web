@@ -239,6 +239,10 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         body: JSON.stringify({ content: newMessage })
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         const message = await res.json();
         setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));

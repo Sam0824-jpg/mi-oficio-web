@@ -25,6 +25,7 @@ import { EditProfileHeader, EditProfileLoading, EditProfileNav } from "@/compone
 import { ProfileError } from "@/components/profile/ProfileChrome";
 import { useEditProfile } from "@/hooks/useEditProfile";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function EditProfilePage() {
     const router = useRouter();
@@ -112,6 +113,10 @@ export default function EditProfilePage() {
                 body: JSON.stringify(oficioData)
             });
 
+            if (res.status === 401) {
+                router.push(loginWithCallback());
+                return;
+            }
             if (res.ok) {
                 router.push("/profile");
                 router.refresh();
