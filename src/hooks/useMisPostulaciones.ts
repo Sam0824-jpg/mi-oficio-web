@@ -66,7 +66,8 @@ export function useMisPostulaciones() {
         return;
       }
       if (!res.ok) {
-        toast.error("No se pudieron cargar más postulaciones.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más postulaciones.");
         return;
       }
       const page = readPagedItems<JobApplication>(await res.json());

@@ -175,7 +175,10 @@ export function useHomeFeed() {
         : "";
       const qs = [locationQs, followedQs, "limit=20", `cursor=${encodeURIComponent(nextCursor)}`].filter(Boolean).join("&");
       const res = await fetch(`/api/posts?${qs}`);
-      if (!res.ok) throw new Error("Failed to load more posts");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar más publicaciones.");
+      }
       const data = await res.json();
       const page = readPagedItems<FeedPost>(data);
       setPosts((prev) => {
@@ -186,7 +189,7 @@ export function useHomeFeed() {
       setHasMore(page.hasMore);
     } catch (err) {
       console.error("Error fetching more posts:", err);
-      toast.error("No se pudieron cargar más publicaciones.");
+      toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar más publicaciones.");
     } finally {
       setLoadingMore(false);
     }

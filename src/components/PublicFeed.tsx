@@ -204,7 +204,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     try {
       const res = await fetch(`/api/vacantes?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(vacanteCursor)}`);
       if (!res.ok) {
-        toast.error("No se pudieron cargar más empleos.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más empleos.");
         return;
       }
       const page = readPagedItems<Vacante>(await res.json());
@@ -232,7 +233,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     try {
       const res = await fetch(`/api/posts?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(postCursor)}`);
       if (!res.ok) {
-        toast.error("No se pudieron cargar más publicaciones.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más publicaciones.");
         return;
       }
       const page = readPagedItems<Post>(await res.json());

@@ -119,7 +119,8 @@ export function useMessages() {
         return;
       }
       if (!res.ok) {
-        toast.error("No se pudieron cargar más conversaciones.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más conversaciones.");
         return;
       }
       const page = readPagedItems<Conversation>(await res.json());

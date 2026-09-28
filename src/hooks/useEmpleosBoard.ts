@@ -122,7 +122,8 @@ export function useEmpleosBoard() {
     try {
       const res = await fetch(`/api/vacantes?limit=20&cursor=${encodeURIComponent(nextCursor)}`);
       if (!res.ok) {
-        toast.error("No se pudieron cargar más empleos.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más empleos.");
         return;
       }
       const data = await res.json();

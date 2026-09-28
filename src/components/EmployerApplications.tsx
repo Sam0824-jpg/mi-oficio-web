@@ -91,7 +91,8 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
         return;
       }
       if (!res.ok) {
-        toast.error("No se pudieron cargar más solicitudes.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar más solicitudes.");
         return;
       }
       const page = readPagedItems<Application>(await res.json());

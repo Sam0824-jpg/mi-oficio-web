@@ -156,7 +156,8 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
             window.location.href = loginWithCallback();
             return;
           }
-          toast.error("No se pudo cargar el historial.");
+          const errBody = await res.json().catch(() => ({}));
+          toast.error(typeof errBody.error === "string" ? errBody.error : "No se pudo cargar el historial.");
           return;
         }
         const data = await res.json();
