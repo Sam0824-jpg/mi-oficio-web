@@ -50,17 +50,19 @@ export default function EditProfilePage() {
     const [newCategoryName, setNewCategoryName] = useState("");
     const [newCategoryGroup, setNewCategoryGroup] = useState("");
     const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+    const categoryBusyRef = useRef(false);
 
     const featurePlan = userPlan ? SUBSCRIPTION_FEATURES[userPlan as keyof typeof SUBSCRIPTION_FEATURES] : SUBSCRIPTION_FEATURES['PROFESSIONAL_FREE'];
     const maxCategories = featurePlan.maxCategories || 3;
 
     const handleCreateCategory = async () => {
-        if (isCreatingCategory) return;
+        if (isCreatingCategory || categoryBusyRef.current) return;
         if (!newCategoryName.trim() || !newCategoryGroup) {
             toast.error("Por favor ingresa el nombre y selecciona un grupo.");
             return;
         }
 
+        categoryBusyRef.current = true;
         setIsCreatingCategory(true);
         try {
             const res = await fetch("/api/categories", {
@@ -102,6 +104,7 @@ export default function EditProfilePage() {
             console.error(error);
             toast.error("Error de conexión");
         } finally {
+            categoryBusyRef.current = false;
             setIsCreatingCategory(false);
         }
     };

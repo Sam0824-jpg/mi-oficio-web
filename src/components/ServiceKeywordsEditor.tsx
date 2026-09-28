@@ -35,6 +35,7 @@ export function ServiceKeywordsEditor({
     const [itemToDelete, setItemToDelete] = useState<number | null>(null);
     const [deleting, setDeleting] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    const addBusyRef = useRef(false);
 
     const isLimitReached = initialKeywords.length >= maxItems;
 
@@ -46,7 +47,7 @@ export function ServiceKeywordsEditor({
 
     const handleAdd = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
-        if (loading) return;
+        if (loading || addBusyRef.current) return;
         setError(null);
         
         if (isLimitReached) {
@@ -78,6 +79,7 @@ export function ServiceKeywordsEditor({
 
         // Direct Mode (API)
         if (!oficioId) return;
+        addBusyRef.current = true;
         setLoading(true);
         try {
             const res = await fetch(`/api/oficios/${oficioId}/catalog`, {
@@ -106,6 +108,7 @@ export function ServiceKeywordsEditor({
             setError("Error de conexión.");
             toast.error("Error de conexión.");
         } finally {
+            addBusyRef.current = false;
             setLoading(false);
         }
     };

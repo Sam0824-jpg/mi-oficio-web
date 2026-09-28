@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,7 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const statusBusyRef = useRef(false);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -108,7 +109,8 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
   };
 
   const handleStatusUpdate = async (id: number, status: "ACCEPTED" | "REJECTED") => {
-    if (processingId !== null) return;
+    if (processingId !== null || statusBusyRef.current) return;
+    statusBusyRef.current = true;
     setProcessingId(id);
     try {
         const res = await fetch(`/api/applications/${id}/status`, {
@@ -135,6 +137,7 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
         console.error("Error updating status", error);
         toast.error("No se pudo actualizar la solicitud.");
     } finally {
+        statusBusyRef.current = false;
         setProcessingId(null);
     }
   };

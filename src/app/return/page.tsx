@@ -7,6 +7,7 @@ import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function ReturnPage() {
   const [status, setStatus] = useState<ReturnStatus>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
@@ -35,6 +36,8 @@ export default function ReturnPage() {
             setStatus("open");
           }
         } else {
+          const data = await res.json().catch(() => ({}));
+          setSyncError(typeof data.error === "string" ? data.error : null);
           setStatus("sync_failed");
         }
       } catch (e) {
@@ -54,6 +57,7 @@ export default function ReturnPage() {
       status={status}
       profileHref={profileHref}
       onRetry={() => window.location.reload()}
+      syncError={syncError}
     />
   );
 }

@@ -46,6 +46,7 @@ export default function CompleteProfilePage() {
     const [newCategoryName, setNewCategoryName] = useState("");
     const [newCategoryGroup, setNewCategoryGroup] = useState("");
     const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+    const categoryBusyRef = useRef(false);
 
     // Form Data
     const [oficioData, setOficioData] = useState({
@@ -111,11 +112,12 @@ export default function CompleteProfilePage() {
     };
 
     const handleCreateCategory = async () => {
-        if (isCreatingCategory) return;
+        if (isCreatingCategory || categoryBusyRef.current) return;
         if (!newCategoryName.trim() || !newCategoryGroup) {
             toast.error("Por favor ingresa el nombre y selecciona un grupo.");
             return;
         }
+        categoryBusyRef.current = true;
         setIsCreatingCategory(true);
         try {
             const res = await fetch("/api/categories", {
@@ -154,6 +156,7 @@ export default function CompleteProfilePage() {
             console.error(error);
             toast.error("Error de conexión");
         } finally {
+            categoryBusyRef.current = false;
             setIsCreatingCategory(false);
         }
     };

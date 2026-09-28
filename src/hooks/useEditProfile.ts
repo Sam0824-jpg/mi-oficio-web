@@ -183,12 +183,14 @@ export function useEditProfile(id: string | undefined) {
             fotos: data.fotos || [],
           });
         } else {
+          const data = await oficioRes.json().catch(() => ({}));
           if (oficioRes.status === 404) {
-            toast.error("Perfil no encontrado o no tienes permiso");
+            toast.error(typeof data.error === "string" ? data.error : "Perfil no encontrado o no tienes permiso");
             router.push("/profile");
           } else {
-            setError("No se pudo cargar el perfil.");
-            toast.error("Error al cargar perfil");
+            const message = typeof data.error === "string" ? data.error : "Error al cargar perfil";
+            setError(message);
+            toast.error(message);
           }
         }
       } catch (error) {

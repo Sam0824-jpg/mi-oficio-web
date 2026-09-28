@@ -11,10 +11,12 @@ export function ReturnStatusView({
   status,
   profileHref,
   onRetry,
+  syncError,
 }: {
   status: ReturnStatus;
   profileHref: string;
   onRetry: () => void;
+  syncError?: string | null;
 }) {
   if (status === "open") {
     return (
@@ -54,6 +56,9 @@ export function ReturnStatusView({
             <p className="text-muted-foreground text-sm leading-relaxed">
               El cargo puede haberse realizado. Reintenta la verificación antes de volver a pagar.
             </p>
+            {syncError ? (
+              <p className="text-red-600 dark:text-red-400 text-sm leading-relaxed">{syncError}</p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-3">
             <Button size="lg" onClick={onRetry} variant="outline" className="w-full rounded-xl">

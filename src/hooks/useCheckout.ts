@@ -15,6 +15,7 @@ export function useCheckout(priceId: string | null, planType: string | null) {
   const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
   const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
   const startingRef = useRef(false);
+  const couponBusyRef = useRef(false);
 
   const beginCheckout = useCallback(() => {
     if (!priceId || !planType) {
@@ -74,7 +75,8 @@ export function useCheckout(priceId: string | null, planType: string | null) {
 
   const applyCoupon = async () => {
     if (!couponCode || !subscriptionId) return;
-    if (isVerifyingCoupon) return;
+    if (isVerifyingCoupon || couponBusyRef.current) return;
+    couponBusyRef.current = true;
     setIsVerifyingCoupon(true);
     setCouponMessage(null);
 
@@ -88,7 +90,10 @@ export function useCheckout(priceId: string | null, planType: string | null) {
         window.location.href = loginWithCallback();
         return;
       }
-      const verifyData = await verifyRes.json();
+      const verifyData = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok) {
+        throw new Error(typeof verifyData.error === "string" ? verifyData.error : "No se pudo verificar el cupón");
+      }
 
       if (!verifyData.valid) {
         throw new Error(verifyData.message || "Cupón inválido");
@@ -110,8 +115,8 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       }
       const updateData = await updateRes.json();
 
-      if (updateData.error) {
-        throw new Error(updateData.error);
+      if (!updateRes.ok || updateData.error) {
+        throw new Error(typeof updateData.error === "string" ? updateData.error : "Error al aplicar cupón");
       }
 
       setCouponMessage({ type: "success", text: `¡Descuento aplicado! ${verifyData.discountLabel}` });
@@ -130,6 +135,7 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       const text = error instanceof Error ? error.message : "Error al aplicar cupón";
       setCouponMessage({ type: "error", text });
     } finally {
+      couponBusyRef.current = false;
       setIsVerifyingCoupon(false);
     }
   };

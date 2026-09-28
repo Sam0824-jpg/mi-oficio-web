@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,14 +26,17 @@ export function CheckoutForm({
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const submitBusyRef = useRef(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (isLoading || !stripe || !elements) {
+        if (isLoading || submitBusyRef.current || !stripe || !elements) {
             return;
         }
 
+        submitBusyRef.current = true;
         setIsLoading(true);
+        setMessage(null);
 
         let error;
 
@@ -68,6 +71,7 @@ export function CheckoutForm({
             }
             setMessage(nextMessage);
             setIsLoading(false);
+            submitBusyRef.current = false;
             // Un PaymentIntent rechazado no se puede reutilizar. Pedimos uno nuevo
             // para que, tras recargar la tarjeta, el mismo número sí cobre.
             if (error.type === "card_error") {
@@ -75,58 +79,68 @@ export function CheckoutForm({
             }
         } else {
             // Success! If Stripe didn't redirect automatically, we do it manually.
-
-            // NEW: If we just finished a SETUP, we must ensure the subscription invoice is paid now.
-            if (flowType === "setup" && !message) {
+            // Si fue SETUP, hay que cobrar el invoice ahora. Sin subscriptionId no fingir éxito.
+            if (flowType === "setup") {
+                if (!subscriptionId) {
+                    const failMessage = "No se pudo finalizar la suscripción. Recarga e inténtalo de nuevo.";
+                    setMessage(failMessage);
+                    setIsLoading(false);
+                    submitBusyRef.current = false;
+                    onPaymentFailed?.(failMessage);
+                    return;
+                }
                 try {
                     setMessage("Finalizando suscripción...");
 
-                    if (subscriptionId) {
-                        const res = await fetch("/api/stripe/finalize-setup", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ subscriptionId }),
-                        });
-                        if (res.status === 401) {
-                            window.location.href = loginWithCallback();
+                    const res = await fetch("/api/stripe/finalize-setup", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ subscriptionId }),
+                    });
+                    if (res.status === 401) {
+                        window.location.href = loginWithCallback();
+                        return;
+                    }
+                    const data = await res.json();
+
+                    // HANDLE 3DS SCA
+                    if (data.requiresAction && data.clientSecret) {
+                        const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(data.clientSecret);
+                        if (confirmError) {
+                            console.error("3DS failed", confirmError);
+                            const authMessage = confirmError.message || "La autenticación del pago falló.";
+                            setMessage(authMessage);
+                            setIsLoading(false);
+                            submitBusyRef.current = false;
+                            onPaymentFailed?.(authMessage);
                             return;
                         }
-                        const data = await res.json();
-
-                        // HANDLE 3DS SCA
-                        if (data.requiresAction && data.clientSecret) {
-                            const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(data.clientSecret);
-                            if (confirmError) {
-                                console.error("3DS failed", confirmError);
-                                const authMessage = confirmError.message || "La autenticación del pago falló.";
-                                setMessage(authMessage);
-                                setIsLoading(false);
-                                onPaymentFailed?.(authMessage);
-                                return;
-                            }
-                            if (paymentIntent && paymentIntent.status === "succeeded") {
-                                // Success!
-                            } else {
-                                const failMessage = "El pago no se pudo completar.";
-                                setMessage(failMessage);
-                                setIsLoading(false);
-                                onPaymentFailed?.(failMessage);
-                                return;
-                            }
-                        } else if (!res.ok || (data.status !== "paid" && data.status !== "trialing" && data.status !== "active")) {
-                            // CRITICAL: If payment failed despite setup success, BLOCK.
-                            console.error("Payment failed after setup:", data);
-                            const failMessage = "La tarjeta se guardó pero el cobro falló. Recarga e inténtalo de nuevo con la misma tarjeta, o usa otra.";
+                        if (paymentIntent && paymentIntent.status === "succeeded") {
+                            // Success!
+                        } else {
+                            const failMessage = "El pago no se pudo completar.";
                             setMessage(failMessage);
                             setIsLoading(false);
+                            submitBusyRef.current = false;
                             onPaymentFailed?.(failMessage);
                             return;
                         }
+                    } else if (!res.ok || (data.status !== "paid" && data.status !== "trialing" && data.status !== "active")) {
+                        // CRITICAL: If payment failed despite setup success, BLOCK.
+                        console.error("Payment failed after setup:", data);
+                        const failMessage = typeof data.error === "string" ? data.error : "La tarjeta se guardó pero el cobro falló. Recarga e inténtalo de nuevo con la misma tarjeta, o usa otra.";
+                        setMessage(failMessage);
+                        setIsLoading(false);
+                        submitBusyRef.current = false;
+                        onPaymentFailed?.(failMessage);
+                        return;
                     }
                 } catch (e) {
                     console.error("Finalize error", e);
-                    setMessage("Error al procesar el cobro final. Por favor verifica tu banca.");
+                    const failMessage = e instanceof Error ? e.message : "Error al procesar el cobro final. Por favor verifica tu banca.";
+                    setMessage(failMessage);
                     setIsLoading(false);
+                    submitBusyRef.current = false;
                     return;
                 }
             }
