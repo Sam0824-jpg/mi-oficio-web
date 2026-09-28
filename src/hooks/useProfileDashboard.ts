@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { type OficioProfile } from "@/components/OficioDashboard";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 export interface DashboardUser {
   id: number;
@@ -96,7 +97,14 @@ export function useProfileDashboard() {
         const isSuccess = params.get("success") === "true";
 
         if (isSuccess) {
-          fetch("/api/stripe/sync", { method: "POST" }).catch((e) => console.error("Background sync failed", e));
+          try {
+            const syncRes = await fetch("/api/stripe/sync", { method: "POST" });
+            if (!syncRes.ok) {
+              toast.error("No pudimos confirmar tu pago. Actualiza la página en unos segundos.");
+            }
+          } catch {
+            toast.error("No pudimos confirmar tu pago. Actualiza la página en unos segundos.");
+          }
         }
 
         const res = await fetch("/api/users/me", { cache: "no-store" });

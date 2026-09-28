@@ -19,6 +19,7 @@ import { ServiceRequestCard } from "@/components/requests/ServiceRequestCard";
 import { ProposalDialog } from "@/components/requests/ProposalDialog";
 import type { RequestRole, ServiceRequest } from "@/components/requests/types";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; oficioId?: number }) {
     const [requests, setRequests] = useState<ServiceRequest[]>([]);
@@ -53,6 +54,10 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
 
             const res = await fetch(`/api/requests?${query.toString()}`);
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (res.ok) {
                 const data = await res.json();
                 setRequests(data);
@@ -82,6 +87,10 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
                 body: JSON.stringify({ status, ...extraData })
             });
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return false;
+            }
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
                 toast.error(typeof data.error === "string" ? data.error : "No se pudo actualizar la solicitud.");
@@ -116,6 +125,10 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
                 method: 'DELETE'
             });
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (res.ok) {
                 setRequests(prev => prev.filter(r => r.id !== requestToDelete));
             } else {

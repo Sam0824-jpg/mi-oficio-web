@@ -5,7 +5,7 @@ import { CheckCircle2, Loader2, AlertCircle, ArrowRight, Sparkles } from "lucide
 import Link from "next/link";
 import Image from "next/image";
 
-export type ReturnStatus = "open" | "complete" | "missing_session" | null;
+export type ReturnStatus = "open" | "complete" | "missing_session" | "sync_failed" | null;
 
 export function ReturnStatusView({
   status,
@@ -27,6 +27,32 @@ export function ReturnStatusView({
             <h1 className="text-xl font-bold tracking-tight">Pago Pendiente</h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
               El pago aún no se ha completado. Esto puede tardar unos momentos en procesarse.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Button size="lg" onClick={onRetry} variant="outline" className="w-full rounded-xl">
+              Verificar de nuevo
+            </Button>
+            <Button size="lg" className="w-full rounded-xl" asChild>
+              <Link href="/profile">Ir a mi Perfil</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "sync_failed") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100/80 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 p-4">
+        <div className="max-w-md w-full bg-background rounded-3xl shadow-xl p-8 text-center space-y-6 border border-border/60">
+          <div className="w-16 h-16 bg-amber-50 dark:bg-amber-950/30 rounded-2xl flex items-center justify-center mx-auto">
+            <AlertCircle className="h-8 w-8 text-amber-500" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-xl font-bold tracking-tight">No pudimos confirmar tu pago</h1>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              El cargo puede haberse realizado. Reintenta la verificación antes de volver a pagar.
             </p>
           </div>
           <div className="flex flex-col gap-3">

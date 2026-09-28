@@ -30,11 +30,11 @@ export default function ReturnPage() {
             setStatus("open");
           }
         } else {
-          setStatus("open");
+          setStatus("sync_failed");
         }
       } catch (e) {
         console.error(e);
-        setStatus("open");
+        setStatus("sync_failed");
       }
     };
 

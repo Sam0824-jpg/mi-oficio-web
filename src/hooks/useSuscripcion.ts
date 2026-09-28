@@ -67,7 +67,8 @@ export function useSuscripcion() {
         if (needsSync) {
           console.log("[SUSCRIPCION] Syncing with Stripe (needed)...");
           try {
-            await fetch("/api/stripe/sync", { method: "POST" });
+            const syncRes = await fetch("/api/stripe/sync", { method: "POST" });
+            if (!syncRes.ok) throw new Error("sync failed");
 
             const refreshed = await fetchProfile();
             if (!refreshed || !isMounted) return;
@@ -76,12 +77,12 @@ export function useSuscripcion() {
               (s) => s.status === "incomplete"
             );
             if (stillIncomplete) {
-              console.log("[SUSCRIPCION] Still incomplete, running force-sync...");
-              await fetch("/api/stripe/force-sync", {
+              const forceRes = await fetch("/api/stripe/force-sync", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({}),
               });
+              if (!forceRes.ok) throw new Error("force-sync failed");
               const final = await fetchProfile();
               if (final && isMounted) setUser(final.user ?? null);
             } else {
@@ -89,6 +90,9 @@ export function useSuscripcion() {
             }
           } catch (syncErr) {
             console.warn("[SUSCRIPCION] Sync warning:", syncErr);
+            if (isMounted) {
+              toast.error("No pudimos actualizar tu suscripción. Reintenta.");
+            }
           }
         }
       } catch (err: unknown) {

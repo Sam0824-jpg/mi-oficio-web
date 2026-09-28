@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export type SavedPostItem = {
   id: number;
@@ -31,6 +32,10 @@ function SavedPostCard({ saved }: { saved: SavedPostItem }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ postId: saved.post.id }),
       });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         router.refresh();
       } else {

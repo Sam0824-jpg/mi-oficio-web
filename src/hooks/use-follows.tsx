@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface FollowPrefs {
   notifyJobs: boolean;
@@ -41,6 +42,10 @@ export function FollowProvider({ children }: { children: ReactNode }) {
     // Fetch follows
     fetch("/api/follows")
       .then(async (res) => {
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          throw new Error("unauthorized");
+        }
         if (!res.ok) throw new Error("Failed to load follows");
         return res.json();
       })
@@ -55,6 +60,7 @@ export function FollowProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch((err) => {
+        if (err instanceof Error && err.message === "unauthorized") return;
         console.error("Error loading follows:", err);
         toast.error("No se pudieron cargar tus seguidos.");
       })
@@ -86,6 +92,15 @@ export function FollowProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ oficioId }),
       });
 
+      if (res.status === 401) {
+        setFollowedIds((prev) =>
+          isCurrentlyFollowing
+            ? [...prev, oficioId]
+            : prev.filter((id) => id !== oficioId)
+        );
+        window.location.href = loginWithCallback();
+        return isCurrentlyFollowing;
+      }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setFollowedIds((prev) => 
@@ -137,8 +152,13 @@ export function FollowProvider({ children }: { children: ReactNode }) {
               body: JSON.stringify({ oficioId, ...prefs })
           });
           
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            throw new Error("unauthorized");
+          }
           if (!res.ok) throw new Error("Failed to update prefs");
       } catch (error) {
+          if (error instanceof Error && error.message === "unauthorized") return;
           console.error(error);
           toast.error("No se pudieron guardar las alertas.");
           setFollowPrefs(prev => {

@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface PostActionsProps {
   postId: number;
@@ -60,6 +61,10 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
         method: "DELETE",
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         onPostDeleted?.(postId);
       } else {
@@ -85,6 +90,10 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
         body: JSON.stringify({ content: editContent }),
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         onPostUpdated?.(postId, editContent);
         setShowEditDialog(false);

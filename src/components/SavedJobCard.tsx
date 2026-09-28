@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Briefcase, Calendar, DollarSign, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface SavedJobCardProps {
     vacante: any; // Using any for simplicity as it includes relations
@@ -25,6 +26,10 @@ export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ vacanteId: vacante.id }), // API toggles, so calling it again unsaves
             });
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (res.ok) {
                 router.refresh();
             } else {

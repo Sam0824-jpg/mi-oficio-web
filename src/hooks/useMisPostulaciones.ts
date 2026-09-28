@@ -60,6 +60,10 @@ export function useMisPostulaciones() {
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/applications?limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (!res.ok) {
         toast.error("No se pudieron cargar más postulaciones.");
         return;

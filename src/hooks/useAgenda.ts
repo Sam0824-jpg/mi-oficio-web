@@ -108,6 +108,10 @@ export function useAgenda() {
           if (!oficioId) {
             const queryParamsUser = new URLSearchParams({ role: "user", status: "SCHEDULED" });
             const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
+            if (resUser.status === 401) {
+              router.push(loginWithCallback());
+              return;
+            }
             if (!resUser.ok) throw new Error("Failed to load user agenda");
             const dataUser = await resUser.json();
             combinedServices = [...combinedServices, ...dataUser];
@@ -118,6 +122,10 @@ export function useAgenda() {
             if (oficioId) queryParamsOwner.append("oficioId", oficioId);
 
             const resOwner = await fetch(`/api/requests?${queryParamsOwner.toString()}`);
+            if (resOwner.status === 401) {
+              router.push(loginWithCallback());
+              return;
+            }
             if (!resOwner.ok) throw new Error("Failed to load owner agenda");
             const dataOwner = await resOwner.json();
             const existingIds = new Set(combinedServices.map((s) => s.id));

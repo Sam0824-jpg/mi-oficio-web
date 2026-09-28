@@ -25,6 +25,10 @@ export function useCompleteProfile() {
     const fetchData = async () => {
       try {
         const userRes = await fetch("/api/users/me");
+        if (userRes.status === 401) {
+          router.push(loginWithCallback());
+          return;
+        }
         if (!userRes.ok) {
           setError("No se pudo cargar tu perfil.");
           return;
