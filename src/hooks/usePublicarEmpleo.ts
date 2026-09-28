@@ -45,7 +45,10 @@ export function usePublicarEmpleo() {
             router.push(loginWithCallback("/profile/publicar-empleo"));
             return null;
           }
-          if (!res.ok) throw new Error("Failed to load profile");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus perfiles.");
+          }
           return res.json();
         })
         .then((data) => {
@@ -72,7 +75,7 @@ export function usePublicarEmpleo() {
         .catch((err) => {
           console.error(err);
           setLoadError(true);
-          toast.error("No se pudieron cargar tus perfiles.");
+          toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar tus perfiles.");
         });
     }
 

@@ -125,7 +125,10 @@ export function useAgenda() {
               router.push(loginWithCallback());
               return;
             }
-            if (!resUser.ok) throw new Error("Failed to load user agenda");
+            if (!resUser.ok) {
+              const data = await resUser.json().catch(() => ({}));
+              throw new Error(typeof data.error === "string" ? data.error : "No se pudo cargar la agenda.");
+            }
             const dataUser = await resUser.json();
             combinedServices = [...combinedServices, ...dataUser];
           }
@@ -139,7 +142,10 @@ export function useAgenda() {
               router.push(loginWithCallback());
               return;
             }
-            if (!resOwner.ok) throw new Error("Failed to load owner agenda");
+            if (!resOwner.ok) {
+              const data = await resOwner.json().catch(() => ({}));
+              throw new Error(typeof data.error === "string" ? data.error : "No se pudo cargar la agenda.");
+            }
             const dataOwner = await resOwner.json();
             const existingIds = new Set(combinedServices.map((s) => s.id));
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -153,7 +159,7 @@ export function useAgenda() {
           console.error("Error loading agenda:", error);
           setServices([]);
           setError(true);
-          toast.error("No se pudo cargar la agenda.");
+          toast.error(error instanceof Error && error.message ? error.message : "No se pudo cargar la agenda.");
         } finally {
           setLoading(false);
         }

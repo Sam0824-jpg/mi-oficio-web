@@ -46,7 +46,10 @@ export function FollowProvider({ children }: { children: ReactNode }) {
           window.location.href = loginWithCallback();
           throw new Error("unauthorized");
         }
-        if (!res.ok) throw new Error("Failed to load follows");
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus seguidos.");
+        }
         return res.json();
       })
       .then((data) => {
@@ -62,7 +65,7 @@ export function FollowProvider({ children }: { children: ReactNode }) {
       .catch((err) => {
         if (err instanceof Error && err.message === "unauthorized") return;
         console.error("Error loading follows:", err);
-        toast.error("No se pudieron cargar tus seguidos.");
+        toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar tus seguidos.");
       })
       .finally(() => setIsLoading(false));
   }, [status, session]);

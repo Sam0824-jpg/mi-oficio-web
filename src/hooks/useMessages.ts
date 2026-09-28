@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { Conversation } from "@/components/ChatList";
@@ -23,6 +23,7 @@ export function useMessages() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const chatWithBusyRef = useRef(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -53,11 +54,13 @@ export function useMessages() {
           }
         } else {
           setError(true);
-          toast.error("No se pudieron cargar tus mensajes.");
+          const data = await res.json().catch(() => ({}));
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus mensajes.");
         }
 
         const targetUserId = chatWithParam ? parseInt(chatWithParam, 10) : NaN;
-        if (Number.isFinite(targetUserId) && session?.user?.id) {
+        if (Number.isFinite(targetUserId) && session?.user?.id && !chatWithBusyRef.current) {
+          chatWithBusyRef.current = true;
           const created = await fetch("/api/conversations", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -80,6 +83,7 @@ export function useMessages() {
               router.replace(`/messages?${next.toString()}`);
             }
           } else {
+            chatWithBusyRef.current = false;
             const data = await created.json().catch(() => ({}));
             toast.error(
               typeof data.error === "string"

@@ -61,7 +61,8 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
           setHasMore(page.hasMore);
         } else {
           setError(true);
-          toast.error("No se pudieron cargar tus empleos.");
+          const data = await res.json().catch(() => ({}));
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus empleos.");
         }
       } catch (error) {
         console.error("Error fetching vacantes:", error);

@@ -53,7 +53,10 @@ export function usePublicar() {
             router.push(loginWithCallback());
             return null;
           }
-          if (!res.ok) throw new Error("Failed to load profiles");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus perfiles.");
+          }
           return res.json();
         })
         .then((data) => {
@@ -84,8 +87,9 @@ export function usePublicar() {
         })
         .catch((err) => {
           console.error("Error fetching profiles:", err);
-          setError("No se pudieron cargar tus perfiles.");
-          toast.error("No se pudieron cargar tus perfiles.");
+          const message = err instanceof Error && err.message ? err.message : "No se pudieron cargar tus perfiles.";
+          setError(message);
+          toast.error(message);
         });
     }
   }, [status, session, router]);

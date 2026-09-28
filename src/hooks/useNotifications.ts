@@ -62,7 +62,7 @@ export function useNotifications() {
       } else {
         if (!opts?.silent) {
           setError(true);
-          toast.error("No se pudieron cargar las notificaciones.");
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar las notificaciones.");
         } else if (!pollFailToastRef.current) {
           pollFailToastRef.current = true;
           toast.error("No se pudieron actualizar las notificaciones.");

@@ -55,7 +55,8 @@ export function JobCandidatesViewer({ vacanteId, jobTitle, onClose }: { vacanteI
           setHasMore(page.hasMore);
         } else {
           setError(true);
-          toast.error("No se pudieron cargar las postulaciones.");
+          const data = await res.json().catch(() => ({}));
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar las postulaciones.");
         }
       } catch (error) {
         console.error("Error fetching applications", error);

@@ -84,7 +84,8 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
             return;
           }
           if (!cancelled) setLoadError(true);
-          toast.error("No se pudieron cargar los mensajes.");
+          const data = await res.json().catch(() => ({}));
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar los mensajes.");
           return;
         }
         const data = await res.json();

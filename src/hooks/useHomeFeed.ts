@@ -66,7 +66,10 @@ export function useHomeFeed() {
             window.location.href = loginWithCallback();
             return null;
           }
-          if (!res.ok) throw new Error("Failed to load user");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar los datos de tu plan.");
+          }
           return res.json();
         })
         .then((data) => {
@@ -91,7 +94,7 @@ export function useHomeFeed() {
         })
         .catch((err) => {
           console.error("Error fetching user data", err);
-          toast.error("No se pudieron cargar los datos de tu plan.");
+          toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar los datos de tu plan.");
         });
 
       fetch("/api/follows")
@@ -100,7 +103,10 @@ export function useHomeFeed() {
             window.location.href = loginWithCallback();
             return null;
           }
-          if (!res.ok) throw new Error("Failed to load follows");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus seguidos.");
+          }
           return res.json();
         })
         .then((data) => {
@@ -109,8 +115,8 @@ export function useHomeFeed() {
             setFollowedOficioIds(data.map((f: { oficioId?: number }) => f.oficioId).filter(Boolean) as number[]);
           }
         })
-        .catch(() => {
-          toast.error("No se pudieron cargar tus seguidos.");
+        .catch((err) => {
+          toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar tus seguidos.");
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

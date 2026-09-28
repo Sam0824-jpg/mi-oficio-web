@@ -57,7 +57,10 @@ export function useEmpleosBoard() {
             window.location.href = loginWithCallback();
             return null;
           }
-          if (!res.ok) throw new Error("Failed to load user");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus datos de empleos.");
+          }
           return res.json();
         })
         .then((data) => {
@@ -83,7 +86,10 @@ export function useEmpleosBoard() {
                     window.location.href = loginWithCallback();
                     throw new Error("unauthorized");
                   }
-                  if (!r.ok) throw new Error("Failed to load owner jobs");
+                  if (!r.ok) {
+                    const data = await r.json().catch(() => ({}));
+                    throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus empleos.");
+                  }
                   return r.json();
                 })
               )
@@ -95,16 +101,17 @@ export function useEmpleosBoard() {
                 setMyJobs(jobs.filter((j) => (seen.has(j.id) ? false : (seen.add(j.id), true))));
               })
               .catch((err) => {
+                if (err instanceof Error && err.message === "unauthorized") return;
                 console.error(err);
                 setMyJobs([]);
                 setMyJobsError(true);
-                toast.error("No se pudieron cargar tus empleos.");
+                toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar tus empleos.");
               });
           }
         })
         .catch((err) => {
           console.error(err);
-          toast.error("No se pudieron cargar tus datos de empleos.");
+          toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar tus datos de empleos.");
         });
     }
   }, [session]);
