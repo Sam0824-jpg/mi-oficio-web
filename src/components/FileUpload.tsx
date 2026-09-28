@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, X, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface FileUploadProps {
   value: string;
@@ -29,6 +30,7 @@ export default function FileUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isUploading) return;
     if (!e.target.files || e.target.files.length === 0) return;
 
     const file = e.target.files[0];
@@ -43,6 +45,10 @@ export default function FileUpload({
         body: formData,
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (!res.ok) {
         throw new Error("Upload failed");
       }

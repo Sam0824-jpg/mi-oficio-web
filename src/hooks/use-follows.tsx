@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
 
@@ -26,6 +26,8 @@ export function FollowProvider({ children }: { children: ReactNode }) {
   const [followedIds, setFollowedIds] = useState<number[]>([]);
   const [followPrefs, setFollowPrefs] = useState<Record<number, FollowPrefs>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const followBusyRef = useRef(new Set<number>());
+  const prefsBusyRef = useRef(new Set<number>());
 
   useEffect(() => {
     if (status === "loading") return;
@@ -60,8 +62,9 @@ export function FollowProvider({ children }: { children: ReactNode }) {
   }, [status, session]);
 
   const toggleFollow = async (oficioId: number): Promise<boolean> => {
-    // Optimistic Update
     const isCurrentlyFollowing = followedIds.includes(oficioId);
+    if (followBusyRef.current.has(oficioId)) return isCurrentlyFollowing;
+    followBusyRef.current.add(oficioId);
     
     // If unfollowing, remove from prefs? Or keep?
     // Remove from followedIds
@@ -109,10 +112,14 @@ export function FollowProvider({ children }: { children: ReactNode }) {
           : prev.filter((id) => id !== oficioId)
       );
       return isCurrentlyFollowing;
+    } finally {
+      followBusyRef.current.delete(oficioId);
     }
   };
 
   const updateFollowPrefs = async (oficioId: number, prefs: Partial<FollowPrefs>) => {
+      if (prefsBusyRef.current.has(oficioId)) return;
+      prefsBusyRef.current.add(oficioId);
       const previousPrefs = followPrefs[oficioId];
       const wasFollowing = followedIds.includes(oficioId);
       setFollowPrefs(prev => ({
@@ -145,6 +152,8 @@ export function FollowProvider({ children }: { children: ReactNode }) {
           if (!wasFollowing) {
             setFollowedIds(prev => prev.filter((id) => id !== oficioId));
           }
+      } finally {
+          prefsBusyRef.current.delete(oficioId);
       }
   };
 

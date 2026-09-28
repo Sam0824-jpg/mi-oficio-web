@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
@@ -16,6 +16,7 @@ export function useEmpleosBoard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const savingVacanteRef = useRef<number | null>(null);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [canPostJobs, setCanPostJobs] = useState(false);
   const [maxJobsPerWeek, setMaxJobsPerWeek] = useState(0);
@@ -166,6 +167,8 @@ export function useEmpleosBoard() {
       window.location.href = loginWithCallback();
       return;
     }
+    if (savingVacanteRef.current !== null) return;
+    savingVacanteRef.current = vacanteId;
 
     let previousSaved: Vacante["savedBy"] | undefined;
     setEmpleos((prev) =>
@@ -200,6 +203,8 @@ export function useEmpleosBoard() {
       setEmpleos((prev) =>
         prev.map((emp) => (emp.id === vacanteId ? { ...emp, savedBy: previousSaved } : emp))
       );
+    } finally {
+      savingVacanteRef.current = null;
     }
   };
 

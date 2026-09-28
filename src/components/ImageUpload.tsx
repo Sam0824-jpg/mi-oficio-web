@@ -6,6 +6,7 @@ import { Image as ImageIcon, X, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { cn, optimizeImage } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface ImageUploadProps {
   value: string | string[];
@@ -91,6 +92,7 @@ export default function ImageUpload({
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isUploading) return;
     if (!e.target.files || e.target.files.length === 0) return;
 
     const files = Array.from(e.target.files);
@@ -131,6 +133,10 @@ export default function ImageUpload({
                 body: formData,
             });
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return null;
+            }
             if (!res.ok) throw new Error("Upload failed");
             const data = await res.json();
             return data.url;

@@ -73,6 +73,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       goLogin();
       return;
     }
+    if (savingKey !== null) return;
     setSavingKey(`vacante-${vacanteId}`);
     try {
       const res = await fetch("/api/vacantes/save", {
@@ -99,6 +100,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       goLogin();
       return;
     }
+    if (savingKey !== null) return;
     setSavingKey(`post-${postId}`);
     try {
       const res = await fetch("/api/posts/save", {

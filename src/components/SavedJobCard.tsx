@@ -17,6 +17,7 @@ export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
     const router = useRouter();
 
     const handleUnsave = async () => {
+        if (loading) return;
         setLoading(true);
         try {
             const res = await fetch("/api/jobs/save", {

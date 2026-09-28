@@ -110,6 +110,10 @@ export function useMessages() {
       });
       if (oficioId) params.set("oficioId", oficioId);
       const res = await fetch(`/api/conversations?${params}`);
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (!res.ok) {
         toast.error("No se pudieron cargar más conversaciones.");
         return;

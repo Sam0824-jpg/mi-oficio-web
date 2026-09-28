@@ -109,6 +109,7 @@ export default function CompleteProfilePage() {
     };
 
     const handleCreateCategory = async () => {
+        if (isCreatingCategory) return;
         if (!newCategoryName.trim() || !newCategoryGroup) {
             toast.error("Por favor ingresa el nombre y selecciona un grupo.");
             return;

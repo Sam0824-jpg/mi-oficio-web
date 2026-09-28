@@ -68,6 +68,7 @@ export function useCheckout(priceId: string | null, planType: string | null) {
 
   const applyCoupon = async () => {
     if (!couponCode || !subscriptionId) return;
+    if (isVerifyingCoupon) return;
     setIsVerifyingCoupon(true);
     setCouponMessage(null);
 

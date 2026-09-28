@@ -102,6 +102,7 @@ export function useRegister() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Ocurrió un error";
       setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -127,6 +128,7 @@ export function useRegister() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Ocurrió un error";
       setError(message);
+      toast.error(message);
       setIsLoading(false);
       busyRef.current = false;
     }
@@ -164,6 +166,7 @@ export function useRegister() {
       console.error(err);
       const message = err instanceof Error ? err.message : "Error al procesar la selección";
       setError(message);
+      toast.error(message);
       setIsLoading(false);
       busyRef.current = false;
     }

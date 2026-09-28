@@ -64,6 +64,10 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
     const formData = new FormData();
     formData.append("file", imageFile);
     const res = await fetch("/api/upload", { method: "POST", body: formData });
+    if (res.status === 401) {
+      window.location.href = loginWithCallback();
+      throw new Error("Debes iniciar sesión para subir la imagen.");
+    }
     if (!res.ok) return null;
     const data = await res.json();
     return data.url || null;

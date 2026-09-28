@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { NotificationFilter, NotificationItem } from "@/components/notifications/types";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useNotifications() {
   const { data: session } = useSession();
@@ -32,6 +33,10 @@ export function useNotifications() {
     router.replace(`/notifications?${params.toString()}`, { scroll: false });
   };
 
+  const goLogin = () => {
+    window.location.href = loginWithCallback("/notifications");
+  };
+
   const fetchNotifications = async (opts?: { silent?: boolean }) => {
     try {
       if (!opts?.silent) setLoading(true);
@@ -41,6 +46,10 @@ export function useNotifications() {
       });
 
       const res = await fetch(`/api/notifications?${params}`);
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
@@ -109,6 +118,10 @@ export function useNotifications() {
         body: JSON.stringify({ notificationIds, read }),
       });
 
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
       if (res.ok) {
         fetchNotifications();
       } else {
@@ -128,6 +141,10 @@ export function useNotifications() {
         body: JSON.stringify({ markAllAsRead: true }),
       });
 
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
       if (res.ok) {
         fetchNotifications();
       } else {
@@ -145,6 +162,10 @@ export function useNotifications() {
         method: "DELETE",
       });
 
+      if (res.status === 401) {
+        goLogin();
+        return;
+      }
       if (res.ok) {
         fetchNotifications();
       } else {

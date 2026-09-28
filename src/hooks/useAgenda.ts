@@ -31,6 +31,7 @@ export function useAgenda() {
 
   const handleUpdateNotifications = async (preferences: string) => {
     if (!notificationServiceId) return;
+    if (updating !== null) return;
     setUpdating(notificationServiceId);
     try {
       const service = services.find((s) => s.id === notificationServiceId);
@@ -63,6 +64,7 @@ export function useAgenda() {
   };
 
   const handleComplete = async (serviceId: number) => {
+    if (updating !== null) return;
     setUpdating(serviceId);
     try {
       const res = await fetch(`/api/requests/${serviceId}`, {

@@ -29,6 +29,7 @@ export function ProfileGalleryEditor({
   const [deletingPhoto, setDeletingPhoto] = useState(false);
 
   const handleUploadGallery = async (url: string | string[]) => {
+    if (isUploading) return;
     const incomingUrls = Array.isArray(url) ? url : [url];
     const newUrls = incomingUrls.filter((u) => u && !fotos.some((f) => f.url === u));
 
@@ -68,6 +69,7 @@ export function ProfileGalleryEditor({
   };
 
   const handleDeleteGalleryPhoto = async (photoId: number) => {
+    if (deletingPhoto) return;
     setDeletingPhoto(true);
     try {
       const res = await fetch(`/api/oficios/gallery?id=${photoId}`, { method: "DELETE" });

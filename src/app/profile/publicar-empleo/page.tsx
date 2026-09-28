@@ -11,6 +11,7 @@ import { PublicarEmpleoHeader, PublicarEmpleoNav } from "@/components/empleos/Pu
 import type { JobVacancyFormData } from "@/components/empleos/types";
 import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
@@ -64,6 +65,10 @@ export default function PublicarEmpleoPage() {
         }),
       });
 
+      if (res.status === 401) {
+        router.push(loginWithCallback("/profile/publicar-empleo"));
+        return;
+      }
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Error al publicar empleo");

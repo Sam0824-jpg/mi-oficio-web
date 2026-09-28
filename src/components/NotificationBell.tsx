@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function NotificationBell() {
   const { status } = useSession();
@@ -47,6 +48,10 @@ export function NotificationBell() {
   const fetchUnreadCount = async () => {
     try {
       const res = await fetch('/api/notifications?unreadOnly=true&limit=1');
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (!res.ok) return;
       const data = await res.json();
       setUnreadCount(data.unreadCount || 0);

@@ -10,6 +10,7 @@ import { JobApplicationFieldsConfig } from "@/components/empleos/JobApplicationF
 import { EditarEmpleoHeader, EditarEmpleoLoading, EditarEmpleoNav } from "@/components/empleos/EditarEmpleoChrome";
 import { useEditarEmpleo } from "@/hooks/useEditarEmpleo";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function EditarEmpleoPage() {
   const router = useRouter();
@@ -56,6 +57,10 @@ export default function EditarEmpleoPage() {
         }),
       });
 
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Error al actualizar empleo");
