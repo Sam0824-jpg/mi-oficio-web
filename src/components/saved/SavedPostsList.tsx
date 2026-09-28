@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { FileText, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,10 +21,12 @@ export type SavedPostItem = {
 
 function SavedPostCard({ saved }: { saved: SavedPostItem }) {
   const [loading, setLoading] = useState(false);
+  const busyRef = useRef(false);
   const router = useRouter();
 
   const handleUnsave = async () => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     try {
       const res = await fetch("/api/posts/save", {
@@ -45,6 +47,7 @@ function SavedPostCard({ saved }: { saved: SavedPostItem }) {
     } catch {
       toast.error("No se pudo quitar la publicación guardada.");
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };

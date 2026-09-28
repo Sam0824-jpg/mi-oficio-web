@@ -127,8 +127,12 @@ export function useProfileDashboard() {
             setSelectedOficioId(data.oficios[0].id);
           }
         } else {
-          if (res.status === 401) router.push(loginWithCallback());
-          else setError("No se pudo cargar tu perfil.");
+          if (res.status === 401) {
+            router.push(loginWithCallback());
+          } else {
+            const data = await res.json().catch(() => ({}));
+            setError(typeof data.error === "string" ? data.error : "No se pudo cargar tu perfil.");
+          }
         }
       } catch (err) {
         console.error(err);

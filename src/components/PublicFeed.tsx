@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,6 +71,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const [savedVacantes, setSavedVacantes] = useState<Record<number, boolean>>({});
   const [savedPosts, setSavedPosts] = useState<Record<number, boolean>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const saveBusyRef = useRef(false);
   const [vacantesError, setVacantesError] = useState(false);
   const [postsError, setPostsError] = useState(false);
 
@@ -83,7 +84,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       goLogin();
       return;
     }
-    if (savingKey !== null) return;
+    if (saveBusyRef.current) return;
+    saveBusyRef.current = true;
     setSavingKey(`vacante-${vacanteId}`);
     try {
       const res = await fetch("/api/vacantes/save", {
@@ -104,6 +106,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "No se pudo guardar el empleo.");
     } finally {
+      saveBusyRef.current = false;
       setSavingKey(null);
     }
   };
@@ -113,7 +116,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       goLogin();
       return;
     }
-    if (savingKey !== null) return;
+    if (saveBusyRef.current) return;
+    saveBusyRef.current = true;
     setSavingKey(`post-${postId}`);
     try {
       const res = await fetch("/api/posts/save", {
@@ -134,6 +138,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "No se pudo guardar la publicación.");
     } finally {
+      saveBusyRef.current = false;
       setSavingKey(null);
     }
   };

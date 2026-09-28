@@ -28,12 +28,15 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
             setLoading(true);
             setError("");
             fetch(`/api/oficios/${oficioId}/followers`)
-                .then(res => {
+                .then(async (res) => {
                     if (res.status === 401) {
                         window.location.href = loginWithCallback();
                         throw new Error("unauthorized");
                     }
-                    if (!res.ok) throw new Error("Error al cargar seguidores");
+                    if (!res.ok) {
+                        const data = await res.json().catch(() => ({}));
+                        throw new Error(typeof data.error === "string" ? data.error : "Error al cargar seguidores");
+                    }
                     return res.json();
                 })
                 .then(data => {
@@ -44,8 +47,9 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
                     }
                 })
                 .catch(err => {
+                    if (err instanceof Error && err.message === "unauthorized") return;
                     console.error(err);
-                    setError("No se pudo cargar la lista.");
+                    setError(err instanceof Error ? err.message : "No se pudo cargar la lista.");
                 })
                 .finally(() => setLoading(false));
         }

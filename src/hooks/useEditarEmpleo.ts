@@ -53,8 +53,10 @@ export function useEditarEmpleo(id: string | undefined) {
             router.push(loginWithCallback());
             return;
           }
-          if (!res.ok) throw new Error("No se pudo cargar la información del empleo");
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudo cargar la información del empleo");
+          }
 
           let days = [];
           try {
@@ -84,8 +86,9 @@ export function useEditarEmpleo(id: string | undefined) {
           }
         } catch (err) {
           console.error(err);
-          setError("Error al cargar datos");
-          toast.error("Error al cargar datos");
+          const message = err instanceof Error ? err.message : "Error al cargar datos";
+          setError(message);
+          toast.error(message);
         } finally {
           setIsLoading(false);
         }

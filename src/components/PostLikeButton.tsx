@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
@@ -21,6 +21,7 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
     const router = useRouter();
     const [isSaved, setIsSaved] = useState(initialIsSaved);
     const [isLoading, setIsLoading] = useState(false);
+    const busyRef = useRef(false);
 
     useEffect(() => {
         setIsSaved(initialIsSaved);
@@ -35,9 +36,10 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
             return;
         }
 
-        if (isLoading) return;
+        if (isLoading || busyRef.current) return;
 
         const previous = isSaved;
+        busyRef.current = true;
         setIsSaved(!isSaved);
         setIsLoading(true);
 
@@ -65,6 +67,7 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
             setIsSaved(previous);
             toast.error("No se pudo guardar.");
         } finally {
+            busyRef.current = false;
             setIsLoading(false);
         }
     };

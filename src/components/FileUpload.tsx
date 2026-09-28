@@ -28,12 +28,14 @@ export default function FileUpload({
 }: FileUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadBusyRef = useRef(false);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isUploading) return;
+    if (isUploading || uploadBusyRef.current) return;
     if (!e.target.files || e.target.files.length === 0) return;
 
     const file = e.target.files[0];
+    uploadBusyRef.current = true;
     setIsUploading(true);
 
     const formData = new FormData();
@@ -60,6 +62,7 @@ export default function FileUpload({
       console.error("Error uploading file:", error);
       toast.error(error instanceof Error && error.message !== "Upload failed" ? error.message : "Error al subir el archivo. Inténtalo de nuevo.");
     } finally {
+      uploadBusyRef.current = false;
       setIsUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";

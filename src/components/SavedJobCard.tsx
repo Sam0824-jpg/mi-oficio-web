@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Calendar, DollarSign, Trash2 } from "lucide-react";
@@ -15,10 +15,12 @@ interface SavedJobCardProps {
 
 export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
     const [loading, setLoading] = useState(false);
+    const busyRef = useRef(false);
     const router = useRouter();
 
     const handleUnsave = async () => {
-        if (loading) return;
+        if (loading || busyRef.current) return;
+        busyRef.current = true;
         setLoading(true);
         try {
             const res = await fetch("/api/jobs/save", {
@@ -40,6 +42,7 @@ export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
             console.error("Error unsaving:", error);
             toast.error("No se pudo quitar el empleo guardado.");
         } finally {
+            busyRef.current = false;
             setLoading(false);
         }
     };

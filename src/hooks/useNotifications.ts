@@ -22,6 +22,7 @@ export function useNotifications() {
   const [demandResponsesId, setDemandResponsesId] = useState<number | null>(null);
   const [showDemandResponsesModal, setShowDemandResponsesModal] = useState(false);
   const pollFailToastRef = useRef(false);
+  const mutateBusyRef = useRef(false);
 
   const setFilter = (f: NotificationFilter) => {
     setFilterState(f);
@@ -119,6 +120,8 @@ export function useNotifications() {
   }, [session, filter]);
 
   const markAsRead = async (notificationIds: number[], read: boolean = true) => {
+    if (mutateBusyRef.current) return;
+    mutateBusyRef.current = true;
     try {
       const res = await fetch("/api/notifications", {
         method: "PUT",
@@ -139,10 +142,14 @@ export function useNotifications() {
     } catch (error) {
       console.error("Error marking notification:", error);
       toast.error("No se pudo actualizar la notificación.");
+    } finally {
+      mutateBusyRef.current = false;
     }
   };
 
   const markAllAsRead = async () => {
+    if (mutateBusyRef.current) return;
+    mutateBusyRef.current = true;
     try {
       const res = await fetch("/api/notifications", {
         method: "PUT",
@@ -163,10 +170,14 @@ export function useNotifications() {
     } catch (error) {
       console.error("Error marking all as read:", error);
       toast.error("No se pudieron marcar como leídas.");
+    } finally {
+      mutateBusyRef.current = false;
     }
   };
 
   const deleteNotification = async (id: number) => {
+    if (mutateBusyRef.current) return;
+    mutateBusyRef.current = true;
     try {
       const res = await fetch(`/api/notifications?ids=${id}`, {
         method: "DELETE",
@@ -185,6 +196,8 @@ export function useNotifications() {
     } catch (error) {
       console.error("Error deleting notification:", error);
       toast.error("No se pudo eliminar la notificación.");
+    } finally {
+      mutateBusyRef.current = false;
     }
   };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { MoreVertical, Pencil, Trash2, Loader2, EyeOff, Flag, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shareContent } from "@/lib/utils";
@@ -52,9 +52,11 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
   const [isDeleting, setIsDeleting] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [editContent, setEditContent] = useState(initialContent);
+  const actionBusyRef = useRef(false);
 
   const handleDelete = async () => {
-    if (isDeleting) return;
+    if (isDeleting || actionBusyRef.current) return;
+    actionBusyRef.current = true;
     setIsDeleting(true);
     try {
       const res = await fetch(`/api/posts/${postId}`, {
@@ -75,14 +77,16 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
       console.error(error);
       toast.error("Error de conexión");
     } finally {
+      actionBusyRef.current = false;
       setIsDeleting(false);
       setShowDeleteDialog(false);
     }
   };
 
   const handleUpdate = async () => {
-    if (isUpdating) return;
+    if (isUpdating || actionBusyRef.current) return;
     if (!editContent.trim()) return;
+    actionBusyRef.current = true;
     setIsUpdating(true);
     try {
       const res = await fetch(`/api/posts/${postId}`, {
@@ -106,6 +110,7 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
       console.error(error);
       toast.error("Error de conexión");
     } finally {
+      actionBusyRef.current = false;
       setIsUpdating(false);
     }
   };
