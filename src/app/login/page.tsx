@@ -53,7 +53,9 @@ function LoginContent() {
       });
 
       if (res?.error) {
-        if (res.error === "CredentialsSignin") {
+        if (res.code === "rate_limited") {
+          setError("Demasiados intentos fallidos. Intenta de nuevo en unos minutos.");
+        } else if (res.error === "CredentialsSignin") {
           setError("Credenciales incorrectas.");
         } else {
           setError("Error al iniciar sesión.");

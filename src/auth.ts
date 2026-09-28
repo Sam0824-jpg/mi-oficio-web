@@ -1,4 +1,4 @@
-import NextAuth from "next-auth"
+import NextAuth, { CredentialsSignin } from "next-auth"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { getPrisma } from "@/lib/prisma"
 import { authConfig } from "./auth.config"
@@ -7,6 +7,10 @@ import Google from "next-auth/providers/google"
 import bcrypt from "bcryptjs"
 import { checkRateLimit, getRequestIp, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
 import { OAUTH_INTENT_COOKIE, verifyOAuthIntent } from "@/lib/oauth-intent"
+
+class LoginRateLimited extends CredentialsSignin {
+  code = "rate_limited"
+}
 
 async function readOAuthIntent() {
   const { cookies } = await import("next/headers");
@@ -41,7 +45,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const pairLimit = await checkRateLimit(pairKey);
             const ipLimit = await checkRateLimit(ipKey);
             if (!pairLimit.success || !ipLimit.success) {
-                throw new Error(pairLimit.message || ipLimit.message);
+                throw new LoginRateLimited();
             }
 
             const prisma = getPrisma();

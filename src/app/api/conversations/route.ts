@@ -155,10 +155,9 @@ export async function POST(req: Request) {
       select: conversationSelect,
     });
     
-    const chatAccess = await requireChatAccess(userId);
-    if (!chatAccess.ok) return chatAccess.response;
-
     if (!conversation) {
+      const chatAccess = await requireChatAccess(userId);
+      if (!chatAccess.ok) return chatAccess.response;
       try {
         conversation = await prisma.conversation.create({
           data: {

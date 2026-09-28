@@ -53,7 +53,8 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
                     router.push(loginWithCallback());
                     return;
                 }
-                toast.error("No se pudo guardar.");
+                const data = await res.json().catch(() => ({}));
+                toast.error(typeof data.error === "string" ? data.error : "No se pudo guardar.");
             }
         } catch (error) {
             console.error(error);

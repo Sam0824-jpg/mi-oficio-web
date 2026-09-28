@@ -209,10 +209,13 @@ export function useEmpleosBoard() {
         window.location.href = loginWithCallback();
         return;
       }
-      if (!res.ok) throw new Error("Failed to save");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudo guardar el empleo.");
+      }
     } catch (err) {
       console.error(err);
-      toast.error("No se pudo guardar el empleo.");
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar el empleo.");
       setEmpleos((prev) =>
         prev.map((emp) => (emp.id === vacanteId ? { ...emp, savedBy: previousSaved } : emp))
       );

@@ -95,11 +95,14 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
         goLogin();
         return;
       }
-      if (!res.ok) throw new Error("Failed to save");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudo guardar el empleo.");
+      }
       const data = await res.json();
       setSavedVacantes((prev) => ({ ...prev, [vacanteId]: !!data.isSaved }));
-    } catch {
-      toast.error("No se pudo guardar el empleo.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar el empleo.");
     } finally {
       setSavingKey(null);
     }
@@ -122,11 +125,14 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
         goLogin();
         return;
       }
-      if (!res.ok) throw new Error("Failed to save");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudo guardar la publicación.");
+      }
       const data = await res.json();
       setSavedPosts((prev) => ({ ...prev, [postId]: !!data.isSaved }));
-    } catch {
-      toast.error("No se pudo guardar la publicación.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar la publicación.");
     } finally {
       setSavingKey(null);
     }
