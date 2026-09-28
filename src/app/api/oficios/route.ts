@@ -45,11 +45,10 @@ export async function POST(req: Request) {
       }, { status: 403 });
     }
 
-    if (user.role === "USER") {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { role: "OWNER", onboardingComplete: true },
-      });
+    if (user.role !== "OWNER") {
+      return NextResponse.json({
+        error: "Solo una cuenta de profesional puede registrar un oficio.",
+      }, { status: 403 });
     }
 
     const finalLat = body.lat ?? null;

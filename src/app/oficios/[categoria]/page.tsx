@@ -40,7 +40,7 @@ export default function SearchResultsPage() {
   return (
     <div className="container mx-auto p-4 md:p-8 min-h-screen">
       <CategoryResultsHeader
-        title={categorySlug.replace(/-/g, " ")}
+        title={categorySlug === "todos" ? "Todos los profesionales" : categorySlug.replace(/-/g, " ")}
         showMap={showMap}
         onBack={() => router.back()}
         onToggleMap={() => setShowMap(!showMap)}

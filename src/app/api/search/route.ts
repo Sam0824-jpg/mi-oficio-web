@@ -187,7 +187,7 @@ export async function GET(req: Request) {
         ];
         let textRankById: Map<number, number> | null = null;
 
-        if (categorySlug) {
+        if (categorySlug && categorySlug !== "todos") {
             and.push({ categories: { some: { slug: categorySlug } } });
         }
 
@@ -272,7 +272,7 @@ export async function GET(req: Request) {
             const fallbackWhere: Prisma.OficioWhereInput = {
                 AND: [
                     { owner: { emailVerified: { not: null } } },
-                    ...(categorySlug ? [{ categories: { some: { slug: categorySlug } } }] : []),
+                    ...(categorySlug && categorySlug !== "todos" ? [{ categories: { some: { slug: categorySlug } } }] : []),
                     ...(textRankById ? [{ id: { in: [...textRankById.keys()] } }] : []),
                     { estado: { contains: estado, mode: "insensitive" } },
                     { estado: { not: null } },

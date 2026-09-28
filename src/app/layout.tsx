@@ -142,6 +142,7 @@ export default async function RootLayout({
                       <h4 className="font-semibold mb-3">Legal</h4>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li><Link href="/privacy" className="hover:text-foreground">Política de Privacidad</Link></li>
+                        <li><Link href="/terms" className="hover:text-foreground">Términos y Condiciones</Link></li>
                       </ul>
                     </div>
                     <div>
