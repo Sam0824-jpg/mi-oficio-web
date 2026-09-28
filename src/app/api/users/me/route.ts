@@ -3,7 +3,7 @@ import { getPrisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { presentSubscriptionAfterGrace } from "@/lib/grace-period";
 import { startOfMexicoWeek } from "@/lib/week";
-import { requireUserId, resolveOwnedOficio } from "@/lib/auth";
+import { requireOnboardedUser, requireUserId, resolveOwnedOficio } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { deleteMeBody, updateMeOficioBody } from "@/lib/schemas";
 import { checkRequestLimit } from "@/lib/rate-limit";
@@ -185,7 +185,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireOnboardedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(updateMeOficioBody, await req.json());

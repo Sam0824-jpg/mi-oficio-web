@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireOnboardedUser, requireUserId } from "@/lib/auth";
 import { reverseGeocode } from "@/lib/geocode";
 import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
@@ -79,7 +79,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireOnboardedUser();
     if (!authz.ok) return authz.response;
 
     const { id } = await params;
@@ -271,7 +271,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireOnboardedUser();
     if (!authz.ok) return authz.response;
 
     const { id } = await params;

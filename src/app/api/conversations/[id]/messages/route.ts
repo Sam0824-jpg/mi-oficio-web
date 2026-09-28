@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
-import { requireChatAccess } from "@/lib/chat-permission";
 import { sendNewMessageEmail } from "@/lib/email";
 import { clampLimit } from "@/lib/cursor";
 import { parseBody } from "@/lib/parse-body";
@@ -101,9 +100,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
     const userId = authz.userId;
-
-    const chatAccess = await requireChatAccess(userId);
-    if (!chatAccess.ok) return chatAccess.response;
 
     const { id } = await params;
     const conversationId = parseInt(id, 10);

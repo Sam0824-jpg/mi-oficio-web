@@ -48,9 +48,14 @@ export function useAgenda() {
       if (res.ok) {
         setIsNotificationOpen(false);
         setNotificationServiceId(null);
+        toast("Preferencias de aviso guardadas.");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron guardar las preferencias.");
       }
     } catch (error) {
       console.error("Error updating notifications:", error);
+      toast.error("No se pudieron guardar las preferencias.");
     } finally {
       setUpdating(null);
     }
@@ -123,6 +128,7 @@ export function useAgenda() {
           setServices(combinedServices.filter((s: any) => s.scheduledDate && s.status === "SCHEDULED"));
         } catch (error) {
           console.error("Error loading agenda:", error);
+          toast.error("No se pudo cargar la agenda.");
         } finally {
           setLoading(false);
         }

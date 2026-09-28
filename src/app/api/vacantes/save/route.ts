@@ -28,7 +28,7 @@ export async function POST(req: Request) {
             await prisma.savedVacante.delete({
                 where: { id: existing.id }
             });
-            return NextResponse.json({ saved: false });
+            return NextResponse.json({ isSaved: false });
         }
 
         await prisma.savedVacante.create({
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
                 vacanteId: parsedId
             }
         });
-        return NextResponse.json({ saved: true });
+        return NextResponse.json({ isSaved: true });
 
     } catch (error) {
         console.error("Error toggling saved job:", error);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
@@ -19,6 +19,7 @@ export function useRegister() {
     email: "",
     password: "",
   });
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (status !== "authenticated") {
@@ -110,6 +111,8 @@ export function useRegister() {
 
     // Solo aquí se cierra el alta como cliente. Atrás desde el plan o el
     // checkout no llama esto.
+    if (busyRef.current) return;
+    busyRef.current = true;
     setIsLoading(true);
     setError(null);
     try {
@@ -121,10 +124,13 @@ export function useRegister() {
       const message = err instanceof Error ? err.message : "Ocurrió un error";
       setError(message);
       setIsLoading(false);
+      busyRef.current = false;
     }
   };
 
   const selectPlan = async (planType: string) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -155,6 +161,7 @@ export function useRegister() {
       const message = err instanceof Error ? err.message : "Error al procesar la selección";
       setError(message);
       setIsLoading(false);
+      busyRef.current = false;
     }
   };
 

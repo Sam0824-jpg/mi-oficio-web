@@ -18,6 +18,7 @@ import {
 } from "@/components/public-profile/PublicProfileChrome";
 import { usePublicProfile } from "@/hooks/usePublicProfile";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 export default function PublicProfilePage() {
   const router = useRouter();
@@ -68,10 +69,12 @@ export default function PublicProfilePage() {
                             } else if (res.status === 401) {
                                 router.push(loginWithCallback());
                             } else {
-                                console.error("Error creating conversation");
+                                const data = await res.json().catch(() => ({}));
+                                toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat.");
                             }
                         } catch (error) {
                             console.error("Error starting chat", error);
+                            toast.error("No se pudo abrir el chat.");
                         }
                     }}
                     className="rounded-full gap-2 shadow-md"

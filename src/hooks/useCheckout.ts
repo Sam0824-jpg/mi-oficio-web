@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CouponMessage } from "@/components/checkout/CheckoutCouponField";
 
 export function useCheckout(priceId: string | null, planType: string | null) {
@@ -13,12 +13,15 @@ export function useCheckout(priceId: string | null, planType: string | null) {
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
   const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
+  const startingRef = useRef(false);
 
   const beginCheckout = useCallback(() => {
     if (!priceId || !planType) {
       setErrorMessage("Datos del plan inválidos.");
       return;
     }
+    if (startingRef.current) return;
+    startingRef.current = true;
 
     setErrorMessage("");
     setClientSecret("");
@@ -48,6 +51,9 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       .catch((err) => {
         console.error(err);
         setErrorMessage(err.message || "Error de conexión con el servidor.");
+      })
+      .finally(() => {
+        startingRef.current = false;
       });
   }, [priceId, planType]);
 

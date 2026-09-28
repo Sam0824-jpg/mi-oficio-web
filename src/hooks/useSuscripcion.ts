@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { resolvePriceId } from "@/lib/plans";
 import { toast } from "@/lib/toast";
@@ -31,6 +31,7 @@ export function useSuscripcion() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [cancelSuccess, setCancelSuccess] = useState(false);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -108,6 +109,8 @@ export function useSuscripcion() {
   }, [router]);
 
   const selectPlan = async (planType: string) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     try {
       const priceId =
@@ -132,6 +135,7 @@ export function useSuscripcion() {
       console.error(err);
       toast.error("Hubo un error al seleccionar el plan.");
       setLoading(false);
+      busyRef.current = false;
     }
   };
 

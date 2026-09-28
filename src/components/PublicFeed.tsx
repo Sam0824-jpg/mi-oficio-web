@@ -85,7 +85,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       }
       if (!res.ok) throw new Error("Failed to save");
       const data = await res.json();
-      setSavedVacantes((prev) => ({ ...prev, [vacanteId]: !!data.saved }));
+      setSavedVacantes((prev) => ({ ...prev, [vacanteId]: !!data.isSaved }));
     } catch {
       toast.error("No se pudo guardar el empleo.");
     } finally {
