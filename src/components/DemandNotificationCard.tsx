@@ -30,13 +30,13 @@ export function DemandNotificationCard({
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [loading, setLoading] = useState(false);
   const [initialFetchLoading, setInitialFetchLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
 
   const fetchStatus = async () => {
     setInitialFetchLoading(true);
-    setLoadError(false);
+    setLoadError(null);
     try {
       const res = await fetch(`/api/demand-requests/${demandRequestId}/status?oficioId=${oficioId}`);
       if (res.status === 401) {
@@ -49,11 +49,12 @@ export function DemandNotificationCard({
         if (typeof data.scope === "string") setScope(data.scope);
         if (typeof data.locationLabel === "string") setLocationLabel(data.locationLabel);
       } else {
-        setLoadError(true);
+        const data = await res.json().catch(() => ({}));
+        setLoadError(typeof data.error === "string" ? data.error : "No se pudo cargar esta solicitud.");
       }
     } catch (err) {
       console.error("Error fetching status:", err);
-      setLoadError(true);
+      setLoadError("No se pudo cargar esta solicitud.");
     } finally {
       setInitialFetchLoading(false);
     }
@@ -106,7 +107,7 @@ export function DemandNotificationCard({
   if (loadError) {
     return (
       <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 text-center space-y-3">
-        <p className="text-sm text-muted-foreground">No se pudo cargar esta solicitud.</p>
+        <p className="text-sm text-muted-foreground">{loadError}</p>
         <Button variant="outline" size="sm" onClick={() => void fetchStatus()}>
           Reintentar
         </Button>

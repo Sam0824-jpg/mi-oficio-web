@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -14,6 +14,7 @@ function LoginContent() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const busyRef = useRef(false);
 
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
@@ -41,7 +42,8 @@ function LoginContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (status) return;
+    if (status || busyRef.current) return;
+    busyRef.current = true;
     setError("");
     setStatus("Iniciando sesión...");
 
@@ -69,6 +71,8 @@ function LoginContent() {
     } catch {
       setError("Ocurrió un error inesperado.");
       setStatus("");
+    } finally {
+      busyRef.current = false;
     }
   };
 
