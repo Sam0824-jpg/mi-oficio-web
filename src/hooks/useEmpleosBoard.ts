@@ -163,7 +163,8 @@ export function useEmpleosBoard() {
         setMyJobs((prev) => prev.filter((v) => v.id !== id));
         setJobToDelete(null);
       } else {
-        toast.error("Error al eliminar el empleo.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "Error al eliminar el empleo.");
       }
     } catch (error) {
       console.error("Error deleting vacante:", error);

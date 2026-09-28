@@ -38,6 +38,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
   const fetchNewRef = useRef<() => Promise<void>>(async () => {});
   const onScrollRef = useRef<() => void>(() => {});
   const pollFailToastRef = useRef(false);
+  const sendBusyRef = useRef(false);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -237,8 +238,8 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sending || !newMessage.trim()) return;
-
+    if (sending || sendBusyRef.current || !newMessage.trim()) return;
+    sendBusyRef.current = true;
     setSending(true);
     stickToBottomRef.current = true;
     try {
@@ -267,6 +268,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
       console.error("Error sending message", error);
       toast.error("No se pudo enviar el mensaje.");
     } finally {
+      sendBusyRef.current = false;
       setSending(false);
     }
   };

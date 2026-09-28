@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,6 +39,7 @@ export default function CompleteProfilePage() {
     } = useCompleteProfile();
 
     const [isSaving, setIsSaving] = useState(false);
+    const busyRef = useRef(false);
 
     // Custom Category State
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
@@ -159,7 +160,8 @@ export default function CompleteProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (isSaving) return;
+        if (isSaving || busyRef.current) return;
+        busyRef.current = true;
         setIsSaving(true);
         try {
             // Ensure title has at least a fallback if empty string provided
@@ -195,6 +197,7 @@ export default function CompleteProfilePage() {
             console.error("Network error:", error);
             toast.error("Error de conexión al guardar el perfil.");
         } finally {
+            busyRef.current = false;
             setIsSaving(false);
         }
     };

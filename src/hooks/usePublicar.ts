@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
@@ -29,6 +29,7 @@ export function usePublicar() {
     oficioId: "",
   });
   const [userPlan, setUserPlan] = useState<string>("");
+  const submitBusyRef = useRef(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -91,7 +92,8 @@ export function usePublicar() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLoading || isImageUploading) return;
+    if (isLoading || isImageUploading || submitBusyRef.current) return;
+    submitBusyRef.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -123,6 +125,7 @@ export function usePublicar() {
       setError(message);
       toast.error(message);
     } finally {
+      submitBusyRef.current = false;
       setIsLoading(false);
     }
   };

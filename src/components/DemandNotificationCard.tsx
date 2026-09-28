@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Check, X, Loader2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
@@ -32,6 +32,7 @@ export function DemandNotificationCard({
   const [initialFetchLoading, setInitialFetchLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
 
   const fetchStatus = async () => {
     setInitialFetchLoading(true);
@@ -63,7 +64,8 @@ export function DemandNotificationCard({
   }, [demandRequestId, oficioId]);
 
   const respond = async (newStatus: "ACCEPTED" | "REJECTED") => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     setError(null);
     try {
@@ -85,6 +87,7 @@ export function DemandNotificationCard({
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };

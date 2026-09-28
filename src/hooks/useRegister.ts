@@ -134,7 +134,10 @@ export function useRegister() {
         router.push(loginWithCallback("/register"));
         return;
       }
-      if (!res.ok) throw new Error("No se pudo crear la cuenta de cliente.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudo crear la cuenta de cliente.");
+      }
       await update();
       window.location.href = "/profile";
     } catch (err: unknown) {
@@ -166,7 +169,10 @@ export function useRegister() {
           router.push(loginWithCallback("/register"));
           return;
         }
-        if (!res.ok) throw new Error("Error al actualizar el plan");
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.error === "string" ? data.error : "Error al actualizar el plan");
+        }
 
         await update();
         window.location.href = "/profile";

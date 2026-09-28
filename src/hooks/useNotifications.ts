@@ -133,7 +133,8 @@ export function useNotifications() {
       if (res.ok) {
         fetchNotifications();
       } else {
-        toast.error("No se pudo actualizar la notificación.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo actualizar la notificación.");
       }
     } catch (error) {
       console.error("Error marking notification:", error);
@@ -156,7 +157,8 @@ export function useNotifications() {
       if (res.ok) {
         fetchNotifications();
       } else {
-        toast.error("No se pudieron marcar como leídas.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudieron marcar como leídas.");
       }
     } catch (error) {
       console.error("Error marking all as read:", error);
@@ -177,7 +179,8 @@ export function useNotifications() {
       if (res.ok) {
         fetchNotifications();
       } else {
-        toast.error("No se pudo eliminar la notificación.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo eliminar la notificación.");
       }
     } catch (error) {
       console.error("Error deleting notification:", error);

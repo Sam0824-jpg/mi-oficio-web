@@ -91,7 +91,8 @@ export function ProfileGalleryEditor({
         onFotosChange((prev) => prev.filter((p) => p.id !== photoId));
         setPhotoToDelete(null);
       } else {
-        toast.error("Error al eliminar la foto");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "Error al eliminar la foto");
       }
     } catch (error) {
       console.error(error);

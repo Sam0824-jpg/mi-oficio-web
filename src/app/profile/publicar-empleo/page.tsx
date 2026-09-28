@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +18,7 @@ export default function PublicarEmpleoPage() {
   const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault, oficios, oficioId, setOficioId, loadError } = usePublicarEmpleo();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
 
   const [formData, setFormData] = useState<JobVacancyFormData>({
     titulo: "",
@@ -40,11 +41,12 @@ export default function PublicarEmpleoPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLoading) return;
+    if (isLoading || busyRef.current) return;
     if (!oficioId) {
       setError("Elige un perfil para publicar el empleo.");
       return;
     }
+    busyRef.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -81,6 +83,7 @@ export default function PublicarEmpleoPage() {
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
   };

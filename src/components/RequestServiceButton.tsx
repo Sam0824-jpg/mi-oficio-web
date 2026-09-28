@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Send, X, MessageCircle } from "lucide-react";
@@ -32,12 +32,14 @@ export function RequestServiceButton({
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
+    const busyRef = useRef(false);
 
     // If user cannot receive requests (e.g. Free Plan), show Message button instead
     if (!canReceiveRequest) {
         const handleOpenChat = async () => {
-            if (loading) return;
+            if (loading || busyRef.current) return;
             if (ownerId && session?.user?.id) {
+                busyRef.current = true;
                 setLoading(true);
                 try {
                     const res = await fetch("/api/conversations", {
@@ -59,6 +61,7 @@ export function RequestServiceButton({
                 } catch {
                     toast.error("No se pudo abrir el chat.");
                 } finally {
+                    busyRef.current = false;
                     setLoading(false);
                 }
             } else if (!session?.user) {
@@ -82,17 +85,19 @@ export function RequestServiceButton({
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
-        if (loading) return;
+        if (loading || busyRef.current) return;
         if (!description.trim()) {
             setError("Por favor describe lo que necesitas.");
             return;
         }
 
+        busyRef.current = true;
         setLoading(true);
         setError("");
 
         const currentSession = await getSession();
         if (!currentSession) {
+            busyRef.current = false;
             setLoading(false);
             router.push(loginWithCallback());
             return;
@@ -145,6 +150,7 @@ export function RequestServiceButton({
             setError("Error de conexión.");
             toast.error("Error de conexión.");
         } finally {
+            busyRef.current = false;
             setLoading(false);
         }
     };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,9 +23,11 @@ export function DeleteAccountSection() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const busyRef = useRef(false);
 
   const handleDelete = async () => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     try {
       const res = await fetch("/api/users/me", {
@@ -54,6 +56,7 @@ export function DeleteAccountSection() {
       console.error(e);
       toast.error("Error de conexión.");
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };
