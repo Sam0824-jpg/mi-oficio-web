@@ -35,44 +35,42 @@ export function RequestServiceButton({
 
     // If user cannot receive requests (e.g. Free Plan), show Message button instead
     if (!canReceiveRequest) {
+        const handleOpenChat = async () => {
+            if (loading) return;
+            if (ownerId && session?.user?.id) {
+                setLoading(true);
+                try {
+                    const res = await fetch("/api/conversations", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ targetUserId: ownerId, oficioId }),
+                    });
+                    if (!res.ok) {
+                        const data = await res.json().catch(() => ({}));
+                        toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat.");
+                        return;
+                    }
+                    const conv = await res.json();
+                    router.push(`/messages?conversationId=${conv.id}`);
+                } catch {
+                    toast.error("No se pudo abrir el chat.");
+                } finally {
+                    setLoading(false);
+                }
+            } else if (!session?.user) {
+                router.push(loginWithCallback(`/messages?chatWith=${ownerId ?? ""}`));
+            } else {
+                router.push("/messages");
+            }
+        };
+
         return (
             <Button 
-                onClick={() => {
-                   // Redirect to messages with this user
-                   // We assume /messages can handle starting a chat via query param or just list
-                   // Ideally: /messages/new?userId=... or similar.
-                   // For now, let's link to /messages which usually lists chats.
-                   // If we have ownerId, we can try to facilitate.
-                   // Let's use a query param 'startChat' if supported later, or just base messages.
-                   // User asked for "Mensaje" button.
-                   if (ownerId && session?.user?.id) {
-                       void (async () => {
-                           try {
-                               const res = await fetch("/api/conversations", {
-                                   method: "POST",
-                                   headers: { "Content-Type": "application/json" },
-                                   body: JSON.stringify({ targetUserId: ownerId, oficioId }),
-                               });
-                               if (!res.ok) {
-                                   const data = await res.json().catch(() => ({}));
-                                   toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat.");
-                                   return;
-                               }
-                               const conv = await res.json();
-                               router.push(`/messages?conversationId=${conv.id}`);
-                           } catch {
-                               toast.error("No se pudo abrir el chat.");
-                           }
-                       })();
-                   } else if (!session?.user) {
-                       router.push(loginWithCallback(`/messages?chatWith=${ownerId ?? ""}`));
-                   } else {
-                       router.push('/messages');
-                   }
-                }} 
+                onClick={() => void handleOpenChat()}
+                disabled={loading}
                 className={cn("w-full rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg transition-all hover:scale-105 active:scale-95 gap-2", className)}
             >
-                <MessageCircle className="h-5 w-5" />
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
                 Mensaje
             </Button>
         );

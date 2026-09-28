@@ -142,18 +142,22 @@ export function OficioDashboard({
             </div>
 
             <div className="flex bg-muted/30 p-1 rounded-full mt-6 border border-border/50">
-              {(["informacion", "anuncios", "galeria"] as const).map((tab) => (
+              {([
+                { id: "informacion" as const, label: "Información" },
+                { id: "anuncios" as const, label: "Anuncios" },
+                ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
+              ]).map((tab) => (
                 <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
                   className={cn(
                     "flex-1 text-sm font-medium py-2.5 rounded-full capitalize transition-all",
-                    activeTab === tab
+                    activeTab === tab.id
                       ? "bg-background text-foreground shadow-sm font-semibold border border-border/50"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {tab === "informacion" ? "Información" : tab === "anuncios" ? "Anuncios" : "Galería"}
+                  {tab.label}
                 </button>
               ))}
             </div>

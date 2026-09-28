@@ -29,7 +29,7 @@ function ForgotPasswordContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (cooldown > 0) return;
+    if (loading || cooldown > 0) return;
 
     setLoading(true);
     setSuccess(false);

@@ -10,8 +10,6 @@ interface DemandNotificationCardProps {
   oficioId: number;
   description: string;
   imageUrl?: string | null;
-  scope: string;
-  locationLabel: string;
   onResponded?: () => void;
 }
 
@@ -21,11 +19,11 @@ export function DemandNotificationCard({
   oficioId,
   description,
   imageUrl,
-  scope,
-  locationLabel,
   onResponded,
 }: DemandNotificationCardProps) {
   const [status, setStatus] = useState<"PENDING" | "ACCEPTED" | "REJECTED">("PENDING");
+  const [scope, setScope] = useState("localidad");
+  const [locationLabel, setLocationLabel] = useState("");
   const [note, setNote] = useState("");
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -41,6 +39,8 @@ export function DemandNotificationCard({
       if (res.ok) {
         const data = await res.json();
         setStatus(data.status);
+        if (typeof data.scope === "string") setScope(data.scope);
+        if (typeof data.locationLabel === "string") setLocationLabel(data.locationLabel);
       } else {
         setLoadError(true);
       }

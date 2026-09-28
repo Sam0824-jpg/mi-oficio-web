@@ -32,7 +32,11 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
                     return res.json();
                 })
                 .then(data => {
-                    if (Array.isArray(data)) setFollowers(data);
+                    if (Array.isArray(data)) {
+                        setFollowers(data);
+                    } else {
+                        setError("No se pudo cargar la lista.");
+                    }
                 })
                 .catch(err => {
                     console.error(err);

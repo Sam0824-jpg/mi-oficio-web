@@ -388,14 +388,15 @@ export async function sendRepostFailedEmail(to: string, userName: string, itemNa
     return sendEmail({ to, subject, html });
 }
 
-export async function sendRateProfessionalEmail(to: string, clientName: string, serviceTitle: string, professionalName: string, oficioId: number, confirmLink?: string) {
+export async function sendRateProfessionalEmail(to: string, clientName: string, serviceTitle: string, professionalName: string, ownerId: number, oficioId: number) {
+    const profilePath = `/profile/${ownerId}?oficioId=${oficioId}`;
     const subject = `¿Cómo estuvo tu servicio de ${serviceTitle}?`;
     const body = safeHtml`
       <p>Hola <strong>${clientName}</strong>,</p>
       <p>Esperamos que tu servicio de <strong>${serviceTitle}</strong> con <strong>${professionalName}</strong> haya sido excelente.</p>
       <p>Tu opinión es muy importante para nosotros y ayuda a otros usuarios a tomar mejores decisiones. Por favor, tómate un momento para calificar tu experiencia.</p>
     `;
-    const html = getHtmlTemplate('¡Califica tu Servicio!', body, confirmLink || `${APP_URL}/profile/${oficioId}`, 'Calificar Ahora');
+    const html = getHtmlTemplate('¡Califica tu Servicio!', body, `${APP_URL}${profilePath}`, 'Calificar Ahora');
     
     // Create in-app notification
     await createNotification({
@@ -403,7 +404,7 @@ export async function sendRateProfessionalEmail(to: string, clientName: string, 
       title: 'Califica tu servicio',
       message: `¿Cómo estuvo tu servicio de ${serviceTitle} con ${professionalName}? Tu opinión es importante.`,
       type: 'RATE_REMINDER',
-      link: `/profile/${oficioId}` // Assuming this links to the provider profile where they can rate
+      link: profilePath,
     });
 
     return sendEmail({ to, subject, html });

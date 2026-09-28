@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId } from "@/lib/auth";
+import { requireVerifiedUser } from "@/lib/auth";
 import { sendApplicationStatusEmail } from "@/lib/email";
 import { parseBody } from "@/lib/parse-body";
 import { applicationStatusBody } from "@/lib/schemas";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const userId = await getCurrentUserId();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireVerifiedUser();
+    if (!authz.ok) return authz.response;
+    const userId = authz.userId;
 
     const { id } = await params;
     const parsed = parseBody(applicationStatusBody, await req.json());

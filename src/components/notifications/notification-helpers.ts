@@ -59,6 +59,8 @@ export function getActionButtonText(type: string) {
       return "Ver mi perfil";
     case "NEW_POST":
       return "Ver publicación";
+    case "RATE_REMINDER":
+      return "Calificar";
     case "DEMAND_ACCEPTED":
       return "Ver respuestas";
     default:

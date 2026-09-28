@@ -79,8 +79,6 @@ export function NotificationList({
                   demandRequestId={reqId}
                   oficioId={ofId}
                   description={notification.message}
-                  scope="localidad"
-                  locationLabel=""
                   onResponded={() => onMarkAsRead([notification.id])}
                 />
               </div>

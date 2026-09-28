@@ -161,7 +161,7 @@ export async function GET(request: Request) {
                     req.oficio.titulo,
                     req.oficio.owner.name,
                     req.oficio.owner.id,
-                    `${process.env.NEXT_PUBLIC_APP_URL}/profile/${req.oficio.owner.id}?oficioId=${req.oficio.id}`
+                    req.oficio.id,
                 );
 
                 await prisma.serviceRequest.update({

@@ -2,6 +2,25 @@ import { NextResponse } from "next/server";
 import { requireUserId, requireOficioOwner } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 
+function demandLocationLabel(req: {
+  scope: string;
+  localidades: string;
+  estado: string | null;
+  pais: string | null;
+}): string {
+  if (req.scope === "estado") return req.estado || "";
+  if (req.scope === "pais") return req.pais || "México";
+  try {
+    const locs = JSON.parse(req.localidades);
+    if (Array.isArray(locs)) {
+      return locs.filter((l) => typeof l === "string" && l.trim()).join(", ");
+    }
+  } catch {
+    // JSON inválido: sin etiqueta extra
+  }
+  return "";
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const authz = await requireUserId();
@@ -24,16 +43,24 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     const prisma = getPrisma();
 
+    const demandRequest = await prisma.demandRequest.findUnique({
+      where: { id: requestId },
+      select: { scope: true, localidades: true, estado: true, pais: true },
+    });
+    if (!demandRequest) {
+      return NextResponse.json({ error: "Solicitud no encontrada" }, { status: 404 });
+    }
+
     const response = await prisma.demandResponse.findUnique({
       where: { requestId_oficioId: { requestId, oficioId } },
       select: { status: true },
     });
 
-    if (!response) {
-      return NextResponse.json({ status: "PENDING" });
-    }
-
-    return NextResponse.json({ status: response.status });
+    return NextResponse.json({
+      status: response?.status ?? "PENDING",
+      scope: demandRequest.scope,
+      locationLabel: demandLocationLabel(demandRequest),
+    });
   } catch (error) {
     console.error("Error fetching demand status:", error);
     return NextResponse.json({ error: "Error interno." }, { status: 500 });
