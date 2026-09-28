@@ -27,6 +27,7 @@ export default function EmpleosPage() {
     filteredEmpleos,
     myUserId,
     myJobs,
+    myJobsError,
     handleDelete,
     handleToggleSave,
     handleApplied,
@@ -42,6 +43,7 @@ export default function EmpleosPage() {
           {canPostJobs && (
             <MisEmpleosDialog
               jobs={myJobs}
+              jobsError={myJobsError}
               deletingId={deletingId}
               onRequestDelete={setJobToDelete}
             />

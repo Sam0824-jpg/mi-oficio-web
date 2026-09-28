@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ServiceRequestCard } from "@/components/requests/ServiceRequestCard";
 import { ProposalDialog } from "@/components/requests/ProposalDialog";
 import type { RequestRole, ServiceRequest } from "@/components/requests/types";
+import { toast } from "@/lib/toast";
 
 export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; oficioId?: number }) {
     const [requests, setRequests] = useState<ServiceRequest[]>([]);
@@ -35,9 +36,10 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     const [successDate, setSuccessDate] = useState<string | null>(null);
 
     const handleInitialConfirm = async (requestId: number, dateStr: string) => {
-         await handleStatusUpdate(requestId, 'SCHEDULED', {
+         const ok = await handleStatusUpdate(requestId, 'SCHEDULED', {
             scheduledDate: dateStr
         });
+        if (!ok) return;
         setSuccessDate(dateStr);
         setIsSuccessDialogOpen(true);
     };
@@ -79,17 +81,24 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
                 body: JSON.stringify({ status, ...extraData })
             });
 
-            if (res.ok) {
-                if (status === 'REJECTED') {
-                   setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
-                } else {
-                    setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
-                }
-
-                if (status === 'PROPOSED') setIsProposalDialogOpen(false);
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                toast.error(typeof data.error === "string" ? data.error : "No se pudo actualizar la solicitud.");
+                return false;
             }
+
+            if (status === 'REJECTED') {
+               setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+            } else {
+                setRequests(prev => prev.map(r => r.id === id ? { ...r, status, ...extraData } : r));
+            }
+
+            if (status === 'PROPOSED') setIsProposalDialogOpen(false);
+            return true;
         } catch (error) {
             console.error("Error updating status:", error);
+            toast.error("No se pudo actualizar la solicitud.");
+            return false;
         } finally {
             setUpdating(null);
         }
@@ -108,9 +117,13 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
 
             if (res.ok) {
                 setRequests(prev => prev.filter(r => r.id !== requestToDelete));
+            } else {
+                const data = await res.json().catch(() => ({}));
+                toast.error(typeof data.error === "string" ? data.error : "No se pudo eliminar la solicitud.");
             }
         } catch (error) {
             console.error("Error deleting request:", error);
+            toast.error("No se pudo eliminar la solicitud.");
         } finally {
             setDeleting(null);
             setRequestToDelete(null);

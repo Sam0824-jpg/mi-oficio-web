@@ -49,7 +49,7 @@ export function EmpleoCard({
           <div className="flex-1">
             <CardTitle className="text-xl font-semibold leading-tight mb-2">{empleo.titulo}</CardTitle>
             <Button variant="secondary" size="sm" className="h-7 text-xs px-2 pr-3 rounded-full mb-1" asChild>
-              <Link href={`/profile/${empleo.oficio.ownerId}`}>
+              <Link href={`/profile/${empleo.oficio.ownerId}?oficioId=${empleo.oficio.id}`}>
                 {empleo.oficio.logo ? (
                   <img
                     src={empleo.oficio.logo}

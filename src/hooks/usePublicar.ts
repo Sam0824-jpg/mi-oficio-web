@@ -47,7 +47,10 @@ export function usePublicar() {
 
     if (status === "authenticated") {
       fetch("/api/users/me")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load profiles");
+          return res.json();
+        })
         .then((data) => {
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
@@ -73,7 +76,11 @@ export function usePublicar() {
             }
           }
         })
-        .catch((err) => console.error("Error fetching profiles:", err));
+        .catch((err) => {
+          console.error("Error fetching profiles:", err);
+          setError("No se pudieron cargar tus perfiles.");
+          toast.error("No se pudieron cargar tus perfiles.");
+        });
     }
   }, [status, session, router]);
 

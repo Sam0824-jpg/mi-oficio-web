@@ -24,6 +24,7 @@ export function useEmpleosBoard() {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [myJobs, setMyJobs] = useState<Vacante[]>([]);
+  const [myJobsError, setMyJobsError] = useState(false);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -48,7 +49,10 @@ export function useEmpleosBoard() {
 
     if (session?.user) {
       fetch("/api/users/me")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load user");
+          return res.json();
+        })
         .then((data) => {
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
@@ -66,18 +70,30 @@ export function useEmpleosBoard() {
           if (oficioIds.length > 0) {
             Promise.all(
               oficioIds.map((id: number) =>
-                fetch(`/api/vacantes?oficioId=${id}&role=owner&limit=50`).then((r) => r.json())
+                fetch(`/api/vacantes?oficioId=${id}&role=owner&limit=50`).then(async (r) => {
+                  if (!r.ok) throw new Error("Failed to load owner jobs");
+                  return r.json();
+                })
               )
             )
               .then((pages) => {
                 const jobs = pages.flatMap((p) => readPagedItems<Vacante>(p).items);
                 const seen = new Set<number>();
+                setMyJobsError(false);
                 setMyJobs(jobs.filter((j) => (seen.has(j.id) ? false : (seen.add(j.id), true))));
               })
-              .catch((err) => console.error(err));
+              .catch((err) => {
+                console.error(err);
+                setMyJobs([]);
+                setMyJobsError(true);
+                toast.error("No se pudieron cargar tus empleos.");
+              });
           }
         })
-        .catch((err) => console.error(err));
+        .catch((err) => {
+          console.error(err);
+          toast.error("No se pudieron cargar tus datos de empleos.");
+        });
     }
   }, [session]);
 
@@ -215,6 +231,7 @@ export function useEmpleosBoard() {
     filteredEmpleos,
     myUserId,
     myJobs,
+    myJobsError,
     myApplicationsCount,
     handleDelete,
     handleToggleSave,

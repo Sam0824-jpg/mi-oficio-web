@@ -22,10 +22,12 @@ import {
 
 export function MisEmpleosDialog({
   jobs,
+  jobsError,
   deletingId,
   onRequestDelete,
 }: {
   jobs: Vacante[];
+  jobsError?: boolean;
   deletingId: number | null;
   onRequestDelete: (id: number) => void;
 }) {
@@ -61,7 +63,14 @@ export function MisEmpleosDialog({
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4 overflow-y-auto pr-2">
-              {jobs.length === 0 ? (
+              {jobsError ? (
+                <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg border border-dashed space-y-3">
+                  <p>No se pudieron cargar tus empleos.</p>
+                  <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+                    Reintentar
+                  </Button>
+                </div>
+              ) : jobs.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
                   <p>No tienes empleos activos publicados.</p>
                 </div>

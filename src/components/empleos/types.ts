@@ -39,6 +39,7 @@ export interface Vacante {
   creadoEn: string;
   applicationConfig?: string | null;
   oficio: {
+    id: number;
     titulo: string;
     localidad: string | null;
     estado: string | null;

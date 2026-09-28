@@ -12,6 +12,22 @@ export function AgendaLoading() {
   );
 }
 
+export function AgendaError({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <div className="min-h-screen bg-secondary/5 pb-20">
+      <AgendaHeader />
+      <div className="container mx-auto p-4 md:p-8 max-w-6xl text-center space-y-3">
+        <p className="text-muted-foreground">No se pudo cargar la agenda.</p>
+        {onRetry && (
+          <Button variant="outline" onClick={onRetry}>
+            Reintentar
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function AgendaHeader() {
   return (
     <div className="bg-background border-b px-4 pt-8 pb-12 md:px-8 md:pt-10 md:pb-16 shadow-sm relative overflow-hidden">

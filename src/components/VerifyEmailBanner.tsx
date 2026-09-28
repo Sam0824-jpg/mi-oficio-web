@@ -18,13 +18,16 @@ export function VerifyEmailBanner() {
     }
     let cancelled = false;
     fetch("/api/users/me", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error("me");
+        return res.json();
+      })
       .then((data) => {
         if (cancelled) return;
         setNeeded(Boolean(data?.user) && !data.user.emailVerified);
       })
       .catch(() => {
-        if (!cancelled) setNeeded(false);
+        // No asumir que el correo ya está verificado si /me falla
       });
     return () => {
       cancelled = true;

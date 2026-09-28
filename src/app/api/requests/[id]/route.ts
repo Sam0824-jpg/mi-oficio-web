@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { updateRequestBody } from "@/lib/schemas";
 import { canTransitionRequest, type RequestActor } from "@/lib/request-transitions";
@@ -8,7 +8,7 @@ import { formatMexicoDate, formatMexicoYmd } from "@/lib/mexico-date";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const authz = await requireUserId();
+        const authz = await requireVerifiedUser();
         if (!authz.ok) return authz.response;
 
         const parsed = parseBody(updateRequestBody, await request.json());
@@ -190,7 +190,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const authz = await requireUserId();
+        const authz = await requireVerifiedUser();
         if (!authz.ok) return authz.response;
 
         const prisma = getPrisma();

@@ -39,7 +39,11 @@ export function OficioDashboard({
   canVerifyProfile = false,
 }: OficioDashboardProps) {
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"informacion" | "anuncios" | "galeria">("informacion");
+  const [activeTab, setActiveTab] = useState<"informacion" | "galeria">("informacion");
+  const tabs = [
+    { id: "informacion" as const, label: "Información" },
+    ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
+  ];
 
   const handleStartVeriff = async () => {
     if (!canVerifyProfile) {
@@ -141,12 +145,9 @@ export function OficioDashboard({
               )}
             </div>
 
+            {tabs.length > 1 && (
             <div className="flex bg-muted/30 p-1 rounded-full mt-6 border border-border/50">
-              {([
-                { id: "informacion" as const, label: "Información" },
-                { id: "anuncios" as const, label: "Anuncios" },
-                ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
-              ]).map((tab) => (
+              {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
@@ -161,15 +162,9 @@ export function OficioDashboard({
                 </button>
               ))}
             </div>
+            )}
 
             {activeTab === "informacion" && <OficioDashboardInfo oficio={oficio} />}
-
-            {activeTab === "anuncios" && (
-              <div className="py-12 text-center bg-muted/20 rounded-3xl border border-dashed border-border/60 mt-4">
-                <p className="text-muted-foreground font-medium text-lg mb-2">Sección de Anuncios</p>
-                <p className="text-sm text-muted-foreground">Aquí podrás gestionar tus anuncios en el futuro.</p>
-              </div>
-            )}
 
             {activeTab === "galeria" && canHaveGallery && <OficioDashboardGallery fotos={oficio.fotos} />}
 

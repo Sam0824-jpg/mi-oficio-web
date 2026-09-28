@@ -60,6 +60,7 @@ export async function GET(req: Request) {
         applicationConfig: true,
         oficio: {
          select: {
+             id: true,
              titulo: true,
              localidad: true,
              estado: true,

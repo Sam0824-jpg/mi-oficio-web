@@ -136,7 +136,7 @@ export function MisPostulacionesList({
 
               <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto mt-4 md:mt-0">
                 <Button variant="outline" className="w-full sm:w-auto rounded-full" asChild>
-                  <Link href={`/profile/${app.vacante.oficio.ownerId}`}>
+                  <Link href={`/profile/${app.vacante.oficio.ownerId}?oficioId=${app.vacante.oficio.id}`}>
                     Ver Perfil
                   </Link>
                 </Button>

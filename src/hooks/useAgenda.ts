@@ -17,6 +17,7 @@ export function useAgenda() {
 
   const [services, setServices] = useState<ScheduledService[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedDate, setSelectedDate] = useState(() => parseLocalDateParam(dateParam));
   const [viewMode, setViewMode] = useState<AgendaViewMode>("DAY");
 
@@ -97,6 +98,7 @@ export function useAgenda() {
       const fetchAgenda = async () => {
         try {
           setLoading(true);
+          setError(false);
 
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           let combinedServices: any[] = [];
@@ -104,10 +106,9 @@ export function useAgenda() {
           if (!oficioId) {
             const queryParamsUser = new URLSearchParams({ role: "user", status: "SCHEDULED" });
             const resUser = await fetch(`/api/requests?${queryParamsUser.toString()}`);
-            if (resUser.ok) {
-              const dataUser = await resUser.json();
-              combinedServices = [...combinedServices, ...dataUser];
-            }
+            if (!resUser.ok) throw new Error("Failed to load user agenda");
+            const dataUser = await resUser.json();
+            combinedServices = [...combinedServices, ...dataUser];
           }
 
           if (userRole === "OWNER") {
@@ -115,19 +116,20 @@ export function useAgenda() {
             if (oficioId) queryParamsOwner.append("oficioId", oficioId);
 
             const resOwner = await fetch(`/api/requests?${queryParamsOwner.toString()}`);
-            if (resOwner.ok) {
-              const dataOwner = await resOwner.json();
-              const existingIds = new Set(combinedServices.map((s) => s.id));
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const uniqueOwnerData = dataOwner.filter((s: any) => !existingIds.has(s.id));
-              combinedServices = [...combinedServices, ...uniqueOwnerData];
-            }
+            if (!resOwner.ok) throw new Error("Failed to load owner agenda");
+            const dataOwner = await resOwner.json();
+            const existingIds = new Set(combinedServices.map((s) => s.id));
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const uniqueOwnerData = dataOwner.filter((s: any) => !existingIds.has(s.id));
+            combinedServices = [...combinedServices, ...uniqueOwnerData];
           }
 
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           setServices(combinedServices.filter((s: any) => s.scheduledDate && s.status === "SCHEDULED"));
         } catch (error) {
           console.error("Error loading agenda:", error);
+          setServices([]);
+          setError(true);
           toast.error("No se pudo cargar la agenda.");
         } finally {
           setLoading(false);
@@ -151,6 +153,7 @@ export function useAgenda() {
 
   return {
     loading,
+    error,
     services,
     selectedDate,
     setSelectedDate,

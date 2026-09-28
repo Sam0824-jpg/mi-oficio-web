@@ -3,12 +3,13 @@
 import { NotificationPreferencesDialog } from "@/components/NotificationPreferencesDialog";
 import { useAgenda } from "@/hooks/useAgenda";
 import { AgendaCalendar } from "@/components/agenda/AgendaCalendar";
-import { AgendaHeader, AgendaLoading } from "@/components/agenda/AgendaChrome";
+import { AgendaHeader, AgendaLoading, AgendaError } from "@/components/agenda/AgendaChrome";
 import { AgendaTimeline } from "@/components/agenda/AgendaTimeline";
 
 export default function AgendaPage() {
   const {
     loading,
+    error,
     services,
     selectedDate,
     setSelectedDate,
@@ -25,6 +26,7 @@ export default function AgendaPage() {
   } = useAgenda();
 
   if (loading) return <AgendaLoading />;
+  if (error) return <AgendaError onRetry={() => window.location.reload()} />;
 
   return (
     <div className="min-h-screen bg-secondary/5 pb-20">
