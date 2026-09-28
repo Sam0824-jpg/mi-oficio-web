@@ -19,6 +19,7 @@ export function useHomeFeed() {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [recommendedPosts, setRecommendedPosts] = useState<FeedPost[]>([]);
+  const [recommendedError, setRecommendedError] = useState(false);
 
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
   const [hasOficios, setHasOficios] = useState(false);
@@ -167,11 +168,21 @@ export function useHomeFeed() {
     if (session) {
       const url = `/api/posts/recommended${locationQs ? `?${locationQs}` : ""}`;
       fetch(url)
-        .then((res) => res.json())
-        .then((data) => {
-          if (Array.isArray(data)) setRecommendedPosts(data);
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load recommendations");
+          return res.json();
         })
-        .catch((err) => console.error("Error fetching recommendations:", err));
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setRecommendedError(false);
+            setRecommendedPosts(data);
+          }
+        })
+        .catch((err) => {
+          console.error("Error fetching recommendations:", err);
+          setRecommendedError(true);
+          setRecommendedPosts([]);
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, feedLoc.scope, feedLoc.localidad, feedLoc.estado, selectedFeedLocalidades]);
@@ -188,6 +199,7 @@ export function useHomeFeed() {
     hasMore,
     loadMore,
     recommendedPosts,
+    recommendedError,
     isMercaditoUser,
     hasOficios,
     maxPostsPerWeek,

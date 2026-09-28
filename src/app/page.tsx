@@ -25,6 +25,7 @@ export default function Home() {
     hasMore,
     loadMore,
     recommendedPosts,
+    recommendedError,
     hasOficios,
     maxPostsPerWeek,
     postsCreatedCount,
@@ -69,7 +70,7 @@ export default function Home() {
             onOpenChange={setShowFeedLocPanel}
           />
 
-          {!loading && <RecommendedPostsRow posts={recommendedPosts} />}
+          {!loading && <RecommendedPostsRow posts={recommendedPosts} error={recommendedError} />}
 
           {loading ? (
             <FeedLoading />

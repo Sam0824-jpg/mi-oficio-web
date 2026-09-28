@@ -22,6 +22,7 @@ import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { ProfileGalleryEditor } from "@/components/profile/ProfileGalleryEditor";
 import { EditProfileHeader, EditProfileLoading, EditProfileNav } from "@/components/profile/EditProfileChrome";
+import { ProfileError } from "@/components/profile/ProfileChrome";
 import { useEditProfile } from "@/hooks/useEditProfile";
 import { toast } from "@/lib/toast";
 
@@ -33,6 +34,7 @@ export default function EditProfilePage() {
     const {
         status,
         isLoading,
+        error,
         userPlan,
         categories,
         setCategories,
@@ -140,6 +142,10 @@ export default function EditProfilePage() {
     };
 
     if (status === "loading" || isLoading) return <EditProfileLoading />;
+
+    if (error) {
+        return <ProfileError error={error} onRetry={() => window.location.reload()} />;
+    }
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">

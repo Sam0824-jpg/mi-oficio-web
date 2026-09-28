@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Send, Image as ImageIcon, X, Check, Loader2 } from "lucide-react";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { LocationFilterFields } from "@/components/LocationFilterPanel";
+import { useSession } from "next-auth/react";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface Category {
   slug: string;
@@ -20,6 +22,7 @@ interface NotifyModalProps {
 
 export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) {
   const userLoc = useUserLocation();
+  const { status } = useSession();
 
   const [description, setDescription] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -66,12 +69,21 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
   };
 
   const handleSubmit = async () => {
+    if (loading) return;
+    if (status === "unauthenticated") {
+      window.location.href = loginWithCallback();
+      return;
+    }
     if (!description.trim()) { setError("Describe lo que necesitas"); return; }
     if (selectedCategories.length === 0) { setError("Selecciona al menos una categoría"); return; }
     setError(null);
     setLoading(true);
     try {
-      const imageUrl = await uploadImage();
+      let imageUrl: string | null = null;
+      if (imageFile) {
+        imageUrl = await uploadImage();
+        if (!imageUrl) throw new Error("No se pudo subir la imagen de referencia.");
+      }
       const localidades =
         userLoc.scope === "localidad" && userLoc.localidad
           ? [userLoc.localidad, ...selectedLocalidades]

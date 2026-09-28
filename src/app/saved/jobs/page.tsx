@@ -8,12 +8,12 @@ export default async function SavedJobsPage() {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/login");
+    redirect("/login?callbackUrl=/saved/jobs");
   }
 
   let userId = parseInt(String((session.user as { id?: string }).id || ""), 10);
   if (!Number.isFinite(userId) || userId <= 0) {
-    if (!session.user.email) redirect("/login");
+    if (!session.user.email) redirect("/login?callbackUrl=/saved/jobs");
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
       select: { id: true },

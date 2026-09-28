@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useRecentCategories } from "@/hooks/useRecentCategories";
 import { useCategoryListSearch } from "@/hooks/useCategoryListSearch";
 import { NotifyModal } from "@/components/NotifyModal";
@@ -10,6 +11,7 @@ import { CategorySearchBar } from "@/components/search/CategorySearchBar";
 import { CategoryRecents } from "@/components/search/CategoryRecents";
 import { CategoryResultsError } from "@/components/search/CategoryResultsChrome";
 import { CategorySearchResults, type Category } from "@/components/CategorySearchResults";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface CategoryListProps {
   groupedCategories: Record<string, Category[]>;
@@ -23,6 +25,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
   const { recentCategories, saveRecent } = useRecentCategories();
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [showLocalidadPanel, setShowLocalidadPanel] = useState(false);
+  const { status } = useSession();
 
   const {
     searchTerm,
@@ -60,7 +63,14 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       <CategorySearchBar
         searchTerm={searchTerm}
         onSearchTermChange={setSearchTerm}
-        onNotify={() => setShowNotifyModal(true)}
+        onNotify={() => {
+          if (status === "loading") return;
+          if (status === "unauthenticated") {
+            window.location.href = loginWithCallback();
+            return;
+          }
+          setShowNotifyModal(true);
+        }}
       />
 
       {!searchTerm && (

@@ -104,6 +104,7 @@ export function useEditProfile(id: string | undefined) {
   const [availableGroups, setAvailableGroups] = useState<string[]>([]);
   const [userPlan, setUserPlan] = useState<string | null>(null);
   const [oficioData, setOficioData] = useState<EditOficioData>(EMPTY_OFICIO);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -116,6 +117,10 @@ export function useEditProfile(id: string | undefined) {
     const fetchData = async () => {
       try {
         const catRes = await fetch("/api/categories");
+        if (!catRes.ok) {
+          setError("No se pudieron cargar las categorías.");
+          return;
+        }
         const catData = await catRes.json();
         if (Array.isArray(catData)) {
           const availableCategories = catData.filter((c: Category) => c.slug !== "mi-mercadito");
@@ -127,15 +132,17 @@ export function useEditProfile(id: string | undefined) {
         }
 
         const userRes = await fetch("/api/users/me");
-        const userData = await userRes.json();
-
-        if (userData.user) {
-          setUserPlan(getUserActivePlan(userData.user));
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          if (userData.user) {
+            setUserPlan(getUserActivePlan(userData.user));
+          }
         }
 
         const oficioRes = await fetch(`/api/oficios/${id}`);
         if (oficioRes.ok) {
           const data = await oficioRes.json();
+          setError("");
           setOficioData({
             categorySlugs: data.categories?.map((c: { slug: string }) => c.slug) || [],
             titulo: data.titulo || "",
@@ -168,19 +175,18 @@ export function useEditProfile(id: string | undefined) {
             fotos: data.fotos || [],
           });
         } else {
-          const err = await oficioRes.json();
           if (oficioRes.status === 404) {
             toast.error("Perfil no encontrado o no tienes permiso");
             router.push("/profile");
           } else {
-            console.error(err);
+            setError("No se pudo cargar el perfil.");
             toast.error("Error al cargar perfil");
           }
         }
       } catch (error) {
         console.error(error);
+        setError("No se pudo cargar el perfil.");
         toast.error("Error al cargar los datos");
-        router.push("/profile");
       } finally {
         setIsLoading(false);
       }
@@ -194,6 +200,7 @@ export function useEditProfile(id: string | undefined) {
   return {
     status,
     isLoading,
+    error,
     userPlan,
     categories,
     setCategories,

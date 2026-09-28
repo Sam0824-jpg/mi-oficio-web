@@ -79,6 +79,8 @@ export function RequestServiceButton({
     }
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        if (loading) return;
         if (!description.trim()) {
             setError("Por favor describe lo que necesitas.");
             return;
@@ -87,10 +89,9 @@ export function RequestServiceButton({
         setLoading(true);
         setError("");
 
-        e.preventDefault();
-        
         const currentSession = await getSession();
         if (!currentSession) {
+            setLoading(false);
             router.push(loginWithCallback());
             return;
         }

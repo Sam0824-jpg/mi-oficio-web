@@ -149,8 +149,10 @@ export default function ImageUpload({
             toast.error("Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
         }
 
+        if (successfulUrls.length === 0) return;
+
         if (maxFiles === 1) {
-             onChange(successfulUrls[0]); // Should replace if logic dictates, but generally maxFiles=1 implies replacement
+             onChange(successfulUrls[0]);
         } else {
              onChange([...urls, ...successfulUrls]);
         }
