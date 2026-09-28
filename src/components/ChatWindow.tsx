@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Send, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface Message {
   id: number;
@@ -72,13 +73,21 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
     const loadInitial = async () => {
       try {
         const res = await fetch(`/api/conversations/${conversationId}/messages?limit=50`);
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return;
+          }
+          toast.error("No se pudieron cargar los mensajes.");
+          return;
+        }
         const data = await res.json();
         if (cancelled) return;
         setMessages(data.messages || []);
         hasMoreOlderRef.current = Boolean(data.hasMore);
       } catch (error) {
         console.error("Error fetching messages", error);
+        if (!cancelled) toast.error("No se pudieron cargar los mensajes.");
       } finally {
         if (!cancelled) {
           readyRef.current = true;

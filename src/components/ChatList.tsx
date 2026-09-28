@@ -22,16 +22,21 @@ interface ChatListProps {
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
+  error?: boolean;
 }
 
-export function ChatList({ conversations, selectedId, onSelect, hasMore, loadingMore, onLoadMore }: ChatListProps) {
+export function ChatList({ conversations, selectedId, onSelect, hasMore, loadingMore, onLoadMore, error }: ChatListProps) {
   return (
     <div className="flex flex-col h-full border-r bg-muted/10">
       <div className="p-4 border-b bg-background/50 backdrop-blur-sm">
         <h2 className="font-semibold text-lg">Mensajes</h2>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
-        {conversations.length === 0 ? (
+        {error ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+                No se pudieron cargar tus mensajes.
+            </div>
+        ) : conversations.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
                 No tienes conversaciones activas.
             </div>

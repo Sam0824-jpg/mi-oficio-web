@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { toast } from "@/lib/toast";
 
 export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; onReviewSubmitted: () => void }) {
@@ -73,7 +74,7 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
         return (
             <div className="text-center py-6 space-y-3 bg-background/50 rounded-xl border border-dashed">
                 <p className="text-sm text-muted-foreground">Inicia sesión para compartir tu opinión</p>
-                <Button onClick={() => window.location.href = '/login'} variant="outline" className="rounded-full">
+                <Button onClick={() => { window.location.href = loginWithCallback(); }} variant="outline" className="rounded-full">
                     Iniciar Sesión
                 </Button>
             </div>

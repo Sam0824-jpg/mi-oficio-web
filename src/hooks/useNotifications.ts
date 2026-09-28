@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { NotificationFilter, NotificationItem } from "@/components/notifications/types";
+import { toast } from "@/lib/toast";
 
 export function useNotifications() {
   const { data: session } = useSession();
@@ -12,6 +13,7 @@ export function useNotifications() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const filterParam = searchParams.get("filter") as NotificationFilter | null;
   const [filter, setFilterState] = useState<NotificationFilter>(filterParam === "unread" ? "unread" : "all");
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null);
@@ -39,14 +41,24 @@ export function useNotifications() {
       });
 
       const res = await fetch(`/api/notifications?${params}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
+        setError(false);
         setNotifications(data.notifications);
         setUnreadCount(data.unreadCount);
+      } else {
+        if (!opts?.silent) {
+          setError(true);
+          toast.error("No se pudieron cargar las notificaciones.");
+        }
       }
     } catch (error) {
       console.error("Error fetching notifications:", error);
+      if (!opts?.silent) {
+        setError(true);
+        toast.error("No se pudieron cargar las notificaciones.");
+      }
     } finally {
       if (!opts?.silent) setLoading(false);
     }
@@ -99,9 +111,12 @@ export function useNotifications() {
 
       if (res.ok) {
         fetchNotifications();
+      } else {
+        toast.error("No se pudo actualizar la notificación.");
       }
     } catch (error) {
       console.error("Error marking notification:", error);
+      toast.error("No se pudo actualizar la notificación.");
     }
   };
 
@@ -115,9 +130,12 @@ export function useNotifications() {
 
       if (res.ok) {
         fetchNotifications();
+      } else {
+        toast.error("No se pudieron marcar como leídas.");
       }
     } catch (error) {
       console.error("Error marking all as read:", error);
+      toast.error("No se pudieron marcar como leídas.");
     }
   };
 
@@ -129,9 +147,12 @@ export function useNotifications() {
 
       if (res.ok) {
         fetchNotifications();
+      } else {
+        toast.error("No se pudo eliminar la notificación.");
       }
     } catch (error) {
       console.error("Error deleting notification:", error);
+      toast.error("No se pudo eliminar la notificación.");
     }
   };
 
@@ -148,6 +169,8 @@ export function useNotifications() {
     notifications,
     unreadCount,
     loading,
+    error,
+    refetch: () => fetchNotifications(),
     filter,
     setFilter,
     markAsRead,

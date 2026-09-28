@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, LogOut, User, Search, Bookmark, Users, CreditCard, Bell, Briefcase } from "lucide-react";
+import { Menu, LogOut, Bookmark, Users, CreditCard, Bell, Briefcase, MessageCircle, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -100,11 +100,34 @@ export function MobileNav({ variant = 'default' }: MobileNavProps = {}) {
                              <div className="flex flex-col pl-12 gap-2 text-sm text-muted-foreground">
                                 <Link href="/saved/posts" onClick={() => setOpen(false)} className="hover:text-foreground">Publicaciones</Link>
                                 <Link href="/saved/jobs" onClick={() => setOpen(false)} className="hover:text-foreground">Empleos</Link>
-                                <Link href="/saved/items" onClick={() => setOpen(false)} className="hover:text-foreground">Artículos</Link>
                              </div>
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion>
+
+                <Link
+                  href="/messages"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+                >
+                  <MessageCircle className="h-4 w-4" /> Mensajes
+                </Link>
+
+                <Link
+                  href="/agenda"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+                >
+                  <Calendar className="h-4 w-4" /> Agenda
+                </Link>
+
+                <Link
+                  href="/notifications"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+                >
+                  <Bell className="h-4 w-4" /> Notificaciones
+                </Link>
 
                 <Link
                   href="/empleos"

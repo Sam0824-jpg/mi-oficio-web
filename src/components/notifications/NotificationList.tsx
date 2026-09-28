@@ -9,6 +9,8 @@ import type { NotificationFilter, NotificationItem } from "./types";
 
 export function NotificationList({
   loading,
+  error,
+  onRetry,
   notifications,
   filter,
   onOpenDetail,
@@ -17,6 +19,8 @@ export function NotificationList({
   onOpenDemandResponses,
 }: {
   loading: boolean;
+  error?: boolean;
+  onRetry?: () => void;
   notifications: NotificationItem[];
   filter: NotificationFilter;
   onOpenDetail: (notification: NotificationItem) => void;
@@ -29,6 +33,22 @@ export function NotificationList({
       <div className="flex justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className="p-12 text-center">
+        <Bell className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+        <p className="text-lg text-muted-foreground mb-4">
+          No se pudieron cargar las notificaciones.
+        </p>
+        {onRetry && (
+          <Button variant="outline" onClick={onRetry}>
+            Reintentar
+          </Button>
+        )}
+      </Card>
     );
   }
 

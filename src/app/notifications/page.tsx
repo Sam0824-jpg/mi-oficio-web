@@ -13,6 +13,8 @@ export default function NotificationsPage() {
     notifications,
     unreadCount,
     loading,
+    error,
+    refetch,
     filter,
     setFilter,
     markAsRead,
@@ -44,6 +46,8 @@ export default function NotificationsPage() {
 
         <NotificationList
           loading={loading}
+          error={error}
+          onRetry={refetch}
           notifications={notifications}
           filter={filter}
           onOpenDetail={openNotificationDetail}

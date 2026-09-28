@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import type { Conversation } from "@/components/ChatList";
 import { readPagedItems } from "@/lib/paged-list";
 import { loginWithCallback } from "@/lib/safe-callback-url";
+import { toast } from "@/lib/toast";
 
 export function useMessages() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export function useMessages() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -34,7 +36,12 @@ export function useMessages() {
         const params = new URLSearchParams({ limit: "30" });
         if (oficioId) params.set("oficioId", oficioId);
         const res = await fetch(`/api/conversations?${params}`);
+        if (res.status === 401) {
+          router.push(loginWithCallback());
+          return;
+        }
         if (res.ok) {
+          setError(false);
           const page = readPagedItems<Conversation>(await res.json());
           setConversations(page.items);
           setNextCursor(page.nextCursor);
@@ -43,6 +50,9 @@ export function useMessages() {
             const wanted = parseInt(conversationIdParam, 10);
             if (Number.isFinite(wanted)) setSelectedId(wanted);
           }
+        } else {
+          setError(true);
+          toast.error("No se pudieron cargar tus mensajes.");
         }
 
         const targetUserId = chatWithParam ? parseInt(chatWithParam, 10) : NaN;
@@ -55,6 +65,10 @@ export function useMessages() {
               oficioId: oficioId ? parseInt(oficioId, 10) : undefined,
             }),
           });
+          if (created.status === 401) {
+            router.push(loginWithCallback());
+            return;
+          }
           if (created.ok) {
             const conv = await created.json();
             if (conv?.id) {
@@ -64,10 +78,19 @@ export function useMessages() {
               next.set("conversationId", String(conv.id));
               router.replace(`/messages?${next.toString()}`);
             }
+          } else {
+            const data = await created.json().catch(() => ({}));
+            toast.error(
+              typeof data.error === "string"
+                ? data.error
+                : "No se pudo iniciar la conversación."
+            );
           }
         }
       } catch (error) {
         console.error("Error loading conversations", error);
+        setError(true);
+        toast.error("No se pudieron cargar tus mensajes.");
       } finally {
         setLoading(false);
       }
@@ -86,7 +109,10 @@ export function useMessages() {
       });
       if (oficioId) params.set("oficioId", oficioId);
       const res = await fetch(`/api/conversations?${params}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más conversaciones.");
+        return;
+      }
       const page = readPagedItems<Conversation>(await res.json());
       setConversations((prev) => {
         const seen = new Set(prev.map((c) => c.id));
@@ -96,6 +122,7 @@ export function useMessages() {
       setHasMore(page.hasMore);
     } catch (error) {
       console.error("Error loading more conversations", error);
+      toast.error("No se pudieron cargar más conversaciones.");
     } finally {
       setLoadingMore(false);
     }
@@ -106,6 +133,7 @@ export function useMessages() {
 
   return {
     conversations,
+    error,
     selectedId,
     setSelectedId,
     loading,
