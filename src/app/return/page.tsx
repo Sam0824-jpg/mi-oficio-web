@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ReturnStatusView, type ReturnStatus } from "@/components/return/ReturnStatusView";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function ReturnPage() {
   const [status, setStatus] = useState<ReturnStatus>(null);
@@ -21,6 +22,10 @@ export default function ReturnPage() {
     const verifyStatus = async () => {
       try {
         const res = await fetch("/api/stripe/force-sync", { method: "POST" });
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          return;
+        }
         if (res.ok) {
           const data = await res.json();
 

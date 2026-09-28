@@ -99,6 +99,10 @@ export function useProfileDashboard() {
         if (isSuccess) {
           try {
             const syncRes = await fetch("/api/stripe/sync", { method: "POST" });
+            if (syncRes.status === 401) {
+              router.push(loginWithCallback());
+              return;
+            }
             if (!syncRes.ok) {
               toast.error("No pudimos confirmar tu pago. Actualiza la página en unos segundos.");
             }

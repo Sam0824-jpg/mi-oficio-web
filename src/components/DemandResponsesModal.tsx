@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MessageCircle, User, Loader2, MapPin, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface AcceptedOficio {
   id: number;
@@ -89,10 +90,17 @@ export function DemandResponsesModal({ open, onClose, demandRequestId }: DemandR
     setError(false);
     fetch(`/api/demand-requests/${demandRequestId}`)
       .then(async (r) => {
+        if (r.status === 401) {
+          window.location.href = loginWithCallback("/notifications");
+          return null;
+        }
         if (!r.ok) throw new Error();
         return r.json();
       })
-      .then((data) => setRequest(data))
+      .then((data) => {
+        if (!data) return;
+        setRequest(data);
+      })
       .catch(() => {
         setError(true);
         setRequest(null);

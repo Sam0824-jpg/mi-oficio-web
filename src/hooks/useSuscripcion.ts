@@ -68,6 +68,10 @@ export function useSuscripcion() {
           console.log("[SUSCRIPCION] Syncing with Stripe (needed)...");
           try {
             const syncRes = await fetch("/api/stripe/sync", { method: "POST" });
+            if (syncRes.status === 401) {
+              router.push(loginWithCallback("/suscripcion"));
+              return;
+            }
             if (!syncRes.ok) throw new Error("sync failed");
 
             const refreshed = await fetchProfile();
@@ -82,6 +86,10 @@ export function useSuscripcion() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({}),
               });
+              if (forceRes.status === 401) {
+                router.push(loginWithCallback("/suscripcion"));
+                return;
+              }
               if (!forceRes.ok) throw new Error("force-sync failed");
               const final = await fetchProfile();
               if (final && isMounted) setUser(final.user ?? null);
