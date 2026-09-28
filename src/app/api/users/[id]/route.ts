@@ -95,6 +95,7 @@ export async function GET(
         id: true,
         name: true,
         // El email no se selecciona: este endpoint es público y no lo devuelve.
+        emailVerified: true,
         role: true,
         createdAt: true,
         oficios: {
@@ -108,6 +109,14 @@ export async function GET(
     });
 
     if (!user) {
+      return NextResponse.json(
+        { error: "Usuario no encontrado." },
+        { status: 404 }
+      );
+    }
+
+    const viewerId = await getCurrentUserId();
+    if (!user.emailVerified && viewerId !== user.id) {
       return NextResponse.json(
         { error: "Usuario no encontrado." },
         { status: 404 }
@@ -137,13 +146,12 @@ export async function GET(
 
         // 3. Filtrar datos según visibilidad
         if (!oficio.showContact) {
-            oficio.telefono = "Oculto por el profesional";
+            oficio.telefono = null;
             oficio.whatsapp = null;
         }
         // Incluye googleMapsUrl, que antes se escapaba del filtro y apunta
         // exactamente al mismo lugar que las coordenadas.
         const published = publicLocation(oficio);
-        const viewerId = await getCurrentUserId();
         if (viewerId) {
             Object.assign(oficio, published);
         } else {

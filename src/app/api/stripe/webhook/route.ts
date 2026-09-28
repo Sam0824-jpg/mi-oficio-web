@@ -228,16 +228,10 @@ export async function POST(req: Request) {
           }
       }
   } else if (event.type === "customer.subscription.trial_will_end") {
-      // Sent 3 days before trial ends
       const subscription = event.data.object as Stripe.Subscription;
       const stripeCustomerId = subscription.customer as string;
       
-      console.log(`[WEBHOOK] Trial will end for customer: ${stripeCustomerId}`);
-
-      // TODO: Implement user notification logic here
-      // 1. Fetch user email from DB using stripeCustomerId
-      // 2. Send email via Resend asking to "Keep" or "Cancel/Downgrade"
-      
+      console.log(`[WEBHOOK] Trial will end for customer: ${stripeCustomerId}`); 
       const dbSub = await prisma.subscription.findFirst({
         where: { stripeCustomerId },
         select: {

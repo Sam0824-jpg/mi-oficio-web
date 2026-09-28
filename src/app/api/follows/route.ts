@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { getCurrentUserId, requireUserId, requireVerifiedUser } from "@/lib/auth";
+import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { toggleFollowBody, updateFollowPrefsBody } from "@/lib/schemas";
 import { clampLimit } from "@/lib/cursor";
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireVerifiedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(updateFollowPrefsBody, await req.json());

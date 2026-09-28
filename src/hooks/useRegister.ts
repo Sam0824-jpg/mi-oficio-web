@@ -9,7 +9,7 @@ import type { RegisterFormData } from "@/components/register/RegisterAuthStep";
 
 export function useRegister() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isTrialEligible, setIsTrialEligible] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -115,6 +115,7 @@ export function useRegister() {
     try {
       const res = await fetch("/api/users/complete-onboarding", { method: "POST" });
       if (!res.ok) throw new Error("No se pudo crear la cuenta de cliente.");
+      await update();
       window.location.href = "/profile";
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Ocurrió un error";
@@ -139,6 +140,7 @@ export function useRegister() {
 
         if (!res.ok) throw new Error("Error al actualizar el plan");
 
+        await update();
         window.location.href = "/profile";
         return;
       }

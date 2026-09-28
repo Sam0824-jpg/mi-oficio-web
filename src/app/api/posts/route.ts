@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId, requireOficioOwner, requireVerifiedUser } from "@/lib/auth";
 import { sendNewPostEmail } from "@/lib/email";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
+import { VERIFIED_OWNER_WHERE } from "@/lib/public-listing";
 import { startOfMexicoWeek } from "@/lib/week";
 import { parseBody } from "@/lib/parse-body";
 import { createPostBody } from "@/lib/schemas";
@@ -69,7 +70,13 @@ export async function GET(req: Request) {
 
     if (oficioId) {
       const rows = await prisma.post.findMany({
-        where: { AND: [{ oficioId: parseInt(oficioId, 10) }, cursorFilter] },
+        where: {
+          AND: [
+            { oficioId: parseInt(oficioId, 10) },
+            { oficio: VERIFIED_OWNER_WHERE },
+            cursorFilter,
+          ],
+        },
         select: postSelect,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: limit + 1,
@@ -103,6 +110,7 @@ export async function GET(req: Request) {
     const feedWhere: Prisma.PostWhereInput = {
       AND: [
         feedOr.length > 0 ? { OR: feedOr } : {},
+        { oficio: VERIFIED_OWNER_WHERE },
         cursorFilter,
       ],
     };
@@ -248,7 +256,10 @@ export async function POST(req: Request) {
     if (oficioId) {
        (async () => {
           try {
-             const oficio = await prisma.oficio.findUnique({ where: { id: oficioId }, select: { titulo: true, logo: true } });
+             const oficio = await prisma.oficio.findUnique({
+               where: { id: oficioId },
+               select: { titulo: true, ownerId: true },
+             });
              if (!oficio) return;
 
              const followers = await prisma.follow.findMany({
@@ -265,7 +276,7 @@ export async function POST(req: Request) {
 
              const emailPromises = followers
                 .filter(f => f.user.email) // Ensure email exists
-                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, post.id));
+                .map(f => sendNewPostEmail(f.user.email, oficio.titulo, content, oficio.ownerId, oficioId));
              
              await Promise.allSettled(emailPromises);
           } catch (err) {

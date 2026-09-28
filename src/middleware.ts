@@ -1,6 +1,7 @@
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
 import { hasValidSession } from "./lib/session-guard"
+import { requiresSession } from "./lib/protected-paths"
 import { NextResponse } from "next/server"
 
 const { auth } = NextAuth(authConfig)
@@ -9,10 +10,7 @@ export default auth((req) => {
   // Comprobación afirmativa en lugar de `!!req.auth`: ver src/lib/session-guard.ts
   const isLoggedIn = hasValidSession(req.auth)
   const pathname = req.nextUrl.pathname
-  const isPublicProfile = /^\/profile\/\d+\/?$/.test(pathname)
-  const isOnProtectedPath =
-    ["/publicar", "/messages"].some((path) => pathname.startsWith(path)) ||
-    (pathname.startsWith("/profile") && !isPublicProfile)
+  const isOnProtectedPath = requiresSession(pathname)
 
   let response = NextResponse.next();
 

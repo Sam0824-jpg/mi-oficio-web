@@ -27,19 +27,16 @@ export function useCompleteProfile() {
         const userData = await userRes.json();
 
         if (userData.user) {
-          const resolvedPlan = getUserActivePlan(userData.user);
-          const isFreePlan = resolvedPlan === "PROFESSIONAL_FREE" || resolvedPlan === "MERCADITO_FREE";
-
-          const params = new URLSearchParams(window.location.search);
-          const isOptimisticSuccess = params.get("success") === "true";
-
-          if (isFreePlan && !isOptimisticSuccess) {
-            console.log("[COMPLETE] Sin suscripción válida. Redirigiendo...");
-            router.push("/suscripcion");
+          const isOwner = userData.user.role === "OWNER";
+          const onboardingDone = userData.user.onboardingComplete !== false;
+          // El plan gratis es una membresía válida. Solo se manda a
+          // suscripción a quien aún no cerró el alta como profesional.
+          if (!isOwner || !onboardingDone) {
+            router.replace(onboardingDone ? "/profile" : "/register");
             return;
           }
 
-          setUserPlan(resolvedPlan);
+          setUserPlan(getUserActivePlan(userData.user));
         }
 
         const catRes = await fetch("/api/categories");

@@ -11,7 +11,7 @@ export interface OficioProfile {
   titulo: string;
   logo: string | null;
   descripcion: string;
-  telefono: string;
+  telefono: string | null;
   direccionText: string | null;
   googleMapsUrl: string | null;
   showOwnerName?: boolean;

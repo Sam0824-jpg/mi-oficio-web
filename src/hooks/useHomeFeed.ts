@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import { getSubscriptionFeatures, getUserActivePlan } from "@/lib/permissions";
 import { useFeedLocation } from "@/hooks/useFeedLocation";
 import { buildSearchLocationQuery } from "@/lib/search-url";
-import { toast } from "@/lib/toast";
 import type { FeedPost } from "@/components/feed/types";
 import { readPagedItems } from "@/lib/paged-list";
 
@@ -54,10 +53,6 @@ export function useHomeFeed() {
 
   const handleHidePost = (postId: number) => {
     setPosts((prev) => prev.filter((p) => p.id !== postId));
-  };
-
-  const handleReportPost = (_postId: number) => {
-    toast("Gracias por tu reporte. Revisaremos esta publicación.");
   };
 
   useEffect(() => {
@@ -203,6 +198,5 @@ export function useHomeFeed() {
     handlePostDeleted,
     handlePostUpdated,
     handleHidePost,
-    handleReportPost,
   };
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { VERIFIED_OWNER_WHERE } from "@/lib/public-listing";
 
 export async function GET(req: Request) {
   try {
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
           authorId: { not: userId },
           oficioId: { notIn: followedOficioIds }, // Excluir seguidos (ya aparecen en feed)
           oficio: {
+            ...VERIFIED_OWNER_WHERE,
             categories: {
               some: { id: { in: categoryIdsArray } }
             }
@@ -85,17 +87,22 @@ export async function GET(req: Request) {
     if (posts.length === 0) {
       const where: any = {
         authorId: { not: userId },
+        oficio: { ...VERIFIED_OWNER_WHERE },
       };
 
       // Filtrar por localidad si hay scope configurado
       if (scope === 'localidad' && feedLocalidades.length > 0) {
         where.oficio = {
+          ...VERIFIED_OWNER_WHERE,
           OR: feedLocalidades.map((loc: string) => ({
             localidad: { contains: loc, mode: 'insensitive' }
           }))
         };
       } else if (scope === 'estado' && estado) {
-        where.oficio = { estado: { contains: estado, mode: 'insensitive' } };
+        where.oficio = {
+          ...VERIFIED_OWNER_WHERE,
+          estado: { contains: estado, mode: 'insensitive' }
+        };
       }
 
       posts = await prisma.post.findMany({

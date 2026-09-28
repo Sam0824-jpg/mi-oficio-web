@@ -3,35 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import type { OficioProfile, UserProfile } from "@/components/public-profile/types";
-
-function computeIsOpen(scheduleJson: string | null): boolean {
-  if (!scheduleJson) return false;
-  try {
-    const schedule = JSON.parse(scheduleJson);
-    const now = new Date();
-    const mxTime = new Date(now.toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
-    const dayMap = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-    const currentDay = dayMap[mxTime.getDay()];
-    const todaySchedule = schedule[currentDay];
-
-    if (todaySchedule && todaySchedule.active && todaySchedule.open && todaySchedule.close) {
-      const [openHour, openMin] = todaySchedule.open.split(":").map(Number);
-      const [closeHour, closeMin] = todaySchedule.close.split(":").map(Number);
-
-      const currentHour = mxTime.getHours();
-      const currentMin = mxTime.getMinutes();
-
-      const timeInMinutes = currentHour * 60 + currentMin;
-      const openInMinutes = openHour * 60 + openMin;
-      const closeInMinutes = closeHour * 60 + closeMin;
-
-      return timeInMinutes >= openInMinutes && timeInMinutes < closeInMinutes;
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
+import { isOpenNow } from "@/lib/schedule";
 
 export function usePublicProfile() {
   const params = useParams();
@@ -46,7 +18,7 @@ export function usePublicProfile() {
 
   useEffect(() => {
     if (oficio?.schedule) {
-      setIsOpen(computeIsOpen(oficio.schedule));
+      setIsOpen(isOpenNow(oficio.schedule));
     }
   }, [oficio]);
 

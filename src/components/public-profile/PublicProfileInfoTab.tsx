@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { ReviewForm } from "@/components/public-profile/ReviewForm";
 import { socialHref } from "@/lib/external-url";
+import { useSession } from "next-auth/react";
 import type { OficioProfile, UserProfile } from "./types";
 import dynamic from "next/dynamic";
 
@@ -25,6 +26,9 @@ export function PublicProfileInfoTab({
   canReceiveReviews: boolean;
   isOwnerView: boolean;
 }) {
+  const { data: session } = useSession();
+  const visitorId = (session?.user as { id?: string } | undefined)?.id;
+  const canWriteReview = Boolean(visitorId) && !isOwnerView;
   // Se revalidan aquí y no solo al guardar porque en la base de datos hay filas
   // escritas antes de que el esquema validara estos campos.
   const whatsappUrl = socialHref(oficio.whatsapp, "whatsapp");
@@ -87,11 +91,13 @@ export function PublicProfileInfoTab({
              )}
 
              <div className="flex flex-col gap-6">
+               {(oficio.telefono || facebookUrl || instagramUrl || whatsappUrl) ? (
                <div className="space-y-3">
                  <h3 className="font-semibold text-lg flex items-center gap-2">
                      <Phone className="h-5 w-5 text-primary" /> Contacto / Redes Sociales
                  </h3>
                  <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-4">
+                     {oficio.telefono ? (
                      <div>
                         <p className="text-sm text-muted-foreground mb-3">Teléfono</p>
                         <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-primary/20 bg-background hover:bg-primary/5 hover:border-primary/50 text-foreground transition-all duration-300 shadow-sm w-full sm:w-auto sm:inline-flex">
@@ -100,6 +106,7 @@ export function PublicProfileInfoTab({
                         </Link>
                         <p className="text-xs text-muted-foreground mt-2 ml-1">Llama para cotizar o agendar cita</p>
                      </div>
+                     ) : null}
 
                      {(facebookUrl || instagramUrl || whatsappUrl) && (
                         <div className="pt-2 border-t border-border/40">
@@ -137,6 +144,7 @@ export function PublicProfileInfoTab({
                      )}
                  </div>
                </div>
+               ) : null}
 
                {(oficio.direccionText || mapsUrl || (oficio.latitud && oficio.longitud)) && (
                    <div className="space-y-3">
@@ -228,7 +236,7 @@ export function PublicProfileInfoTab({
                          Calificaciones y Reseñas
                      </h3>
 
-                     {user.role === 'OWNER' && (
+                     {canWriteReview && (
                          <div className="bg-secondary/10 p-6 rounded-2xl mb-8">
                              <h4 className="font-medium mb-4">Calificar a este profesional</h4>
                              <ReviewForm oficioId={oficio.id} onReviewSubmitted={() => window.location.reload()} />

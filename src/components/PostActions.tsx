@@ -40,11 +40,12 @@ interface PostActionsProps {
   onHide?: () => void;
   onReport?: () => void;
   authorId?: number | string;
+  oficioId?: number;
 }
 
 
 
-export function PostActions({ postId, initialContent, isOwner, onPostDeleted, onPostUpdated, onHide, onReport, authorId }: PostActionsProps) {
+export function PostActions({ postId, initialContent, isOwner, onPostDeleted, onPostUpdated, onHide, onReport, authorId, oficioId }: PostActionsProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -107,7 +108,13 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem onClick={() => shareContent({ title: "Publicación en FyNe", url: `${window.location.origin}/posts/${postId}` })}>
+          <DropdownMenuItem onClick={() => {
+            const origin = window.location.origin;
+            const shareUrl = authorId
+              ? `${origin}/profile/${authorId}${oficioId ? `?oficioId=${oficioId}` : ""}`
+              : window.location.href;
+            shareContent({ title: "Publicación en FyNe", url: shareUrl });
+          }}>
               <Share2 className="mr-2 h-4 w-4" /> Compartir
           </DropdownMenuItem>
           {isOwner ? (
@@ -124,9 +131,11 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
                 <DropdownMenuItem onClick={onHide}>
                     <EyeOff className="mr-2 h-4 w-4" /> No volver a mostrar
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={onReport} className="text-red-600 focus:text-red-600">
+                {onReport ? (
+                  <DropdownMenuItem onClick={onReport} className="text-red-600 focus:text-red-600">
                     <Flag className="mr-2 h-4 w-4" /> Reportar
-                </DropdownMenuItem>
+                  </DropdownMenuItem>
+                ) : null}
              </>
           )}
         </DropdownMenuContent>

@@ -36,7 +36,6 @@ export default function Home() {
     handlePostDeleted,
     handlePostUpdated,
     handleHidePost,
-    handleReportPost,
   } = useHomeFeed();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -103,7 +102,6 @@ export default function Home() {
                       onPostDeleted={handlePostDeleted}
                       onPostUpdated={handlePostUpdated}
                       onHide={handleHidePost}
-                      onReport={handleReportPost}
                     />
                   ))}
                   <LoadMoreButton hasMore={hasMore} loading={loadingMore} onClick={loadMore} />

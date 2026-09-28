@@ -12,21 +12,13 @@ interface GracePeriodBannerProps {
     isMercadito: boolean;
 }
 
-export function GracePeriodBanner({ graceDeadline, planName, isPremium, isMercadito }: GracePeriodBannerProps) {
+export function GracePeriodBanner({ graceDeadline, planName }: GracePeriodBannerProps) {
     const [dismissed, setDismissed] = useState(false);
     if (dismissed) return null;
 
     const deadline = new Date(graceDeadline);
     const daysLeft = Math.max(0, Math.ceil((deadline.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
     const deadlineStr = deadline.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
-
-    const benefits = isMercadito
-        ? isPremium
-            ? ["Perfil Verificado (Palomita Azul)", "Publicaciones ilimitadas", "Imágenes ilimitadas", "Galería de perfil ilimitada", "Catálogo de productos ilimitado", "Prioridad en publicaciones"]
-            : ["5 Imágenes por publicación", "3 Publicaciones por semana", "Galería de perfil (3 imágenes)", "Recepción de reseñas"]
-        : isPremium
-            ? ["Perfil Verificado (Palomita Azul)", "Prioridad en búsquedas", "Galería ilimitada", "Anuncios ilimitados", "Oficios ilimitados", "Perfiles ilimitados", "Publicación de empleos", "Agenda de citas"]
-            : ["3 Anuncios semanales", "Hasta 3 oficios", "Reseñas y calificaciones", "Galería de 5 imágenes", "2 perfiles por cuenta", "Agenda de citas", "Publicación de empleos", "Catálogo de servicios"];
 
     return (
         <div className="w-full bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/60 px-4 py-3">
@@ -40,7 +32,7 @@ export function GracePeriodBanner({ graceDeadline, planName, isPremium, isMercad
                                 : `🚨 Hoy vence tu periodo de gracia — renueva ahora`}
                         </p>
                         <p className="text-xs text-amber-700 dark:text-amber-400/80 mt-0.5">
-                            Si no renuevas antes del {deadlineStr}, perderás: {benefits.slice(0, 3).join(", ")} y más.
+                            Los beneficios de {planName} están en pausa hasta que se acredite el pago. Si no se cobra antes del {deadlineStr}, tu cuenta queda en el plan gratuito. Tus datos se conservan.
                         </p>
                     </div>
                 </div>

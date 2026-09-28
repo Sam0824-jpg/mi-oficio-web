@@ -71,12 +71,12 @@ export function ProfileStatusCards({
             </div>
             <div>
               <h3 className="font-bold text-lg">
-                {isMercaditoUser ? "¡Tu Mercadito está Activo!" : "¡Membresía Activa! - Completa tu Perfil"}
+                {isMercaditoUser ? "¡Tu Mercadito está Activo!" : "Completa tu perfil de negocio"}
               </h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
                 {isMercaditoUser
                   ? "Tu pago fue exitoso. Ahora configura tu tienda para empezar a vender."
-                  : "Tu pago se procesó correctamente. Ahora registra los datos de tu servicio para aparecer en búsquedas."}
+                  : "Registra los datos de tu servicio para aparecer en búsquedas."}
               </p>
             </div>
             <Button className="rounded-full" asChild>

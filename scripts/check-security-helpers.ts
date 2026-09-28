@@ -10,6 +10,9 @@ import { ipFromHeaders } from "../src/lib/rate-limit.ts";
 import { isCloudinaryHost } from "../src/lib/media.ts";
 import { bearerMatches } from "../src/lib/cron.ts";
 import { PASSWORD_MIN_LENGTH } from "../src/lib/password-policy.ts";
+import { isOpenNow } from "../src/lib/schedule.ts";
+import { requiresSession, isPublicProfilePath } from "../src/lib/protected-paths.ts";
+import { hasValidSession } from "../src/lib/session-guard.ts";
 
 let failures = 0;
 
@@ -115,6 +118,38 @@ check("una longitud distinta no lanza", bearerMatches("Bearer x", "s3cret"), fal
 
 console.log("\n-- contraseña --");
 check("el mínimo es 12", PASSWORD_MIN_LENGTH, 12);
+
+console.log("\n-- horario abierto --");
+const abierto = JSON.stringify({
+  sun: { active: false, open: "09:00", close: "18:00" },
+  mon: { active: true, open: "09:00", close: "18:00" },
+  tue: { active: true, open: "09:00", close: "18:00" },
+  wed: { active: true, open: "09:00", close: "18:00" },
+  thu: { active: true, open: "09:00", close: "18:00" },
+  fri: { active: true, open: "09:00", close: "18:00" },
+  sat: { active: false, open: "09:00", close: "18:00" },
+});
+const lunesMediodia = new Date("2026-09-07T18:00:00.000Z"); // 12:00 Ciudad de México (UTC-6)
+check("un día activo a mediodía está abierto", isOpenNow(abierto, lunesMediodia), true);
+const lunesCerrado = JSON.stringify({
+  ...JSON.parse(abierto),
+  mon: { active: false, open: "09:00", close: "18:00" },
+});
+check("el mismo horario con el día apagado está cerrado", isOpenNow(lunesCerrado, lunesMediodia), false);
+check("sin JSON no está abierto", isOpenNow(null, lunesMediodia), false);
+
+console.log("\n-- rutas con sesión --");
+check("la ficha pública no pide login", isPublicProfilePath("/profile/42"), true);
+check("el panel sí pide login", requiresSession("/profile"), true);
+check("completar oficio pide login", requiresSession("/profile/complete"), true);
+check("agenda pide login", requiresSession("/agenda"), true);
+check("el inicio no pide login", requiresSession("/"), false);
+check("el registro no pide login", requiresSession("/register"), false);
+
+console.log("\n-- sesión válida --");
+check("sin usuario no hay sesión", hasValidSession({ user: { id: "", email: "" } }), false);
+check("con id sí hay sesión", hasValidSession({ user: { id: "1", email: "a@b.c" } }), true);
+check("un error en el token no cuenta", hasValidSession({ error: "SessionRevoked", user: { id: "1" } }), false);
 
 console.log(`\n${failures === 0 ? "Todo correcto" : `${failures} comprobaciones fallidas`}\n`);
 process.exit(failures === 0 ? 0 : 1);

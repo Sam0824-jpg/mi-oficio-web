@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 
 import { getCurrentUserId, requireVerifiedUser } from "@/lib/auth";
+import { requireChatAccess } from "@/lib/chat-permission";
 import { parseBody } from "@/lib/parse-body";
 import { createConversationBody } from "@/lib/schemas";
 import { clampLimit, olderThanCursor, takePage } from "@/lib/cursor";
@@ -154,30 +155,8 @@ export async function POST(req: Request) {
       select: conversationSelect,
     });
     
-    // --- CHAT PERMISSION CHECK ---
-    const { getUserActivePlan, getSubscriptionFeatures } = await import("@/lib/permissions");
-    
-    // Check Initiator (Sender) Permission
-    const sender = await prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-            subscriptions: {
-                select: { planType: true, status: true, currentPeriodEnd: true },
-            },
-        },
-    });
-    
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const senderPlan = getUserActivePlan(sender as any);
-    const senderFeatures = getSubscriptionFeatures(senderPlan);
-    
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (!(senderFeatures as any).canUseChat) {
-         return NextResponse.json({ 
-            error: "Tu plan actual no incluye la función de chat. Actualiza tu plan." 
-        }, { status: 403 });
-    }
-    // -----------------------------
+    const chatAccess = await requireChatAccess(userId);
+    if (!chatAccess.ok) return chatAccess.response;
 
     if (!conversation) {
       try {

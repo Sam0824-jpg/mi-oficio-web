@@ -242,7 +242,14 @@ export async function sendNewMessageEmail(to: string, senderName: string, messag
   return sendEmail({ to, subject, html });
 }
 
-export async function sendNewPostEmail(to: string, oficioName: string, postPreview: string, postId: number) {
+export async function sendNewPostEmail(
+  to: string,
+  oficioName: string,
+  postPreview: string,
+  ownerId: number,
+  oficioId: number,
+) {
+  const postHref = `/profile/${ownerId}?oficioId=${oficioId}`;
   const subject = `Nueva publicación de ${oficioName}`;
   const body = safeHtml`
     <p><strong>${oficioName}</strong> ha compartido una nueva actualización:</p>
@@ -251,7 +258,7 @@ export async function sendNewPostEmail(to: string, oficioName: string, postPrevi
     </div>
     <p>Entra para verla completa e interactuar.</p>
   `;
-  const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}/posts/${postId}`, 'Ver Publicación');
+  const html = getHtmlTemplate('Nueva Publicación', body, `${APP_URL}${postHref}`, 'Ver Publicación');
   
   // Create in-app notification
   await createNotification({
@@ -259,7 +266,7 @@ export async function sendNewPostEmail(to: string, oficioName: string, postPrevi
     title: `Nueva publicación de ${oficioName}`,
     message: postPreview.length > 100 ? postPreview.substring(0, 100) + '...' : postPreview,
     type: 'NEW_POST',
-    link: `/posts/${postId}`
+    link: postHref
   });
   
   return sendEmail({ to, subject, html });
@@ -377,7 +384,7 @@ export async function sendRepostFailedEmail(to: string, userName: string, itemNa
       <p>Sin embargo, <strong>has alcanzado tu límite de ${limit} cargas por semana</strong> en tu plan actual.</p>
       <p>Para asegurar que tus publicaciones sigan visibles y automáticas, te recomendamos mejorar tu plan.</p>
     `;
-    const html = getHtmlTemplate('Error al Republicar', body, `${APP_URL}/planes`, 'Mejorar mi Plan');
+    const html = getHtmlTemplate('Error al Republicar', body, `${APP_URL}/suscripcion`, 'Mejorar mi Plan');
     return sendEmail({ to, subject, html });
 }
 
@@ -476,14 +483,14 @@ export async function sendGracePeriodEmail(
     const body = safeHtml`
       <p>Hola <strong>${userName}</strong>,</p>
       <p>Tu pago del plan <strong>${planName}</strong> no pudo procesarse.</p>
-      <p>El sistema intentará realizar el cobro nuevamente en <strong>1 día</strong>. Tienes un periodo de gracia hasta la fecha límite para que el pago se acredite y conservar todos tus beneficios.</p>
+      <p>El sistema intentará realizar el cobro nuevamente en <strong>1 día</strong>. Hasta que el pago se acredite, los beneficios de tu plan de pago quedan en pausa. Tus datos se conservan.</p>
 
       <div class="quote" style="text-align: center; font-weight: bold; font-size: 16px;">
         Fecha límite para renovar:<br/>
         <span style="font-size: 20px; color: #d97706;">${graceDate}</span>
       </div>
 
-      <p><strong>Beneficios que perderás si no renuevas antes de esa fecha:</strong></p>
+      <p><strong>Beneficios que siguen en pausa y recuperarás al renovar:</strong></p>
       <ul style="padding-left: 20px; color: #333;">
         ${raw(benefitRows)}
       </ul>

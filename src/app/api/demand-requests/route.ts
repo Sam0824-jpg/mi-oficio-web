@@ -5,6 +5,7 @@ import { parseBody } from "@/lib/parse-body";
 import { createDemandBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
 import { clampLimit } from "@/lib/cursor";
+import { VERIFIED_OWNER_WHERE } from "@/lib/public-listing";
 
 // POST /api/demand-requests — Crear solicitud de demanda
 export async function POST(req: Request) {
@@ -69,7 +70,9 @@ export async function POST(req: Request) {
 
     const NOTIFY_CAP = 200;
     const candidates = await prisma.oficio.findMany({
-      where: locationWhere ? { AND: [categoryWhere, locationWhere] } : categoryWhere,
+      where: locationWhere
+        ? { AND: [categoryWhere, locationWhere, VERIFIED_OWNER_WHERE] }
+        : { AND: [categoryWhere, VERIFIED_OWNER_WHERE] },
       select: { id: true, ownerId: true, titulo: true, localidad: true, estado: true },
       take: NOTIFY_CAP,
       orderBy: { id: "desc" },

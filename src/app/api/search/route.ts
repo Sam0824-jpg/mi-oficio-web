@@ -5,6 +5,7 @@ import { getUserActivePlan } from "@/lib/permissions";
 import { headers } from "next/headers";
 import { oficioIdsMatchingText } from "@/lib/oficio-text-search";
 import { coarseCoords, isLocationHidden, publicCoords } from "@/lib/oficio-visibility";
+import { isOpenNow } from "@/lib/schedule";
 import { checkRequestLimit, ipFromHeaders } from "@/lib/rate-limit";
 
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -23,20 +24,7 @@ function normalizeText(text: string): string {
 }
 
 function isBusinessOpen(scheduleStr: string | null): boolean {
-    if (!scheduleStr) return false;
-    try {
-        const schedule = JSON.parse(scheduleStr);
-        const mxTime = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Mexico_City" }));
-        const dayMap = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-        const todaySchedule = schedule[dayMap[mxTime.getDay()]];
-        if (!todaySchedule?.open || !todaySchedule?.close) return false;
-        const [openHour, openMin] = todaySchedule.open.split(":").map(Number);
-        const [closeHour, closeMin] = todaySchedule.close.split(":").map(Number);
-        const timeInMinutes = mxTime.getHours() * 60 + mxTime.getMinutes();
-        return timeInMinutes >= openHour * 60 + openMin && timeInMinutes < closeHour * 60 + closeMin;
-    } catch {
-        return false;
-    }
+    return isOpenNow(scheduleStr);
 }
 
 const hydrateInclude = {

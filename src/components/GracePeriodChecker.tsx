@@ -18,7 +18,10 @@ export function GracePeriodChecker() {
                 if (!res.ok) return;
                 const data = await res.json();
                 const subs = data.user?.subscriptions || [];
-                const sub = subs[0];
+                const now = new Date();
+                const sub = subs.find((s: { graceDeadline?: string | null }) =>
+                    s.graceDeadline && new Date(s.graceDeadline) > now
+                );
                 if (!sub || !sub.graceDeadline) return;
 
                 // Solo mostrar si el graceDeadline todavía está en el futuro

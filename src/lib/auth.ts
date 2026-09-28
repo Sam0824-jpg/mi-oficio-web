@@ -31,8 +31,35 @@ export async function requireUserId() {
   return { ok: true as const, userId };
 }
 
+const ONBOARDING_INCOMPLETE = {
+  error: "Termina de crear tu cuenta para continuar.",
+  code: "ONBOARDING_INCOMPLETE",
+} as const;
+
 /**
- * Sesión más correo verificado.
+ * Sesión con el alta cerrada. No cubre complete-onboarding, upgrade ni
+ * checkout: esas rutas son las que ponen el flag.
+ */
+export async function requireOnboardedUser() {
+  const authz = await requireUserId();
+  if (!authz.ok) return authz;
+
+  const prisma = getPrisma();
+  const user = await prisma.user.findUnique({
+    where: { id: authz.userId },
+    select: { onboardingComplete: true },
+  });
+  if (!user?.onboardingComplete) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(ONBOARDING_INCOMPLETE, { status: 403 }),
+    };
+  }
+  return { ok: true as const, userId: authz.userId };
+}
+
+/**
+ * Sesión más alta cerrada y correo verificado.
  *
  * El registro deja entrar sin verificar; esto cierra las acciones que tocan a
  * terceros o publican contenido. Las cuentas anteriores a este cambio ya
@@ -45,8 +72,14 @@ export async function requireVerifiedUser() {
   const prisma = getPrisma();
   const user = await prisma.user.findUnique({
     where: { id: authz.userId },
-    select: { emailVerified: true },
+    select: { emailVerified: true, onboardingComplete: true },
   });
+  if (!user?.onboardingComplete) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(ONBOARDING_INCOMPLETE, { status: 403 }),
+    };
+  }
   if (!user?.emailVerified) {
     return {
       ok: false as const,

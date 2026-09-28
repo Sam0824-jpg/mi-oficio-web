@@ -29,6 +29,7 @@ import { FollowProvider } from "@/hooks/use-follows";
 import { BottomNav } from "@/components/BottomNav";
 import { GracePeriodChecker } from "@/components/GracePeriodChecker";
 import { VerifyEmailBanner } from "@/components/VerifyEmailBanner";
+import { SessionGuard } from "@/components/SessionGuard";
 import { ScrollRestorer } from "@/components/ScrollRestorer";
 import { Toaster } from "@/components/Toaster";
 
@@ -75,6 +76,7 @@ export default async function RootLayout({
           >
           <AuthProvider session={session}>
             <FollowProvider>
+              <SessionGuard />
               {/* HEADER */}
               <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 items-center justify-between px-4">

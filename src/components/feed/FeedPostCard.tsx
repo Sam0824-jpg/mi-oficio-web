@@ -18,7 +18,6 @@ export function FeedPostCard({
   onPostDeleted,
   onPostUpdated,
   onHide,
-  onReport,
 }: {
   post: FeedPost;
   currentUserId?: string | null;
@@ -26,7 +25,6 @@ export function FeedPostCard({
   onPostDeleted: (id: number) => void;
   onPostUpdated: (id: number, content: string) => void;
   onHide: (id: number) => void;
-  onReport: (id: number) => void;
 }) {
   return (
     <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
@@ -85,8 +83,8 @@ export function FeedPostCard({
             authorId={post.authorId}
             onPostDeleted={onPostDeleted}
             onPostUpdated={onPostUpdated}
+            oficioId={post.oficio?.id}
             onHide={() => onHide(post.id)}
-            onReport={() => onReport(post.id)}
           />
         </div>
       </CardFooter>

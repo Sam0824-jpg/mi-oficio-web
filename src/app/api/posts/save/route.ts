@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { requireUserId } from "@/lib/auth";
+import { requireOnboardedUser } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { savePostBody } from "@/lib/schemas";
 
 export async function POST(req: Request) {
   try {
-    const authz = await requireUserId();
+    const authz = await requireOnboardedUser();
     if (!authz.ok) return authz.response;
 
     const parsed = parseBody(savePostBody, await req.json());
