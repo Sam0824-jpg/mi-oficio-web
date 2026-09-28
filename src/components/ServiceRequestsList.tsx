@@ -73,6 +73,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     }, [role, oficioId]);
 
     const handleStatusUpdate = async (id: number, status: string, extraData?: Record<string, unknown>) => {
+        if (updating !== null) return false;
         setUpdating(id);
         try {
             const res = await fetch(`/api/requests/${id}`, {
@@ -108,7 +109,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     const [rejectTarget, setRejectTarget] = useState<{ id: number; kind: "request" | "proposal" } | null>(null);
 
     const confirmDelete = async () => {
-        if (!requestToDelete) return;
+        if (!requestToDelete || deleting !== null) return;
         setDeleting(requestToDelete);
         try {
             const res = await fetch(`/api/requests/${requestToDelete}`, {
@@ -133,6 +134,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     const handleSendProposal = async () => {
         const validDates = proposedDates.filter(d => d.trim() !== "");
         if (!selectedRequest || validDates.length === 0) return;
+        if (updating !== null) return;
 
         await handleStatusUpdate(selectedRequest.id, 'PROPOSED', { proposedDates: JSON.stringify(validDates) });
     };

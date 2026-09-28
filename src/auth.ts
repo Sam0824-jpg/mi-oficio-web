@@ -121,7 +121,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const prisma = getPrisma();
         const dbUser = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, role: true, sessionVersion: true, onboardingComplete: true },
+            select: { id: true, role: true, sessionVersion: true, onboardingComplete: true, emailVerified: true },
         });
 
         if (!dbUser) {
@@ -135,6 +135,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             token.role = dbUser.role;
             token.sessionVersion = dbUser.sessionVersion;
             token.onboardingComplete = dbUser.onboardingComplete;
+            token.emailVerified = Boolean(dbUser.emailVerified);
             delete token.error;
             return token;
         }
@@ -148,6 +149,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.role = dbUser.role;
         token.sessionVersion = dbUser.sessionVersion;
         token.onboardingComplete = dbUser.onboardingComplete;
+        token.emailVerified = Boolean(dbUser.emailVerified);
         return token;
     },
     async session({ session, token }) {
@@ -165,6 +167,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (session.user as any).onboardingComplete = token.onboardingComplete === true;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (session.user as any).emailVerified = token.emailVerified === true;
       }
       return session;
     },

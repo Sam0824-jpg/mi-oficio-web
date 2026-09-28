@@ -60,7 +60,10 @@ export function useHomeFeed() {
   useEffect(() => {
     if (session) {
       fetch("/api/users/me")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load user");
+          return res.json();
+        })
         .then((data) => {
           if (data.oficios && data.oficios.length > 0) {
             setHasOficios(true);
@@ -80,16 +83,24 @@ export function useHomeFeed() {
             setPostsCreatedCount(data.usage.postsLastWeek);
           }
         })
-        .catch((err) => console.error("Error fetching user data", err));
+        .catch((err) => {
+          console.error("Error fetching user data", err);
+          toast.error("No se pudieron cargar los datos de tu plan.");
+        });
 
       fetch("/api/follows")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load follows");
+          return res.json();
+        })
         .then((data) => {
           if (Array.isArray(data)) {
             setFollowedOficioIds(data.map((f: { oficioId?: number }) => f.oficioId).filter(Boolean) as number[]);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          toast.error("No se pudieron cargar tus seguidos.");
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);

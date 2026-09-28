@@ -48,6 +48,8 @@ export function SubscribeButton({ oficioId, className, variant = "icon", size = 
       return;
     }
 
+    if (isLoading) return;
+
     setIsLoading(true);
     await toggleFollow(oficioId);
     setIsLoading(false);

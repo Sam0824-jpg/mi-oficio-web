@@ -13,6 +13,7 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
     const { data: session } = useSession();
 
     const handleSubmit = async () => {
+        if (loading) return;
         if (ratings.service === 0 || ratings.price === 0 || ratings.quality === 0) {
             toast.error("Por favor califica todos los aspectos.");
             return;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from 'next/navigation';
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { toast } from "@/lib/toast";
 export default function PublicProfilePage() {
   const router = useRouter();
   const { data: session } = useSession();
+  const [chatLoading, setChatLoading] = useState(false);
   const {
     searchParams,
     user,
@@ -51,6 +53,8 @@ export default function PublicProfilePage() {
             <div className="flex items-center gap-2">
                 <Button
                     onClick={async () => {
+                        if (chatLoading) return;
+                        setChatLoading(true);
                         try {
                             const res = await fetch("/api/conversations", {
                                 method: "POST",
@@ -75,8 +79,11 @@ export default function PublicProfilePage() {
                         } catch (error) {
                             console.error("Error starting chat", error);
                             toast.error("No se pudo abrir el chat.");
+                        } finally {
+                            setChatLoading(false);
                         }
                     }}
+                    disabled={chatLoading}
                     className="rounded-full gap-2 shadow-md"
                     size="sm"
                 >

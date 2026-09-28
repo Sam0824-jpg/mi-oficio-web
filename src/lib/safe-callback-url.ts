@@ -10,7 +10,7 @@ export function safeCallbackUrl(raw: string | null | undefined, fallback = "/pro
   if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) {
     return fallback;
   }
-  if (path.startsWith("/login") || path.startsWith("/register") || path.startsWith("/api")) {
+  if (path.startsWith("/login") || path.startsWith("/api")) {
     return fallback;
   }
   return path;

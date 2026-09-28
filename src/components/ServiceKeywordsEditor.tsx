@@ -45,6 +45,7 @@ export function ServiceKeywordsEditor({
 
     const handleAdd = async (e?: React.FormEvent) => {
         if (e) e.preventDefault();
+        if (loading) return;
         setError(null);
         
         if (isLimitReached) {
@@ -106,7 +107,7 @@ export function ServiceKeywordsEditor({
              return;
         }
 
-        if (!oficioId) return;
+        if (!oficioId || deleting) return;
 
         const previous = [...initialKeywords];
         onUpdate(initialKeywords.filter(i => i.id !== itemId));
@@ -125,6 +126,7 @@ export function ServiceKeywordsEditor({
         } catch (error) {
             console.error(error);
             onUpdate(previous);
+            toast.error("Error al eliminar");
         } finally {
             setDeleting(false);
         }

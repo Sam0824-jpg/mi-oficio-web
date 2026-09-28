@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 
 export function VerifyEmailBanner() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const [needed, setNeeded] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -16,6 +16,10 @@ export function VerifyEmailBanner() {
       setNeeded(false);
       return;
     }
+    const sessionSaysUnverified =
+      (session?.user as { emailVerified?: boolean } | undefined)?.emailVerified === false;
+    if (sessionSaysUnverified) setNeeded(true);
+
     let cancelled = false;
     fetch("/api/users/me", { cache: "no-store" })
       .then((res) => {
@@ -27,12 +31,12 @@ export function VerifyEmailBanner() {
         setNeeded(Boolean(data?.user) && !data.user.emailVerified);
       })
       .catch(() => {
-        // No asumir que el correo ya está verificado si /me falla
+        // Si /me falla, no fingir verificado: se queda lo que dijo la sesión
       });
     return () => {
       cancelled = true;
     };
-  }, [status]);
+  }, [status, session]);
 
   if (!needed) return null;
 

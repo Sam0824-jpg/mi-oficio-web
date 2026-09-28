@@ -213,7 +213,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim()) return;
+    if (sending || !newMessage.trim()) return;
 
     setSending(true);
     stickToBottomRef.current = true;

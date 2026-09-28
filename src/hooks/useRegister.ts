@@ -7,6 +7,7 @@ import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { FREE_PLANS, resolvePriceId } from "@/lib/plans";
 import type { RegisterFormData } from "@/components/register/RegisterAuthStep";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useRegister() {
   const router = useRouter();
@@ -96,7 +97,7 @@ export function useRegister() {
         setStep(2);
       } else {
         toast.error("Tu cuenta se creó, pero no pudimos iniciar sesión. Entra con tu correo.");
-        router.push("/login");
+        router.push(loginWithCallback("/register"));
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Ocurrió un error";
