@@ -38,6 +38,7 @@ export default function ImageUpload({
   const [isUploading, setIsUploading] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadBusyRef = useRef(false);
 
   const urls = Array.isArray(value) ? value : (value ? [value] : []);
 
@@ -92,7 +93,7 @@ export default function ImageUpload({
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isUploading) return;
+    if (isUploading || uploadBusyRef.current) return;
     if (!e.target.files || e.target.files.length === 0) return;
 
     const files = Array.from(e.target.files);
@@ -108,6 +109,7 @@ export default function ImageUpload({
     
     const filesToUpload = files;
 
+    uploadBusyRef.current = true;
     setIsUploading(true);
     if (onUploadStart) onUploadStart();
 
@@ -175,6 +177,7 @@ export default function ImageUpload({
         console.error("Batch upload error:", error);
         toast.error(error instanceof Error && error.message !== "Upload failed" ? error.message : "Error al subir las imágenes.");
     } finally {
+        uploadBusyRef.current = false;
         setIsUploading(false);
         if (onUploadEnd) onUploadEnd();
         setLocalPreview(null);

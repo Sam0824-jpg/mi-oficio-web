@@ -41,7 +41,8 @@ export function useMisPostulaciones() {
           setHasMore(page.hasMore);
         } else {
           setError(true);
-          toast.error("No se pudieron cargar tus postulaciones.");
+          const data = await res.json().catch(() => ({}));
+          toast.error(typeof data.error === "string" ? data.error : "No se pudieron cargar tus postulaciones.");
         }
       } catch (error) {
         console.error("Error fetching applications", error);

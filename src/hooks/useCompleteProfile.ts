@@ -30,7 +30,8 @@ export function useCompleteProfile() {
           return;
         }
         if (!userRes.ok) {
-          setError("No se pudo cargar tu perfil.");
+          const data = await userRes.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "No se pudo cargar tu perfil.");
           return;
         }
         const userData = await userRes.json();

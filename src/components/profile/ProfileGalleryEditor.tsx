@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -28,14 +28,17 @@ export function ProfileGalleryEditor({
   const [isUploading, setIsUploading] = useState(false);
   const [photoToDelete, setPhotoToDelete] = useState<number | null>(null);
   const [deletingPhoto, setDeletingPhoto] = useState(false);
+  const uploadBusyRef = useRef(false);
+  const deleteBusyRef = useRef(false);
 
   const handleUploadGallery = async (url: string | string[]) => {
-    if (isUploading) return;
+    if (isUploading || uploadBusyRef.current) return;
     const incomingUrls = Array.isArray(url) ? url : [url];
     const newUrls = incomingUrls.filter((u) => u && !fotos.some((f) => f.url === u));
 
     if (newUrls.length === 0) return;
 
+    uploadBusyRef.current = true;
     setIsUploading(true);
     try {
       const savePromises = newUrls.map((u) =>
@@ -74,12 +77,14 @@ export function ProfileGalleryEditor({
       console.error(error);
       toast.error("Error al procesar las imágenes");
     } finally {
+      uploadBusyRef.current = false;
       setIsUploading(false);
     }
   };
 
   const handleDeleteGalleryPhoto = async (photoId: number) => {
-    if (deletingPhoto) return;
+    if (deletingPhoto || deleteBusyRef.current) return;
+    deleteBusyRef.current = true;
     setDeletingPhoto(true);
     try {
       const res = await fetch(`/api/oficios/gallery?id=${photoId}`, { method: "DELETE" });
@@ -98,6 +103,7 @@ export function ProfileGalleryEditor({
       console.error(error);
       toast.error("Error de conexión");
     } finally {
+      deleteBusyRef.current = false;
       setDeletingPhoto(false);
     }
   };

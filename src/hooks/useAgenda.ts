@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { AgendaViewMode, ScheduledService } from "@/components/agenda/types";
@@ -28,10 +28,12 @@ export function useAgenda() {
   const [notificationServiceId, setNotificationServiceId] = useState<number | null>(null);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [updating, setUpdating] = useState<number | null>(null);
+  const updateBusyRef = useRef(false);
 
   const handleUpdateNotifications = async (preferences: string) => {
     if (!notificationServiceId) return;
-    if (updating !== null) return;
+    if (updating !== null || updateBusyRef.current) return;
+    updateBusyRef.current = true;
     setUpdating(notificationServiceId);
     try {
       const service = services.find((s) => s.id === notificationServiceId);
@@ -63,12 +65,14 @@ export function useAgenda() {
       console.error("Error updating notifications:", error);
       toast.error("No se pudieron guardar las preferencias.");
     } finally {
+      updateBusyRef.current = false;
       setUpdating(null);
     }
   };
 
   const handleComplete = async (serviceId: number) => {
-    if (updating !== null) return;
+    if (updating !== null || updateBusyRef.current) return;
+    updateBusyRef.current = true;
     setUpdating(serviceId);
     try {
       const res = await fetch(`/api/requests/${serviceId}`, {
@@ -91,6 +95,7 @@ export function useAgenda() {
       console.error("Error completing service:", error);
       toast.error("No se pudo marcar el servicio.");
     } finally {
+      updateBusyRef.current = false;
       setUpdating(null);
     }
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, Check, Clock } from "lucide-react";
@@ -26,6 +26,8 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState<number | null>(null);
     const [deleting, setDeleting] = useState<number | null>(null);
+    const updateBusyRef = useRef(false);
+    const deleteBusyRef = useRef(false);
 
     const [selectedRequest, setSelectedRequest] = useState<ServiceRequest | null>(null);
     const [proposedDates, setProposedDates] = useState<string[]>([""]);
@@ -78,7 +80,8 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     }, [role, oficioId]);
 
     const handleStatusUpdate = async (id: number, status: string, extraData?: Record<string, unknown>) => {
-        if (updating !== null) return false;
+        if (updating !== null || updateBusyRef.current) return false;
+        updateBusyRef.current = true;
         setUpdating(id);
         try {
             const res = await fetch(`/api/requests/${id}`, {
@@ -110,6 +113,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
             toast.error("No se pudo actualizar la solicitud.");
             return false;
         } finally {
+            updateBusyRef.current = false;
             setUpdating(null);
         }
     };
@@ -118,7 +122,8 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
     const [rejectTarget, setRejectTarget] = useState<{ id: number; kind: "request" | "proposal" } | null>(null);
 
     const confirmDelete = async () => {
-        if (!requestToDelete || deleting !== null) return;
+        if (!requestToDelete || deleting !== null || deleteBusyRef.current) return;
+        deleteBusyRef.current = true;
         setDeleting(requestToDelete);
         try {
             const res = await fetch(`/api/requests/${requestToDelete}`, {
@@ -139,6 +144,7 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
             console.error("Error deleting request:", error);
             toast.error("No se pudo eliminar la solicitud.");
         } finally {
+            deleteBusyRef.current = false;
             setDeleting(null);
             setRequestToDelete(null);
         }

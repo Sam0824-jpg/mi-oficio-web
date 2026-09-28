@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const deleteBusyRef = useRef(false);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [viewingCandidatesFor, setViewingCandidatesFor] = useState<{ id: number, title: string } | null>(null);
   const [error, setError] = useState(false);
@@ -103,7 +104,8 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
   };
 
   const handleDelete = async (id: number) => {
-    if (deletingId !== null) return;
+    if (deletingId !== null || deleteBusyRef.current) return;
+    deleteBusyRef.current = true;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {
@@ -125,6 +127,7 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
       console.error("Error deleting vacante:", error);
       toast.error("Error de conexión.");
     } finally {
+      deleteBusyRef.current = false;
       setDeletingId(null);
     }
   };

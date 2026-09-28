@@ -94,17 +94,20 @@ export function DemandResponsesModal({ open, onClose, demandRequestId }: DemandR
           window.location.href = loginWithCallback("/notifications");
           return null;
         }
-        if (!r.ok) throw new Error();
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar las respuestas.");
+        }
         return r.json();
       })
       .then((data) => {
         if (!data) return;
         setRequest(data);
       })
-      .catch(() => {
+      .catch((err) => {
         setError(true);
         setRequest(null);
-        toast.error("No se pudieron cargar las respuestas.");
+        toast.error(err instanceof Error && err.message ? err.message : "No se pudieron cargar las respuestas.");
       })
       .finally(() => setLoading(false));
   };

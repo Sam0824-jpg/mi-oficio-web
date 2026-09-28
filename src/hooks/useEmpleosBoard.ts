@@ -17,6 +17,7 @@ export function useEmpleosBoard() {
   const [empleos, setEmpleos] = useState<Vacante[]>([]);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const savingVacanteRef = useRef<number | null>(null);
+  const deleteBusyRef = useRef(false);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [canPostJobs, setCanPostJobs] = useState(false);
   const [maxJobsPerWeek, setMaxJobsPerWeek] = useState(0);
@@ -147,7 +148,8 @@ export function useEmpleosBoard() {
   }, [vacanteIdParam, empleos]);
 
   const handleDelete = async (id: number) => {
-    if (deletingId !== null) return;
+    if (deletingId !== null || deleteBusyRef.current) return;
+    deleteBusyRef.current = true;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/vacantes/${id}`, {
@@ -170,6 +172,7 @@ export function useEmpleosBoard() {
       console.error("Error deleting vacante:", error);
       toast.error("Error de conexión.");
     } finally {
+      deleteBusyRef.current = false;
       setDeletingId(null);
     }
   };
