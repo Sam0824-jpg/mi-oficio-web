@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +37,10 @@ export function DeleteAccountSection() {
           confirm,
         }),
       });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const data = await res.json().catch(() => null);
       if (res.ok) {
         localStorage.removeItem("token");

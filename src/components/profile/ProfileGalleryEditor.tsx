@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export type GalleryPhoto = {
   id: number;
@@ -43,6 +44,10 @@ export function ProfileGalleryEditor({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: u, oficioId, category: uploadCategory }),
         }).then(async (res) => {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            throw new Error("Debes iniciar sesión.");
+          }
           if (!res.ok) throw new Error("Error saving photo");
           return res.json();
         })
@@ -73,6 +78,10 @@ export function ProfileGalleryEditor({
     setDeletingPhoto(true);
     try {
       const res = await fetch(`/api/oficios/gallery?id=${photoId}`, { method: "DELETE" });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         onFotosChange((prev) => prev.filter((p) => p.id !== photoId));
         setPhotoToDelete(null);

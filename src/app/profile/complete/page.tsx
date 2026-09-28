@@ -24,6 +24,7 @@ import { CompleteProfileHeader, CompleteProfileLoading, CompleteProfileNav } fro
 import { ProfileError } from "@/components/profile/ProfileChrome";
 import { useCompleteProfile } from "@/hooks/useCompleteProfile";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function CompleteProfilePage() {
     const router = useRouter();
@@ -122,6 +123,10 @@ export default function CompleteProfilePage() {
                 body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
             });
 
+            if (res.status === 401) {
+                router.push(loginWithCallback());
+                return;
+            }
             if (res.ok) {
                 const newCat: Category = await res.json();
                 setCategories(prev => [...prev, newCat]);
@@ -174,6 +179,10 @@ export default function CompleteProfilePage() {
                 body: JSON.stringify(finalData)
             });
 
+            if (res.status === 401) {
+                router.push(loginWithCallback());
+                return;
+            }
             if (res.ok) {
                 router.push("/profile");
                 router.refresh();

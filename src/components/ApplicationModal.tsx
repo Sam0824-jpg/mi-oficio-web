@@ -88,6 +88,11 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         })
       });
 
+      if (res.status === 401) {
+        router.push(loginWithCallback());
+        return;
+      }
+
       const data = await res.json();
 
       if (!res.ok) {
@@ -128,6 +133,11 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
                 fileUrl: cvUrl
             })
         });
+
+        if (res.status === 401) {
+            router.push(loginWithCallback());
+            return;
+        }
 
         const resData = await res.json();
 

@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
+import { toast } from "@/lib/toast";
 import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function NotificationBell() {
   const { status } = useSession();
   const [unreadCount, setUnreadCount] = useState(0);
+  const pollFailToastRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -52,11 +54,22 @@ export function NotificationBell() {
         window.location.href = loginWithCallback();
         return;
       }
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (!pollFailToastRef.current) {
+          pollFailToastRef.current = true;
+          toast.error("No se pudieron actualizar las notificaciones.");
+        }
+        return;
+      }
+      pollFailToastRef.current = false;
       const data = await res.json();
       setUnreadCount(data.unreadCount || 0);
     } catch (error) {
       console.error('Error fetching unread count:', error);
+      if (!pollFailToastRef.current) {
+        pollFailToastRef.current = true;
+        toast.error("No se pudieron actualizar las notificaciones.");
+      }
     }
   };
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Check, X, Loader2, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface DemandNotificationCardProps {
   notificationId: number;
@@ -67,6 +68,10 @@ export function DemandNotificationCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ oficioId, status: newStatus, responseNote: note }),
       });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error al responder");
       setStatus(newStatus);

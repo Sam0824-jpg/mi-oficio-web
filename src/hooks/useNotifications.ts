@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { NotificationFilter, NotificationItem } from "@/components/notifications/types";
@@ -21,6 +21,7 @@ export function useNotifications() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [demandResponsesId, setDemandResponsesId] = useState<number | null>(null);
   const [showDemandResponsesModal, setShowDemandResponsesModal] = useState(false);
+  const pollFailToastRef = useRef(false);
 
   const setFilter = (f: NotificationFilter) => {
     setFilterState(f);
@@ -53,6 +54,7 @@ export function useNotifications() {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
+        pollFailToastRef.current = false;
         setError(false);
         setNotifications(data.notifications);
         setUnreadCount(data.unreadCount);
@@ -60,6 +62,9 @@ export function useNotifications() {
         if (!opts?.silent) {
           setError(true);
           toast.error("No se pudieron cargar las notificaciones.");
+        } else if (!pollFailToastRef.current) {
+          pollFailToastRef.current = true;
+          toast.error("No se pudieron actualizar las notificaciones.");
         }
       }
     } catch (error) {
@@ -67,6 +72,9 @@ export function useNotifications() {
       if (!opts?.silent) {
         setError(true);
         toast.error("No se pudieron cargar las notificaciones.");
+      } else if (!pollFailToastRef.current) {
+        pollFailToastRef.current = true;
+        toast.error("No se pudieron actualizar las notificaciones.");
       }
     } finally {
       if (!opts?.silent) setLoading(false);

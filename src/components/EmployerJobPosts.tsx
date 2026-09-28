@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { readPagedItems } from "@/lib/paged-list";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
@@ -101,6 +102,10 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
         method: "DELETE"
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         setVacantes(prev => prev.filter(v => v.id !== id));
         setJobToDelete(null);

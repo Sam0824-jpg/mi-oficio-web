@@ -68,6 +68,10 @@ export default function EditProfilePage() {
                 body: JSON.stringify({ name: newCategoryName, group: newCategoryGroup })
             });
 
+            if (res.status === 401) {
+                router.push(loginWithCallback());
+                return;
+            }
             if (res.ok) {
                 const newCat: Category = await res.json();
                 

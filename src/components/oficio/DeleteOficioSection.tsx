@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import {
   Dialog,
   DialogClose,
@@ -29,6 +30,10 @@ export function DeleteOficioSection({
     setSaving(true);
     try {
       const res = await fetch(`/api/oficios/${oficioId}`, { method: "DELETE" });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         onDelete?.(oficioId);
       } else {

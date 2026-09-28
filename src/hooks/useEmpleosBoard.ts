@@ -145,6 +145,10 @@ export function useEmpleosBoard() {
         method: "DELETE",
       });
 
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (res.ok) {
         setEmpleos((prev) => prev.filter((v) => v.id !== id));
         setMyJobs((prev) => prev.filter((v) => v.id !== id));

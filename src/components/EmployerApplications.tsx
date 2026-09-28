@@ -119,6 +119,10 @@ export function EmployerApplications({ oficioId, vacanteId }: { oficioId?: numbe
             body: JSON.stringify({ status })
         });
 
+        if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return;
+        }
         if (res.ok) {
             setApplications(prev => prev.map(app => 
                 app.id === id ? { ...app, status } : app

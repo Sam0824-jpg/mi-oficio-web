@@ -107,6 +107,10 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
           categoryIds: selectedCategories,
         }),
       });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error al enviar");
       setNotified(data.notified ?? 0);

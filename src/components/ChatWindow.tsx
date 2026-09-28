@@ -37,6 +37,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
   const pendingScrollRestoreRef = useRef<number | null>(null);
   const fetchNewRef = useRef<() => Promise<void>>(async () => {});
   const onScrollRef = useRef<() => void>(() => {});
+  const pollFailToastRef = useRef(false);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -114,13 +115,23 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         if (!res.ok) {
           if (res.status === 401) {
             window.location.href = loginWithCallback();
+            return;
+          }
+          if (!pollFailToastRef.current) {
+            pollFailToastRef.current = true;
+            toast.error("No se pudieron actualizar los mensajes.");
           }
           return;
         }
+        pollFailToastRef.current = false;
         const data = await res.json();
         if (!cancelled) mergeIncoming(data.messages || []);
       } catch (error) {
         console.error("Error fetching new messages", error);
+        if (!pollFailToastRef.current) {
+          pollFailToastRef.current = true;
+          toast.error("No se pudieron actualizar los mensajes.");
+        }
       }
     };
     fetchNewRef.current = fetchNew;

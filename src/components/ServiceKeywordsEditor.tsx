@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"; // Ensure this import works
 import { X, Plus, Tag, Check, Sparkles, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 export interface CatalogItem {
@@ -85,6 +86,10 @@ export function ServiceKeywordsEditor({
                 body: JSON.stringify({ name })
             });
 
+            if (res.status === 401) {
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (res.ok) {
                 const newItem = await res.json();
                 onUpdate([...initialKeywords, newItem]);
@@ -119,6 +124,11 @@ export function ServiceKeywordsEditor({
             const res = await fetch(`/api/oficios/${oficioId}/catalog?itemId=${itemId}`, {
                 method: "DELETE"
             });
+            if (res.status === 401) {
+                onUpdate(previous);
+                window.location.href = loginWithCallback();
+                return;
+            }
             if (!res.ok) {
                 onUpdate(previous);
                 toast.error("Error al eliminar");
