@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const busyRef = useRef(false);
 
   // Digital Form State
   const [formData, setFormData] = useState({
@@ -58,7 +59,8 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
   };
 
   const handleSubmit = async (type: "DIGITAL" | "UPLOAD") => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
+    busyRef.current = true;
     setError("");
     setLoading(true);
 
@@ -106,12 +108,14 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };
 
   const handleDigitalSubmit = async (data: any, cvUrl: string | null) => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
+    busyRef.current = true;
     setError("");
     setLoading(true);
 
@@ -152,6 +156,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         setError(message);
         toast.error(message);
     } finally {
+        busyRef.current = false;
         setLoading(false);
     }
   };

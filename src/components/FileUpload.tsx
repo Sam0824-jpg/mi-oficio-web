@@ -50,14 +50,15 @@ export default function FileUpload({
         return;
       }
       if (!res.ok) {
-        throw new Error("Upload failed");
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "Upload failed");
       }
 
       const data = await res.json();
       onChange(data.url);
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error al subir el archivo. Inténtalo de nuevo.");
+      toast.error(error instanceof Error && error.message !== "Upload failed" ? error.message : "Error al subir el archivo. Inténtalo de nuevo.");
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {

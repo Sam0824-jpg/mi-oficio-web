@@ -48,7 +48,10 @@ export function ProfileGalleryEditor({
             window.location.href = loginWithCallback();
             throw new Error("Debes iniciar sesión.");
           }
-          if (!res.ok) throw new Error("Error saving photo");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "Error saving photo");
+          }
           return res.json();
         })
       );
@@ -63,7 +66,9 @@ export function ProfileGalleryEditor({
       }
 
       if (results.some((r) => r.status === "rejected")) {
-        toast.error("Algunas imágenes no se pudieron guardar en la galería.");
+        const first = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+        const message = first?.reason instanceof Error ? first.reason.message : "";
+        toast.error(message && message !== "Error saving photo" ? message : "Algunas imágenes no se pudieron guardar en la galería.");
       }
     } catch (error) {
       console.error(error);

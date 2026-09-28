@@ -96,8 +96,10 @@ export function ServiceKeywordsEditor({
                 setNewItemName("");
                 inputRef.current?.focus();
             } else {
-                setError("Error al guardar.");
-                toast.error("Error al guardar.");
+                const data = await res.json().catch(() => ({}));
+                const message = typeof data.error === "string" ? data.error : "Error al guardar.";
+                setError(message);
+                toast.error(message);
             }
         } catch (error) {
             console.error(error);
@@ -131,7 +133,8 @@ export function ServiceKeywordsEditor({
             }
             if (!res.ok) {
                 onUpdate(previous);
-                toast.error("Error al eliminar");
+                const data = await res.json().catch(() => ({}));
+                toast.error(typeof data.error === "string" ? data.error : "Error al eliminar");
             } else {
                 setItemToDelete(null);
             }

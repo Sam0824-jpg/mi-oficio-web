@@ -76,7 +76,8 @@ export function useRegister() {
 
   const submitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLoading) return;
+    if (isLoading || busyRef.current) return;
+    busyRef.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -110,6 +111,7 @@ export function useRegister() {
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
   };

@@ -135,24 +135,32 @@ export default function ImageUpload({
 
             if (res.status === 401) {
                 window.location.href = loginWithCallback();
-                return null;
+                throw new Error("unauthorized");
             }
-            if (!res.ok) throw new Error("Upload failed");
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(typeof data.error === "string" ? data.error : "Upload failed");
+            }
             const data = await res.json();
             return data.url;
         } catch (error) {
             console.error("Error uploading file:", error);
-            // Optionally handle individual failures
-            return null;
+            throw error;
         }
     });
 
     try {
-        const results = await Promise.all(uploadPromises);
-        const successfulUrls = results.filter((url): url is string => url !== null);
+        const results = await Promise.allSettled(uploadPromises);
+        const successfulUrls = results
+            .filter((r): r is PromiseFulfilledResult<string> => r.status === "fulfilled" && typeof r.value === "string")
+            .map((r) => r.value);
+        const firstError = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
         
-        if (successfulUrls.length < files.length) {
-            toast.error("Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
+        if (successfulUrls.length < filesToUpload.length) {
+            const message = firstError?.reason instanceof Error ? firstError.reason.message : "";
+            if (message !== "unauthorized") {
+                toast.error(message && message !== "Upload failed" ? message : "Algunas imágenes no se pudieron subir. Intenta con imágenes más pequeñas.");
+            }
         }
 
         if (successfulUrls.length === 0) return;
@@ -165,7 +173,7 @@ export default function ImageUpload({
 
     } catch (error) {
         console.error("Batch upload error:", error);
-        toast.error("Error al subir las imágenes.");
+        toast.error(error instanceof Error && error.message !== "Upload failed" ? error.message : "Error al subir las imágenes.");
     } finally {
         setIsUploading(false);
         if (onUploadEnd) onUploadEnd();

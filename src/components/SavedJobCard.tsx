@@ -33,7 +33,8 @@ export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
             if (res.ok) {
                 router.refresh();
             } else {
-                toast.error("No se pudo quitar el empleo guardado.");
+                const data = await res.json().catch(() => ({}));
+                toast.error(typeof data.error === "string" ? data.error : "No se pudo quitar el empleo guardado.");
             }
         } catch (error) {
             console.error("Error unsaving:", error);

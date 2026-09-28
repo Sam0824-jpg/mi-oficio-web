@@ -33,6 +33,7 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
   const [step, setStep] = useState<"form" | "success">("form");
   const [notified, setNotified] = useState(0);
   const [loading, setLoading] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [catSearch, setCatSearch] = useState("");
 
@@ -68,13 +69,16 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
       window.location.href = loginWithCallback();
       throw new Error("Debes iniciar sesión para subir la imagen.");
     }
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(typeof data.error === "string" ? data.error : "No se pudo subir la imagen de referencia.");
+    }
     const data = await res.json();
     return data.url || null;
   };
 
   const handleSubmit = async () => {
-    if (loading) return;
+    if (loading || busyRef.current) return;
     if (status === "unauthenticated") {
       window.location.href = loginWithCallback();
       return;
@@ -82,6 +86,7 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
     if (!description.trim()) { setError("Describe lo que necesitas"); return; }
     if (selectedCategories.length === 0) { setError("Selecciona al menos una categoría"); return; }
     setError(null);
+    busyRef.current = true;
     setLoading(true);
     try {
       let imageUrl: string | null = null;
@@ -120,6 +125,7 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };

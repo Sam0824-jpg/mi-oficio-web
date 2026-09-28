@@ -156,11 +156,14 @@ export function FollowProvider({ children }: { children: ReactNode }) {
             window.location.href = loginWithCallback();
             throw new Error("unauthorized");
           }
-          if (!res.ok) throw new Error("Failed to update prefs");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "Failed to update prefs");
+          }
       } catch (error) {
           if (error instanceof Error && error.message === "unauthorized") return;
           console.error(error);
-          toast.error("No se pudieron guardar las alertas.");
+          toast.error(error instanceof Error && error.message !== "Failed to update prefs" ? error.message : "No se pudieron guardar las alertas.");
           setFollowPrefs(prev => {
             if (previousPrefs) {
               return { ...prev, [oficioId]: previousPrefs };

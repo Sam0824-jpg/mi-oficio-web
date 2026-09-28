@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
@@ -21,6 +21,10 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
     const router = useRouter();
     const [isSaved, setIsSaved] = useState(initialIsSaved);
     const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        setIsSaved(initialIsSaved);
+    }, [initialIsSaved]);
 
     const toggleSave = async (e: React.MouseEvent) => {
         e.preventDefault();

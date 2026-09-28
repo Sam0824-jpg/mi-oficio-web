@@ -68,7 +68,8 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
       if (res.ok) {
         onPostDeleted?.(postId);
       } else {
-        toast.error("Error al eliminar la publicación");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "Error al eliminar la publicación");
       }
     } catch (error) {
       console.error(error);
@@ -98,7 +99,8 @@ export function PostActions({ postId, initialContent, isOwner, onPostDeleted, on
         onPostUpdated?.(postId, editContent);
         setShowEditDialog(false);
       } else {
-        toast.error("Error al actualizar la publicación");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "Error al actualizar la publicación");
       }
     } catch (error) {
       console.error(error);

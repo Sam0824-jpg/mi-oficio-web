@@ -39,7 +39,8 @@ function SavedPostCard({ saved }: { saved: SavedPostItem }) {
       if (res.ok) {
         router.refresh();
       } else {
-        toast.error("No se pudo quitar la publicación guardada.");
+        const data = await res.json().catch(() => ({}));
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo quitar la publicación guardada.");
       }
     } catch {
       toast.error("No se pudo quitar la publicación guardada.");
