@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -24,9 +24,11 @@ export function DeleteOficioSection({
   onDelete?: (id: number) => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const busyRef = useRef(false);
 
   const handleDelete = async () => {
-    if (saving) return;
+    if (saving || busyRef.current) return;
+    busyRef.current = true;
     setSaving(true);
     try {
       const res = await fetch(`/api/oficios/${oficioId}`, { method: "DELETE" });
@@ -44,6 +46,7 @@ export function DeleteOficioSection({
       console.error(error);
       toast.error("Error de conexión");
     } finally {
+      busyRef.current = false;
       setSaving(false);
     }
   };

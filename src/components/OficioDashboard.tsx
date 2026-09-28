@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Pencil, Star, Loader2 } from "lucide-react";
@@ -41,18 +41,20 @@ export function OficioDashboard({
 }: OficioDashboardProps) {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"informacion" | "galeria">("informacion");
+  const busyRef = useRef(false);
   const tabs = [
     { id: "informacion" as const, label: "Información" },
     ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
   ];
 
   const handleStartVeriff = async () => {
-    if (saving) return;
+    if (saving || busyRef.current) return;
     if (!canVerifyProfile) {
       toast.error("Esta función es exclusiva para planes Premium. Mejora tu plan para verificar tu negocio.");
       return;
     }
 
+    busyRef.current = true;
     setSaving(true);
     try {
       const res = await fetch("/api/veriff/session", {
@@ -69,13 +71,14 @@ export function OficioDashboard({
       }
       if (res.ok && data.url) {
         window.location.href = data.url;
-      } else {
-        toast.error(data.error || "Error al iniciar verificación.");
-        setSaving(false);
+        return;
       }
+      toast.error(typeof data.error === "string" ? data.error : "Error al iniciar verificación.");
     } catch (error) {
       console.error(error);
       toast.error("Error de conexión");
+    } finally {
+      busyRef.current = false;
       setSaving(false);
     }
   };

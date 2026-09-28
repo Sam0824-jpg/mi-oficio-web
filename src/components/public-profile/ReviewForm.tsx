@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { loginWithCallback } from "@/lib/safe-callback-url";
@@ -8,17 +8,19 @@ import { toast } from "@/lib/toast";
 
 export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; onReviewSubmitted: () => void }) {
     const [loading, setLoading] = useState(false);
+    const busyRef = useRef(false);
     const [ratings, setRatings] = useState({ service: 0, price: 0, quality: 0 });
     const [comment, setComment] = useState("");
     const { data: session } = useSession();
 
     const handleSubmit = async () => {
-        if (loading) return;
+        if (loading || busyRef.current) return;
         if (ratings.service === 0 || ratings.price === 0 || ratings.quality === 0) {
             toast.error("Por favor califica todos los aspectos.");
             return;
         }
 
+        busyRef.current = true;
         setLoading(true);
         try {
             if (!session) {
@@ -54,6 +56,7 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
             console.error(error);
             toast.error("Error de conexión.");
         } finally {
+            busyRef.current = false;
             setLoading(false);
         }
     };

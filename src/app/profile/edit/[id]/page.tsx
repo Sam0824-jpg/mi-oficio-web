@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,6 +45,7 @@ export default function EditProfilePage() {
     } = useEditProfile(id);
 
     const [isSaving, setIsSaving] = useState(false);
+    const busyRef = useRef(false);
     const [showCustomCategoryModal, setShowCustomCategoryModal] = useState(false);
     const [newCategoryName, setNewCategoryName] = useState("");
     const [newCategoryGroup, setNewCategoryGroup] = useState("");
@@ -107,7 +108,8 @@ export default function EditProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (isSaving) return;
+        if (isSaving || busyRef.current) return;
+        busyRef.current = true;
         setIsSaving(true);
 
         try {
@@ -132,6 +134,7 @@ export default function EditProfilePage() {
             console.error(error);
             toast.error("Error de conexión");
         } finally {
+            busyRef.current = false;
             setIsSaving(false);
         }
     };

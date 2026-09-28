@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,6 +28,7 @@ export default function EditarEmpleoPage() {
   } = useEditarEmpleo(id);
 
   const [isSaving, setIsSaving] = useState(false);
+  const busyRef = useRef(false);
 
   const toggleFieldConfig = (section: string, field: string) => {
       setAppConfig(prev => ({
@@ -41,7 +42,8 @@ export default function EditarEmpleoPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSaving) return;
+    if (isSaving || busyRef.current) return;
+    busyRef.current = true;
     setIsSaving(true);
     setError(null);
 
@@ -73,6 +75,7 @@ export default function EditarEmpleoPage() {
       setError(message);
       toast.error(message);
     } finally {
+      busyRef.current = false;
       setIsSaving(false);
     }
   };

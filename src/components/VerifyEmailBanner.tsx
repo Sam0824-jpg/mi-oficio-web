@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { loginWithCallback } from "@/lib/safe-callback-url";
@@ -11,6 +11,7 @@ export function VerifyEmailBanner() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (status !== "authenticated") {
@@ -46,6 +47,8 @@ export function VerifyEmailBanner() {
   if (!needed) return null;
 
   const resend = async () => {
+    if (sending || busyRef.current) return;
+    busyRef.current = true;
     setSending(true);
     setError(null);
     try {
@@ -63,6 +66,7 @@ export function VerifyEmailBanner() {
     } catch {
       setError("No se pudo enviar el correo.");
     } finally {
+      busyRef.current = false;
       setSending(false);
     }
   };

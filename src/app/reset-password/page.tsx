@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordForm } from "@/components/login/ResetPasswordForm";
@@ -18,6 +18,7 @@ function ResetPasswordContent() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(3);
+  const busyRef = useRef(false);
 
   // Countdown for redirect
   useEffect(() => {
@@ -34,18 +35,21 @@ function ResetPasswordContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || success) return;
+    if (loading || success || busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     setError("");
 
     if (password.length < PASSWORD_MIN_LENGTH) {
       setError(`La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`);
+      busyRef.current = false;
       setLoading(false);
       return;
     }
 
     if (password !== confirmPassword) {
       setError("Las contraseñas no coinciden.");
+      busyRef.current = false;
       setLoading(false);
       return;
     }
@@ -69,6 +73,7 @@ function ResetPasswordContent() {
         setError("Ocurrió un error inesperado.");
       }
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };

@@ -72,7 +72,10 @@ export function useSuscripcion() {
               router.push(loginWithCallback("/suscripcion"));
               return;
             }
-            if (!syncRes.ok) throw new Error("sync failed");
+            if (!syncRes.ok) {
+              const syncData = await syncRes.json().catch(() => ({}));
+              throw new Error(typeof syncData.error === "string" ? syncData.error : "No pudimos actualizar tu suscripción. Reintenta.");
+            }
 
             const refreshed = await fetchProfile();
             if (!refreshed || !isMounted) return;
@@ -90,7 +93,10 @@ export function useSuscripcion() {
                 router.push(loginWithCallback("/suscripcion"));
                 return;
               }
-              if (!forceRes.ok) throw new Error("force-sync failed");
+              if (!forceRes.ok) {
+                const forceData = await forceRes.json().catch(() => ({}));
+                throw new Error(typeof forceData.error === "string" ? forceData.error : "No pudimos actualizar tu suscripción. Reintenta.");
+              }
               const final = await fetchProfile();
               if (final && isMounted) setUser(final.user ?? null);
             } else {
@@ -99,7 +105,7 @@ export function useSuscripcion() {
           } catch (syncErr) {
             console.warn("[SUSCRIPCION] Sync warning:", syncErr);
             if (isMounted) {
-              toast.error("No pudimos actualizar tu suscripción. Reintenta.");
+              toast.error(syncErr instanceof Error ? syncErr.message : "No pudimos actualizar tu suscripción. Reintenta.");
             }
           }
         }
@@ -143,20 +149,24 @@ export function useSuscripcion() {
           router.push(loginWithCallback("/suscripcion"));
           return;
         }
-        if (!res.ok) throw new Error("Error al actualizar plan");
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.error === "string" ? data.error : "Error al actualizar plan");
+        }
 
         window.location.href = "/profile/complete";
       }
     } catch (err) {
       console.error(err);
-      toast.error("Hubo un error al seleccionar el plan.");
+      toast.error(err instanceof Error ? err.message : "Hubo un error al seleccionar el plan.");
       setLoading(false);
       busyRef.current = false;
     }
   };
 
   const cancelSubscription = async () => {
-    if (isCancelling) return;
+    if (isCancelling || busyRef.current) return;
+    busyRef.current = true;
     setIsCancelling(true);
     try {
       const res = await fetch("/api/stripe/cancel", { method: "POST" });
@@ -164,7 +174,10 @@ export function useSuscripcion() {
         router.push(loginWithCallback("/suscripcion"));
         return;
       }
-      if (!res.ok) throw new Error("Error al cancelar");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "Error al cancelar");
+      }
 
       setCancelSuccess(true);
       setTimeout(() => {
@@ -172,8 +185,9 @@ export function useSuscripcion() {
       }, 2000);
     } catch (err) {
       console.error(err);
-      toast.error("No se pudo cancelar la suscripción. Intenta nuevamente.");
+      toast.error(err instanceof Error ? err.message : "No se pudo cancelar la suscripción. Intenta nuevamente.");
       setIsCancelling(false);
+      busyRef.current = false;
       setShowCancelDialog(false);
     }
   };

@@ -104,7 +104,8 @@ export function useProfileDashboard() {
               return;
             }
             if (!syncRes.ok) {
-              toast.error("No pudimos confirmar tu pago. Actualiza la página en unos segundos.");
+              const data = await syncRes.json().catch(() => ({}));
+              toast.error(typeof data.error === "string" ? data.error : "No pudimos confirmar tu pago. Actualiza la página en unos segundos.");
             }
           } catch {
             toast.error("No pudimos confirmar tu pago. Actualiza la página en unos segundos.");

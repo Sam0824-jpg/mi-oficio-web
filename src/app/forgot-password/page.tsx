@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { ForgotPasswordForm } from "@/components/login/ForgotPasswordForm";
@@ -15,6 +15,7 @@ function ForgotPasswordContent() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [cooldown, setCooldown] = useState(0);
+  const busyRef = useRef(false);
 
   // Timer for cooldown
   useEffect(() => {
@@ -29,8 +30,9 @@ function ForgotPasswordContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || cooldown > 0) return;
+    if (loading || cooldown > 0 || busyRef.current) return;
 
+    busyRef.current = true;
     setLoading(true);
     setSuccess(false);
     setError("");
@@ -60,6 +62,7 @@ function ForgotPasswordContent() {
         setError("Ocurrió un error inesperado.");
       }
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   };
