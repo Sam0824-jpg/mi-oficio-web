@@ -25,6 +25,7 @@ export async function GET(req: Request) {
         name: true,
         email: true,
         role: true,
+        onboardingComplete: true,
         emailVerified: true,
         createdAt: true,
         subscriptions: {
@@ -159,6 +160,7 @@ export async function GET(req: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        onboardingComplete: user.onboardingComplete,
         emailVerified: user.emailVerified,
         createdAt: user.createdAt,
         subscriptions: user.subscriptions.map((s) => presentSubscriptionAfterGrace(s, now)),

@@ -41,13 +41,11 @@ export async function POST(req: Request) {
             }
         });
 
-        // Update User Role to OWNER if not already
-        if (user.role !== 'OWNER') {
-            await prisma.user.update({
-                where: { id: user.id },
-                data: { role: 'OWNER' }
-            });
-        }
+        // Plan gratis o equivalente: aquí sí se cierra el alta como profesional.
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { role: "OWNER", onboardingComplete: true },
+        });
 
         return NextResponse.json({ success: true });
 

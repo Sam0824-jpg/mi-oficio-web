@@ -6,7 +6,6 @@ import Credentials from "next-auth/providers/credentials"
 import Google from "next-auth/providers/google"
 import bcrypt from "bcryptjs"
 import { checkRateLimit, getRequestIp, recordFailedAttempt, resetAttempts } from "@/lib/rate-limit"
-import { resolveInitialPlan } from "@/lib/plans"
 import { OAUTH_INTENT_COOKIE, verifyOAuthIntent } from "@/lib/oauth-intent"
 
 async function readOAuthIntent() {
@@ -48,7 +47,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             const prisma = getPrisma();
             const user = await prisma.user.findUnique({
                 where: { email },
-                select: { id: true, email: true, name: true, role: true, password: true, sessionVersion: true },
+                select: { id: true, email: true, name: true, role: true, password: true, sessionVersion: true, onboardingComplete: true },
             });
 
             if (!user || !user.password) {
@@ -69,6 +68,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     name: user.name,
                     role: user.role,
                     sessionVersion: user.sessionVersion,
+                    onboardingComplete: user.onboardingComplete,
                 };
             }
 
@@ -121,7 +121,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const prisma = getPrisma();
         const dbUser = await prisma.user.findUnique({
             where: { id: userId },
-            select: { id: true, role: true, sessionVersion: true },
+            select: { id: true, role: true, sessionVersion: true, onboardingComplete: true },
         });
 
         if (!dbUser) {
@@ -134,6 +134,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             token.id = String(dbUser.id);
             token.role = dbUser.role;
             token.sessionVersion = dbUser.sessionVersion;
+            token.onboardingComplete = dbUser.onboardingComplete;
             delete token.error;
             return token;
         }
@@ -146,6 +147,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = String(dbUser.id);
         token.role = dbUser.role;
         token.sessionVersion = dbUser.sessionVersion;
+        token.onboardingComplete = dbUser.onboardingComplete;
         return token;
     },
     async session({ session, token }) {
@@ -161,6 +163,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (session.user as any).role = token.role;
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (session.user as any).onboardingComplete = token.onboardingComplete === true;
       }
       return session;
     },
@@ -178,18 +182,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // verifique la app; las cuentas nuevas por OAuth no pasan por el enlace.
         await prisma.user.update({
             where: { id: userId },
-            data: { emailVerified: new Date() },
+            data: { emailVerified: new Date(), onboardingComplete: false },
             select: { id: true },
         });
-        await prisma.subscription.upsert({
-            where: { userId },
-            update: {},
-            create: {
-                userId,
-                planType: resolveInitialPlan(undefined),
-                status: "active",
-            },
-        });
+        // Sin suscripción ni rol de cliente: eligen eso después, en /register.
+        // Un cookie de OAuth ya no puede conceder OWNER ni cerrar el alta.
     }
   }
 })

@@ -10,6 +10,7 @@ export interface DashboardUser {
   name: string;
   email: string;
   role: string;
+  onboardingComplete?: boolean;
   createdAt: string;
   subscriptions?: {
     id: number;
@@ -101,6 +102,11 @@ export function useProfileDashboard() {
         const res = await fetch("/api/users/me", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
+
+          if (data.user && data.user.onboardingComplete === false) {
+            router.replace("/register");
+            return;
+          }
 
           setUser(data.user);
           if (data.oficios && data.oficios.length > 0) {

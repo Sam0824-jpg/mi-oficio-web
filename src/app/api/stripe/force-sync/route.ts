@@ -179,6 +179,13 @@ export async function POST(req: Request) {
         },
     });
 
+    if (finalStatus === "active" || finalStatus === "trialing") {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { role: "OWNER", onboardingComplete: true },
+        });
+    }
+
     console.log(`[FORCE_SYNC] ✅ Database updated! Status: ${finalStatus}, Plan: ${planType}`);
 
     return NextResponse.json({ 

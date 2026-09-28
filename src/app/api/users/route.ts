@@ -75,12 +75,17 @@ export async function POST(req: Request) {
     // 5. Creación del nuevo usuario (y oficio si aplica) en una transacción
     const result = await prisma.$transaction(async (tx) => {
       // Crear Usuario
+      // El asistente de /register manda USER y elige el tipo después. OWNER
+      // con oficio es el alta completa por API (no el flujo de Google).
+      const finishedNow = role === UserRole.OWNER && !!oficioData;
+
       const newUser = await tx.user.create({
         data: {
           email: email,
           password: hashedPassword, 
           role: role,              
           name: name,
+          onboardingComplete: finishedNow,
         },
         select: { 
           id: true,
@@ -91,16 +96,17 @@ export async function POST(req: Request) {
         }
       });
 
-      // Suscripción inicial idéntica a la de los registros por Google/Facebook:
-      // siempre un plan gratuito 'active'. Un plan de pago pedido en el body se
-      // ignora; se concede solo desde el webhook de Stripe tras confirmar el cobro.
-      await tx.subscription.create({
-          data: {
-              userId: newUser.id,
-              planType: resolveInitialPlan(planType),
-              status: 'active'
-          }
-      });
+      // La suscripción se crea al cerrar el alta (cliente, plan gratis o pago).
+      // Si el body trae un plan de pago se ignora: eso solo lo confirma Stripe.
+      if (finishedNow) {
+        await tx.subscription.create({
+            data: {
+                userId: newUser.id,
+                planType: resolveInitialPlan(planType),
+                status: 'active'
+            }
+        });
+      }
 
       // Si es OWNER, crear Oficio
       if (role === UserRole.OWNER && oficioData) {

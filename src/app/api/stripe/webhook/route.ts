@@ -517,11 +517,13 @@ async function handleSubscriptionSuccess(subscriptionId: string, userIdStr: stri
         console.log(`[WEBHOOK] Oficios updated:`, updateResult);
 
         // Update User Role to OWNER (since they have a subscription)
-        await prisma.user.update({
-            where: { id: userId },
-            data: { role: 'OWNER' }
-        });
-        console.log(`[WEBHOOK] User role updated to: OWNER`);
+        if (finalStatus === "active" || finalStatus === "trialing") {
+            await prisma.user.update({
+                where: { id: userId },
+                data: { role: "OWNER", onboardingComplete: true },
+            });
+            console.log(`[WEBHOOK] User role updated to: OWNER`);
+        }
         
     } catch (dbError) {
         console.error("[WEBHOOK] Database Error:", dbError);

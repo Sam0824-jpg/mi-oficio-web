@@ -53,7 +53,7 @@ export default function RegisterPage() {
           )}
 
           {step === 2 && (
-            <RegisterRoleStep onSelect={selectRole} />
+            <RegisterRoleStep onSelect={selectRole} isLoading={isLoading} />
           )}
 
           {/* STEP 3: PLAN SELECTION (PROFESSIONAL ONLY) */}

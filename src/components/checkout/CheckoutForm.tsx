@@ -12,11 +12,13 @@ export function CheckoutForm({
     flowType,
     subscriptionId,
     isTrialEligible,
+    onPaymentFailed,
 }: {
     planType: string | null;
     flowType: "payment" | "setup";
     subscriptionId: string | null;
     isTrialEligible: boolean;
+    onPaymentFailed?: (message: string) => void;
 }) {
     const stripe = useStripe();
     const elements = useElements();
@@ -56,16 +58,21 @@ export function CheckoutForm({
         }
 
         if (error) {
+            let nextMessage = "Ocurrió un error inesperado.";
             if (error.type === "card_error" || error.type === "validation_error") {
                 if (error.code === "insufficient_funds") {
-                    setMessage("Tu banco requiere saldo para una retención temporal de verificación (se liberará en unos días). Por favor recarga o usa otra tarjeta.");
+                    nextMessage = "Tu banco rechazó el cobro por fondos insuficientes. Recarga la tarjeta e inténtalo de nuevo.";
                 } else {
-                    setMessage(error.message || "Ocurrió un error.");
+                    nextMessage = error.message || "Ocurrió un error.";
                 }
-            } else {
-                setMessage("Ocurrió un error inesperado.");
             }
+            setMessage(nextMessage);
             setIsLoading(false);
+            // Un PaymentIntent rechazado no se puede reutilizar. Pedimos uno nuevo
+            // para que, tras recargar la tarjeta, el mismo número sí cobre.
+            if (error.type === "card_error") {
+                onPaymentFailed?.(nextMessage);
+            }
         } else {
             // Success! If Stripe didn't redirect automatically, we do it manually.
 
@@ -87,23 +94,29 @@ export function CheckoutForm({
                             const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(data.clientSecret);
                             if (confirmError) {
                                 console.error("3DS failed", confirmError);
-                                setMessage(confirmError.message || "La autenticación del pago falló.");
+                                const authMessage = confirmError.message || "La autenticación del pago falló.";
+                                setMessage(authMessage);
                                 setIsLoading(false);
+                                onPaymentFailed?.(authMessage);
                                 return;
                             }
                             if (paymentIntent && paymentIntent.status === "succeeded") {
                                 // Success!
                             } else {
-                                setMessage("El pago no se pudo completar.");
+                                const failMessage = "El pago no se pudo completar.";
+                                setMessage(failMessage);
                                 setIsLoading(false);
+                                onPaymentFailed?.(failMessage);
                                 return;
                             }
                         } else if (!res.ok || (data.status !== "paid" && data.status !== "trialing" && data.status !== "active")) {
                             // CRITICAL: If payment failed despite setup success, BLOCK.
                             console.error("Payment failed after setup:", data);
-                            setMessage("Error: La tarjeta fue guardada pero el cobro falló. Por favor intenta con otra tarjeta o contacta a tu banco.");
+                            const failMessage = "La tarjeta se guardó pero el cobro falló. Recarga e inténtalo de nuevo con la misma tarjeta, o usa otra.";
+                            setMessage(failMessage);
                             setIsLoading(false);
-                            return; // STOP execution. Do not redirect.
+                            onPaymentFailed?.(failMessage);
+                            return;
                         }
                     }
                 } catch (e) {

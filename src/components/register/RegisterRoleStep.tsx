@@ -23,16 +23,20 @@ const ROLE_OPTIONS = [
 
 export function RegisterRoleStep({
   onSelect,
+  isLoading = false,
 }: {
   onSelect: (role: "USER" | "OWNER") => void;
+  isLoading?: boolean;
 }) {
   return (
     <div className="grid gap-4">
       {ROLE_OPTIONS.map((option) => (
         <button
           key={option.id}
+          type="button"
+          disabled={isLoading}
           onClick={() => onSelect(option.id)}
-          className="flex items-center p-5 border border-border rounded-xl bg-card hover:bg-accent/50 hover:border-primary/50 transition-all duration-300 gap-5 text-left group relative shadow-sm hover:shadow-md"
+          className="flex items-center p-5 border border-border rounded-xl bg-card hover:bg-accent/50 hover:border-primary/50 transition-all duration-300 gap-5 text-left group relative shadow-sm hover:shadow-md disabled:opacity-60 disabled:pointer-events-none"
         >
           <div className={`p-3 rounded-full ${option.bgClass} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
             <option.icon className={`h-6 w-6 ${option.iconClass}`} />

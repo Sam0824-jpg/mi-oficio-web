@@ -44,6 +44,10 @@ export function useRegister() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data?.user) return;
+        if (data.user.onboardingComplete) {
+          router.replace("/profile");
+          return;
+        }
         setIsTrialEligible(!hasTrialOrBillingHistory(data.user.subscriptions));
       })
       .catch(() => {
@@ -52,7 +56,7 @@ export function useRegister() {
     return () => {
       cancelled = true;
     };
-  }, [status]);
+  }, [status, router]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -98,12 +102,25 @@ export function useRegister() {
     }
   };
 
-  const selectRole = (selectedRole: "USER" | "OWNER") => {
-    if (selectedRole === "USER") {
-      router.push("/profile");
+  const selectRole = async (selectedRole: "USER" | "OWNER") => {
+    if (selectedRole === "OWNER") {
+      setStep(3);
       return;
     }
-    setStep(3);
+
+    // Solo aquí se cierra el alta como cliente. Atrás desde el plan o el
+    // checkout no llama esto.
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/users/complete-onboarding", { method: "POST" });
+      if (!res.ok) throw new Error("No se pudo crear la cuenta de cliente.");
+      window.location.href = "/profile";
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Ocurrió un error";
+      setError(message);
+      setIsLoading(false);
+    }
   };
 
   const selectPlan = async (planType: string) => {

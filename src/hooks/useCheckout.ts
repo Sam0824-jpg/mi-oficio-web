@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CouponMessage } from "@/components/checkout/CheckoutCouponField";
 
 export function useCheckout(priceId: string | null, planType: string | null) {
   const [clientSecret, setClientSecret] = useState("");
   const [flowType, setFlowType] = useState<"payment" | "setup">("payment");
   const [errorMessage, setErrorMessage] = useState("");
+  const [cardError, setCardError] = useState("");
   const [isTrialEligible, setIsTrialEligible] = useState(false);
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
   const [isVerifyingCoupon, setIsVerifyingCoupon] = useState(false);
 
-  useEffect(() => {
+  const beginCheckout = useCallback(() => {
     if (!priceId || !planType) {
       setErrorMessage("Datos del plan inválidos.");
       return;
     }
+
+    setErrorMessage("");
+    setClientSecret("");
 
     fetch("/api/stripe/checkout", {
       method: "POST",
@@ -46,6 +50,15 @@ export function useCheckout(priceId: string | null, planType: string | null) {
         setErrorMessage(err.message || "Error de conexión con el servidor.");
       });
   }, [priceId, planType]);
+
+  useEffect(() => {
+    beginCheckout();
+  }, [beginCheckout]);
+
+  const retryAfterCardFailure = (message: string) => {
+    setCardError(message);
+    beginCheckout();
+  };
 
   const applyCoupon = async () => {
     if (!couponCode || !subscriptionId) return;
@@ -104,6 +117,8 @@ export function useCheckout(priceId: string | null, planType: string | null) {
     clientSecret,
     flowType,
     errorMessage,
+    cardError,
+    retryAfterCardFailure,
     isTrialEligible,
     subscriptionId,
     couponCode,

@@ -63,6 +63,11 @@ model User {
   // no coincide, la sesión se considera revocada aunque el token aún no caduque.
   sessionVersion Int @default(0)
 
+  // Google (y el registro por correo) crean la fila al autenticarse, pero la
+  // cuenta no se considera cliente ni profesional hasta que eligen en /register.
+  // Ir atrás no completa el alta. Las filas viejas se marcaron true en la migración.
+  onboardingComplete Boolean @default(false)
+
 // Relaciones
   oficios       Oficio[]    
   // ✅ CORREGIDO: Define la relación opuesta aquí.

@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     if (user.role === "USER") {
       await prisma.user.update({
         where: { id: user.id },
-        data: { role: "OWNER" }
+        data: { role: "OWNER", onboardingComplete: true },
       });
     }
 

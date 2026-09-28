@@ -312,12 +312,15 @@ export async function POST(req: Request) {
         } as any
     });
 
-    // Update User Role to OWNER (consistent with webhook)
-    await prisma.user.update({
-        where: { id: userId },
-        data: { role: 'OWNER' }
-    });
-    console.log("[STRIPE_SYNC] User role/perks updated.");
+    // Solo se cierra el alta profesional si el cobro o la prueba ya están vivos.
+    // Un incomplete no debe convertir al usuario en OWNER ni en cliente.
+    if (finalStatus === "active" || finalStatus === "trialing") {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { role: "OWNER", onboardingComplete: true },
+        });
+        console.log("[STRIPE_SYNC] User role/perks updated.");
+    }
 
     const invoice = subAny.latest_invoice as any;
     let paymentIntentStatus = undefined;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useSession } from "next-auth/react";
 import { useCheckout } from "@/hooks/useCheckout";
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
@@ -18,6 +19,7 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
 export default function CheckoutPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
+    const { data: session } = useSession();
     const priceId = searchParams.get('priceId');
     const planType = searchParams.get('planType');
     
@@ -25,6 +27,8 @@ export default function CheckoutPage() {
         clientSecret,
         flowType,
         errorMessage,
+        cardError,
+        retryAfterCardFailure,
         isTrialEligible,
         subscriptionId,
         couponCode,
@@ -34,15 +38,21 @@ export default function CheckoutPage() {
         applyCoupon,
     } = useCheckout(priceId, planType);
 
+    const goBack = () => {
+        const incomplete = (session?.user as { onboardingComplete?: boolean } | undefined)?.onboardingComplete === false;
+        if (incomplete) router.push("/register");
+        else router.back();
+    };
+
     const plan = planType ? PLAN_INFO[planType] : null;
 
     if (!priceId || !planType) {
-        return <CheckoutMissingPlan onBack={() => router.back()} />;
+        return <CheckoutMissingPlan onBack={goBack} />;
     }
 
     return (
         <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 via-white to-gray-100/80 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex flex-col">
-            <CheckoutHeader onBack={() => router.back()} />
+            <CheckoutHeader onBack={goBack} />
 
             <div className="flex-1 flex flex-col lg:flex-row">
                 <CheckoutOrderSummary
@@ -68,9 +78,21 @@ export default function CheckoutPage() {
                                 onApply={applyCoupon}
                             />
 
+                            {cardError && (
+                                <div className="text-red-600 dark:text-red-400 text-sm mb-4 text-center bg-red-50 dark:bg-red-950/30 p-3 rounded-xl border border-red-200 dark:border-red-800/50">
+                                    {cardError} Puedes intentar de nuevo con la misma tarjeta cuando tenga fondos.
+                                </div>
+                            )}
+
                             <div className="bg-background rounded-2xl border border-border/60 shadow-sm p-5 md:p-6">
                                 <Elements key={clientSecret} stripe={stripePromise} options={{ clientSecret, appearance: CHECKOUT_APPEARANCE }}>
-                                    <CheckoutForm planType={planType} flowType={flowType} subscriptionId={subscriptionId} isTrialEligible={isTrialEligible} />
+                                    <CheckoutForm
+                                        planType={planType}
+                                        flowType={flowType}
+                                        subscriptionId={subscriptionId}
+                                        isTrialEligible={isTrialEligible}
+                                        onPaymentFailed={retryAfterCardFailure}
+                                    />
                                 </Elements>
                             </div>
                         </CheckoutPaymentPanel>
