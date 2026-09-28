@@ -6,6 +6,7 @@ import { signIn, useSession } from "next-auth/react";
 import { hasTrialOrBillingHistory } from "@/lib/trial";
 import { FREE_PLANS, resolvePriceId } from "@/lib/plans";
 import type { RegisterFormData } from "@/components/register/RegisterAuthStep";
+import { toast } from "@/lib/toast";
 
 export function useRegister() {
   const router = useRouter();
@@ -68,6 +69,7 @@ export function useRegister() {
 
   const submitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setIsLoading(true);
     setError(null);
 
@@ -93,6 +95,7 @@ export function useRegister() {
       if (loginRes?.ok && !loginRes.error) {
         setStep(2);
       } else {
+        toast.error("Tu cuenta se creó, pero no pudimos iniciar sesión. Entra con tu correo.");
         router.push("/login");
       }
     } catch (err: unknown) {

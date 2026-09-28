@@ -93,6 +93,7 @@ export function DigitalApplicationForm({ onSubmit, isLoading, config }: DigitalA
   };
 
   const handleSubmit = () => {
+    if (isLoading) return;
     if (!validate()) return;
     // Nombre, teléfono e historial laboral no se quedan en el dispositivo
     // después de enviar: en un equipo compartido el siguiente usuario los leía.

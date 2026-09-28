@@ -13,7 +13,7 @@ import { usePublicarEmpleo } from "@/hooks/usePublicarEmpleo";
 
 export default function PublicarEmpleoPage() {
   const router = useRouter();
-  const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault, oficios, oficioId, setOficioId } = usePublicarEmpleo();
+  const { appConfig, setAppConfig, saveAsDefault, setSaveAsDefault, oficios, oficioId, setOficioId, loadError } = usePublicarEmpleo();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,6 +85,11 @@ export default function PublicarEmpleoPage() {
         <PublicarEmpleoHeader />
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-8">
+            {loadError && (
+              <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
+                No se pudieron cargar tus perfiles. Recarga la página.
+              </div>
+            )}
             {error && (
               <div className="p-3 text-sm text-red-500 bg-red-50 rounded-md">
                 {error}

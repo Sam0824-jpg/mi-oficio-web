@@ -14,6 +14,7 @@ export function useCompleteProfile() {
   const [userPlan, setUserPlan] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [availableGroups, setAvailableGroups] = useState<string[]>([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -24,6 +25,10 @@ export function useCompleteProfile() {
     const fetchData = async () => {
       try {
         const userRes = await fetch("/api/users/me");
+        if (!userRes.ok) {
+          setError("No se pudo cargar tu perfil.");
+          return;
+        }
         const userData = await userRes.json();
 
         if (userData.user) {
@@ -40,6 +45,10 @@ export function useCompleteProfile() {
         }
 
         const catRes = await fetch("/api/categories");
+        if (!catRes.ok) {
+          setError("No se pudieron cargar las categorías.");
+          return;
+        }
         const catData = await catRes.json();
         if (Array.isArray(catData)) {
           const availableCategories = catData.filter((c: Category) => c.slug !== "mi-mercadito");
@@ -50,7 +59,7 @@ export function useCompleteProfile() {
         }
       } catch (error) {
         console.error("Error loading initial data", error);
-        router.push("/profile");
+        setError("No se pudo cargar el formulario.");
       } finally {
         setIsLoading(false);
       }
@@ -64,6 +73,7 @@ export function useCompleteProfile() {
   return {
     status,
     isLoading,
+    error,
     userPlan,
     categories,
     setCategories,

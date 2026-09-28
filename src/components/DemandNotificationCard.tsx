@@ -30,23 +30,30 @@ export function DemandNotificationCard({
   const [showNoteInput, setShowNoteInput] = useState(false);
   const [loading, setLoading] = useState(false);
   const [initialFetchLoading, setInitialFetchLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const res = await fetch(`/api/demand-requests/${demandRequestId}/status?oficioId=${oficioId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setStatus(data.status);
-        }
-      } catch (err) {
-        console.error("Error fetching status:", err);
-      } finally {
-        setInitialFetchLoading(false);
+  const fetchStatus = async () => {
+    setInitialFetchLoading(true);
+    setLoadError(false);
+    try {
+      const res = await fetch(`/api/demand-requests/${demandRequestId}/status?oficioId=${oficioId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setStatus(data.status);
+      } else {
+        setLoadError(true);
       }
-    };
-    fetchStatus();
+    } catch (err) {
+      console.error("Error fetching status:", err);
+      setLoadError(true);
+    } finally {
+      setInitialFetchLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchStatus();
   }, [demandRequestId, oficioId]);
 
   const respond = async (newStatus: "ACCEPTED" | "REJECTED") => {
@@ -76,6 +83,17 @@ export function DemandNotificationCard({
     return (
       <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 flex justify-center items-center h-32">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="rounded-2xl border border-border/60 bg-card shadow-sm p-4 text-center space-y-3">
+        <p className="text-sm text-muted-foreground">No se pudo cargar esta solicitud.</p>
+        <Button variant="outline" size="sm" onClick={() => void fetchStatus()}>
+          Reintentar
+        </Button>
       </div>
     );
   }

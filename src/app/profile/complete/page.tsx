@@ -21,6 +21,7 @@ import { Schedule } from "@/components/SchedulePicker";
 import { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 import { CompleteProfileHeader, CompleteProfileLoading, CompleteProfileNav } from "@/components/profile/CompleteProfileChrome";
+import { ProfileError } from "@/components/profile/ProfileChrome";
 import { useCompleteProfile } from "@/hooks/useCompleteProfile";
 import { toast } from "@/lib/toast";
 
@@ -29,6 +30,7 @@ export default function CompleteProfilePage() {
     const {
         status,
         isLoading,
+        error,
         userPlan,
         categories,
         setCategories,
@@ -151,9 +153,7 @@ export default function CompleteProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
-        // Removed manual validation as per user request (all fields optional)
-
+        if (isSaving) return;
         setIsSaving(true);
         try {
             // Ensure title has at least a fallback if empty string provided
@@ -190,6 +190,10 @@ export default function CompleteProfilePage() {
     };
 
     if (status === "loading" || isLoading) return <CompleteProfileLoading />;
+
+    if (error) {
+        return <ProfileError error={error} onRetry={() => window.location.reload()} />;
+    }
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-3xl">

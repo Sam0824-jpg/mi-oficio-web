@@ -39,7 +39,7 @@ export function FollowProvider({ children }: { children: ReactNode }) {
     // Fetch follows
     fetch("/api/follows")
       .then(async (res) => {
-        if (!res.ok) return null;
+        if (!res.ok) throw new Error("Failed to load follows");
         return res.json();
       })
       .then((data) => {
@@ -52,7 +52,10 @@ export function FollowProvider({ children }: { children: ReactNode }) {
           setFollowPrefs(newPrefs);
         }
       })
-      .catch((err) => console.error("Error loading follows:", err))
+      .catch((err) => {
+        console.error("Error loading follows:", err);
+        toast.error("No se pudieron cargar tus seguidos.");
+      })
       .finally(() => setIsLoading(false));
   }, [status, session]);
 
@@ -110,13 +113,13 @@ export function FollowProvider({ children }: { children: ReactNode }) {
   };
 
   const updateFollowPrefs = async (oficioId: number, prefs: Partial<FollowPrefs>) => {
-      // Optimistic
+      const previousPrefs = followPrefs[oficioId];
+      const wasFollowing = followedIds.includes(oficioId);
       setFollowPrefs(prev => ({
           ...prev,
           [oficioId]: { ...prev[oficioId], ...prefs }
       }));
-      // Also ensure we consider them "following" if they weren't
-      if (!followedIds.includes(oficioId)) {
+      if (!wasFollowing) {
         setFollowedIds(prev => [...prev, oficioId]);
       }
 
@@ -131,6 +134,17 @@ export function FollowProvider({ children }: { children: ReactNode }) {
       } catch (error) {
           console.error(error);
           toast.error("No se pudieron guardar las alertas.");
+          setFollowPrefs(prev => {
+            if (previousPrefs) {
+              return { ...prev, [oficioId]: previousPrefs };
+            }
+            const next = { ...prev };
+            delete next[oficioId];
+            return next;
+          });
+          if (!wasFollowing) {
+            setFollowedIds(prev => prev.filter((id) => id !== oficioId));
+          }
       }
   };
 

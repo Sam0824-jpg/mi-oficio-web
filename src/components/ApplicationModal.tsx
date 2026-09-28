@@ -56,6 +56,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
   };
 
   const handleSubmit = async (type: "DIGITAL" | "UPLOAD") => {
+    if (loading) return;
     setError("");
     setLoading(true);
 
@@ -101,6 +102,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
   };
 
   const handleDigitalSubmit = async (data: any, cvUrl: string | null) => {
+    if (loading) return;
     setError("");
     setLoading(true);
 

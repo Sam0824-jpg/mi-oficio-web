@@ -21,6 +21,7 @@ export function usePublicarEmpleo() {
   const [saveAsDefault, setSaveAsDefault] = useState(false);
   const [oficios, setOficios] = useState<{ id: number; titulo: string }[]>([]);
   const [oficioId, setOficioId] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -38,8 +39,12 @@ export function usePublicarEmpleo() {
 
     if (session?.user) {
       fetch("/api/users/me")
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Failed to load profile");
+          return res.json();
+        })
         .then((data) => {
+          setLoadError(false);
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
             const features = getSubscriptionFeatures(activePlan);
@@ -58,7 +63,11 @@ export function usePublicarEmpleo() {
             setOficioId((current) => current ?? list[0].id);
           }
         })
-        .catch((err) => console.error(err));
+        .catch((err) => {
+          console.error(err);
+          setLoadError(true);
+          toast.error("No se pudieron cargar tus perfiles.");
+        });
     }
 
     const savedConfig = localStorage.getItem("job_application_config");
@@ -80,5 +89,6 @@ export function usePublicarEmpleo() {
     oficios,
     oficioId,
     setOficioId,
+    loadError,
   };
 }
