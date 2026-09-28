@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { hasValidSession } from "@/lib/session-guard";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 /**
  * Si el JWT se invalidó (contraseña cambiada) el layout ya vacía la
@@ -15,7 +16,7 @@ export function SessionGuard() {
   useEffect(() => {
     if (status !== "authenticated") return;
     if (hasValidSession(session)) return;
-    void signOut({ callbackUrl: "/login" });
+    void signOut({ callbackUrl: loginWithCallback() });
   }, [session, status]);
 
   return null;

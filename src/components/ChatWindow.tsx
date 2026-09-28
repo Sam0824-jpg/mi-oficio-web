@@ -111,7 +111,12 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         const res = await fetch(
           `/api/conversations/${conversationId}/messages?afterId=${lastId}`
         );
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+          }
+          return;
+        }
         const data = await res.json();
         if (!cancelled) mergeIncoming(data.messages || []);
       } catch (error) {
@@ -133,7 +138,14 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         const res = await fetch(
           `/api/conversations/${conversationId}/messages?beforeId=${firstId}&limit=50`
         );
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return;
+          }
+          toast.error("No se pudo cargar el historial.");
+          return;
+        }
         const data = await res.json();
         if (cancelled) return;
         const older: Message[] = data.messages || [];
@@ -148,6 +160,7 @@ export function ChatWindow({ conversationId, otherUser, currentUserId }: ChatWin
         });
       } catch (error) {
         console.error("Error fetching older messages", error);
+        toast.error("No se pudo cargar el historial.");
       } finally {
         loadingOlderRef.current = false;
         if (!cancelled) setLoadingOlder(false);

@@ -18,6 +18,7 @@ function MessagesContent() {
     selectedConversation,
     currentUserId,
     error,
+    reload,
   } = useMessages();
 
   if (loading) {
@@ -36,6 +37,7 @@ function MessagesContent() {
             loadingMore={loadingMore}
             onLoadMore={loadMore}
             error={error}
+            onRetry={reload}
           />
         </div>
         <div className={`col-span-2 ${!selectedId ? "hidden md:block" : "block"} h-full bg-muted/5`}>

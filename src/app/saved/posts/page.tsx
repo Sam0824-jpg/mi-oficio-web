@@ -31,6 +31,7 @@ export default async function SavedPostsPage() {
       createdAt: true,
       post: {
         select: {
+          id: true,
           content: true,
           author: { select: { name: true } },
           oficio: { select: { titulo: true } },

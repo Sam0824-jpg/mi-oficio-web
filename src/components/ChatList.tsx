@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { User, Briefcase } from "lucide-react";
 import { LoadMoreButton } from "@/components/LoadMoreButton";
+import { Button } from "@/components/ui/button";
 
 export interface Conversation {
   id: number;
@@ -23,9 +24,10 @@ interface ChatListProps {
   loadingMore?: boolean;
   onLoadMore?: () => void;
   error?: boolean;
+  onRetry?: () => void;
 }
 
-export function ChatList({ conversations, selectedId, onSelect, hasMore, loadingMore, onLoadMore, error }: ChatListProps) {
+export function ChatList({ conversations, selectedId, onSelect, hasMore, loadingMore, onLoadMore, error, onRetry }: ChatListProps) {
   return (
     <div className="flex flex-col h-full border-r bg-muted/10">
       <div className="p-4 border-b bg-background/50 backdrop-blur-sm">
@@ -33,8 +35,13 @@ export function ChatList({ conversations, selectedId, onSelect, hasMore, loading
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
         {error ? (
-            <div className="text-center py-8 text-muted-foreground text-sm">
-                No se pudieron cargar tus mensajes.
+            <div className="text-center py-8 text-muted-foreground text-sm space-y-3">
+                <p>No se pudieron cargar tus mensajes.</p>
+                {onRetry && (
+                  <Button variant="outline" size="sm" onClick={onRetry}>
+                    Reintentar
+                  </Button>
+                )}
             </div>
         ) : conversations.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">

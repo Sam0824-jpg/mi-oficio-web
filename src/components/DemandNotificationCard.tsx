@@ -57,6 +57,7 @@ export function DemandNotificationCard({
   }, [demandRequestId, oficioId]);
 
   const respond = async (newStatus: "ACCEPTED" | "REJECTED") => {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {

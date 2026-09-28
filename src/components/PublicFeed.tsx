@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, MoreHorizontal, Bookmark } from "lucide-react";
+import { Briefcase, MapPin, Calendar, DollarSign, MessageSquare, Heart, Share2, Bookmark } from "lucide-react";
 import { optimizeImage, shareContent, cn } from "@/lib/utils";
 import { SafeImage } from "@/components/SafeImage";
 import { useSession } from "next-auth/react";
@@ -347,9 +347,6 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                                                 <p className="font-bold text-sm text-foreground truncate">{oficioName}</p>
                                                 <div className="flex items-center shrink-0">
                                                     <SubscribeButton oficioId={oficioId} variant="icon" size="icon" className="h-8 w-8" />
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                                                        <MoreHorizontal className="h-4 w-4" />
-                                                    </Button>
                                                 </div>
                                             </div>
                                             <p className="text-[10px] text-muted-foreground font-medium leading-none -mt-1.5">{new Date(post.createdAt).toLocaleDateString()}</p>

@@ -28,8 +28,7 @@ export function CheckoutForm({
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (!stripe || !elements) {
+        if (isLoading || !stripe || !elements) {
             return;
         }
 

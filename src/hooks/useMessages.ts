@@ -22,6 +22,7 @@ export function useMessages() {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -97,7 +98,7 @@ export function useMessages() {
     };
 
     fetchConversations();
-  }, [status, router, oficioId, conversationIdParam, chatWithParam, session?.user?.id, searchParams]);
+  }, [status, router, oficioId, conversationIdParam, chatWithParam, session?.user?.id, searchParams, reloadToken]);
 
   const loadMore = async () => {
     if (!hasMore || !nextCursor || loadingMore) return;
@@ -134,6 +135,10 @@ export function useMessages() {
   return {
     conversations,
     error,
+    reload: () => {
+      setLoading(true);
+      setReloadToken((n) => n + 1);
+    },
     selectedId,
     setSelectedId,
     loading,
