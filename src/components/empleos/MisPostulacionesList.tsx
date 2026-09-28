@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, MapPin, Calendar } from "lucide-react";
@@ -41,9 +41,11 @@ export function MisPostulacionesList({
 }) {
   const router = useRouter();
   const [contactingId, setContactingId] = useState<number | null>(null);
+  const contactBusyRef = useRef(false);
 
   const handleContact = async (app: JobApplication) => {
-    if (contactingId !== null) return;
+    if (contactingId !== null || contactBusyRef.current) return;
+    contactBusyRef.current = true;
     setContactingId(app.id);
     try {
       const res = await fetch("/api/conversations", {
@@ -69,6 +71,7 @@ export function MisPostulacionesList({
       console.error(error);
       toast.error("Error de conexión");
     } finally {
+      contactBusyRef.current = false;
       setContactingId(null);
     }
   };

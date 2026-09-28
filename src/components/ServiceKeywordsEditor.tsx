@@ -36,6 +36,7 @@ export function ServiceKeywordsEditor({
     const [deleting, setDeleting] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
     const addBusyRef = useRef(false);
+    const deleteBusyRef = useRef(false);
 
     const isLimitReached = initialKeywords.length >= maxItems;
 
@@ -119,8 +120,9 @@ export function ServiceKeywordsEditor({
              return;
         }
 
-        if (!oficioId || deleting) return;
+        if (!oficioId || deleting || deleteBusyRef.current) return;
 
+        deleteBusyRef.current = true;
         const previous = [...initialKeywords];
         onUpdate(initialKeywords.filter(i => i.id !== itemId));
         setDeleting(true);
@@ -146,6 +148,7 @@ export function ServiceKeywordsEditor({
             onUpdate(previous);
             toast.error("Error al eliminar");
         } finally {
+            deleteBusyRef.current = false;
             setDeleting(false);
         }
     };
