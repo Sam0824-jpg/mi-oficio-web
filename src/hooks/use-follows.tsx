@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useSession } from "next-auth/react";
+import { toast } from "@/lib/toast";
 
 interface FollowPrefs {
   notifyJobs: boolean;
@@ -37,11 +38,13 @@ export function FollowProvider({ children }: { children: ReactNode }) {
 
     // Fetch follows
     fetch("/api/follows")
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
       .then((data) => {
         if (Array.isArray(data)) {
           setFollowedIds(data.map((f: any) => f.oficioId));
-          // Store prefs
           const newPrefs: Record<number, FollowPrefs> = {};
           data.forEach((f: any) => {
              newPrefs[f.oficioId] = { notifyJobs: f.notifyJobs, notifyPosts: f.notifyPosts };
@@ -78,12 +81,17 @@ export function FollowProvider({ children }: { children: ReactNode }) {
       });
 
       if (!res.ok) {
-        // Revert
+        const data = await res.json().catch(() => ({}));
         setFollowedIds((prev) => 
             isCurrentlyFollowing 
               ? [...prev, oficioId]
               : prev.filter((id) => id !== oficioId)
           );
+        toast.error(
+          typeof data.error === "string"
+            ? data.error
+            : "No se pudo actualizar el seguimiento."
+        );
         return isCurrentlyFollowing;
       }
 
@@ -91,6 +99,7 @@ export function FollowProvider({ children }: { children: ReactNode }) {
       return data.isFollowing;
     } catch (error) {
       console.error("Error toggling follow:", error);
+      toast.error("No se pudo actualizar el seguimiento.");
       setFollowedIds((prev) => 
         isCurrentlyFollowing 
           ? [...prev, oficioId]
@@ -119,10 +128,9 @@ export function FollowProvider({ children }: { children: ReactNode }) {
           });
           
           if (!res.ok) throw new Error("Failed to update prefs");
-          // Sync with server response if needed, but optimistic is usually fine
       } catch (error) {
           console.error(error);
-          // Revert? (Complex without detailed history, skipping perfect revert for simplicity in this artifact)
+          toast.error("No se pudieron guardar las alertas.");
       }
   };
 

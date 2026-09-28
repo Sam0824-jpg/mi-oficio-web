@@ -60,6 +60,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const [savedVacantes, setSavedVacantes] = useState<Record<number, boolean>>({});
   const [savedPosts, setSavedPosts] = useState<Record<number, boolean>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [vacantesError, setVacantesError] = useState(false);
+  const [postsError, setPostsError] = useState(false);
 
   const goLogin = () => {
     window.location.href = `/login?callbackUrl=${encodeURIComponent(
@@ -133,14 +135,20 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
             const page = readPagedItems<Vacante>(await vacantesRes.json());
             setVacanteCursor(page.nextCursor);
             setHasMoreVacantes(page.hasMore);
+            setVacantesError(false);
             combinedFeed = [...combinedFeed, ...page.items.map((v) => ({ ...v, type: "vacante" as const }))];
+        } else {
+            setVacantesError(true);
         }
 
         if (postsRes.ok) {
             const page = readPagedItems<Post>(await postsRes.json());
             setPostCursor(page.nextCursor);
             setHasMorePosts(page.hasMore);
+            setPostsError(false);
             combinedFeed = [...combinedFeed, ...page.items.map((p) => ({ ...p, type: "post" as const }))];
+        } else {
+            setPostsError(true);
         }
 
         // Sort by date desc
@@ -156,6 +164,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
         setFeed(combinedFeed);
       } catch (error) {
         console.error("Error fetching feed:", error);
+        setVacantesError(true);
+        setPostsError(true);
       } finally {
         setLoading(false);
       }
@@ -169,7 +179,10 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     setLoadingMoreVacantes(true);
     try {
       const res = await fetch(`/api/vacantes?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(vacanteCursor)}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más empleos.");
+        return;
+      }
       const page = readPagedItems<Vacante>(await res.json());
       setVacanteCursor(page.nextCursor);
       setHasMoreVacantes(page.hasMore);
@@ -182,6 +195,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       });
     } catch (error) {
       console.error("Error fetching more vacantes:", error);
+      toast.error("No se pudieron cargar más empleos.");
     } finally {
       setLoadingMoreVacantes(false);
     }
@@ -192,7 +206,10 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
     setLoadingMorePosts(true);
     try {
       const res = await fetch(`/api/posts?oficioId=${oficioId}&limit=20&cursor=${encodeURIComponent(postCursor)}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más publicaciones.");
+        return;
+      }
       const page = readPagedItems<Post>(await res.json());
       setPostCursor(page.nextCursor);
       setHasMorePosts(page.hasMore);
@@ -205,6 +222,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
       });
     } catch (error) {
       console.error("Error fetching more posts:", error);
+      toast.error("No se pudieron cargar más publicaciones.");
     } finally {
       setLoadingMorePosts(false);
     }
@@ -304,7 +322,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                 ) : (
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
                         <Briefcase className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
-                        <p className="text-muted-foreground">No hay ofertas de empleo activas.</p>
+                        <p className="text-muted-foreground">
+                          {vacantesError ? "No se pudieron cargar los empleos." : "No hay ofertas de empleo activas."}
+                        </p>
                     </div>
                 )}
             </TabsContent>
@@ -373,7 +393,9 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                 ) : (
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
                         <MessageSquare className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
-                        <p className="text-muted-foreground">No hay publicaciones recientes.</p>
+                        <p className="text-muted-foreground">
+                          {postsError ? "No se pudieron cargar las publicaciones." : "No hay publicaciones recientes."}
+                        </p>
                     </div>
                 )}
             </TabsContent>

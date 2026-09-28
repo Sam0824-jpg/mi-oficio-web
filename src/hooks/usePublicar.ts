@@ -79,7 +79,7 @@ export function usePublicar() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isImageUploading) return;
+    if (isLoading || isImageUploading) return;
     setIsLoading(true);
     setError(null);
 

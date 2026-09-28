@@ -55,7 +55,7 @@ export function VerifyEmailBanner() {
     <div className="border-b bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
       <div className="container mx-auto flex flex-col gap-2 px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
         <p>
-          Verifica tu correo para reseñar, escribir a otros, postularte y publicar.
+          Verifica tu correo para reseñar, seguir, escribir a otros, postularte y publicar.
           {sent ? " Te enviamos un enlace nuevo." : ""}
         </p>
         <div className="flex items-center gap-2">

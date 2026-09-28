@@ -71,3 +71,16 @@ export function EmpleosEmpty({
     </div>
   );
 }
+
+export function EmpleosError({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <div className="text-center py-12 text-muted-foreground bg-secondary/10 rounded-3xl border border-border/40 border-dashed space-y-3">
+      <p className="text-lg">No se pudieron cargar los empleos</p>
+      {onRetry && (
+        <Button variant="link" onClick={onRetry}>
+          Reintentar
+        </Button>
+      )}
+    </div>
+  );
+}

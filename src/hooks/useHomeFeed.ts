@@ -7,6 +7,7 @@ import { useFeedLocation } from "@/hooks/useFeedLocation";
 import { buildSearchLocationQuery } from "@/lib/search-url";
 import type { FeedPost } from "@/components/feed/types";
 import { readPagedItems } from "@/lib/paged-list";
+import { toast } from "@/lib/toast";
 
 export function useHomeFeed() {
   const { data: session } = useSession();
@@ -156,6 +157,7 @@ export function useHomeFeed() {
       setHasMore(page.hasMore);
     } catch (err) {
       console.error("Error fetching more posts:", err);
+      toast.error("No se pudieron cargar más publicaciones.");
     } finally {
       setLoadingMore(false);
     }

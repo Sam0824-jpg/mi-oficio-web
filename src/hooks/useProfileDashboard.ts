@@ -115,6 +115,7 @@ export function useProfileDashboard() {
           }
         } else {
           if (res.status === 401) router.push(loginWithCallback());
+          else setError("No se pudo cargar tu perfil.");
         }
       } catch (err) {
         console.error(err);

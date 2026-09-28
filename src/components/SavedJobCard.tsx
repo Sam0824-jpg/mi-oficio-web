@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Calendar, DollarSign, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "@/lib/toast";
 
 interface SavedJobCardProps {
     vacante: any; // Using any for simplicity as it includes relations
@@ -25,9 +26,12 @@ export function SavedJobCard({ vacante, savedId }: SavedJobCardProps) {
             });
             if (res.ok) {
                 router.refresh();
+            } else {
+                toast.error("No se pudo quitar el empleo guardado.");
             }
         } catch (error) {
             console.error("Error unsaving:", error);
+            toast.error("No se pudo quitar el empleo guardado.");
         } finally {
             setLoading(false);
         }

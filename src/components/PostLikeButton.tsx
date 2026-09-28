@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 
 interface LikeButtonProps {
     id: number | string;
@@ -30,8 +31,11 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
             return;
         }
 
+        if (isLoading) return;
+
         const previous = isSaved;
-        setIsSaved(!isSaved); // Optimistic
+        setIsSaved(!isSaved);
+        setIsLoading(true);
 
         try {
             const endpoint = type === 'post' ? "/api/posts/save" : "/api/mercado/items/save";
@@ -45,10 +49,14 @@ export function PostLikeButton({ id, type = 'post', initialIsSaved, className }:
 
             if (!res.ok) {
                 setIsSaved(previous);
+                toast.error("No se pudo guardar.");
             }
         } catch (error) {
             console.error(error);
             setIsSaved(previous);
+            toast.error("No se pudo guardar.");
+        } finally {
+            setIsLoading(false);
         }
     };
 

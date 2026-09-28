@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { EmpleoCard } from "@/components/empleos/EmpleoCard";
-import { EmpleosEmpty, EmpleosHeader, EmpleosLoading, EmpleosSearchBar } from "@/components/empleos/EmpleosChrome";
+import { EmpleosEmpty, EmpleosError, EmpleosHeader, EmpleosLoading, EmpleosSearchBar } from "@/components/empleos/EmpleosChrome";
 import { MisEmpleosDialog } from "@/components/empleos/MisEmpleosDialog";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useEmpleosBoard } from "@/hooks/useEmpleosBoard";
@@ -16,6 +16,7 @@ export default function EmpleosPage() {
     searchTerm,
     setSearchTerm,
     loading,
+    error,
     loadingMore,
     hasMore,
     loadMore,
@@ -59,6 +60,8 @@ export default function EmpleosPage() {
 
       {loading ? (
         <EmpleosLoading />
+      ) : error ? (
+        <EmpleosError onRetry={() => window.location.reload()} />
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -80,7 +83,7 @@ export default function EmpleosPage() {
         </>
       )}
 
-      {!loading && filteredEmpleos.length === 0 && (
+      {!loading && !error && filteredEmpleos.length === 0 && (
         <EmpleosEmpty searchTerm={searchTerm} onClear={() => setSearchTerm("")} />
       )}
 

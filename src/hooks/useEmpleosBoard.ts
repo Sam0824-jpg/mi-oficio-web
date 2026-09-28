@@ -24,12 +24,17 @@ export function useEmpleosBoard() {
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [myJobs, setMyJobs] = useState<Vacante[]>([]);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch("/api/vacantes?limit=20")
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to load vacantes");
+        return res.json();
+      })
       .then((data) => {
         const page = readPagedItems<Vacante>(data);
+        setError(false);
         setEmpleos(page.items);
         setNextCursor(page.nextCursor);
         setHasMore(page.hasMore);
@@ -37,6 +42,7 @@ export function useEmpleosBoard() {
       })
       .catch((err) => {
         console.error("Error loading vacantes:", err);
+        setError(true);
         setLoading(false);
       });
 
@@ -80,6 +86,10 @@ export function useEmpleosBoard() {
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/vacantes?limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      if (!res.ok) {
+        toast.error("No se pudieron cargar más empleos.");
+        return;
+      }
       const data = await res.json();
       const page = readPagedItems<Vacante>(data);
       setEmpleos((prev) => {
@@ -90,6 +100,7 @@ export function useEmpleosBoard() {
       setHasMore(page.hasMore);
     } catch (err) {
       console.error("Error loading more vacantes:", err);
+      toast.error("No se pudieron cargar más empleos.");
     } finally {
       setLoadingMore(false);
     }
@@ -162,6 +173,7 @@ export function useEmpleosBoard() {
       if (!res.ok) throw new Error("Failed to save");
     } catch (err) {
       console.error(err);
+      toast.error("No se pudo guardar el empleo.");
       setEmpleos((prev) =>
         prev.map((emp) => (emp.id === vacanteId ? { ...emp, savedBy: previousSaved } : emp))
       );
@@ -190,6 +202,7 @@ export function useEmpleosBoard() {
     searchTerm,
     setSearchTerm,
     loading,
+    error,
     loadingMore,
     hasMore,
     loadMore,

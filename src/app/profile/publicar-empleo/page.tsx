@@ -38,6 +38,7 @@ export default function PublicarEmpleoPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!oficioId) {
       setError("Elige un perfil para publicar el empleo.");
       return;
