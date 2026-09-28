@@ -51,7 +51,8 @@ export function useCompleteProfile() {
 
         const catRes = await fetch("/api/categories");
         if (!catRes.ok) {
-          setError("No se pudieron cargar las categorías.");
+          const data = await catRes.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "No se pudieron cargar las categorías.");
           return;
         }
         const catData = await catRes.json();

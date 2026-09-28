@@ -64,8 +64,8 @@ export function ServiceRequestsList({ role, oficioId }: { role: RequestRole; ofi
                 const data = await res.json();
                 setRequests(data);
             } else {
-                const err = await res.json();
-                setError(err.error || "Error al cargar solicitudes");
+                const err = await res.json().catch(() => ({}));
+                setError(typeof err.error === "string" ? err.error : "Error al cargar solicitudes");
             }
         } catch (error) {
             console.error("Error fetching requests:", error);

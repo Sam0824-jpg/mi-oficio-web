@@ -118,7 +118,8 @@ export function useEditProfile(id: string | undefined) {
       try {
         const catRes = await fetch("/api/categories");
         if (!catRes.ok) {
-          setError("No se pudieron cargar las categorías.");
+          const data = await catRes.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "No se pudieron cargar las categorías.");
           return;
         }
         const catData = await catRes.json();
@@ -136,11 +137,14 @@ export function useEditProfile(id: string | undefined) {
           router.push(loginWithCallback());
           return;
         }
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          if (userData.user) {
-            setUserPlan(getUserActivePlan(userData.user));
-          }
+        if (!userRes.ok) {
+          const data = await userRes.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "No se pudo cargar tu perfil.");
+          return;
+        }
+        const userData = await userRes.json();
+        if (userData.user) {
+          setUserPlan(getUserActivePlan(userData.user));
         }
 
         const oficioRes = await fetch(`/api/oficios/${id}`);

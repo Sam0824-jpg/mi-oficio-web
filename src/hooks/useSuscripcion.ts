@@ -43,7 +43,8 @@ export function useSuscripcion() {
           router.push(loginWithCallback());
           return null;
         }
-        throw new Error("No se pudo cargar la información de suscripción.");
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "No se pudo cargar la información de suscripción.");
       }
       return res.json();
     };

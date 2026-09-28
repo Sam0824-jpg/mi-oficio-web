@@ -39,7 +39,8 @@ export function usePublicProfile() {
           setCanReceiveReviews(data.canReceiveReviews || false);
           setEnableServiceRequest(data.enableServiceRequest || false);
         } else {
-          setError("Usuario no encontrado.");
+          const data = await res.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "Usuario no encontrado.");
         }
       } catch (err) {
         console.error(err);
