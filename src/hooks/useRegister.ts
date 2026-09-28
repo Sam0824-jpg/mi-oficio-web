@@ -44,7 +44,13 @@ export function useRegister() {
 
     let cancelled = false;
     fetch("/api/users/me", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (res.status === 401) {
+          router.push(loginWithCallback("/register"));
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
       .then((data) => {
         if (cancelled || !data?.user) return;
         if (data.user.onboardingComplete) {
@@ -122,6 +128,10 @@ export function useRegister() {
     setError(null);
     try {
       const res = await fetch("/api/users/complete-onboarding", { method: "POST" });
+      if (res.status === 401) {
+        router.push(loginWithCallback("/register"));
+        return;
+      }
       if (!res.ok) throw new Error("No se pudo crear la cuenta de cliente.");
       await update();
       window.location.href = "/profile";
@@ -150,6 +160,10 @@ export function useRegister() {
           }),
         });
 
+        if (res.status === 401) {
+          router.push(loginWithCallback("/register"));
+          return;
+        }
         if (!res.ok) throw new Error("Error al actualizar el plan");
 
         await update();

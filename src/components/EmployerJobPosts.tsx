@@ -48,6 +48,10 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
     const fetchVacantes = async () => {
       try {
         const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20`);
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          return;
+        }
         if (res.ok) {
           setError(false);
           const page = readPagedItems<Vacante>(await res.json());
@@ -75,6 +79,10 @@ export function EmployerJobPosts({ oficioId }: { oficioId: number }) {
     setLoadingMore(true);
     try {
       const res = await fetch(`/api/vacantes?oficioId=${oficioId}&role=owner&limit=20&cursor=${encodeURIComponent(nextCursor)}`);
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       if (!res.ok) {
         toast.error("No se pudieron cargar más empleos.");
         return;

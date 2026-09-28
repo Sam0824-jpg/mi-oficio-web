@@ -49,6 +49,10 @@ export function useEditarEmpleo(id: string | undefined) {
       const fetchJob = async () => {
         try {
           const res = await fetch(`/api/vacantes/${id}`);
+          if (res.status === 401) {
+            router.push(loginWithCallback());
+            return;
+          }
           if (!res.ok) throw new Error("No se pudo cargar la información del empleo");
           const data = await res.json();
 

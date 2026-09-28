@@ -38,6 +38,10 @@ export function DemandNotificationCard({
     setLoadError(false);
     try {
       const res = await fetch(`/api/demand-requests/${demandRequestId}/status?oficioId=${oficioId}`);
+      if (res.status === 401) {
+        window.location.href = loginWithCallback("/notifications");
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setStatus(data.status);

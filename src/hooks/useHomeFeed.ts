@@ -8,6 +8,7 @@ import { buildSearchLocationQuery } from "@/lib/search-url";
 import type { FeedPost } from "@/components/feed/types";
 import { readPagedItems } from "@/lib/paged-list";
 import { toast } from "@/lib/toast";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useHomeFeed() {
   const { data: session } = useSession();
@@ -61,10 +62,15 @@ export function useHomeFeed() {
     if (session) {
       fetch("/api/users/me")
         .then(async (res) => {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return null;
+          }
           if (!res.ok) throw new Error("Failed to load user");
           return res.json();
         })
         .then((data) => {
+          if (!data) return;
           if (data.oficios && data.oficios.length > 0) {
             setHasOficios(true);
             if (data.oficios.every((o: { categories: { slug: string }[] }) => o.categories.some((c) => c.slug === "mi-mercadito"))) {
@@ -90,10 +96,15 @@ export function useHomeFeed() {
 
       fetch("/api/follows")
         .then(async (res) => {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return null;
+          }
           if (!res.ok) throw new Error("Failed to load follows");
           return res.json();
         })
         .then((data) => {
+          if (!data) return;
           if (Array.isArray(data)) {
             setFollowedOficioIds(data.map((f: { oficioId?: number }) => f.oficioId).filter(Boolean) as number[]);
           }

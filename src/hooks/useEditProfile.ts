@@ -132,6 +132,10 @@ export function useEditProfile(id: string | undefined) {
         }
 
         const userRes = await fetch("/api/users/me");
+        if (userRes.status === 401) {
+          router.push(loginWithCallback());
+          return;
+        }
         if (userRes.ok) {
           const userData = await userRes.json();
           if (userData.user) {
@@ -140,6 +144,10 @@ export function useEditProfile(id: string | undefined) {
         }
 
         const oficioRes = await fetch(`/api/oficios/${id}`);
+        if (oficioRes.status === 401) {
+          router.push(loginWithCallback());
+          return;
+        }
         if (oficioRes.ok) {
           const data = await oficioRes.json();
           setError("");

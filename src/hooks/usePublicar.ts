@@ -48,10 +48,15 @@ export function usePublicar() {
     if (status === "authenticated") {
       fetch("/api/users/me")
         .then(async (res) => {
+          if (res.status === 401) {
+            router.push(loginWithCallback());
+            return null;
+          }
           if (!res.ok) throw new Error("Failed to load profiles");
           return res.json();
         })
         .then((data) => {
+          if (!data) return;
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
             setUserPlan(activePlan);

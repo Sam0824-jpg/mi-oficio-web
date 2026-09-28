@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CouponMessage } from "@/components/checkout/CheckoutCouponField";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function useCheckout(priceId: string | null, planType: string | null) {
   const [clientSecret, setClientSecret] = useState("");
@@ -32,6 +33,10 @@ export function useCheckout(priceId: string | null, planType: string | null) {
       body: JSON.stringify({ priceId, planType }),
     })
       .then(async (res) => {
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          return null;
+        }
         const data = await res.json();
         if (!res.ok) {
           throw new Error(data.error || "Error del servidor");
@@ -39,6 +44,7 @@ export function useCheckout(priceId: string | null, planType: string | null) {
         return data;
       })
       .then((data) => {
+        if (!data) return;
         if (data.clientSecret) {
           setClientSecret(data.clientSecret);
           if (data.flowType) setFlowType(data.flowType);
@@ -78,6 +84,10 @@ export function useCheckout(priceId: string | null, planType: string | null) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: couponCode }),
       });
+      if (verifyRes.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const verifyData = await verifyRes.json();
 
       if (!verifyData.valid) {
@@ -94,6 +104,10 @@ export function useCheckout(priceId: string | null, planType: string | null) {
           promotionCodeId: verifyData.promotionCodeId,
         }),
       });
+      if (updateRes.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const updateData = await updateRes.json();
 
       if (updateData.error) {

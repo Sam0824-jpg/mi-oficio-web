@@ -52,10 +52,15 @@ export function useEmpleosBoard() {
     if (session?.user) {
       fetch("/api/users/me")
         .then(async (res) => {
+          if (res.status === 401) {
+            window.location.href = loginWithCallback();
+            return null;
+          }
           if (!res.ok) throw new Error("Failed to load user");
           return res.json();
         })
         .then((data) => {
+          if (!data) return;
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
             const features = getSubscriptionFeatures(activePlan);
@@ -73,6 +78,10 @@ export function useEmpleosBoard() {
             Promise.all(
               oficioIds.map((id: number) =>
                 fetch(`/api/vacantes?oficioId=${id}&role=owner&limit=50`).then(async (r) => {
+                  if (r.status === 401) {
+                    window.location.href = loginWithCallback();
+                    throw new Error("unauthorized");
+                  }
                   if (!r.ok) throw new Error("Failed to load owner jobs");
                   return r.json();
                 })

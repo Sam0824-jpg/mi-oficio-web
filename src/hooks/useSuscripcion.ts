@@ -131,6 +131,10 @@ export function useSuscripcion() {
           body: JSON.stringify({ planType }),
         });
 
+        if (res.status === 401) {
+          router.push(loginWithCallback("/suscripcion"));
+          return;
+        }
         if (!res.ok) throw new Error("Error al actualizar plan");
 
         window.location.href = "/profile/complete";
@@ -148,6 +152,10 @@ export function useSuscripcion() {
     setIsCancelling(true);
     try {
       const res = await fetch("/api/stripe/cancel", { method: "POST" });
+      if (res.status === 401) {
+        router.push(loginWithCallback("/suscripcion"));
+        return;
+      }
       if (!res.ok) throw new Error("Error al cancelar");
 
       setCancelSuccess(true);

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function VerifyEmailBanner() {
   const { data: session, status } = useSession();
@@ -23,11 +24,15 @@ export function VerifyEmailBanner() {
     let cancelled = false;
     fetch("/api/users/me", { cache: "no-store" })
       .then((res) => {
+        if (res.status === 401) {
+          window.location.href = loginWithCallback();
+          return null;
+        }
         if (!res.ok) throw new Error("me");
         return res.json();
       })
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || !data) return;
         setNeeded(Boolean(data?.user) && !data.user.emailVerified);
       })
       .catch(() => {
@@ -45,6 +50,10 @@ export function VerifyEmailBanner() {
     setError(null);
     try {
       const res = await fetch("/api/auth/verify-email", { method: "PUT" });
+      if (res.status === 401) {
+        window.location.href = loginWithCallback();
+        return;
+      }
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setError(data?.error || "No se pudo enviar el correo.");

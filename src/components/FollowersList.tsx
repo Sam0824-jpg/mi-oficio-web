@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { User, Calendar, Loader2 } from "lucide-react";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 interface Follower {
     id: number;
@@ -28,6 +29,10 @@ export function FollowersList({ oficioId, followerCount }: FollowersListProps) {
             setError("");
             fetch(`/api/oficios/${oficioId}/followers`)
                 .then(res => {
+                    if (res.status === 401) {
+                        window.location.href = loginWithCallback();
+                        throw new Error("unauthorized");
+                    }
                     if (!res.ok) throw new Error("Error al cargar seguidores");
                     return res.json();
                 })

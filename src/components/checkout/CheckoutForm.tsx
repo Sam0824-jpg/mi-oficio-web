@@ -6,6 +6,7 @@ import { Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export function CheckoutForm({
     planType,
@@ -86,6 +87,10 @@ export function CheckoutForm({
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ subscriptionId }),
                         });
+                        if (res.status === 401) {
+                            window.location.href = loginWithCallback();
+                            return;
+                        }
                         const data = await res.json();
 
                         // HANDLE 3DS SCA

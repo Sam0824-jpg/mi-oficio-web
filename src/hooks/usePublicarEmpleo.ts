@@ -41,10 +41,15 @@ export function usePublicarEmpleo() {
     if (session?.user) {
       fetch("/api/users/me")
         .then(async (res) => {
+          if (res.status === 401) {
+            router.push(loginWithCallback("/profile/publicar-empleo"));
+            return null;
+          }
           if (!res.ok) throw new Error("Failed to load profile");
           return res.json();
         })
         .then((data) => {
+          if (!data) return;
           setLoadError(false);
           if (data.user?.subscriptions) {
             const activePlan = getUserActivePlan(data.user);
