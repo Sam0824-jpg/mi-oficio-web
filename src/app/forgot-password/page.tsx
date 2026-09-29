@@ -50,7 +50,7 @@ function ForgotPasswordContent() {
         if (res.status === 429) {
           throw new Error("Por favor espera unos minutos antes de intentar de nuevo.");
         }
-        throw new Error(data.error || "Algo salió mal.");
+        throw new Error(typeof data.error === "string" ? data.error : "Algo salió mal.");
       }
 
       setSuccess(true);

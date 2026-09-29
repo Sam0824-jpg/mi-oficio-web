@@ -98,7 +98,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Error al enviar solicitud");
+        throw new Error(typeof data.error === "string" ? data.error : "Error al enviar solicitud");
       }
 
       showAppliedSuccess();
@@ -146,7 +146,7 @@ export function ApplicationModal({ vacanteId, vacanteTitulo, trigger, vacanteCon
         const resData = await res.json();
 
         if (!res.ok) {
-            throw new Error(resData.error || "Error al enviar solicitud");
+            throw new Error(typeof resData.error === "string" ? resData.error : "Error al enviar solicitud");
         }
 
         showAppliedSuccess();

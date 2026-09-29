@@ -51,7 +51,7 @@ export function DeleteAccountSection() {
         await signOut({ callbackUrl: "/" });
         return;
       }
-      toast.error(data?.error || "Error al eliminar la cuenta.");
+      toast.error(typeof data?.error === "string" ? data.error : "Error al eliminar la cuenta.");
     } catch (e) {
       console.error(e);
       toast.error("Error de conexión.");

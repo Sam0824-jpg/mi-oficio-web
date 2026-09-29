@@ -63,7 +63,7 @@ function ResetPasswordContent() {
 
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "Algo salió mal");
+      if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Algo salió mal");
 
       setSuccess(true);
     } catch (err) {

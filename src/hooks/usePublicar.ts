@@ -119,7 +119,7 @@ export function usePublicar() {
       }
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Error al publicar");
+        throw new Error(typeof data.error === "string" ? data.error : "Error al publicar");
       }
 
       router.push("/");

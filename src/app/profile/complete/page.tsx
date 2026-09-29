@@ -150,7 +150,7 @@ export default function CompleteProfilePage() {
                 toast("¡Categoría creada exitosamente!");
             } else {
                 const data = await res.json();
-                toast.error(data.error || "Error al crear categoría");
+                toast.error(typeof data.error === "string" ? data.error : "Error al crear categoría");
             }
         } catch (error) {
             console.error(error);
@@ -194,7 +194,7 @@ export default function CompleteProfilePage() {
             } else {
                 const data = await res.json();
                 console.error("Submission error:", data);
-                toast.error(data.error || "Error al crear perfil. Revisa los datos.");
+                toast.error(typeof data.error === "string" ? data.error : "Error al crear perfil. Revisa los datos.");
             }
         } catch (error) {
             console.error("Network error:", error);

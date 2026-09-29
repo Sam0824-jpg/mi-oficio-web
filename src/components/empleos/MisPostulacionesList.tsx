@@ -62,7 +62,7 @@ export function MisPostulacionesList({
       }
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        toast.error(data.error || "No se pudo abrir el chat");
+        toast.error(typeof data.error === "string" ? data.error : "No se pudo abrir el chat");
         return;
       }
       const data = await res.json();

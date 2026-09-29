@@ -98,7 +98,7 @@ export default function EditProfilePage() {
                 toast("¡Categoría creada exitosamente!");
             } else {
                 const data = await res.json();
-                toast.error(data.error || "Error al crear categoría");
+                toast.error(typeof data.error === "string" ? data.error : "Error al crear categoría");
             }
         } catch (error) {
             console.error(error);
@@ -131,7 +131,7 @@ export default function EditProfilePage() {
                 router.refresh();
             } else {
                 const data = await res.json();
-                toast.error(data.error || "Error al actualizar el perfil");
+                toast.error(typeof data.error === "string" ? data.error : "Error al actualizar el perfil");
             }
         } catch (error) {
             console.error(error);

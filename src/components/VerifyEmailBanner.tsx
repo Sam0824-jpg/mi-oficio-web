@@ -59,7 +59,7 @@ export function VerifyEmailBanner() {
       }
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(data?.error || "No se pudo enviar el correo.");
+        setError(typeof data?.error === "string" ? data.error : "No se pudo enviar el correo.");
         return;
       }
       setSent(true);

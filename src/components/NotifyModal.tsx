@@ -117,7 +117,7 @@ export function NotifyModal({ open, onClose, allCategories }: NotifyModalProps) 
         return;
       }
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al enviar");
+      if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Error al enviar");
       setNotified(data.notified ?? 0);
       setStep("success");
     } catch (err: unknown) {

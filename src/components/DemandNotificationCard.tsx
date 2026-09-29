@@ -80,7 +80,7 @@ export function DemandNotificationCard({
         return;
       }
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al responder");
+      if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Error al responder");
       setStatus(newStatus);
       onResponded?.();
     } catch (err: unknown) {

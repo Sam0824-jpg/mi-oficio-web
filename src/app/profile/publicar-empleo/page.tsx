@@ -73,7 +73,7 @@ export default function PublicarEmpleoPage() {
       }
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Error al publicar empleo");
+        throw new Error(typeof data.error === "string" ? data.error : "Error al publicar empleo");
       }
 
       router.push("/empleos");

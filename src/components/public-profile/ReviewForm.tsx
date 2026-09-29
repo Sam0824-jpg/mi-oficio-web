@@ -50,7 +50,7 @@ export function ReviewForm({ oficioId, onReviewSubmitted }: { oficioId: number; 
                 onReviewSubmitted();
             } else {
                 const data = await res.json().catch(() => null);
-                toast.error(data?.error || "Error al enviar la reseña.");
+                toast.error(typeof data?.error === "string" ? data.error : "Error al enviar la reseña.");
             }
         } catch (error) {
             console.error(error);

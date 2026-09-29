@@ -141,7 +141,7 @@ export function RequestServiceButton({
                 }, 2000);
             } else {
                 const data = await res.json().catch(() => ({}));
-                const message = data.error || "Error al enviar la solicitud.";
+                const message = typeof data.error === "string" ? data.error : "Error al enviar la solicitud.";
                 setError(message);
                 toast.error(message);
             }

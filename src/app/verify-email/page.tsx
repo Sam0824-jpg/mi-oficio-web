@@ -28,7 +28,7 @@ function VerifyEmailContent() {
         if (cancelled) return;
         if (!res.ok) {
           setStatus("error");
-          setMessage(data?.error || "El enlace no es válido o ya caducó.");
+          setMessage(typeof data?.error === "string" ? data.error : "El enlace no es válido o ya caducó.");
           return;
         }
         setStatus("ok");

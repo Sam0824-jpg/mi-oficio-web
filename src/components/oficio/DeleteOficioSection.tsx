@@ -40,7 +40,7 @@ export function DeleteOficioSection({
         onDelete?.(oficioId);
       } else {
         const data = await res.json();
-        toast.error(data.error || "Error al eliminar el oficio");
+        toast.error(typeof data.error === "string" ? data.error : "Error al eliminar el oficio");
       }
     } catch (error) {
       console.error(error);
