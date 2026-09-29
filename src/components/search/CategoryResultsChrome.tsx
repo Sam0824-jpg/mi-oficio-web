@@ -91,10 +91,10 @@ export function CategoryResultsEmpty({
   );
 }
 
-export function CategoryResultsError({ onRetry }: { onRetry: () => void }) {
+export function CategoryResultsError({ message, onRetry }: { message?: string; onRetry: () => void }) {
   return (
     <div className="text-center py-24 bg-secondary/10 rounded-3xl border border-border/40 border-dashed space-y-3">
-      <p className="text-xl text-muted-foreground">No se pudo cargar la búsqueda.</p>
+      <p className="text-xl text-muted-foreground">{message || "No se pudo cargar la búsqueda."}</p>
       <Button variant="outline" onClick={onRetry} className="rounded-full text-xs">
         Reintentar
       </Button>

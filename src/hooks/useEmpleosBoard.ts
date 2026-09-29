@@ -28,17 +28,20 @@ export function useEmpleosBoard() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [myJobs, setMyJobs] = useState<Vacante[]>([]);
   const [myJobsError, setMyJobsError] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/vacantes?limit=20")
       .then(async (res) => {
-        if (!res.ok) throw new Error("Failed to load vacantes");
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar los empleos.");
+        }
         return res.json();
       })
       .then((data) => {
         const page = readPagedItems<Vacante>(data);
-        setError(false);
+        setError(null);
         setEmpleos(page.items);
         setNextCursor(page.nextCursor);
         setHasMore(page.hasMore);
@@ -46,7 +49,7 @@ export function useEmpleosBoard() {
       })
       .catch((err) => {
         console.error("Error loading vacantes:", err);
-        setError(true);
+        setError(err instanceof Error && err.message ? err.message : "No se pudieron cargar los empleos.");
         setLoading(false);
       });
 

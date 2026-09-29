@@ -72,8 +72,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
   const [savedPosts, setSavedPosts] = useState<Record<number, boolean>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const saveBusyRef = useRef(false);
-  const [vacantesError, setVacantesError] = useState(false);
-  const [postsError, setPostsError] = useState(false);
+  const [vacantesError, setVacantesError] = useState<string | null>(null);
+  const [postsError, setPostsError] = useState<string | null>(null);
 
   const goLogin = () => {
     window.location.href = loginWithCallback();
@@ -157,22 +157,24 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
             const page = readPagedItems<Vacante>(await vacantesRes.json());
             setVacanteCursor(page.nextCursor);
             setHasMoreVacantes(page.hasMore);
-            setVacantesError(false);
+            setVacantesError(null);
             combinedFeed = [...combinedFeed, ...page.items.map((v) => ({ ...v, type: "vacante" as const }))];
             setSavedVacantes((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
         } else {
-            setVacantesError(true);
+            const data = await vacantesRes.json().catch(() => ({}));
+            setVacantesError(typeof data.error === "string" ? data.error : "No se pudieron cargar los empleos.");
         }
 
         if (postsRes.ok) {
             const page = readPagedItems<Post>(await postsRes.json());
             setPostCursor(page.nextCursor);
             setHasMorePosts(page.hasMore);
-            setPostsError(false);
+            setPostsError(null);
             combinedFeed = [...combinedFeed, ...page.items.map((p) => ({ ...p, type: "post" as const }))];
             setSavedPosts((prev) => ({ ...prev, ...savedFlagsFrom(page.items) }));
         } else {
-            setPostsError(true);
+            const data = await postsRes.json().catch(() => ({}));
+            setPostsError(typeof data.error === "string" ? data.error : "No se pudieron cargar las publicaciones.");
         }
 
         // Sort by date desc
@@ -188,8 +190,8 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
         setFeed(combinedFeed);
       } catch (error) {
         console.error("Error fetching feed:", error);
-        setVacantesError(true);
-        setPostsError(true);
+        setVacantesError("No se pudieron cargar los empleos.");
+        setPostsError("No se pudieron cargar las publicaciones.");
       } finally {
         setLoading(false);
       }
@@ -351,7 +353,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
                         <Briefcase className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
                         <p className="text-muted-foreground">
-                          {vacantesError ? "No se pudieron cargar los empleos." : "No hay ofertas de empleo activas."}
+                          {vacantesError || "No hay ofertas de empleo activas."}
                         </p>
                     </div>
                 )}
@@ -419,7 +421,7 @@ export function PublicFeed({ oficioId, oficioName, oficioLogo }: { oficioId: num
                     <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
                         <MessageSquare className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
                         <p className="text-muted-foreground">
-                          {postsError ? "No se pudieron cargar las publicaciones." : "No hay publicaciones recientes."}
+                          {postsError || "No hay publicaciones recientes."}
                         </p>
                     </div>
                 )}

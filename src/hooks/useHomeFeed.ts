@@ -14,13 +14,13 @@ export function useHomeFeed() {
   const { data: session } = useSession();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [recommendedPosts, setRecommendedPosts] = useState<FeedPost[]>([]);
-  const [recommendedError, setRecommendedError] = useState(false);
+  const [recommendedError, setRecommendedError] = useState<string | null>(null);
 
   const [isMercaditoUser, setIsMercaditoUser] = useState(false);
   const [hasOficios, setHasOficios] = useState(false);
@@ -131,13 +131,14 @@ export function useHomeFeed() {
 
     let cancelled = false;
     setLoading(true);
-    setError(false);
+    setError(null);
     setPosts([]);
     fetch(url)
       .then(async (res) => {
         if (cancelled) return;
         if (!res.ok) {
-          setError(true);
+          const data = await res.json().catch(() => ({}));
+          setError(typeof data.error === "string" ? data.error : "No se pudieron cargar las publicaciones.");
           setNextCursor(null);
           setHasMore(false);
           setLoading(false);
@@ -153,7 +154,7 @@ export function useHomeFeed() {
       .catch((err) => {
         console.error("Error fetching posts:", err);
         if (!cancelled) {
-          setError(true);
+          setError("No se pudieron cargar las publicaciones.");
           setPosts([]);
           setNextCursor(null);
           setHasMore(false);
@@ -200,18 +201,21 @@ export function useHomeFeed() {
       const url = `/api/posts/recommended${locationQs ? `?${locationQs}` : ""}`;
       fetch(url)
         .then(async (res) => {
-          if (!res.ok) throw new Error("Failed to load recommendations");
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(typeof data.error === "string" ? data.error : "No se pudieron cargar las recomendaciones.");
+          }
           return res.json();
         })
         .then((data) => {
           if (Array.isArray(data)) {
-            setRecommendedError(false);
+            setRecommendedError(null);
             setRecommendedPosts(data);
           }
         })
         .catch((err) => {
           console.error("Error fetching recommendations:", err);
-          setRecommendedError(true);
+          setRecommendedError(err instanceof Error && err.message ? err.message : "No se pudieron cargar las recomendaciones.");
           setRecommendedPosts([]);
         });
     }

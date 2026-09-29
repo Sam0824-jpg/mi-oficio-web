@@ -99,7 +99,7 @@ export function CategoryList({ groupedCategories, groupOrder }: CategoryListProp
       <div className="space-y-4">
         <div className="space-y-3">
             {error ? (
-              <CategoryResultsError onRetry={() => void reload()} />
+              <CategoryResultsError message={error} onRetry={() => void reload()} />
             ) : (
               <CategorySearchResults
                 searchTerm={searchTerm}

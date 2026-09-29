@@ -89,7 +89,7 @@ export default function Home() {
               )}
 
               {error ? (
-                <FeedError onRetry={reload} />
+                <FeedError message={error} onRetry={reload} />
               ) : posts.length === 0 ? (
                 <FeedEmpty />
               ) : (

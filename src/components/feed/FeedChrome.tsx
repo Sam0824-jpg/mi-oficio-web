@@ -23,10 +23,10 @@ export function FeedEmpty() {
   );
 }
 
-export function FeedError({ onRetry }: { onRetry?: () => void }) {
+export function FeedError({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
     <div className="text-center py-12 text-muted-foreground space-y-3">
-      <p>No se pudieron cargar las publicaciones.</p>
+      <p>{message || "No se pudieron cargar las publicaciones."}</p>
       {onRetry && (
         <button type="button" className="text-sm text-primary underline" onClick={onRetry}>
           Reintentar

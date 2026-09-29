@@ -4,10 +4,10 @@ import { MapPin } from "lucide-react";
 import { RecommendedPostCard } from "@/components/feed/RecommendedPostCard";
 import type { FeedPost } from "@/components/feed/types";
 
-export function RecommendedPostsRow({ posts, error }: { posts: FeedPost[]; error?: boolean }) {
+export function RecommendedPostsRow({ posts, error }: { posts: FeedPost[]; error?: string | null }) {
   if (error) {
     return (
-      <p className="mb-8 text-sm text-muted-foreground">No se pudieron cargar las recomendaciones.</p>
+      <p className="mb-8 text-sm text-muted-foreground">{error}</p>
     );
   }
 

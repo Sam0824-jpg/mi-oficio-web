@@ -72,7 +72,7 @@ export default function SearchResultsPage() {
       {loading ? (
         <CategoryResultsLoading />
       ) : error ? (
-        <CategoryResultsError onRetry={() => void fetchResults()} />
+        <CategoryResultsError message={error} onRetry={() => void fetchResults()} />
       ) : showMap ? (
         <div className="animate-in fade-in zoom-in-95 duration-300">
           <BusinessMap businesses={results} userLocation={null} />

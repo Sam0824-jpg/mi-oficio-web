@@ -40,7 +40,7 @@ export function useCheckout(priceId: string | null, planType: string | null) {
         }
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Error del servidor");
+          throw new Error(typeof data.error === "string" ? data.error : "Error del servidor");
         }
         return data;
       })

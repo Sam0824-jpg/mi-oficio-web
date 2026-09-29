@@ -15,7 +15,7 @@ export function useCategoryListSearch(
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
   const [matchingOficios, setMatchingOficios] = useState<OficioResult[]>([]);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<SearchTab>("products");
   const [sort, setSort] = useState("none");
   const [isOpenFilter, setIsOpenFilter] = useState(false);
@@ -50,17 +50,18 @@ export function useCategoryListSearch(
 
       const res = await fetch(url);
       if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
         setMatchingOficios([]);
-        setError(true);
+        setError(typeof data.error === "string" ? data.error : "No se pudo cargar la búsqueda.");
         return;
       }
       const data = await res.json();
-      setError(false);
+      setError(null);
       setMatchingOficios(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
       console.error("Error searching oficios:", err);
       setMatchingOficios([]);
-      setError(true);
+      setError("No se pudo cargar la búsqueda.");
     }
   }, [
     searchTerm,
