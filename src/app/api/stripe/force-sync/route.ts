@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { stripeForceSyncBody } from "@/lib/schemas";
+import { isEffectivelyPaidInvoice, paymentIntentStatus } from "@/lib/stripe-invoice";
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
         customer: stripeCustomerId,
         status: 'all',
         limit: 10,
-        expand: ['data.items.data.price', 'data.latest_invoice.payment_intent', 'data.pending_setup_intent']
+        expand: ['data.items.data.price', 'data.latest_invoice.confirmation_secret', 'data.pending_setup_intent']
     });
 
     console.log(`[FORCE_SYNC] Found ${subscriptions.data.length} subscriptions in Stripe`);
@@ -99,7 +100,7 @@ export async function POST(req: Request) {
          if (inv && typeof inv === 'string') {
              console.log(`[FORCE_SYNC] Latest invoice is string ID (${inv}), fetching manually...`);
              try {
-                 inv = await stripe.invoices.retrieve(inv, { expand: ['payment_intent'] });
+                 inv = await stripe.invoices.retrieve(inv, { expand: ['confirmation_secret'] });
              } catch (e) {
                  console.error("[FORCE_SYNC] Failed to fetch invoice:", e);
              }
@@ -108,26 +109,11 @@ export async function POST(req: Request) {
          let isEffectivelyPaid = false;
 
          if (inv && typeof inv === 'object') {
-            console.log(`[FORCE_SYNC] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}, Paid=${inv.paid}`);
+            console.log(`[FORCE_SYNC] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}`);
             
-            // Case 1: $0 Invoice / 100% Discount
-            // We check amount_due OR total to be safe. If status is paid, we trust it.
-            if (inv.amount_due === 0 || inv.total === 0) {
+            if (isEffectivelyPaidInvoice(inv)) {
                 isEffectivelyPaid = true;
-                console.log(`[FORCE_SYNC] ✅ $0 invoice detected (Due: ${inv.amount_due}, Total: ${inv.total}). Forcing status to 'active'.`);
-            }
-            // Case 2: Explicitly PAID stats
-            else if (inv.status === 'paid' || inv.paid === true) {
-                 isEffectivelyPaid = true;
-                 console.log(`[FORCE_SYNC] ✅ Invoice is strictly PAID. Forcing to ACTIVE.`);
-            }
-            // Case 3: PaymentIntent check
-            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                const piStatus = (inv.payment_intent as any).status;
-                if (piStatus === 'succeeded' || piStatus === 'processing') {
-                    isEffectivelyPaid = true;
-                    console.log(`[FORCE_SYNC] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
-                }
+                console.log(`[FORCE_SYNC] ✅ Invoice treated as paid (Due: ${inv.amount_due}, Total: ${inv.total}, Status: ${inv.status}, PI: ${paymentIntentStatus(inv)}). Forcing status to 'active'.`);
             }
          }
          
@@ -197,7 +183,7 @@ export async function POST(req: Request) {
         invoiceDetails: inv ? {
             amount_due: inv.amount_due,
             status: inv.status,
-            has_payment_intent: !!(inv.payment_intent)
+            has_payment_intent: !!paymentIntentStatus(inv)
         } : null
     });
 

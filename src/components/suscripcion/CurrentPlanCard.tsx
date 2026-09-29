@@ -104,15 +104,16 @@ export function CurrentPlanCard({
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
-                Plan programado para cancelación
+                Este periodo no se renueva solo
               </div>
               <div className="text-sm text-muted-foreground">
                 <p>
-                  Tu suscripción está cancelada pero activa hasta el final del periodo.
-                  Te quedan <span className="font-bold text-foreground">{daysUntil(activeSub.currentPeriodEnd)} días</span> de servicio {isPremium ? "Premium" : "Básico"}.
+                  Sigues con {isPremium ? "Premium" : "Básico"} hasta el final del periodo.
+                  Te quedan <span className="font-bold text-foreground">{daysUntil(activeSub.currentPeriodEnd)} días</span>.
                 </p>
                 <p className="mt-1 text-xs opacity-90">
-                  Al finalizar ({new Date(activeSub.currentPeriodEnd).toLocaleDateString("es-MX", { year: "numeric", month: "long", day: "numeric" })}), tu cuenta pasará automáticamente al <strong>Plan Gratuito</strong>.
+                  Para el siguiente mes, entra a la pasarela de pago
+                  ({new Date(activeSub.currentPeriodEnd).toLocaleDateString("es-MX", { year: "numeric", month: "long", day: "numeric" })}).
                 </p>
               </div>
             </div>
@@ -158,6 +159,15 @@ export function CurrentPlanCard({
               onClick={() => onSelectPlan(activeSub.planType)}
             >
               Actualizar método de pago
+            </Button>
+          )}
+
+          {activeSub.cancelAtPeriodEnd && !activeSub.planType.includes("FREE") && (
+            <Button
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              onClick={() => onSelectPlan(activeSub.planType)}
+            >
+              Renovar en pasarela
             </Button>
           )}
         </div>

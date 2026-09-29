@@ -4,6 +4,7 @@ import { ownsStripeSubscription } from "@/lib/stripe-ownership";
 import { requireUserId } from "@/lib/auth";
 import { parseBody } from "@/lib/parse-body";
 import { stripeFinalizeBody } from "@/lib/schemas";
+import { invoiceClientSecret, isPaidInvoice, isZeroAmountInvoice } from "@/lib/stripe-invoice";
 
 export async function POST(req: Request) {
     try {
@@ -36,8 +37,12 @@ export async function POST(req: Request) {
              return NextResponse.json({ success: true, status: subscription.status });
         }
 
-        if (invoice.status === 'paid') {
+        if (invoice.status === 'paid' || isPaidInvoice(invoice) || isZeroAmountInvoice(invoice)) {
             return NextResponse.json({ success: true, status: 'paid' });
+        }
+
+        if (subscription.status === 'active') {
+            return NextResponse.json({ success: true, status: 'active' });
         }
 
         if (invoice.status === 'open') {
@@ -57,15 +62,15 @@ export async function POST(req: Request) {
                 if (payError.type === 'StripeCardError' && payError.code === 'authentication_required') {
                     // Refetch invoice to get the PI (which should now be initialized/waiting)
                     const refreshedInvoice = await stripe.invoices.retrieve(invoice.id, {
-                        expand: ['payment_intent']
+                        expand: ['confirmation_secret']
                     });
-                    const pi = (refreshedInvoice as any).payment_intent;
-                    
-                    if (pi && pi.client_secret) {
+                    const clientSecret = invoiceClientSecret(refreshedInvoice);
+
+                    if (clientSecret) {
                         return NextResponse.json({
                             success: false,
                             requiresAction: true,
-                            clientSecret: pi.client_secret,
+                            clientSecret,
                             status: 'requires_action'
                         });
                     }

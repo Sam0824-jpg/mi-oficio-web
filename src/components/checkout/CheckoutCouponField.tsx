@@ -53,6 +53,9 @@ export function CheckoutCouponField({
           <span>{couponMessage.text}</span>
         </div>
       )}
+      <p className="text-xs text-muted-foreground">
+        El cupón se aplica a este mes. El próximo cobro vuelves a esta pasarela y lo escribes otra vez.
+      </p>
     </div>
   );
 }

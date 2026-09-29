@@ -7,6 +7,12 @@ import { resolvePriceId } from "@/lib/plans";
 import { isTrialEligibleFor } from "@/lib/trial";
 import { parseBody } from "@/lib/parse-body";
 import { stripeCheckoutBody } from "@/lib/schemas";
+import {
+    invoiceClientSecret,
+    isPaidInvoice,
+    isZeroAmountInvoice,
+    readInvoiceAmountDue,
+} from "@/lib/stripe-invoice";
 
 export async function POST(req: Request) {
   try {
@@ -74,6 +80,16 @@ export async function POST(req: Request) {
             create: { userId: userIdInt, stripeCustomerId: customer.id, status: 'incomplete', planType: planType },
             update: { stripeCustomerId: customer.id }
         });
+    } else {
+        // Un cupón anterior (p. ej. 100%) se queda pegado al cliente y Stripe lo
+        // aplica solo, dejando la factura en $0. Así nunca aparece la pasarela
+        // para escribir el código otra vez en el cobro del mes.
+        try {
+            await stripe.customers.update(stripeCustomerId, { discounts: '' } as never);
+            console.log("[STRIPE_CHECKOUT] Descuentos del cliente limpiados.");
+        } catch (clearErr) {
+            console.warn("[STRIPE_CHECKOUT] No se pudieron limpiar descuentos del cliente:", clearErr);
+        }
     }
 
     // 3. REUSE LOGIC: Check for existing 'incomplete' subscription for this plan
@@ -138,7 +154,10 @@ export async function POST(req: Request) {
             payment_behavior: 'default_incomplete',
             payment_settings: { save_default_payment_method: 'on_subscription' },
             collection_method: 'charge_automatically',
-            expand: ['latest_invoice.payment_intent', 'pending_setup_intent'],
+            // Vacío a propósito: si no, Stripe hereda el cupón del cliente y
+            // salta la pasarela. El código se escribe a mano en el checkout.
+            discounts: [],
+            expand: ['latest_invoice.confirmation_secret', 'pending_setup_intent'],
             // Add metadata to the SUBSCRIPTION so webhooks can find it easily
             metadata: {
                 userId: userIdStr,
@@ -160,9 +179,9 @@ export async function POST(req: Request) {
                 console.log(`[STRIPE_CHECKOUT] Forcing invoice finalization for paid plan: ${latestInvoiceId}`);
                 try {
                     const finalizedInvoice = await stripe.invoices.finalizeInvoice(latestInvoiceId, {
-                        expand: ['payment_intent']
+                        expand: ['confirmation_secret']
                     });
-                    console.log(`[STRIPE_CHECKOUT] Invoice finalized. PI present: ${!!(finalizedInvoice as any).payment_intent}`);
+                    console.log(`[STRIPE_CHECKOUT] Invoice finalized. Secret present: ${!!invoiceClientSecret(finalizedInvoice)}`);
                 } catch (finalizeErr) {
                     console.error(`[STRIPE_CHECKOUT] Failed to finalize invoice (likely already finalized):`, finalizeErr);
                 }
@@ -170,7 +189,7 @@ export async function POST(req: Request) {
                 // ALWAYS Re-retrieve the subscription to ensure we have the latest invoice/PI state
                 try {
                      subscription = await stripe.subscriptions.retrieve(subscription.id, {
-                        expand: ['latest_invoice.payment_intent', 'pending_setup_intent']
+                        expand: ['latest_invoice.confirmation_secret', 'pending_setup_intent']
                     });
                     console.log("[STRIPE_CHECKOUT] Refreshed subscription after finalization attempt.");
                 } catch (refreshErr) {
@@ -185,7 +204,7 @@ export async function POST(req: Request) {
         planType,
         status: subscription.status,
         latestInvoiceId: typeof subscription.latest_invoice === 'object' ? (subscription.latest_invoice as any)?.id : subscription.latest_invoice,
-        hasPaymentIntent: typeof subscription.latest_invoice === 'object' ? !!(subscription.latest_invoice as any)?.payment_intent : 'not-expanded',
+        hasClientSecret: typeof subscription.latest_invoice === 'object' ? !!invoiceClientSecret(subscription.latest_invoice) : 'not-expanded',
         pendingSetupIntent: !!subscription.pending_setup_intent
     });
 
@@ -194,121 +213,96 @@ export async function POST(req: Request) {
 
     const pendingSetupIntent = subscription.pending_setup_intent as any;
     const latestInvoice = subscription.latest_invoice as any;
+    const invoiceSecret = invoiceClientSecret(latestInvoice);
 
     if (pendingSetupIntent && pendingSetupIntent.client_secret) {
-        // Case: Trial, we need to setup the card
+        // Prueba: hay que guardar la tarjeta, no cobrar todavía.
         clientSecret = pendingSetupIntent.client_secret;
         flowType = 'setup';
-    } else if (latestInvoice?.payment_intent?.client_secret) {
-        // Case: Immediate Payment
-        clientSecret = latestInvoice.payment_intent.client_secret;
+    } else if (invoiceSecret) {
+        // Cobro inmediato. En clover el secret vive en confirmation_secret.
+        clientSecret = invoiceSecret;
         flowType = 'payment';
     } else {
-        // Fallback Logic
-        console.warn("[STRIPE_CHECKOUT] Missing PaymentIntent for subscription:", subscription.id);
-        
-        let shouldThrowError = true;
-        let invoiceAmountDue = -1;
+        console.warn("[STRIPE_CHECKOUT] Missing confirmation_secret for subscription:", subscription.id);
 
-        // RETRY STRATEGY: 
-        // Normalize Invoice ID
+        let shouldThrowError = true;
         const latestInvoiceId = (latestInvoice && typeof latestInvoice === 'object') ? latestInvoice.id : latestInvoice;
-        
-        // Track the most up-to-date invoice object we have
         let finalInvoice = latestInvoice;
 
         if (latestInvoiceId) {
             try {
-                // Determine if we need to fetch/refetch
-                // If we don't have an object, OR we don't have amount_due, OR we don't have clientSecret
-                // OR if we suspect the object might be stale (e.g. missing PI on a paid/open invoice)
-                let needFetch = typeof latestInvoice !== 'object' || invoiceAmountDue === -1 || !clientSecret;
-                
-                if (needFetch) {
-                     console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoiceId}...`);
-                     const reloadedInvoice = await stripe.invoices.retrieve(latestInvoiceId as string, {
-                        expand: ['payment_intent']
-                    });
-                     const invAny = reloadedInvoice as any;
-                     finalInvoice = invAny; // Update reference
-                    
-                    if (reloadedInvoice.amount_due !== undefined) {
-                        invoiceAmountDue = reloadedInvoice.amount_due;
-                    }
+                console.log(`[STRIPE_CHECKOUT] Retrying fetch for invoice ${latestInvoiceId}...`);
+                const reloadedInvoice = await stripe.invoices.retrieve(latestInvoiceId as string, {
+                    expand: ['confirmation_secret']
+                });
+                finalInvoice = reloadedInvoice;
 
-                    if (invAny.payment_intent && typeof invAny.payment_intent === 'object') {
-                        console.log("[STRIPE_CHECKOUT] Recovered PaymentIntent from retry.");
-                        clientSecret = invAny.payment_intent.client_secret as string;
-                        flowType = 'payment';
-                        shouldThrowError = false;
-                    }
+                const recoveredSecret = invoiceClientSecret(reloadedInvoice);
+                if (recoveredSecret) {
+                    console.log("[STRIPE_CHECKOUT] Recovered confirmation_secret from retry.");
+                    clientSecret = recoveredSecret;
+                    flowType = 'payment';
+                    shouldThrowError = false;
                 }
             } catch (retryErr) {
                 console.error("[STRIPE_CHECKOUT] Invoice retry failed:", retryErr);
             }
         }
 
-        // CRITICAL CHECK (Using finalInvoice):
         const isTrialPlan = (planType === 'PROFESSIONAL_BASIC' || planType === 'MERCADITO_PLUS');
-        // Ensure saftey on status check using the FRESH invoice
-        const isPaid = (finalInvoice?.status === 'paid') || (typeof finalInvoice === 'object' && finalInvoice.paid);
-        const isZeroAmount = (invoiceAmountDue === 0);
+        const isPaid = isPaidInvoice(finalInvoice);
+        const isZeroAmount = isZeroAmountInvoice(finalInvoice) || isZeroAmountInvoice(latestInvoice);
+        const invoiceAmountDue = readInvoiceAmountDue(finalInvoice) ?? readInvoiceAmountDue(latestInvoice);
 
         if (!clientSecret) {
-            // ONLY Allow SetupIntent (Card Saving) IF:
-            // 1. It is a Trial Plan
-            // 2. Or the invoice amount is $0
-            // 3. Or the invoice is already paid (rare edge case)
+            // SetupIntent solo si no hay cobro pendiente: prueba, cupón 100%, o ya pagada.
+            // Premium de pago real no debe caer a un hold de $1.
             if (isTrialPlan || isZeroAmount || isPaid) {
                 console.log(`[STRIPE_CHECKOUT] Allowing SetupIntent for: Trial=${isTrialPlan}, Amount=${invoiceAmountDue}, Paid=${isPaid}`);
                 shouldThrowError = false;
             } else {
-                 // PAID PLAN MISSING PAYMENT INTENT
-                 // User explicitly requested NO $1 holds (SetupIntent) for paid plans.
-                 // So we MUST fail if we cannot find the PaymentIntent.
-                 
-                 console.warn("[STRIPE_CHECKOUT] Paid plan missing PI. Attempting strict recovery...");
-                 
-                 let recoveredPI = false;
+                console.warn("[STRIPE_CHECKOUT] Paid plan missing confirmation_secret. Attempting strict recovery...");
 
-                 if (latestInvoiceId) {
-                     try {
-                         // Wait 2 seconds for Stripe consistency
-                         await new Promise(resolve => setTimeout(resolve, 2000));
+                let recoveredPI = false;
 
-                         // Force retrieve with expansion
-                         let strictInv = await stripe.invoices.retrieve(latestInvoiceId as string, {
-                             expand: ['payment_intent']
-                         });
-                         
-                         console.log(`[STRIPE_CHECKOUT] Strict Recovery Invoice: ID=${strictInv.id}, Status=${strictInv.status}, Amount=${strictInv.amount_due}, PI=${(strictInv as any).payment_intent}`);
+                if (latestInvoiceId) {
+                    try {
+                        await new Promise(resolve => setTimeout(resolve, 2000));
 
-                         // FINALIZATION RECOVERY
-                         if (strictInv.status === 'draft') {
-                             console.log(`[STRIPE_CHECKOUT] Invoice ${strictInv.id} is DRAFT. Forcing finalization...`);
-                             strictInv = await stripe.invoices.finalizeInvoice(strictInv.id, {
-                                 expand: ['payment_intent']
-                             });
-                         }
-                         
-                         const strictInvAny = strictInv as any;
+                        let strictInv = await stripe.invoices.retrieve(latestInvoiceId as string, {
+                            expand: ['confirmation_secret']
+                        });
 
-                         if (strictInvAny.payment_intent && typeof strictInvAny.payment_intent === 'object') {
-                             clientSecret = strictInvAny.payment_intent.client_secret as string;
-                             flowType = 'payment';
-                             shouldThrowError = false;
-                             recoveredPI = true;
-                         }
-                     } catch (e) {
-                         console.error("Strict recovery failed", e);
-                     }
-                 }
+                        console.log(`[STRIPE_CHECKOUT] Strict Recovery Invoice: ID=${strictInv.id}, Status=${strictInv.status}, Amount=${strictInv.amount_due}, Secret=${!!invoiceClientSecret(strictInv)}`);
 
-                 if (!recoveredPI) {
-                     // STRICT FAILURE: Do NOT fall back to SetupIntent for Paid Plans.
-                     console.error("Critical: Paid Plan failed to generate PaymentIntent. Blocking SetupIntent fallback to avoid $1 hold.");
-                     shouldThrowError = true; 
-                 }
+                        if (strictInv.status === 'draft') {
+                            console.log(`[STRIPE_CHECKOUT] Invoice ${strictInv.id} is DRAFT. Forcing finalization...`);
+                            strictInv = await stripe.invoices.finalizeInvoice(strictInv.id, {
+                                expand: ['confirmation_secret']
+                            });
+                        }
+
+                        finalInvoice = strictInv;
+                        const strictSecret = invoiceClientSecret(strictInv);
+                        if (strictSecret) {
+                            clientSecret = strictSecret;
+                            flowType = 'payment';
+                            shouldThrowError = false;
+                            recoveredPI = true;
+                        } else if (isZeroAmountInvoice(strictInv) || isPaidInvoice(strictInv)) {
+                            shouldThrowError = false;
+                            recoveredPI = true;
+                        }
+                    } catch (e) {
+                        console.error("Strict recovery failed", e);
+                    }
+                }
+
+                if (!recoveredPI) {
+                    console.error("Critical: Paid Plan failed to generate PaymentIntent. Blocking SetupIntent fallback to avoid $1 hold.");
+                    shouldThrowError = true;
+                }
             }
         } else {
             shouldThrowError = false;
@@ -319,10 +313,6 @@ export async function POST(req: Request) {
         }
 
         if (!clientSecret) {
-             // Only for trials/free, we use SetupIntent fallback to ensure card collection
-             // This logic is now strictly guarded by the 'if (isTrialPlan...)' block above.
-             // If we are here, it MUST be a trial/free/paid-already scenario.
-             
             const setupIntent = await stripe.setupIntents.create({
                 customer: stripeCustomerId,
                 payment_method_types: ['card'],
@@ -331,7 +321,7 @@ export async function POST(req: Request) {
                     userId: userIdStr
                 }
             });
-            
+
             if (setupIntent.client_secret) {
                 clientSecret = setupIntent.client_secret;
                 flowType = 'setup';

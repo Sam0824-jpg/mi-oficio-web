@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { isEffectivelyPaidInvoice, paymentIntentStatus } from "@/lib/stripe-invoice";
 
 export const dynamic = 'force-dynamic';
 
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
             customer: customerId,
             status: 'all', 
             limit: 100, // Check deeper history to avoid missing the active one among many incomplete tries
-            expand: ['data.items.data.price', 'data.latest_invoice.payment_intent']
+            expand: ['data.items.data.price', 'data.latest_invoice.confirmation_secret']
         });
 
         // Collect all active/trialing
@@ -122,12 +123,7 @@ export async function POST(req: Request) {
                  
                  // Check for effective success
                  if (inv && typeof inv === 'object') {
-                    if (inv.amount_due === 0 || inv.total === 0 || inv.status === 'paid' || inv.paid === true) return 9;
-                    
-                    if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                        const piStatus = inv.payment_intent.status;
-                        if (piStatus === 'succeeded' || piStatus === 'processing') return 9;
-                    }
+                    if (isEffectivelyPaidInvoice(inv)) return 9;
                  }
                  
                  if (setup && typeof setup === 'object' && setup.status === 'succeeded') return 9;
@@ -156,16 +152,8 @@ export async function POST(req: Request) {
     if (activeSub.status === 'incomplete') {
          const inv = activeSub.latest_invoice as any;
          if (inv && typeof inv === 'object') {
-            // Case 1: $0 Invoice (100% discount)
-            if (inv.amount_due === 0) {
+            if (isEffectivelyPaidInvoice(inv)) {
                 isOptimisticallyActive = true;
-            }
-            // Case 2: Regular payment check
-            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                const piStatus = inv.payment_intent.status;
-                if (piStatus === 'succeeded' || piStatus === 'processing') {
-                    isOptimisticallyActive = true;
-                }
             }
          }
     }
@@ -177,7 +165,7 @@ export async function POST(req: Request) {
             await new Promise(r => setTimeout(r, 1500)); // Wait 1.5s
             // ... (rest of loop logic is unchanged, just showing context) ...
             const refreshedSub = await stripe.subscriptions.retrieve(activeSub.id, {
-                 expand: ['items.data.price', 'latest_invoice.payment_intent']
+                 expand: ['items.data.price', 'latest_invoice.confirmation_secret']
             });
             console.log(`[STRIPE_SYNC] Retry ${i+1}: Status is ${refreshedSub.status}`);
             if (refreshedSub.status === 'active' || refreshedSub.status === 'trialing') {
@@ -190,7 +178,7 @@ export async function POST(req: Request) {
     } else {
         // Even if not incomplete loop, ensure we have the invoice details
          activeSub = await stripe.subscriptions.retrieve(activeSub.id, {
-             expand: ['items.data.price', 'latest_invoice.payment_intent']
+             expand: ['items.data.price', 'latest_invoice.confirmation_secret']
         });
     }
 
@@ -232,7 +220,7 @@ export async function POST(req: Request) {
          if (inv && typeof inv === 'string') {
              console.log(`[STRIPE_SYNC] Latest invoice is string ID (${inv}), fetching manually...`);
              try {
-                 inv = await stripe.invoices.retrieve(inv, { expand: ['payment_intent'] });
+                 inv = await stripe.invoices.retrieve(inv, { expand: ['confirmation_secret'] });
              } catch (e) {
                  console.error("[STRIPE_SYNC] Failed to fetch invoice:", e);
              }
@@ -241,25 +229,11 @@ export async function POST(req: Request) {
          let isEffectivelyPaid = false;
 
          if (inv && typeof inv === 'object') {
-            console.log(`[STRIPE_SYNC] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}, Paid=${inv.paid}`);
+            console.log(`[STRIPE_SYNC] Inspecting Invoice ${inv.id}: AmountDue=${inv.amount_due}, Total=${inv.total}, Status=${inv.status}`);
             
-            // Case 1: $0 Invoice / 100% Discount
-            if (inv.amount_due === 0 || inv.total === 0) {
+            if (isEffectivelyPaidInvoice(inv)) {
                 isEffectivelyPaid = true;
-                console.log(`[STRIPE_SYNC] ✅ $0 invoice detected (Due: ${inv.amount_due}, Total: ${inv.total}). Forcing status to 'active'.`);
-            }
-            // Case 2: Explicitly PAID stats
-            else if (inv.status === 'paid' || inv.paid === true) {
-                 isEffectivelyPaid = true;
-                 console.log(`[STRIPE_SYNC] ✅ Invoice is strictly PAID. Forcing to ACTIVE.`);
-            }
-            // Case 3: PaymentIntent check
-            else if (inv.payment_intent && typeof inv.payment_intent === 'object') {
-                const piStatus = (inv.payment_intent as any).status;
-                if (piStatus === 'succeeded' || piStatus === 'processing') {
-                    isEffectivelyPaid = true;
-                    console.log(`[STRIPE_SYNC] Optimistically forcing status to 'active' due to successful payment (PI: ${piStatus})`);
-                }
+                console.log(`[STRIPE_SYNC] ✅ Invoice treated as paid (Due: ${inv.amount_due}, Total: ${inv.total}, Status: ${inv.status}, PI: ${paymentIntentStatus(inv)}). Forcing status to 'active'.`);
             }
          }
          
@@ -323,7 +297,7 @@ export async function POST(req: Request) {
     }
 
     const invoice = subAny.latest_invoice as any;
-    let paymentIntentStatus = undefined;
+    let resolvedPaymentStatus: string | undefined = undefined;
     let debugReason = "N/A";
 
     if (activeSub.status === 'incomplete') {
@@ -332,16 +306,14 @@ export async function POST(req: Request) {
         } else if (typeof invoice === 'string') {
             debugReason = "Invoice ID only (Expand failed)";
         } else {
-            // Invoice is object
-            const pi = invoice.payment_intent;
-            if (!pi) {
+            const piStatus = paymentIntentStatus(invoice);
+            if (!piStatus && !isEffectivelyPaidInvoice(invoice)) {
                 debugReason = `Invoice ${invoice.status}, No PaymentIntent attached`;
-            } else if (typeof pi === 'string') {
-                debugReason = `Invoice ${invoice.status}, PI ID only (Expand failed)`;
-                paymentIntentStatus = 'unknown';
+            } else if (!piStatus) {
+                debugReason = `Invoice ${invoice.status}, zero/paid without PaymentIntent`;
             } else {
-                paymentIntentStatus = pi.status;
-                debugReason = `Invoice ${invoice.status}, PI ${pi.status}`;
+                resolvedPaymentStatus = piStatus;
+                debugReason = `Invoice ${invoice.status}, PI ${piStatus}`;
             }
         }
     }
@@ -350,7 +322,7 @@ export async function POST(req: Request) {
         success: true, 
         plan: planType, 
         status: finalStatus,
-        paymentStatus: paymentIntentStatus,
+        paymentStatus: resolvedPaymentStatus,
         debugReason: debugReason
     });
 
