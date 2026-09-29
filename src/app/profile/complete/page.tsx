@@ -14,11 +14,11 @@ import { DeliveryAndPaymentsFields } from "@/components/profile/DeliveryAndPayme
 import { VisibilitySettings } from "@/components/profile/VisibilitySettings";
 import { BusinessLogoField } from "@/components/profile/BusinessLogoField";
 import { BusinessBasicFields } from "@/components/profile/BusinessBasicFields";
-import { FeaturedKeywordsField } from "@/components/profile/FeaturedKeywordsField";
+import { MenuItemsEditor } from "@/components/profile/MenuItemsEditor";
 import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { Schedule } from "@/components/SchedulePicker";
-import { CatalogItem } from "@/components/ServiceKeywordsEditor";
+import type { MenuItem } from "@/components/menu/types";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 import { CompleteProfileHeader, CompleteProfileLoading, CompleteProfileNav } from "@/components/profile/CompleteProfileChrome";
 import { ProfileError } from "@/components/profile/ProfileChrome";
@@ -75,7 +75,7 @@ export default function CompleteProfilePage() {
         paymentMethods: [] as string[],
         factura: false,
         aceptaVales: false,
-        catalog: [] as CatalogItem[], // Initial empty catalog
+        catalog: [] as MenuItem[], // Sección Precios / Menú
         galleryImages: [] as string[], // New state for gallery images
         // Visibility Settings (Defaults)
         showOwnerName: true,
@@ -245,8 +245,8 @@ export default function CompleteProfilePage() {
                         />
 
                         {((userPlan === 'PROFESSIONAL_FREE' || userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_FREE' || userPlan === 'MERCADITO_PLUS')) && (
-                            <FeaturedKeywordsField
-                                catalog={oficioData.catalog as CatalogItem[]}
+                            <MenuItemsEditor
+                                items={oficioData.catalog}
                                 maxItems={featurePlan?.maxProducts || 1}
                                 onChange={(items) => setOficioData((prev) => ({ ...prev, catalog: items }))}
                             />

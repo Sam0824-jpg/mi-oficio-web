@@ -12,6 +12,7 @@ import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { FollowersList } from "@/components/FollowersList";
 import { OficioDashboardInfo } from "@/components/oficio/OficioDashboardInfo";
 import { OficioDashboardGallery } from "@/components/oficio/OficioDashboardGallery";
+import { OficioDashboardMenu } from "@/components/oficio/OficioDashboardMenu";
 import { OficioDashboardReviews } from "@/components/oficio/OficioDashboardReviews";
 import { DeleteOficioSection } from "@/components/oficio/DeleteOficioSection";
 import { SafeImage } from "@/components/SafeImage";
@@ -40,10 +41,11 @@ export function OficioDashboard({
   canVerifyProfile = false,
 }: OficioDashboardProps) {
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"informacion" | "galeria">("informacion");
+  const [activeTab, setActiveTab] = useState<"informacion" | "precios" | "galeria">("informacion");
   const busyRef = useRef(false);
   const tabs = [
     { id: "informacion" as const, label: "Información" },
+    { id: "precios" as const, label: "Precios/Menú" },
     ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
   ];
 
@@ -174,6 +176,14 @@ export function OficioDashboard({
             )}
 
             {activeTab === "informacion" && <OficioDashboardInfo oficio={oficio} />}
+
+            {activeTab === "precios" && (
+              <OficioDashboardMenu
+                oficioId={oficio.id}
+                catalog={oficio.catalog}
+                showCatalog={oficio.showCatalog}
+              />
+            )}
 
             {activeTab === "galeria" && canHaveGallery && <OficioDashboardGallery fotos={oficio.fotos} />}
 

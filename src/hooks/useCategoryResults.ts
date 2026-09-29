@@ -17,7 +17,8 @@ export interface OficioCategoryResult {
   localidad: string | null;
   estado: string | null;
   pais: string | null;
-  minPrice: number;
+  /** null cuando el perfil no tiene ningún producto con precio. */
+  minPrice: number | null;
   isOpen: boolean;
   latitud: number | null;
   longitud: number | null;

@@ -7,6 +7,7 @@ import { oficioIdsMatchingText } from "@/lib/oficio-text-search";
 import { coarseCoords, isLocationHidden, publicCoords } from "@/lib/oficio-visibility";
 import { isOpenNow } from "@/lib/schedule";
 import { checkRequestLimit, ipFromHeaders } from "@/lib/rate-limit";
+import { lowestCatalogPrice } from "@/lib/catalog-price";
 
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
     const deg2rad = (deg: number) => deg * (Math.PI / 180);
@@ -29,7 +30,13 @@ function isBusinessOpen(scheduleStr: string | null): boolean {
 
 const hydrateInclude = {
     categories: { select: { slug: true, name: true }, take: 1 },
-    catalog: { select: { name: true, description: true, price: true } },
+    // Sección Precios/Menú del perfil: los artículos de Mercadito (isProduct)
+    // tienen su propio buscador y no deben entrar aquí.
+    catalog: {
+        where: { isProduct: false },
+        select: { id: true, name: true, description: true, price: true, imageUrl: true },
+        orderBy: { id: "asc" as const },
+    },
     owner: {
         select: {
             subscriptions: {
@@ -119,7 +126,7 @@ async function trySqlRatingPage({
                 pais: oficio.pais || "México",
                 ...coarseCoords(publicCoords(oficio)),
                 distance: distance ? parseFloat(distance.toFixed(2)) : null,
-                minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
+                minPrice: lowestCatalogPrice(oficio.catalog),
                 isOpen: isBusinessOpen(lean.schedule),
                 canReceiveRequest:
                     activePlan === "PROFESSIONAL_BASIC" || activePlan === "PROFESSIONAL_PREMIUM",
@@ -256,7 +263,9 @@ export async function GET(req: Request) {
             avgRating: true,
             avgRatingPrice: true,
             avgRatingQuality: true,
-            ...(sort === "price" ? { catalog: { select: { price: true } } } : {}),
+            ...(sort === "price"
+                ? { catalog: { where: { isProduct: false }, select: { price: true } } }
+                : {}),
         } as const;
 
         const MEMORY_CANDIDATE_CAP = 400;
@@ -299,15 +308,15 @@ export async function GET(req: Request) {
                 userLat && userLon && oficio.latitud && oficio.longitud && !isLocationHidden(oficio)
                     ? calculateDistance(userLat, userLon, oficio.latitud, oficio.longitud)
                     : undefined;
-            const prices =
+            const items =
                 "catalog" in oficio && Array.isArray((oficio as { catalog?: { price: number | null }[] }).catalog)
-                    ? (oficio as { catalog: { price: number | null }[] }).catalog.map((i) => i.price ?? Infinity)
+                    ? (oficio as { catalog: { price: number | null }[] }).catalog
                     : [];
             return {
                 ...oficio,
                 distance,
                 isOpen: isBusinessOpen(oficio.schedule),
-                minPrice: prices.length ? Math.min(...prices) : Infinity,
+                minPrice: lowestCatalogPrice(items),
             };
         });
 
@@ -328,7 +337,9 @@ export async function GET(req: Request) {
                 });
                 break;
             case "price":
-                filtered.sort((a, b) => a.minPrice - b.minPrice);
+                // Los perfiles sin precio quedan en Infinity; compararlos entre
+                // sí daría NaN y dejaría el orden a merced del motor.
+                filtered.sort((a, b) => (a.minPrice === b.minPrice ? 0 : a.minPrice - b.minPrice));
                 break;
             case "distance":
                 filtered.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
@@ -398,7 +409,7 @@ export async function GET(req: Request) {
                     pais: oficio.pais || "México",
                     ...coarseCoords(publicCoords(oficio)),
                     distance: lean.distance ? parseFloat(lean.distance.toFixed(2)) : null,
-                    minPrice: oficio.catalog.reduce((min, item) => Math.min(min, item.price ?? Infinity), Infinity),
+                    minPrice: lowestCatalogPrice(oficio.catalog),
                     isOpen: lean.isOpen,
                     canReceiveRequest,
                     canReceiveReviews: true,

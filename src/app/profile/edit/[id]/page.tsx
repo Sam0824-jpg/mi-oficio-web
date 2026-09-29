@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Schedule } from "@/components/SchedulePicker";
-import { CatalogItem } from "@/components/ServiceKeywordsEditor";
 import { SUBSCRIPTION_FEATURES } from "@/lib/permissions";
 
 import { LocationSection } from "@/components/profile/LocationSection";
@@ -17,7 +16,7 @@ import { DeliveryAndPaymentsFields } from "@/components/profile/DeliveryAndPayme
 import { VisibilitySettings } from "@/components/profile/VisibilitySettings";
 import { BusinessLogoField } from "@/components/profile/BusinessLogoField";
 import { BusinessBasicFields } from "@/components/profile/BusinessBasicFields";
-import { FeaturedKeywordsField } from "@/components/profile/FeaturedKeywordsField";
+import { MenuItemsEditor } from "@/components/profile/MenuItemsEditor";
 import { ScheduleField } from "@/components/profile/ScheduleField";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { ProfileGalleryEditor } from "@/components/profile/ProfileGalleryEditor";
@@ -194,8 +193,8 @@ export default function EditProfilePage() {
                         />
 
                         {((userPlan === 'PROFESSIONAL_BASIC' || userPlan === 'PROFESSIONAL_PREMIUM' || userPlan === 'MERCADITO_PLUS' || userPlan === 'MERCADITO_FREE')) && (
-                            <FeaturedKeywordsField
-                                catalog={oficioData.catalog as CatalogItem[]}
+                            <MenuItemsEditor
+                                items={oficioData.catalog}
                                 maxItems={featurePlan?.maxProducts || 5}
                                 onChange={(items) => setOficioData((prev) => ({ ...prev, catalog: items }))}
                             />

@@ -64,7 +64,13 @@ export async function GET(
       avgRating: true,
       schedule: true,
       categories: { select: { name: true, slug: true } },
-      catalog: { select: { id: true, name: true } },
+      // Solo la sección Precios/Menú del perfil: los artículos de Mercadito
+      // viven en la misma tabla con isProduct = true y tienen su propia pantalla.
+      catalog: {
+        where: { isProduct: false },
+        select: { id: true, name: true, price: true, description: true, imageUrl: true },
+        orderBy: { id: "asc" as const },
+      },
       fotos: {
         select: { id: true, url: true, category: true },
         take: 40,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Clock, CreditCard, ShoppingBag, Check } from "lucide-react";
+import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Clock, CreditCard, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { ReviewForm } from "@/components/public-profile/ReviewForm";
@@ -44,17 +44,6 @@ export function PublicProfileInfoTab({
                  {oficio.descripcion}
                </p>
              </div>
-
-             {oficio.catalog && oficio.catalog.length > 0 && oficio.showCatalog && (
-                <div className="space-y-2">
-                    <h3 className="font-semibold text-lg flex items-center gap-2">
-                        <ShoppingBag className="h-5 w-5 text-primary" /> Servicios / Productos
-                    </h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                        {oficio.catalog.map(item => item.name).join(' · ')}
-                    </p>
-                </div>
-             )}
 
              {oficio.schedule && (
                 <div className="space-y-3">

@@ -6,6 +6,7 @@ import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
 import { createOficioBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
+import { normalizeCatalogPrice } from "@/lib/catalog-price";
 
 export async function POST(req: Request) {
   try {
@@ -113,8 +114,9 @@ export async function POST(req: Request) {
         catalog: catalog.length > 0 ? {
           create: catalog.map((item) => ({
             name: item.name,
-            price: item.price ? parseFloat(String(item.price)) : 0,
+            price: normalizeCatalogPrice(item.price),
             description: item.description || "",
+            imageUrl: isCloudinaryUrl(item.imageUrl) ? item.imageUrl : null,
             isProduct: false
           }))
         } : undefined,

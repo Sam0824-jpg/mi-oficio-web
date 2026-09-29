@@ -6,6 +6,7 @@ import { getUserActivePlan, getSubscriptionFeatures } from "@/lib/permissions";
 import { parseBody } from "@/lib/parse-body";
 import { updateOficioBody } from "@/lib/schemas";
 import { isCloudinaryUrl } from "@/lib/media";
+import { normalizeCatalogPrice } from "@/lib/catalog-price";
 
 export async function GET(
   req: Request,
@@ -53,7 +54,11 @@ export async function GET(
         showGallery: true,
         showCatalog: true,
         categories: { select: { slug: true } },
-        catalog: { where: { isProduct: false }, select: { id: true, name: true } },
+        catalog: {
+          where: { isProduct: false },
+          select: { id: true, name: true, price: true, description: true, imageUrl: true },
+          orderBy: { id: "asc" },
+        },
         fotos: {
           select: { id: true, url: true, category: true },
           orderBy: { id: "desc" },
@@ -216,36 +221,69 @@ export async function PUT(
         showGallery: true,
         showCatalog: true,
         categories: { select: { slug: true } },
-        catalog: { where: { isProduct: false }, select: { id: true, name: true } },
+        catalog: {
+          where: { isProduct: false },
+          select: { id: true, name: true, price: true, description: true, imageUrl: true },
+          orderBy: { id: "asc" },
+        },
       },
     });
 
     if (body.catalog !== undefined && body.catalog !== null) {
-      const names = [...new Set(body.catalog.map((item) => item.name.trim()).filter(Boolean))]
+      const items = body.catalog
+        .map((item) => ({
+          rawId: Number(item.id),
+          name: item.name.trim(),
+          price: normalizeCatalogPrice(item.price),
+          description: (item.description ?? "").trim(),
+          // Igual que en la galería: una URL que no sea de nuestro Cloudinary se
+          // descarta en vez de guardarse, para no incrustar imágenes remotas.
+          imageUrl: isCloudinaryUrl(item.imageUrl) ? item.imageUrl : null,
+        }))
+        .filter((item) => item.name.length > 0)
         .slice(0, features.maxProducts);
 
-      const existingKeywords = await prisma.catalogItem.findMany({
+      const existingItems = await prisma.catalogItem.findMany({
         where: { oficioId, isProduct: false },
-        select: { id: true, name: true },
+        select: { id: true },
       });
+      const existingIds = new Set(existingItems.map((item) => item.id));
 
-      const keepNames = new Set(names);
-      const idsToDelete = existingKeywords.filter((k) => !keepNames.has(k.name)).map((k) => k.id);
+      // El editor manda un id temporal (Date.now()) para las filas que aún no
+      // existen, así que un id solo se trata como real si está en la base.
+      const keepIds = new Set(
+        items
+          .map((item) => item.rawId)
+          .filter((id) => Number.isInteger(id) && existingIds.has(id))
+      );
+
+      const idsToDelete = [...existingIds].filter((id) => !keepIds.has(id));
       if (idsToDelete.length > 0) {
         await prisma.catalogItem.deleteMany({ where: { id: { in: idsToDelete } } });
       }
 
-      const existingNames = new Set(
-        existingKeywords.filter((k) => keepNames.has(k.name)).map((k) => k.name)
-      );
-      const toCreate = names.filter((name) => !existingNames.has(name));
-      if (toCreate.length > 0) {
+      const itemsToCreate = items.filter((item) => !keepIds.has(item.rawId));
+      for (const item of items) {
+        if (!keepIds.has(item.rawId)) continue;
+        await prisma.catalogItem.update({
+          where: { id: item.rawId },
+          data: {
+            name: item.name,
+            price: item.price,
+            description: item.description,
+            imageUrl: item.imageUrl,
+          },
+        });
+      }
+
+      if (itemsToCreate.length > 0) {
         await prisma.catalogItem.createMany({
-          data: toCreate.map((name) => ({
+          data: itemsToCreate.map((item) => ({
             oficioId,
-            name,
-            price: 0,
-            description: "",
+            name: item.name,
+            price: item.price,
+            description: item.description,
+            imageUrl: item.imageUrl,
             isProduct: false,
           })),
         });
@@ -253,7 +291,8 @@ export async function PUT(
 
       const catalog = await prisma.catalogItem.findMany({
         where: { oficioId, isProduct: false },
-        select: { id: true, name: true },
+        select: { id: true, name: true, price: true, description: true, imageUrl: true },
+        orderBy: { id: "asc" },
       });
       return NextResponse.json({ ...updatedOficio, catalog });
     }

@@ -1,3 +1,5 @@
+import type { PublicMenuItem } from "@/components/menu/types";
+
 export interface UserProfile {
   id: number;
   name: string;
@@ -30,7 +32,7 @@ export interface OficioProfile {
   reviewsVisible: boolean;
   verified: boolean;
   showCatalog?: boolean;
-  catalog?: { id: number; name: string }[];
+  catalog?: PublicMenuItem[] | null;
   reviews: {
     id: number;
     rating: number;

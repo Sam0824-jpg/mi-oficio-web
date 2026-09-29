@@ -27,7 +27,8 @@ export interface OficioResult {
   descripcion: string;
   avgRating: number;
   reviewsCount?: number;
-  minPrice: number;
+  /** null cuando el perfil no tiene ningún producto con precio. */
+  minPrice: number | null;
   latitud: number | null;
   longitud: number | null;
   distance?: number | null;
@@ -36,9 +37,11 @@ export interface OficioResult {
     name: string;
   };
   catalog?: {
+    id?: number;
     name: string;
     description: string;
     price: number;
+    imageUrl?: string | null;
   }[];
   isOpen: boolean;
   localidad?: string | null;

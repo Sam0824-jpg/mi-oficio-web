@@ -186,8 +186,9 @@ const optionalCoord = z.preprocess(
 
 const catalogKeyword = z.object({
   name: z.string().trim().min(1).max(200),
-  price: z.union([z.string(), z.number()]).optional(),
+  price: z.union([z.string(), z.number()]).nullish(),
   description: optionalText,
+  imageUrl: z.string().max(2048).nullish(),
   id: z.unknown().optional(),
   isTemp: z.boolean().optional(),
 });

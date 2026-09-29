@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import type { CatalogItem } from "@/components/ServiceKeywordsEditor";
+import { toMenuItems, type MenuItem } from "@/components/menu/types";
 import type { ProfileCategory as Category } from "@/components/profile/category-types";
 import { getUserActivePlan } from "@/lib/permissions";
 import { toast } from "@/lib/toast";
@@ -52,7 +52,7 @@ export type EditOficioData = {
   paymentMethods: string[];
   factura: boolean;
   aceptaVales: boolean;
-  catalog: CatalogItem[];
+  catalog: MenuItem[];
   showOwnerName: boolean;
   showContact: boolean;
   showLocation: boolean;
@@ -175,7 +175,7 @@ export function useEditProfile(id: string | undefined) {
             paymentMethods: data.paymentMethods || [],
             factura: data.factura || false,
             aceptaVales: data.aceptaVales || false,
-            catalog: data.catalog || [],
+            catalog: toMenuItems(data.catalog),
             showOwnerName: data.showOwnerName ?? true,
             showContact: data.showContact ?? true,
             showLocation: data.showLocation ?? true,

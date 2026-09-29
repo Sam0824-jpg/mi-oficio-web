@@ -76,6 +76,11 @@ export async function GET(req: Request) {
             avgRating: true,
             schedule: true,
             categories: { select: { name: true, slug: true } },
+            catalog: {
+              where: { isProduct: false },
+              select: { id: true, name: true, price: true, description: true, imageUrl: true },
+              orderBy: { id: "asc" },
+            },
             fotos: {
               select: { id: true, url: true, category: true },
               take: 40,
@@ -101,7 +106,6 @@ export async function GET(req: Request) {
               },
               take: 20,
             },
-            catalog: { select: { id: true, name: true } },
           }
         }
       },

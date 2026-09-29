@@ -11,6 +11,7 @@ import { PublicFeed } from "@/components/PublicFeed";
 import { PublicProfileHeader } from "@/components/public-profile/PublicProfileHeader";
 import { PublicProfileGallery } from "@/components/public-profile/PublicProfileGallery";
 import { PublicProfileInfoTab } from "@/components/public-profile/PublicProfileInfoTab";
+import { PublicProfileMenu } from "@/components/public-profile/PublicProfileMenu";
 import {
   PublicProfileError,
   PublicProfileIncomplete,
@@ -20,6 +21,9 @@ import {
 import { usePublicProfile } from "@/hooks/usePublicProfile";
 import { loginWithCallback } from "@/lib/safe-callback-url";
 import { toast } from "@/lib/toast";
+
+const tabTriggerClass =
+  "min-w-0 rounded-lg px-0.5 text-[10px] tracking-tighter min-[360px]:text-[11px] min-[360px]:tracking-tight sm:px-2 sm:text-sm sm:tracking-normal data-[state=active]:bg-background data-[state=active]:shadow-sm";
 
 export default function PublicProfilePage() {
   const router = useRouter();
@@ -110,16 +114,19 @@ export default function PublicProfilePage() {
             enableServiceRequest={enableServiceRequest}
             isOwnerView={isOwnerView}
           />
-          <CardContent className="space-y-8">
+          <CardContent className="space-y-8 px-3 sm:px-6">
       <Tabs defaultValue={searchParams.get('postId') || searchParams.get('vacanteId') ? "anuncios" : "info"} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
-          <TabsTrigger value="info" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+        <TabsList className="grid w-full grid-cols-4 gap-0.5 h-9 mb-6 bg-muted/50 p-0.5 rounded-xl">
+          <TabsTrigger value="info" className={tabTriggerClass}>
             Información
           </TabsTrigger>
-          <TabsTrigger value="anuncios" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger value="precios" className={tabTriggerClass}>
+            Precios/Menú
+          </TabsTrigger>
+          <TabsTrigger value="anuncios" className={tabTriggerClass}>
             Anuncios
           </TabsTrigger>
-          <TabsTrigger value="gallery" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger value="gallery" className={tabTriggerClass}>
             Galería
           </TabsTrigger>
         </TabsList>
@@ -131,6 +138,10 @@ export default function PublicProfilePage() {
               canReceiveReviews={canReceiveReviews}
               isOwnerView={isOwnerView}
             />
+        </TabsContent>
+
+        <TabsContent value="precios" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <PublicProfileMenu oficio={oficio} isOwnerView={isOwnerView} />
         </TabsContent>
 
         <TabsContent value="anuncios" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">

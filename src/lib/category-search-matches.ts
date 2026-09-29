@@ -77,7 +77,11 @@ export function getCategorySearchMatches({
   if (sort === "rating") {
     matchingProducts = [...matchingProducts].sort((a, b) => b.oficio.avgRating - a.oficio.avgRating);
   } else if (sort === "price" || sort === "rating_price") {
-    matchingProducts = [...matchingProducts].sort((a, b) => (a.price || 0) - (b.price || 0));
+    // Precio 0 o nulo significa "sin precio", así que va al final en vez de
+    // aparecer como lo más barato.
+    matchingProducts = [...matchingProducts].sort(
+      (a, b) => (a.price || Infinity) - (b.price || Infinity)
+    );
   } else if (isNear && userLocation) {
     matchingProducts = [...matchingProducts].sort((a, b) => (a.oficio.distance ?? Infinity) - (b.oficio.distance ?? Infinity));
   }

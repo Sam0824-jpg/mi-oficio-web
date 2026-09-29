@@ -36,6 +36,7 @@ function termClause(term: string): Prisma.Sql {
         OR EXISTS (
             SELECT 1 FROM "CatalogItem" i
             WHERE i."oficioId" = o.id
+              AND i."isProduct" = FALSE
               AND (i.name ILIKE ${like} OR COALESCE(i.description, '') ILIKE ${like})
         )
     )`;
