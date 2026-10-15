@@ -12,7 +12,7 @@ export interface OficioProfile {
   instagram: string | null;
   whatsapp: string | null;
   categories: { name: string; slug: string }[];
-  fotos: { id: number; url: string }[];
+  fotos: { id: number; url: string; category?: string | null }[];
   servicioDomicilio: boolean;
   latitud: number | null;
   longitud: number | null;

@@ -34,10 +34,12 @@ interface OficioDashboardProps {
 
 export function OficioDashboard({
   oficio,
+  onUpdate,
   onDelete,
   canReceiveReviews = true,
   canHaveGallery = true,
   canVerifyProfile = false,
+  galleryLimit = 0,
 }: OficioDashboardProps) {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"informacion" | "precios" | "galeria">("informacion");
@@ -45,7 +47,7 @@ export function OficioDashboard({
   const tabs = [
     { id: "informacion" as const, label: "Información" },
     { id: "precios" as const, label: "Precios/Menú" },
-    ...(canHaveGallery ? [{ id: "galeria" as const, label: "Galería" }] : []),
+    { id: "galeria" as const, label: "Galería" },
   ];
 
   const handleStartVeriff = async () => {
@@ -112,9 +114,14 @@ export function OficioDashboard({
                     <span className="truncate">{oficio.titulo}</span>
                     {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0 text-blue-500" />}
                   </h2>
-                  <Button size="sm" variant="outline" className="h-8 shrink-0 gap-1 rounded-lg px-2.5 text-xs" asChild>
-                    <Link href={`/profile/edit/${oficio.id}`}>
-                      <Pencil className="h-3 w-3" /> Editar
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 shrink-0 rounded-full border-border bg-transparent text-muted-foreground shadow-none hover:scale-100 hover:bg-transparent hover:text-foreground"
+                    asChild
+                  >
+                    <Link href={`/profile/edit/${oficio.id}`} aria-label="Editar perfil">
+                      <Pencil className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </div>
@@ -175,7 +182,16 @@ export function OficioDashboard({
               />
             )}
 
-            {activeTab === "galeria" && canHaveGallery && <OficioDashboardGallery fotos={oficio.fotos} />}
+            {activeTab === "galeria" && (
+              <OficioDashboardGallery
+                oficioId={oficio.id}
+                fotos={oficio.fotos}
+                showGallery={oficio.showGallery}
+                canAdd={canHaveGallery}
+                galleryLimit={galleryLimit}
+                onChange={(fotos) => onUpdate({ ...oficio, fotos })}
+              />
+            )}
 
             {activeTab === "informacion" && canReceiveReviews && (
               <OficioDashboardReviews reviews={oficio.reviews} />
