@@ -9,22 +9,16 @@ import type { OficioProfile } from "./types";
 export function PublicProfileGallery({ oficio }: { oficio: OficioProfile }) {
   if (!oficio.fotos || oficio.fotos.length === 0) {
     return (
-      <div className="text-center py-16 bg-muted/30 rounded-3xl border-2 border-dashed flex flex-col items-center justify-center">
-          <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4">
-              <ImageIcon className="h-8 w-8 text-muted-foreground opacity-50" />
-          </div>
-          <h3 className="font-medium text-lg">Galería vacía</h3>
-          <p className="text-muted-foreground">Este profesional aún no ha subido fotos de sus trabajos.</p>
-      </div>
+      <p className="text-sm text-muted-foreground">Este profesional aún no ha subido fotos de sus trabajos.</p>
     );
   }
 
   return (
     <Tabs defaultValue="WORK" className="w-full">
-         <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
-            <TabsTrigger value="WORK" className="rounded-lg">Trabajos</TabsTrigger>
-            <TabsTrigger value="MENU" className="rounded-lg">Información</TabsTrigger>
-            <TabsTrigger value="CERTIFICATION" className="rounded-lg">Certificaciones</TabsTrigger>
+         <TabsList className="mb-4 flex h-10 w-full justify-stretch rounded-none border-b border-border/60 bg-transparent p-0">
+            <TabsTrigger value="WORK" className="h-10 flex-1 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 text-xs shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent sm:text-sm">Trabajos</TabsTrigger>
+            <TabsTrigger value="MENU" className="h-10 flex-1 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 text-xs shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent sm:text-sm">Información</TabsTrigger>
+            <TabsTrigger value="CERTIFICATION" className="h-10 flex-1 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 text-xs shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent sm:text-sm">Certificaciones</TabsTrigger>
         </TabsList>
 
         {["WORK", "MENU", "CERTIFICATION"].map((category) => {
@@ -67,10 +61,7 @@ export function PublicProfileGallery({ oficio }: { oficio: OficioProfile }) {
                             </div>
                         </div>
                     ) : (
-                        <div className="text-center py-12 bg-muted/30 rounded-xl border border-dashed">
-                            <ImageIcon className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-50" />
-                            <p className="text-muted-foreground">No hay imágenes en esta categoría.</p>
-                        </div>
+                        <p className="text-sm text-muted-foreground">No hay imágenes en esta categoría.</p>
                     )}
                 </TabsContent>
             );

@@ -28,10 +28,12 @@ interface SubscribeButtonProps {
   oficioId: number;
   className?: string;
   variant?: "icon" | "full" | "text";
+  /** Píldora solo con contorno, para el perfil público. */
+  quiet?: boolean;
   size?: "default" | "sm" | "lg" | "icon";
 }
 
-export function SubscribeButton({ oficioId, className, variant = "icon", size = "default" }: SubscribeButtonProps) {
+export function SubscribeButton({ oficioId, className, variant = "icon", size = "default", quiet = false }: SubscribeButtonProps) {
   const { isFollowing, toggleFollow, getFollowPrefs, updateFollowPrefs } = useFollows();
   const { status } = useSession();
   const router = useRouter();
@@ -92,10 +94,12 @@ export function SubscribeButton({ oficioId, className, variant = "icon", size = 
         <div className={cn("flex items-center gap-2", className)}>
             <Button 
                 onClick={handleClick} 
-                variant={following ? "outline" : "default"}
+                variant={quiet || following ? "outline" : "default"}
                 className={cn(
-                    "flex-1 rounded-full transition-all duration-300 font-medium",
-                    following ? "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10" : "shadow-lg hover:shadow-xl hover:scale-105"
+                    quiet
+                        ? "h-9 shrink-0 rounded-full border-border bg-transparent px-3.5 text-xs font-medium text-foreground shadow-none hover:scale-100 hover:bg-transparent"
+                        : "flex-1 rounded-full transition-all duration-300 font-medium",
+                    !quiet && (following ? "border-primary/20 bg-primary/5 text-primary hover:bg-primary/10" : "shadow-lg hover:shadow-xl hover:scale-105")
                 )}
                 disabled={isLoading}
             >

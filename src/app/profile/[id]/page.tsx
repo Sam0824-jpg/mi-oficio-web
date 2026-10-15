@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import { useRouter } from 'next/navigation';
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicFeed } from "@/components/PublicFeed";
@@ -23,7 +22,7 @@ import { loginWithCallback } from "@/lib/safe-callback-url";
 import { toast } from "@/lib/toast";
 
 const tabTriggerClass =
-  "min-w-0 rounded-lg px-0.5 text-[10px] tracking-tighter min-[360px]:text-[11px] min-[360px]:tracking-tight sm:px-2 sm:text-sm sm:tracking-normal data-[state=active]:bg-background data-[state=active]:shadow-sm";
+  "h-10 flex-1 rounded-none border-0 border-b-2 border-transparent bg-transparent px-1 text-xs font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=active]:-mb-px data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-foreground sm:text-sm";
 
 export default function PublicProfilePage() {
   const router = useRouter();
@@ -52,7 +51,7 @@ export default function PublicProfilePage() {
   const isOwnerView = !!(session?.user?.id && String(session.user.id) === String(user.id));
 
   return (
-    <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-24">
+    <div className="container mx-auto max-w-4xl space-y-5 px-4 pb-40 pt-4 md:px-8 md:pt-8">
       <PublicProfileNav>
         {user && user.role === 'OWNER' && session?.user && (session.user as any).id !== user.id && (
             <div className="flex items-center gap-2">
@@ -91,8 +90,8 @@ export default function PublicProfilePage() {
                         }
                     }}
                     disabled={chatLoading}
-                    className="rounded-full gap-2 shadow-md"
-                    size="sm"
+                    variant="outline"
+                    className="h-9 gap-1.5 rounded-full border-border bg-transparent px-3.5 text-xs font-medium text-foreground shadow-none hover:scale-100 hover:bg-transparent"
                 >
                     <MessageCircle className="h-4 w-4" /> Enviar Mensaje
                 </Button>
@@ -105,7 +104,7 @@ export default function PublicProfilePage() {
       ) : null}
 
       {user.role === 'OWNER' && oficio && (
-        <Card className="rounded-3xl border-muted/60 shadow-lg overflow-hidden">
+        <div className="space-y-5">
           <PublicProfileHeader
             oficio={oficio}
             user={user}
@@ -114,9 +113,8 @@ export default function PublicProfilePage() {
             enableServiceRequest={enableServiceRequest}
             isOwnerView={isOwnerView}
           />
-          <CardContent className="space-y-8 px-3 sm:px-6">
       <Tabs defaultValue={searchParams.get('postId') || searchParams.get('vacanteId') ? "anuncios" : "info"} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 gap-0.5 h-9 mb-6 bg-muted/50 p-0.5 rounded-xl">
+        <TabsList className="mb-4 flex h-10 w-full justify-stretch rounded-none border-b border-border/60 bg-transparent p-0">
           <TabsTrigger value="info" className={tabTriggerClass}>
             Información
           </TabsTrigger>
@@ -146,8 +144,8 @@ export default function PublicProfilePage() {
 
         <TabsContent value="anuncios" className="min-h-[300px] animate-in fade-in slide-in-from-bottom-2 duration-300">
              <div className="mb-4">
-                <h3 className="font-semibold text-lg mb-2">Novedades y Empleos</h3>
-                <p className="text-sm text-muted-foreground mb-4">Mantente al día con las últimas publicaciones y vacantes de este profesional.</p>
+                <h3 className="mb-1 text-sm font-semibold">Novedades y Empleos</h3>
+                <p className="mb-4 text-sm text-muted-foreground">Mantente al día con las últimas publicaciones y vacantes de este profesional.</p>
              </div>
              <PublicFeed oficioId={oficio.id} oficioName={oficio.titulo} oficioLogo={oficio.logo} />
         </TabsContent>
@@ -156,8 +154,7 @@ export default function PublicProfilePage() {
             <PublicProfileGallery oficio={oficio} />
         </TabsContent>
       </Tabs>
-          </CardContent>
-        </Card>
+        </div>
       )}
 
       {user.role === 'OWNER' && !oficio && (

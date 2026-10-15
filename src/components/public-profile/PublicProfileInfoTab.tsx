@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { User, Phone, MapPin, Briefcase, Facebook, Instagram, Calendar, Clock, CreditCard, Check } from "lucide-react";
+import { Phone, MapPin, Briefcase, Facebook, Instagram, Clock, CreditCard, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { ReviewForm } from "@/components/public-profile/ReviewForm";
@@ -35,22 +36,40 @@ export function PublicProfileInfoTab({
   const facebookUrl = socialHref(oficio.facebook, "facebook");
   const instagramUrl = socialHref(oficio.instagram, "instagram");
   const mapsUrl = socialHref(oficio.googleMapsUrl, "maps");
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const description = oficio.descripcion?.trim() ?? "";
+  const descriptionIsLong = description.length > 160;
+  const visibleDescription =
+    descriptionIsLong && !showFullDescription ? `${description.slice(0, 160).trimEnd()}…` : description;
 
   return (
-    <>
-             <div className="space-y-2">
-               <h3 className="font-semibold text-lg">Sobre Nosotros</h3>
-               <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                 {oficio.descripcion}
-               </p>
+    <div className="flex flex-col gap-5">
+             <div className="space-y-1">
+               <h3 className="text-sm font-semibold">Sobre Nosotros</h3>
+               {description ? (
+                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                   {visibleDescription}
+                   {descriptionIsLong && (
+                     <button
+                       type="button"
+                       className="ml-1 font-medium text-foreground"
+                       onClick={() => setShowFullDescription((open) => !open)}
+                     >
+                       {showFullDescription ? "Ver menos" : "Ver más"}
+                     </button>
+                   )}
+                 </p>
+               ) : (
+                 <p className="text-sm italic text-muted-foreground">Sin descripción</p>
+               )}
              </div>
 
              {oficio.schedule && (
                 <div className="space-y-3">
-                    <h3 className="font-semibold text-lg flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary" /> Horarios de Atención
+                    <h3 className="flex items-center gap-2 text-sm font-semibold">
+                        <Clock className="h-4 w-4 text-primary" /> Horarios de Atención
                     </h3>
-                    <div className="p-4 bg-muted/30 rounded-2xl space-y-2">
+                    <div className="space-y-1.5">
                         {(() => {
                             try {
                                 const schedule = JSON.parse(oficio.schedule);
@@ -82,14 +101,14 @@ export function PublicProfileInfoTab({
              <div className="flex flex-col gap-6">
                {(oficio.telefono || facebookUrl || instagramUrl || whatsappUrl) ? (
                <div className="space-y-3">
-                 <h3 className="font-semibold text-lg flex items-center gap-2">
-                     <Phone className="h-5 w-5 text-primary" /> Contacto / Redes Sociales
+                 <h3 className="flex items-center gap-2 text-sm font-semibold">
+                     <Phone className="h-4 w-4 text-primary" /> Contacto
                  </h3>
-                 <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-4">
+                 <div className="space-y-3">
                      {oficio.telefono ? (
                      <div>
                         <p className="text-sm text-muted-foreground mb-3">Teléfono</p>
-                        <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="group flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-primary/20 bg-background hover:bg-primary/5 hover:border-primary/50 text-foreground transition-all duration-300 shadow-sm w-full sm:w-auto sm:inline-flex">
+                        <Link href={`tel:${oficio.telefono.replace(/[^0-9]/g, '')}`} className="inline-flex h-10 items-center gap-2 text-sm font-medium text-foreground">
                             <Phone className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                             <span className="text-sm font-medium">{oficio.telefono}</span>
                         </Link>
@@ -137,16 +156,16 @@ export function PublicProfileInfoTab({
 
                {(oficio.direccionText || mapsUrl || (oficio.latitud && oficio.longitud)) && (
                    <div className="space-y-3">
-                     <h3 className="font-semibold text-lg flex items-center gap-2">
-                         <MapPin className="h-5 w-5 text-primary" /> Ubicación
+                     <h3 className="flex items-center gap-2 text-sm font-semibold">
+                         <MapPin className="h-4 w-4 text-primary" /> Ubicación
                      </h3>
-                     <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-3">
+                     <div className="space-y-2">
                          {oficio.direccionText && (
                             <p className="font-medium text-foreground">{oficio.direccionText}</p>
                          )}
                          <div className="pt-1 space-y-2">
                              {mapsUrl && (
-                                 <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full" asChild>
+                                 <Button variant="outline" className="h-9 w-fit gap-1.5 rounded-full border-border bg-transparent px-3.5 text-xs shadow-none hover:bg-transparent" asChild>
                                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
                                          <MapPin className="h-4 w-4 text-primary" />
                                          Abrir en Google Maps
@@ -156,7 +175,7 @@ export function PublicProfileInfoTab({
                              {oficio.latitud && oficio.longitud && (
                                  <Dialog>
                                      <DialogTrigger asChild>
-                                         <Button variant="outline" className="w-full justify-center gap-2 h-auto py-2.5 rounded-full">
+                                         <Button variant="outline" className="h-9 w-fit gap-1.5 rounded-full border-border bg-transparent px-3.5 text-xs shadow-none hover:bg-transparent">
                                              <MapPin className="h-4 w-4 text-primary" />
                                              Ver en mapa
                                          </Button>
@@ -184,8 +203,8 @@ export function PublicProfileInfoTab({
                )}
 
                <div className="space-y-3">
-                 <h3 className="font-semibold text-lg flex items-center gap-2">
-                     <Briefcase className="h-5 w-5 text-primary" /> Modo de Servicio
+                 <h3 className="flex items-center gap-2 text-sm font-semibold">
+                     <Briefcase className="h-4 w-4 text-primary" /> Modo de Servicio
                  </h3>
                  <div className="flex items-center gap-2 px-1">
                      {oficio.servicioDomicilio ? (
@@ -203,8 +222,8 @@ export function PublicProfileInfoTab({
                </div>
                {oficio.paymentMethods && oficio.paymentMethods.length > 0 && (
                  <div className="space-y-3">
-                     <h3 className="font-semibold text-lg flex items-center gap-2">
-                         <CreditCard className="h-5 w-5 text-primary" /> Métodos de Pago
+                     <h3 className="flex items-center gap-2 text-sm font-semibold">
+                         <CreditCard className="h-4 w-4 text-primary" /> Métodos de Pago
                      </h3>
                      <div className="flex flex-wrap items-center gap-y-1 gap-x-2 px-1">
                          {oficio.paymentMethods.map((method, index) => (
@@ -243,9 +262,7 @@ export function PublicProfileInfoTab({
                                                  {new Date(review.createdAt).toLocaleDateString()}
                                              </p>
                                          </div>
-                                         <div className="flex items-center gap-1 bg-yellow-50 text-yellow-700 px-2 py-1 rounded-lg text-sm font-bold">
-                                             <span>★</span> {review.rating}
-                                         </div>
+                                         <span className="text-sm font-medium text-foreground">★ {review.rating}</span>
                                      </div>
                                      <div className="flex gap-4 text-xs text-muted-foreground mb-3">
                                          <span className="flex items-center gap-1">Servicio: <b className="text-foreground">{review.ratingService}</b></span>
@@ -253,50 +270,32 @@ export function PublicProfileInfoTab({
                                          <span className="flex items-center gap-1">Calidad: <b className="text-foreground">{review.ratingQuality}</b></span>
                                      </div>
                                      {review.comentario && (
-                                         <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
+                                         <p className="text-sm text-muted-foreground">
                                              &quot;{review.comentario}&quot;
                                          </p>
                                      )}
                                  </div>
                              ))
                          ) : (
-                             <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
-                                 <p>Aún no hay reseñas. ¡Sé el primero en opinar!</p>
-                             </div>
+                             <p className="text-sm text-muted-foreground">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
                          )}
                      </div>
                  </div>
              ) : (
-                 <div className="border-t pt-8 mt-8 text-center py-12 bg-muted/10 rounded-3xl">
-                     <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted mb-4">
-                         <span className="text-2xl">🔒</span>
-                     </div>
-                     <h3 className="font-semibold text-lg">Reseñas Privadas</h3>
-                     <p className="text-muted-foreground mt-2">
+                 <div className="border-t border-border/60 pt-5">
+                     <h3 className="text-sm font-semibold">Reseñas privadas</h3>
+                     <p className="mt-1 text-sm text-muted-foreground">
                          El profesional ha decidido mantener sus calificaciones en privado.
                      </p>
                  </div>
              )}
 
              {oficio.showOwnerName && (
-                <div className="mt-8 pt-8 border-t border-border/40">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-muted/20 p-6 rounded-2xl border border-border/50">
-                        <div className="flex items-center gap-4">
-                            <div className="h-14 w-14 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground shrink-0 shadow-sm border border-border/20">
-                                <User className="h-7 w-7" />
-                            </div>
-                            <div>
-                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Perfil Gestionado Por</p>
-                                <p className="font-bold text-xl text-foreground">{user.name}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-background px-4 py-2 rounded-full border shadow-sm">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span>Miembro desde {new Date(user.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
-                        </div>
-                    </div>
-                </div>
+                <p className="border-t border-border/60 pt-4 text-sm text-muted-foreground">
+                    Gestionado por <span className="font-medium text-foreground">{user.name}</span>
+                    {" · "}Desde {new Date(user.createdAt).toLocaleDateString()}
+                </p>
              )}
-    </>
+    </div>
   );
 }
