@@ -34,16 +34,14 @@ export function OficioDashboardReviews({ reviews }: { reviews: OficioProfile["re
                 </div>
 
                 {review.comentario && (
-                  <p className="text-sm text-muted-foreground bg-muted/20 p-3 rounded-lg">
+                  <p className="text-sm text-muted-foreground">
                     &quot;{review.comentario}&quot;
                   </p>
                 )}
               </div>
             ))
           ) : (
-            <div className="text-center text-muted-foreground py-8 bg-secondary/5 rounded-2xl border border-dashed">
-              <p>Aún no has recibido reseñas.</p>
-            </div>
+            <p className="text-sm text-muted-foreground">Aún no has recibido reseñas.</p>
           )}
         </div>
       </div>

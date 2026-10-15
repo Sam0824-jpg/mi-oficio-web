@@ -2,7 +2,6 @@
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Pencil, Star, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -85,87 +84,78 @@ export function OficioDashboard({
     }
   };
 
+  const reviewCount = oficio._count?.reviews ?? oficio.reviews?.length ?? 0;
+  const rating = reviewCount > 0 ? (oficio.avgRating ?? 0).toFixed(1) : "5.0";
+  const category = oficio.categories?.length
+    ? oficio.categories.map((c) => c.name).join(" · ")
+    : "Sin categoría";
+
   return (
-    <div className="space-y-8">
-      <Card className="rounded-3xl border-muted/60 shadow-sm border-none shadow-none">
-        <CardHeader className="px-0 pt-0">
-          <div className="flex justify-between items-start w-full mb-2 gap-4">
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" className="h-8 rounded-full gap-1 text-xs" asChild>
-                <Link href={`/profile/edit/${oficio.id}`}>
-                  <Pencil className="h-3 w-3" /> Editar
-                </Link>
-              </Button>
-            </div>
-          </div>
-          <CardTitle className="flex items-center gap-1.5 text-lg">
-            <Briefcase className="h-4 w-4" /> Información del Negocio
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6 px-0">
+    <div className="space-y-6">
+      <div>
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3 relative">
-              <div className="flex items-center gap-3">
-                <div className="shrink-0">
-                  {oficio.logo ? (
-                    <div className="relative h-16 w-16 rounded-full overflow-hidden border border-border/50 shadow-sm">
-                      <SafeImage src={oficio.logo} alt={oficio.titulo} fill sizes="64px" className="object-cover" />
-                    </div>
-                  ) : (
-                    <div className="h-16 w-16 rounded-full bg-secondary flex items-center justify-center border border-secondary shadow-sm">
-                      <Briefcase className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-0.5 flex-1">
-                  <div className="font-bold text-xl flex items-center gap-2 leading-none">
-                    {oficio.titulo}
-                    {oficio.verified && <VerifiedBadge className="w-5 h-5 text-blue-500" />}
+            <div className="flex items-start gap-3">
+              <div className="shrink-0">
+                {oficio.logo ? (
+                  <div className="relative h-11 w-11 overflow-hidden rounded-full bg-muted">
+                    <SafeImage src={oficio.logo} alt={oficio.titulo} fill sizes="44px" className="object-cover" />
                   </div>
-                  <div className="text-sm text-muted-foreground font-medium pt-1">
-                    {oficio.categories && oficio.categories.length > 0 ? oficio.categories[0].name : "Sin categoría"}
+                ) : (
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary">
+                    <Briefcase className="h-5 w-5 text-muted-foreground" />
                   </div>
-                </div>
+                )}
               </div>
-
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                <div className="flex items-center gap-1.5 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-md font-bold text-xs border border-yellow-200">
-                  <Star className="h-3.5 w-3.5 fill-current" />
-                  {(oficio._count?.reviews ?? oficio.reviews?.length ?? 0) > 0
-                    ? (oficio.avgRating ?? 0).toFixed(1)
-                    : "5.0"}
-                </div>
-                <span className="text-xs">({oficio._count?.reviews ?? oficio.reviews?.length ?? 0} reseñas)</span>
-                <span className="text-border mx-1">|</span>
-                <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
-              </div>
-
-              {!oficio.verified && (
-                <div className="mt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={saving}
-                    className="h-8 px-4 text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 border border-blue-200 rounded-full transition-all shadow-sm disabled:opacity-50"
-                    onClick={handleStartVeriff}
-                  >
-                    {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
-                    Verificar Perfil
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="flex min-w-0 items-center gap-1.5 text-base font-semibold leading-tight">
+                    <span className="truncate">{oficio.titulo}</span>
+                    {oficio.verified && <VerifiedBadge className="h-4 w-4 shrink-0 text-blue-500" />}
+                  </h2>
+                  <Button size="sm" variant="outline" className="h-8 shrink-0 gap-1 rounded-lg px-2.5 text-xs" asChild>
+                    <Link href={`/profile/edit/${oficio.id}`}>
+                      <Pencil className="h-3 w-3" /> Editar
+                    </Link>
                   </Button>
                 </div>
-              )}
+                <p className="mt-0.5 truncate text-sm text-muted-foreground" title={category}>{category}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                    <Star className="h-3.5 w-3.5 fill-yellow-500 text-yellow-500" />
+                    {rating}
+                  </span>
+                  <span aria-hidden>·</span>
+                  <span>{reviewCount} reseñas</span>
+                  <span aria-hidden>·</span>
+                  <FollowersList oficioId={oficio.id} followerCount={oficio._count?.followers || 0} />
+                </div>
+              </div>
             </div>
 
+              {!oficio.verified && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={saving}
+                  className="h-8 w-fit rounded-lg px-3 text-xs font-medium text-blue-600 hover:text-blue-700 disabled:opacity-50 dark:text-blue-400"
+                  onClick={handleStartVeriff}
+                >
+                  {saving ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
+                  Verificar Perfil
+                </Button>
+              )}
+
             {tabs.length > 1 && (
-            <div className="flex bg-muted/30 p-1 rounded-full mt-6 border border-border/50">
+            <div className="flex border-b border-border/60">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex-1 text-sm font-medium py-2.5 rounded-full capitalize transition-all",
+                    "h-10 flex-1 text-xs font-medium transition-colors sm:text-sm",
                     activeTab === tab.id
-                      ? "bg-background text-foreground shadow-sm font-semibold border border-border/50"
+                      ? "-mb-px border-b-2 border-foreground font-semibold text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -191,10 +181,9 @@ export function OficioDashboard({
               <OficioDashboardReviews reviews={oficio.reviews} />
             )}
           </div>
-        </CardContent>
-      </Card>
+      </div>
 
-      <div className="mt-8 pt-8 border-t space-y-8">
+      <div className="border-t border-border/60 pt-6">
         <DeleteOficioSection oficioId={oficio.id} onDelete={onDelete} />
       </div>
     </div>

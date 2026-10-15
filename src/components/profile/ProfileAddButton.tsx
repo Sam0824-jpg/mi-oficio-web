@@ -30,7 +30,7 @@ export function ProfileAddButton({ visible, oficiosCount, maxProfiles }: Profile
       <Button
         variant="outline"
         size="sm"
-        className="rounded-full gap-2 whitespace-nowrap bg-background shadow-sm hover:shadow-md transition-all"
+        className="h-9 gap-1.5 rounded-lg px-3 text-xs"
         onClick={() => router.push("/profile/complete")}
       >
         <Plus className="h-4 w-4" /> Agregar Perfil

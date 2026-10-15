@@ -48,9 +48,18 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto p-4 md:p-8 max-w-4xl space-y-8 pb-40">
-      <div className="flex flex-col gap-4 w-full">
+    <div className="container mx-auto max-w-4xl space-y-5 px-4 pb-40 pt-4 md:px-8 md:pt-8">
+      <div className="flex w-full flex-col gap-4">
         <ProfileHeader />
+
+        <ProfilePersonalCard
+          name={user?.name}
+          email={user?.email}
+          role={user?.role}
+          createdAt={user?.createdAt}
+          activePlan={activePlan}
+          isMercaditoUser={isMercaditoUser}
+        />
 
         <ProfileQuickActions
           role={user?.role}
@@ -65,19 +74,7 @@ export default function ProfilePage() {
         />
       </div>
 
-      <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto items-stretch">
-        <div className="w-full space-y-8">
-          <ProfilePersonalCard
-            name={user?.name}
-            email={user?.email}
-            role={user?.role}
-            createdAt={user?.createdAt}
-            activePlan={activePlan}
-            isMercaditoUser={isMercaditoUser}
-          />
-        </div>
-
-        <div className="w-full space-y-8">
+      <div className="flex w-full flex-col gap-5">
           <ProfileAddButton
             visible={user?.role === "OWNER" && !isMercaditoUser && isStatusActive}
             oficiosCount={oficios.length}
@@ -107,7 +104,6 @@ export default function ProfilePage() {
             activePlan={activePlan}
             oficiosCount={oficios.length}
           />
-        </div>
       </div>
 
       <DeleteAccountSection />

@@ -31,13 +31,9 @@ export function ProfileError({ error, onRetry }: { error: string; onRetry: () =>
 
 export function ProfileHeader() {
   return (
-    <div className="flex items-center gap-4 w-full">
-      <div className="w-full">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold tracking-tight">Mi Perfil</h1>
-        </div>
-        <p className="text-muted-foreground">Gestiona tu información personal y profesional</p>
-      </div>
+    <div>
+      <h1 className="text-xl font-semibold tracking-tight">Mi Perfil</h1>
+      <p className="text-sm text-muted-foreground">Gestiona tu información personal y profesional</p>
     </div>
   );
 }

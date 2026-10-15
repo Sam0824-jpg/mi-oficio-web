@@ -27,46 +27,41 @@ export function ProfileOficioTabs({
   const oficio = oficios.find((o) => o.id === selectedOficioId) || null;
 
   return (
-    <div className="w-full space-y-0 mt-6 relative min-w-0 max-w-full">
-      <div className="flex items-end overflow-x-auto [&::-webkit-scrollbar]:hidden no-scrollbar gap-1 px-4 -mb-[1px] z-10 relative">
-        {oficios.map((o) => {
-          const isActive = selectedOficioId === o.id;
-          return (
-            <button
-              key={o.id}
-              type="button"
-              onClick={() => onSelect(o.id)}
-              className={cn(
-                "relative px-5 py-3.5 text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
-                isActive
-                  ? "bg-card text-foreground rounded-t-2xl border-x border-t border-border/50 shadow-sm font-semibold z-20"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-t-xl z-10"
-              )}
-            >
-              {isActive && (
-                <div className="absolute -bottom-[2px] left-0 right-0 h-[3px] bg-card z-30" />
-              )}
-              {o.logo ? (
-                <span className="relative w-5 h-5 rounded-full overflow-hidden border border-muted shrink-0">
-                  <SafeImage src={o.logo} alt="" fill sizes="20px" className="object-cover" />
-                </span>
-              ) : (
-                <span className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
-                  <Briefcase className="w-3 h-3 text-muted-foreground" />
-                </span>
-              )}
-              {o.titulo}
-              {o.verified && (
-                <VerifiedBadge className="w-3.5 h-3.5 text-blue-500 ml-1" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+    <div className="relative w-full min-w-0 max-w-full border-t border-border/60 pt-4">
+      {oficios.length > 1 && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {oficios.map((o) => {
+            const isActive = selectedOficioId === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => onSelect(o.id)}
+                className={cn(
+                  "flex h-9 max-w-full items-center gap-2 rounded-full px-3 text-sm transition-colors",
+                  isActive
+                    ? "bg-secondary font-semibold text-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                )}
+              >
+                {o.logo ? (
+                  <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full">
+                    <SafeImage src={o.logo} alt="" fill sizes="20px" className="object-cover" />
+                  </span>
+                ) : (
+                  <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span className="truncate">{o.titulo}</span>
+                {o.verified && <VerifiedBadge className="h-3.5 w-3.5 shrink-0 text-blue-500" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {oficio && (
-        <div className="bg-card rounded-2xl border border-border/50 shadow-sm z-0 relative w-full">
-          <div className="p-4 sm:p-6 w-full">
+        <div className="w-full">
+          <div className="w-full">
             {(() => {
               const isProfileMercadito = oficio.categories.some(
                 (c) => c.slug.includes("mi-mercadito") || c.slug.includes("ventas") || c.slug.includes("mercadito")

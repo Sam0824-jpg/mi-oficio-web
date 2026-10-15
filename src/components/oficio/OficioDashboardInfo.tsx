@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Briefcase, Check, Clock, CreditCard, Facebook, Instagram, MapPin, Phone, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -23,16 +23,32 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
   const facebookUrl = socialHref(oficio.facebook, "facebook");
   const instagramUrl = socialHref(oficio.instagram, "instagram");
   const mapsUrl = socialHref(oficio.googleMapsUrl, "maps");
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const description = oficio.descripcion?.trim() ?? "";
+  const descriptionIsLong = description.length > 160;
+  const visibleDescription =
+    descriptionIsLong && !showFullDescription ? `${description.slice(0, 160).trimEnd()}…` : description;
 
   return (
-    <div className="flex flex-col gap-6 mt-4">
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-lg">Sobre Nosotros</h3>
-        </div>
-        <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-          {oficio.descripcion || <span className="italic">Sin descripción</span>}
-        </p>
+    <div className="mt-4 flex flex-col gap-5">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold">Sobre Nosotros</h3>
+        {description ? (
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+            {visibleDescription}
+            {descriptionIsLong && (
+              <button
+                type="button"
+                className="ml-1 font-medium text-foreground"
+                onClick={() => setShowFullDescription((open) => !open)}
+              >
+                {showFullDescription ? "Ver menos" : "Ver más"}
+              </button>
+            )}
+          </p>
+        ) : (
+          <p className="text-sm italic text-muted-foreground">Sin descripción</p>
+        )}
       </div>
 
       <div className="w-full h-px bg-border/50" />
@@ -52,10 +68,10 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
 
       {oficio.schedule && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-lg flex items-center gap-2">
-            <Clock className="h-5 w-5 text-primary" /> Horarios de Atención
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Clock className="h-4 w-4 text-primary" /> Horarios de Atención
           </h3>
-          <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-2">
+          <div className="space-y-1.5">
             {(() => {
               try {
                 const schedule = JSON.parse(oficio.schedule!);
@@ -92,16 +108,16 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
       {oficio.schedule && <div className="w-full h-px bg-border/50" />}
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg flex items-center gap-2">
-          <Phone className="h-5 w-5 text-primary" /> Contacto / Redes Sociales
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Phone className="h-4 w-4 text-primary" /> Contacto
         </h3>
-        <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-4">
+        <div className="space-y-3">
           {oficio.telefono && (
             <div>
               <p className="text-sm text-muted-foreground mb-3">Teléfono</p>
               <Link
                 href={`tel:${oficio.telefono.replace(/[^0-9]/g, "")}`}
-                className="group flex items-center justify-center gap-2 px-6 py-2.5 rounded-full border border-primary/20 bg-background hover:bg-primary/5 hover:border-primary/50 text-foreground transition-all duration-300 shadow-sm w-full sm:w-auto sm:inline-flex"
+                className="inline-flex h-10 items-center gap-2 text-sm font-medium text-foreground"
               >
                 <Phone className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                 <span className="text-sm font-medium">{oficio.telefono}</span>
@@ -160,10 +176,10 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
       <div className="w-full h-px bg-border/50" />
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-primary" /> Ubicación
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <MapPin className="h-4 w-4 text-primary" /> Ubicación
         </h3>
-        <div className="p-4 bg-muted/30 rounded-2xl border border-border/50 space-y-3">
+        <div className="space-y-2">
           {oficio.localidad || oficio.estado ? (
             <p className="font-medium text-foreground">{[oficio.localidad, oficio.estado].filter(Boolean).join(", ")}</p>
           ) : (
@@ -206,8 +222,8 @@ export function OficioDashboardInfo({ oficio }: { oficio: OficioProfile }) {
       <div className="w-full h-px bg-border/50" />
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg flex items-center gap-2">
-          <Briefcase className="h-5 w-5 text-primary" /> Modo de Servicio
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Briefcase className="h-4 w-4 text-primary" /> Modo de Servicio
         </h3>
         <div>
           {oficio.servicioDomicilio ? (
