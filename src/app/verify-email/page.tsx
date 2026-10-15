@@ -5,11 +5,14 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { appReturnHref, isAppClient } from "@/lib/app-return";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const returnToApp = isAppClient(searchParams.get("client"));
   const [status, setStatus] = useState<"loading" | "ok" | "error">(token ? "loading" : "error");
+  const appHref = appReturnHref("verify-email", { status: status === "ok" ? "ok" : "error" });
   const [message, setMessage] = useState(
     token ? "Verificando tu correo…" : "Este enlace no es válido.",
   );
@@ -46,13 +49,24 @@ function VerifyEmailContent() {
     };
   }, [token]);
 
+  useEffect(() => {
+    if (status === "ok" && returnToApp) {
+      window.location.href = appHref;
+    }
+  }, [status, returnToApp, appHref]);
+
   return (
     <div className="space-y-4 text-center">
       <h1 className="text-xl font-semibold">
         {status === "ok" ? "Correo verificado" : "Verificar correo"}
       </h1>
       <p className="text-sm text-muted-foreground">{message}</p>
-      {status !== "loading" && (
+      {status !== "loading" && returnToApp && (
+        <Button asChild>
+          <a href={appHref}>Volver a la app</a>
+        </Button>
+      )}
+      {status !== "loading" && !returnToApp && (
         <Button asChild>
           <Link href="/profile">Ir a mi perfil</Link>
         </Button>

@@ -22,6 +22,7 @@ export default function CheckoutPage() {
     const { data: session } = useSession();
     const priceId = searchParams.get('priceId');
     const planType = searchParams.get('planType');
+    const returnToApp = searchParams.get('client') === 'app';
     
     const {
         clientSecret,
@@ -92,6 +93,7 @@ export default function CheckoutPage() {
                                         subscriptionId={subscriptionId}
                                         isTrialEligible={isTrialEligible}
                                         onPaymentFailed={retryAfterCardFailure}
+                                        returnToApp={returnToApp}
                                     />
                                 </Elements>
                             </div>

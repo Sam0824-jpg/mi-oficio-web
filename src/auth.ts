@@ -1,5 +1,8 @@
-import NextAuth, { CredentialsSignin } from "next-auth"
+import NextAuth, { CredentialsSignin, type Session } from "next-auth"
+import type { JWT } from "next-auth/jwt"
 import { PrismaAdapter } from "@auth/prisma-adapter"
+import { decodeAccessToken, readBearerToken } from "@/lib/access-token"
+import { hasValidSession } from "@/lib/session-guard"
 import { getPrisma } from "@/lib/prisma"
 import { authConfig } from "./auth.config"
 import Credentials from "next-auth/providers/credentials"
@@ -18,7 +21,7 @@ async function readOAuthIntent() {
   return verifyOAuthIntent(store.get(OAUTH_INTENT_COOKIE)?.value);
 }
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+const nextAuth = NextAuth({
   ...authConfig,
   secret: process.env.AUTH_SECRET, // Explicitly set secret
   trustHost: true, // Trust host for localhost/Vercel
@@ -118,43 +121,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     // although merging ...authConfig.callbacks should work for jwt/session.
     // However, the signIn callback above overrides the one in authConfig (if it existed).
     async jwt({ token, user }) {
-        const rawId = (user as { id?: string } | undefined)?.id ?? token.id ?? token.sub;
-        const userId = parseInt(String(rawId ?? ""), 10);
-        if (!userId) return token;
-
-        const prisma = getPrisma();
-        const dbUser = await prisma.user.findUnique({
-            where: { id: userId },
-            select: { id: true, role: true, sessionVersion: true, onboardingComplete: true, emailVerified: true },
-        });
-
-        if (!dbUser) {
-            return { ...token, error: "InvalidSession" };
-        }
-
-        // Login fresco: se copia la versión actual. Los JWT emitidos antes de
-        // este campo se tratan como versión 0, el default de la columna.
-        if (user) {
-            token.id = String(dbUser.id);
-            token.role = dbUser.role;
-            token.sessionVersion = dbUser.sessionVersion;
-            token.onboardingComplete = dbUser.onboardingComplete;
-            token.emailVerified = Boolean(dbUser.emailVerified);
-            delete token.error;
-            return token;
-        }
-
-        const knownVersion = typeof token.sessionVersion === "number" ? token.sessionVersion : 0;
-        if (knownVersion !== dbUser.sessionVersion) {
-            return { ...token, error: "SessionRevoked" };
-        }
-
-        token.id = String(dbUser.id);
-        token.role = dbUser.role;
-        token.sessionVersion = dbUser.sessionVersion;
-        token.onboardingComplete = dbUser.onboardingComplete;
-        token.emailVerified = Boolean(dbUser.emailVerified);
-        return token;
+        return refreshStoredToken(token, user);
     },
     async session({ session, token }) {
       if (token.error) {
@@ -198,3 +165,91 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }
   }
 })
+
+export const handlers = nextAuth.handlers
+export const signIn = nextAuth.signIn
+export const signOut = nextAuth.signOut
+
+async function refreshStoredToken(token: JWT, user?: { id?: string } | null) {
+    const rawId = user?.id ?? token.id ?? token.sub;
+    const userId = parseInt(String(rawId ?? ""), 10);
+    if (!userId) return token;
+
+    const prisma = getPrisma();
+    const dbUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, role: true, sessionVersion: true, onboardingComplete: true, emailVerified: true },
+    });
+
+    if (!dbUser) {
+        return { ...token, error: "InvalidSession" };
+    }
+
+    // Login fresco: se copia la versión actual. Los JWT emitidos antes de
+    // este campo se tratan como versión 0, el default de la columna.
+    if (user) {
+        token.id = String(dbUser.id);
+        token.role = dbUser.role;
+        token.sessionVersion = dbUser.sessionVersion;
+        token.onboardingComplete = dbUser.onboardingComplete;
+        token.emailVerified = Boolean(dbUser.emailVerified);
+        delete token.error;
+        return token;
+    }
+
+    const knownVersion = typeof token.sessionVersion === "number" ? token.sessionVersion : 0;
+    if (knownVersion !== dbUser.sessionVersion) {
+        return { ...token, error: "SessionRevoked" };
+    }
+
+    token.id = String(dbUser.id);
+    token.role = dbUser.role;
+    token.sessionVersion = dbUser.sessionVersion;
+    token.onboardingComplete = dbUser.onboardingComplete;
+    token.emailVerified = Boolean(dbUser.emailVerified);
+    return token;
+}
+
+function sessionFromToken(token: JWT): Session | null {
+    if (token.error || typeof token.sub !== "string" || token.sub.trim() === "") {
+        return null;
+    }
+    const expires = typeof token.exp === "number"
+        ? new Date(token.exp * 1000).toISOString()
+        : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    return {
+        expires,
+        user: {
+            id: token.sub,
+            name: typeof token.name === "string" ? token.name : null,
+            email: typeof token.email === "string" ? token.email : null,
+            image: typeof token.picture === "string" ? token.picture : null,
+            role: token.role,
+            onboardingComplete: token.onboardingComplete === true,
+            emailVerified: token.emailVerified === true,
+        },
+    } as Session;
+}
+
+async function sessionFromAccessToken(raw: string) {
+    const payload = await decodeAccessToken(raw);
+    if (!payload || payload.purpose === "browser-handoff") return null;
+    const token = await refreshStoredToken(payload);
+    return sessionFromToken(token);
+}
+
+// La web sigue leyendo la cookie. Un cliente sin cookies manda el mismo JWT
+// en Authorization y entra por aquí cuando la cookie no trae sesión.
+export const auth: typeof nextAuth.auth = (async (...args: unknown[]) => {
+    if (args.length > 0) {
+        return (nextAuth.auth as (...inner: unknown[]) => ReturnType<typeof nextAuth.auth>)(...args);
+    }
+    const session = await nextAuth.auth();
+    if (hasValidSession(session)) return session;
+
+    const { headers } = await import("next/headers");
+    const headerList = await headers();
+    const raw = readBearerToken(headerList.get("authorization"));
+    if (!raw) return session;
+    return (await sessionFromAccessToken(raw)) ?? session;
+}) as typeof nextAuth.auth

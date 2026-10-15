@@ -6,11 +6,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ResetPasswordForm } from "@/components/login/ResetPasswordForm";
 import { ResetPasswordHeader } from "@/components/login/ResetPasswordHeader";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
+import { appReturnHref, isAppClient } from "@/lib/app-return";
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get("token");
+  const returnToApp = isAppClient(searchParams.get("client"));
+  const continueHref = returnToApp ? appReturnHref("login") : "/login";
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,10 +31,11 @@ function ResetPasswordContent() {
         setCountdown((c) => c - 1);
       }, 1000);
     } else if (success && countdown === 0) {
-      router.push("/login");
+      if (returnToApp) window.location.href = continueHref;
+      else router.push("/login");
     }
     return () => clearInterval(interval);
-  }, [success, countdown, router]);
+  }, [success, countdown, router, returnToApp, continueHref]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,6 +94,7 @@ function ResetPasswordContent() {
       onPasswordChange={setPassword}
       onConfirmChange={setConfirmPassword}
       onSubmit={handleSubmit}
+      continueHref={continueHref}
     />
   );
 }

@@ -296,10 +296,24 @@ export const createCategoryBody = z.object({
 
 export const forgotPasswordBody = z.object({
   email: z.string().trim().email().max(200),
+  client: z.enum(["app"]).optional(),
+});
+
+export const accessTokenBody = z.object({
+  email: z.string().trim().email().max(200),
+  password: z.string().min(1).max(200),
 });
 
 export const verifyEmailBody = z.object({
   token: z.string().trim().min(1).max(200),
+});
+
+export const verifyEmailResendBody = z.object({
+  client: z.enum(["app"]).optional(),
+});
+
+export const browserHandoffBody = z.object({
+  planType: z.enum(["PROFESSIONAL_BASIC", "PROFESSIONAL_PREMIUM", "MERCADITO_PLUS"]),
 });
 
 export const deleteMeBody = z.object({

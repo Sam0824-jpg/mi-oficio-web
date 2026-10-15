@@ -20,6 +20,7 @@ export function ResetPasswordForm({
   onPasswordChange,
   onConfirmChange,
   onSubmit,
+  continueHref = "/login",
 }: {
   hasToken: boolean;
   success: boolean;
@@ -31,6 +32,7 @@ export function ResetPasswordForm({
   onPasswordChange: (value: string) => void;
   onConfirmChange: (value: string) => void;
   onSubmit: (e: React.FormEvent) => void;
+  continueHref?: string;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -68,7 +70,7 @@ export function ResetPasswordForm({
           </p>
         </div>
         <Button className="w-full" asChild>
-          <Link href="/login">Ir al Login ahora <ArrowRight size={16} className="ml-2" /></Link>
+          <a href={continueHref}>Ir al Login ahora <ArrowRight size={16} className="ml-2" /></a>
         </Button>
       </div>
     );

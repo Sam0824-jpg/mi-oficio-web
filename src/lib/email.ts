@@ -137,8 +137,8 @@ async function createNotification({
   }
 }
 
-export async function sendVerificationEmail(to: string, userName: string, token: string) {
-  const verifyLink = `${APP_URL}/verify-email?token=${token}`;
+export async function sendVerificationEmail(to: string, userName: string, token: string, forApp = false) {
+  const verifyLink = `${APP_URL}/verify-email?token=${token}${forApp ? "&client=app" : ""}`;
   const subject = "Verifica tu correo en FyNe";
   const body = safeHtml`
     <p>Hola <strong>${userName}</strong>,</p>

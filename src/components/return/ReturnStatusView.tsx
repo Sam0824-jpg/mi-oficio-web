@@ -7,16 +7,27 @@ import Image from "next/image";
 
 export type ReturnStatus = "open" | "complete" | "missing_session" | "sync_failed" | null;
 
+function AppReturnLink({ href }: { href?: string | null }) {
+  if (!href) return null;
+  return (
+    <Button size="lg" variant="outline" className="w-full rounded-xl" asChild>
+      <a href={href}>Volver a la app</a>
+    </Button>
+  );
+}
+
 export function ReturnStatusView({
   status,
   profileHref,
   onRetry,
   syncError,
+  appHref,
 }: {
   status: ReturnStatus;
   profileHref: string;
   onRetry: () => void;
   syncError?: string | null;
+  appHref?: string | null;
 }) {
   if (status === "open") {
     return (
@@ -35,6 +46,7 @@ export function ReturnStatusView({
             <Button size="lg" onClick={onRetry} variant="outline" className="w-full rounded-xl">
               Verificar de nuevo
             </Button>
+            <AppReturnLink href={appHref} />
             <Button size="lg" className="w-full rounded-xl" asChild>
               <Link href="/profile">Ir a mi Perfil</Link>
             </Button>
@@ -64,6 +76,7 @@ export function ReturnStatusView({
             <Button size="lg" onClick={onRetry} variant="outline" className="w-full rounded-xl">
               Verificar de nuevo
             </Button>
+            <AppReturnLink href={appHref} />
             <Button size="lg" className="w-full rounded-xl" asChild>
               <Link href="/profile">Ir a mi Perfil</Link>
             </Button>
@@ -123,12 +136,18 @@ export function ReturnStatusView({
                 </p>
               </div>
 
-              <Button size="lg" className="w-full rounded-xl font-semibold shadow-lg mt-6 h-12 text-base group" asChild>
-                <Link href={profileHref}>
-                  Ir a mi Perfil
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </Button>
+              {appHref ? (
+                <Button size="lg" className="w-full rounded-xl font-semibold shadow-lg mt-6 h-12 text-base" asChild>
+                  <a href={appHref}>Volver a la app</a>
+                </Button>
+              ) : (
+                <Button size="lg" className="w-full rounded-xl font-semibold shadow-lg mt-6 h-12 text-base group" asChild>
+                  <Link href={profileHref}>
+                    Ir a mi Perfil
+                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -147,6 +166,7 @@ export function ReturnStatusView({
             <h1 className="text-xl font-bold">Sesión Inválida</h1>
             <p className="text-sm text-muted-foreground">No se encontró una sesión de pago válida.</p>
           </div>
+          <AppReturnLink href={appHref} />
           <Button size="lg" className="w-full rounded-xl" asChild>
             <Link href="/profile">Volver al Inicio</Link>
           </Button>

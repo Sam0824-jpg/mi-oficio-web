@@ -14,12 +14,14 @@ export function CheckoutForm({
     subscriptionId,
     isTrialEligible,
     onPaymentFailed,
+    returnToApp = false,
 }: {
     planType: string | null;
     flowType: "payment" | "setup";
     subscriptionId: string | null;
     isTrialEligible: boolean;
     onPaymentFailed?: (message: string) => void;
+    returnToApp?: boolean;
 }) {
     const stripe = useStripe();
     const elements = useElements();
@@ -27,6 +29,14 @@ export function CheckoutForm({
     const [message, setMessage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const submitBusyRef = useRef(false);
+
+    const paymentReturnUrl = () => {
+        const params = new URLSearchParams();
+        if (planType) params.set("planType", planType);
+        if (returnToApp) params.set("client", "app");
+        const query = params.toString();
+        return `${window.location.origin}/return${query ? `?${query}` : ""}`;
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -45,7 +55,7 @@ export function CheckoutForm({
                 elements,
                 redirect: "if_required",
                 confirmParams: {
-                    return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ""}`,
+                    return_url: paymentReturnUrl(),
                 },
             });
             error = result.error;
@@ -54,7 +64,7 @@ export function CheckoutForm({
                 elements,
                 redirect: "if_required",
                 confirmParams: {
-                    return_url: `${window.location.origin}/return${planType ? `?planType=${planType}` : ""}`,
+                    return_url: paymentReturnUrl(),
                 },
             });
             error = result.error;
@@ -145,7 +155,7 @@ export function CheckoutForm({
                 }
             }
 
-            const returnUrl = `${window.location.origin}/return${planType ? `?planType=${planType}` : ""}`;
+            const returnUrl = paymentReturnUrl();
             window.location.href = returnUrl;
         }
     };

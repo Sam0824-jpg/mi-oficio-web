@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     const parsed = parseBody(forgotPasswordBody, await req.json());
     if (!parsed.ok) return parsed.response;
-    const { email } = parsed.data;
+    const { email, client } = parsed.data;
 
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     });
 
     // Send Email
-    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${token}`;
+    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${token}${client === "app" ? "&client=app" : ""}`;
     
     const body = safeHtml`
       <p>Hola <strong>${user.name || 'Usuario'}</strong>,</p>

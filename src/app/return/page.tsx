@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ReturnStatusView, type ReturnStatus } from "@/components/return/ReturnStatusView";
+import { appReturnHref, isAppClient } from "@/lib/app-return";
 import { loginWithCallback } from "@/lib/safe-callback-url";
 
 export default function ReturnPage() {
@@ -51,6 +52,13 @@ export default function ReturnPage() {
 
   const planType = searchParams.get("planType");
   const profileHref = `/profile?success=true${planType ? `&planType=${planType}` : ""}`;
+  const appHref = isAppClient(searchParams.get("client")) ? appReturnHref("suscripcion") : null;
+
+  useEffect(() => {
+    if (status === "complete" && appHref) {
+      window.location.href = appHref;
+    }
+  }, [status, appHref]);
 
   return (
     <ReturnStatusView
@@ -58,6 +66,7 @@ export default function ReturnPage() {
       profileHref={profileHref}
       onRetry={() => window.location.reload()}
       syncError={syncError}
+      appHref={appHref}
     />
   );
 }

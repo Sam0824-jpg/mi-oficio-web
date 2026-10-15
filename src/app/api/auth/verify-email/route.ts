@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { hashToken } from "@/lib/tokens";
 import { parseBody } from "@/lib/parse-body";
-import { verifyEmailBody } from "@/lib/schemas";
+import { verifyEmailBody, verifyEmailResendBody } from "@/lib/schemas";
 import { checkRequestLimit, getClientIp } from "@/lib/rate-limit";
 import { requireUserId } from "@/lib/auth";
 import { issueVerificationEmail } from "@/lib/email-verification";
@@ -55,10 +55,13 @@ export async function POST(req: Request) {
 }
 
 /** Reenvía el correo de verificación al usuario de la sesión. */
-export async function PUT() {
+export async function PUT(req: Request) {
   try {
     const authz = await requireUserId();
     if (!authz.ok) return authz.response;
+
+    const parsed = parseBody(verifyEmailResendBody, await req.json().catch(() => ({})));
+    if (!parsed.ok) return parsed.response;
 
     const limit = await checkRequestLimit(`verify-email-resend:${authz.userId}`, 3, 60 * 60 * 1000);
     if (!limit.success) {
@@ -81,7 +84,7 @@ export async function PUT() {
       return NextResponse.json({ ok: true, alreadyVerified: true });
     }
 
-    await issueVerificationEmail(user);
+    await issueVerificationEmail(user, { forApp: parsed.data.client === "app" });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Error PUT /api/auth/verify-email:", error);

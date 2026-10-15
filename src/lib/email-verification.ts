@@ -15,7 +15,7 @@ export async function issueVerificationEmail(user: {
   id: number;
   email: string;
   name: string | null;
-}) {
+}, options?: { forApp?: boolean }) {
   const token = generateToken();
   const prisma = getPrisma();
   await prisma.user.update({
@@ -26,5 +26,5 @@ export async function issueVerificationEmail(user: {
     },
     select: { id: true },
   });
-  await sendVerificationEmail(user.email, user.name || "Usuario", token);
+  await sendVerificationEmail(user.email, user.name || "Usuario", token, options?.forApp === true);
 }
